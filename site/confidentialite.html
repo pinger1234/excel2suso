@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Politique de confidentialité — excel2suso</title>
+<style>
+  :root {
+    --fond: #f6f5f1; --carte: #ffffff; --encre: #1d1f24; --doux: #5b606b; --trait: #e3e1da;
+    --accent: #4b3fd6; --accent-doux: #ecebfb; --ok: #1f7a4d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #15161a; --carte: #1d1f25; --encre: #eceef2; --doux: #a3a8b3; --trait: #2c2f37;
+            --accent: #8f86ff; --accent-doux: #25234a; --ok: #5fd39a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--encre);
+         font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 56px 24px 80px; }
+  .marque { font-weight: 700; letter-spacing: -0.01em; color: var(--accent); font-size: 15px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 14px 0 16px; }
+  .chapeau { font-size: 19px; color: var(--doux); max-width: 640px; margin: 0 0 32px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .bouton { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 10px;
+            font-weight: 600; text-decoration: none; border: 1px solid var(--trait); color: var(--encre);
+            background: var(--carte); }
+  .bouton.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .bouton:hover { filter: brightness(1.05); }
+  .version { color: var(--doux); font-size: 14px; }
+  .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 48px 0 12px; }
+  .etape { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px; }
+  .etape b { display: block; margin-bottom: 4px; }
+  .etape span { color: var(--doux); font-size: 14px; }
+  .etape.cle { border-color: var(--accent); background: var(--accent-doux); }
+  .retour { color: var(--doux); font-size: 14px; margin: 0 0 48px; }
+  h2 { font-size: 22px; margin: 48px 0 16px; letter-spacing: -0.01em; }
+  .grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .grille div { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 18px; }
+  .grille h3 { margin: 0 0 6px; font-size: 16px; }
+  .grille p { margin: 0; color: var(--doux); font-size: 15px; }
+  ol { padding-left: 22px; } ol li { margin: 6px 0; }
+  code { background: var(--accent-doux); padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+  .note { border-left: 3px solid var(--trait); padding: 4px 0 4px 14px; color: var(--doux); font-size: 15px; }
+  footer { margin-top: 64px; color: var(--doux); font-size: 14px; border-top: 1px solid var(--trait); padding-top: 20px; }
+  a { color: var(--accent); }
+  @media (max-width: 700px) { .cycle, .grille { grid-template-columns: 1fr; } }
+</style>
+<style> main h2 { margin-top: 36px; } main li { margin: 6px 0; } main p { max-width: 720px; } </style>
+</head>
+<body>
+<main>
+  <a class="marque" href="./" style="text-decoration:none">excel2suso</a>
+  <h1 style="font-size:34px">Politique de confidentialité</h1>
+  <p class="chapeau">Dernière mise à jour : 5 décembre 2026. Cette politique s'applique à l'application excel2suso
+    (application de bureau et ligne de commande), quelle que soit la façon dont elle a été installée
+    (Microsoft Store, fichier zip, pip).</p>
+
+  <h2>En résumé</h2>
+  <ul>
+    <li>excel2suso fonctionne sur votre ordinateur. Il ne communique qu'avec le Designer de Survey Solutions dont
+      <b>vous</b> indiquez l'adresse.</li>
+    <li>Aucune donnée n'est envoyée à l'auteur de l'outil. Il n'y a ni statistiques d'usage, ni publicité, ni suivi.</li>
+    <li>Votre mot de passe n'est jamais écrit dans un fichier.</li>
+  </ul>
+
+  <h2>Données que l'outil traite</h2>
+  <ul>
+    <li><b>Vos classeurs Excel et leurs fichiers joints</b> (images, sons…) : lus et écrits sur votre ordinateur, aux
+      emplacements que vous choisissez.</li>
+    <li><b>Vos identifiants du Designer</b> (adresse, identifiant, mot de passe) : utilisés uniquement pour se
+      connecter au Designer que vous indiquez, par une connexion chiffrée (HTTPS) lorsque l'adresse commence par
+      https://.</li>
+    <li><b>Le contenu de vos questionnaires</b> : envoyé à votre compte Designer quand vous le demandez (envoi,
+      compilation), ou lu depuis ce compte quand vous importez un questionnaire.</li>
+  </ul>
+
+  <h2>Ce qui est conservé sur votre ordinateur</h2>
+  <ul>
+    <li>Un fichier de réglages, <code>.excel2suso.json</code>, dans votre dossier personnel : adresse du Designer,
+      identifiant, liste des fichiers récents, dernier questionnaire utilisé et thème. Il ne contient jamais votre mot
+      de passe. Vous pouvez le supprimer à tout moment.</li>
+    <li>Votre mot de passe, <b>seulement si vous cochez</b> « Mémoriser le mot de passe dans le trousseau sécurisé du
+      système » : il est alors confié au Gestionnaire d'identification de Windows (ou au Trousseau de macOS), géré
+      par le système d'exploitation. Décocher la case l'en retire.</li>
+  </ul>
+
+  <h2>Données envoyées à des tiers</h2>
+  <p>Les seules données qui quittent votre ordinateur sont celles envoyées au Designer de Survey Solutions que vous
+    avez choisi. Leur traitement relève alors des conditions d'utilisation et de la politique de confidentialité de
+    ce service (pour designer.mysurvey.solutions, la Banque mondiale ; pour un Designer installé par votre
+    organisation, cette organisation). excel2suso ne transmet rien à l'auteur de l'outil ni à aucun autre tiers.</p>
+
+  <h2>Données des personnes interrogées</h2>
+  <p>excel2suso sert à concevoir des questionnaires ; il ne collecte pas les réponses des enquêtes, qui sont
+    recueillies par Survey Solutions sur les tablettes des enquêteurs. Les informations personnelles éventuellement
+    présentes dans vos classeurs restent sous votre responsabilité.</p>
+
+  <h2>Enfants</h2>
+  <p>excel2suso est un outil professionnel. Il ne s'adresse pas aux enfants et ne collecte aucune donnée les
+    concernant.</p>
+
+  <h2>Vos droits</h2>
+  <p>L'auteur de l'outil ne détient aucune donnée vous concernant. Pour les données envoyées au Designer, adressez-vous
+    à l'opérateur de ce Designer. Toutes les données conservées par excel2suso sont sur votre ordinateur et peuvent
+    être supprimées en désinstallant l'application et en effaçant le fichier <code>.excel2suso.json</code>.</p>
+
+  <h2>Contact</h2>
+  <p>Pour toute question sur cette politique : <a href="assistance.html">page d'assistance</a>.</p>
+
+  <footer><a href="./">Accueil</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="assistance.html">Assistance</a><br>
+  excel2suso — outil indépendant pour Survey Solutions (Banque mondiale), non affilié à la Banque mondiale.</footer>
+</main>
+</body>
+</html>

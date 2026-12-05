@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistance — excel2suso</title>
+<style>
+  :root {
+    --fond: #f6f5f1; --carte: #ffffff; --encre: #1d1f24; --doux: #5b606b; --trait: #e3e1da;
+    --accent: #4b3fd6; --accent-doux: #ecebfb; --ok: #1f7a4d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #15161a; --carte: #1d1f25; --encre: #eceef2; --doux: #a3a8b3; --trait: #2c2f37;
+            --accent: #8f86ff; --accent-doux: #25234a; --ok: #5fd39a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--encre);
+         font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 56px 24px 80px; }
+  .marque { font-weight: 700; letter-spacing: -0.01em; color: var(--accent); font-size: 15px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 14px 0 16px; }
+  .chapeau { font-size: 19px; color: var(--doux); max-width: 640px; margin: 0 0 32px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .bouton { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 10px;
+            font-weight: 600; text-decoration: none; border: 1px solid var(--trait); color: var(--encre);
+            background: var(--carte); }
+  .bouton.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .bouton:hover { filter: brightness(1.05); }
+  .version { color: var(--doux); font-size: 14px; }
+  .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 48px 0 12px; }
+  .etape { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px; }
+  .etape b { display: block; margin-bottom: 4px; }
+  .etape span { color: var(--doux); font-size: 14px; }
+  .etape.cle { border-color: var(--accent); background: var(--accent-doux); }
+  .retour { color: var(--doux); font-size: 14px; margin: 0 0 48px; }
+  h2 { font-size: 22px; margin: 48px 0 16px; letter-spacing: -0.01em; }
+  .grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .grille div { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 18px; }
+  .grille h3 { margin: 0 0 6px; font-size: 16px; }
+  .grille p { margin: 0; color: var(--doux); font-size: 15px; }
+  ol { padding-left: 22px; } ol li { margin: 6px 0; }
+  code { background: var(--accent-doux); padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+  .note { border-left: 3px solid var(--trait); padding: 4px 0 4px 14px; color: var(--doux); font-size: 15px; }
+  footer { margin-top: 64px; color: var(--doux); font-size: 14px; border-top: 1px solid var(--trait); padding-top: 20px; }
+  a { color: var(--accent); }
+  @media (max-width: 700px) { .cycle, .grille { grid-template-columns: 1fr; } }
+</style>
+<style> main h2 { margin-top: 36px; } main li { margin: 6px 0; } main p { max-width: 720px; } </style>
+</head>
+<body>
+<main>
+  <a class="marque" href="./" style="text-decoration:none">excel2suso</a>
+  <h1 style="font-size:34px">Assistance</h1>
+  <p class="chapeau">Une question, un problème, une idée d'amélioration ? Voici comment obtenir de l'aide.</p>
+
+  <h2>Signaler un problème ou poser une question</h2>
+  <p>Ouvrez une demande sur la page
+    <a href="https://github.com/pinger1234/excel2suso/issues">github.com/pinger1234/excel2suso/issues</a>
+    (un compte GitHub gratuit est nécessaire). Indiquez :</p>
+  <ul>
+    <li>la version d'excel2suso et de Windows ;</li>
+    <li>ce que vous faisiez, et le message exact affiché (une capture d'écran aide beaucoup) ;</li>
+    <li>si possible, le classeur concerné, sans données confidentielles.</li>
+  </ul>
+  <p>Ne publiez jamais votre mot de passe du Designer.</p>
+
+  <h2>Documentation</h2>
+  <ul>
+    <li><a href="https://github.com/pinger1234/excel2suso/tree/main/docs">Guide d'utilisation (Word)</a></li>
+    <li><a href="https://github.com/pinger1234/excel2suso#readme">Référence complète du classeur et de la ligne de commande</a></li>
+  </ul>
+
+  <h2>Problèmes fréquents</h2>
+  <ul>
+    <li><b>« connexion refusée »</b> : vérifiez l'identifiant et le mot de passe du Designer. Les comptes protégés par
+      la double authentification ne peuvent pas être utilisés.</li>
+    <li><b>Erreur de compilation</b> : cliquez sur l'erreur dans le panneau des problèmes pour aller à la ligne,
+      corrigez, puis renvoyez en mode « Mettre à jour ».</li>
+    <li><b>L'outil cesse de fonctionner après une mise à jour du Designer</b> : excel2suso utilise l'interface interne
+      de l'éditeur web du Designer, qui peut changer. Signalez-le : une correction sera publiée.</li>
+  </ul>
+
+  <h2>À propos de Survey Solutions</h2>
+  <p>excel2suso est un outil indépendant. Pour toute question sur Survey Solutions lui-même (Designer,
+    Headquarters, tablettes), consultez <a href="https://docs.mysurvey.solutions/">docs.mysurvey.solutions</a>.</p>
+
+  <footer><a href="./">Accueil</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="assistance.html">Assistance</a><br>
+  excel2suso — outil indépendant pour Survey Solutions (Banque mondiale), non affilié à la Banque mondiale.</footer>
+</main>
+</body>
+</html>

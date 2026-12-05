@@ -107,7 +107,7 @@ pe.url.setText("https://designer.mysurvey.solutions")
 pe.login.setText("mon.compte@exemple.org")
 pe.choisir_mode("nouveau")
 if hasattr(pe, "titre_q"):
-    pe.titre_q.user("Enquête ménages 2027")
+    pe.titre_q.setText("Enquête ménages 2027")
 capturer("06_envoi")
 
 # 7. erreur de compilation du Designer rattachée à sa ligne (résultat simulé, sans connexion)
