@@ -1,0 +1,26 @@
+# Captures d'écran réelles de l'application (Windows, police Segoe UI), pour la fiche du Microsoft Store.
+# Actions → « Captures d'écran » → Run workflow ; les PNG sont dans les « Artifacts » de l'exécution.
+name: Captures d'écran
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["excel2suso/interface/**", "tests/captures.py", ".github/workflows/captures.yml"]
+jobs:
+  captures:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[tout]"
+      - name: Captures
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QPA_FONTDIR: C:\Windows\Fonts
+        run: python tests/captures.py captures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-store
+          path: captures/*.png
