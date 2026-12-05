@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
     paths: ["excel2suso/interface/**", "tests/captures.py", ".github/workflows/captures.yml"]
+permissions:
+  contents: write
 jobs:
   captures:
     runs-on: windows-latest
@@ -19,8 +21,16 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           QT_QPA_FONTDIR: C:\Windows\Fonts
-        run: python tests/captures.py captures
+        run: python tests/captures.py store/captures
       - uses: actions/upload-artifact@v4
         with:
           name: captures-store
-          path: captures/*.png
+          path: store/captures/*.png
+      - name: Enregistrement des captures dans le dépôt (store/captures)
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/captures
+          git diff --cached --quiet || git commit -m "Captures d'écran à jour [skip ci]"
+          git push
