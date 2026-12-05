@@ -38,8 +38,9 @@ app.setFont(police)
 from excel2suso.interface.vues.fenetre import FenetrePrincipale  # noqa: E402
 
 LARGEUR, HAUTEUR = 1920, 1080
+ECHELLE = float(os.environ.get("QT_SCALE_FACTOR", "1"))   # 1.25 : texte plus lisible dans la fiche du Store
 f = FenetrePrincipale()
-f.resize(LARGEUR, HAUTEUR)
+f.resize(round(LARGEUR / ECHELLE), round(HAUTEUR / ECHELLE))
 f.show()
 
 

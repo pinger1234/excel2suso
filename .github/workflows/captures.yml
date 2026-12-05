@@ -21,6 +21,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           QT_QPA_FONTDIR: C:\Windows\Fonts
+          QT_SCALE_FACTOR: "1.25"
         run: python tests/captures.py store/captures
       - uses: actions/upload-artifact@v4
         with:
