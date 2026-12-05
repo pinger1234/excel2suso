@@ -1,0 +1,78 @@
+"""Page d'accueil : démarrer (vierge, exemple, fichier), fichiers récents, modèle Excel."""
+
+from pathlib import Path
+
+from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
+
+from .composants import Carte, CarteCliquable, bouton, etiquette
+
+
+class PageAccueil(QScrollArea):
+    def __init__(self, fenetre):
+        super().__init__()
+        self.fenetre = fenetre
+        self.setWidgetResizable(True)
+        contenu = QWidget()
+        self.setWidget(contenu)
+        externe = QHBoxLayout(contenu)
+        colonne = QVBoxLayout()
+        colonne.setSpacing(16)
+        externe.addStretch(1)
+        externe.addLayout(colonne, 8)
+        externe.addStretch(1)
+
+        colonne.addSpacing(26)
+        colonne.addWidget(etiquette("Bonjour 👋", "grandTitre"))
+        colonne.addWidget(etiquette("Rédigez votre questionnaire ici ou dans Excel, vérifiez-le en direct, puis "
+                                    "envoyez-le au Designer de Survey Solutions en un clic.", "sousTitre", True))
+        colonne.addSpacing(8)
+
+        grille = QGridLayout()
+        grille.setSpacing(12)
+        cartes = [
+            ("✚", "Nouveau questionnaire", "Une page blanche avec une première section.", fenetre.nouveau),
+            ("📂", "Ouvrir un classeur…", "Un fichier .xlsx rempli à partir du modèle (Ctrl+O).", fenetre.ouvrir),
+            ("✨", "Partir de l'exemple", "Un questionnaire complet qui montre toutes les possibilités.",
+             fenetre.exemple),
+            ("⬇", "Télécharger le modèle Excel", "Pour remplir le questionnaire dans Excel, puis l'ouvrir ici.",
+             fenetre.telecharger_modele),
+            ("⇅", "Importer depuis le Designer…", "Lit tout un questionnaire existant de votre compte et le "
+             "convertit en classeur, sans rien deviner.", fenetre.importer_designer),
+            ("⇪", "Importer un PDF du Designer…", "Pour un questionnaire auquel vous n'avez pas accès : "
+             "conversion de son export PDF.", fenetre.importer_pdf),
+        ]
+        for k, (symbole, titre, texte, action) in enumerate(cartes):
+            carte = CarteCliquable(symbole, titre, texte, "carteSurvol")
+            carte.clique.connect(action)
+            grille.addWidget(carte, k // 2, k % 2, 1, 2 if k == len(cartes) - 1 and len(cartes) % 2 else 1)
+        colonne.addLayout(grille)
+
+        self.recents = Carte("Fichiers récents")
+        self.liste_recents = QVBoxLayout()
+        self.liste_recents.setSpacing(2)
+        self.recents.corps.addLayout(self.liste_recents)
+        colonne.addWidget(self.recents)
+
+        astuces = Carte("Astuces")
+        for texte in ("Glissez un fichier .xlsx (ou l'export PDF d'un questionnaire) sur la fenêtre pour l'ouvrir.",
+                      "Ctrl+Z / Ctrl+Y : annuler et rétablir, sur toutes les pages.",
+                      "Dans la liste des questions : glissez-déposez pour réordonner, Ctrl+F pour chercher.",
+                      "Dans les tableaux : copiez des cellules dans Excel puis Ctrl+V.",
+                      "Les problèmes s'affichent en bas de la fenêtre : cliquez dessus pour aller à la ligne."):
+            astuces.corps.addWidget(etiquette("•  " + texte, "aide", True))
+        colonne.addWidget(astuces)
+        colonne.addStretch(1)
+
+    def rafraichir(self):
+        while self.liste_recents.count():
+            w = self.liste_recents.takeAt(0).widget()
+            if w:
+                w.deleteLater()
+        fichiers = self.fenetre.reglages.fichiers_recents()
+        self.recents.setVisible(bool(fichiers))
+        for chemin in fichiers:
+            p = Path(chemin)
+            b = bouton(f"📄   {p.name}      {p.parent}", nom="plat", info=chemin,
+                       rappel=lambda _=False, c=chemin: self.fenetre.ouvrir(c))
+            b.setStyleSheet("text-align: left;")
+            self.liste_recents.addWidget(b)

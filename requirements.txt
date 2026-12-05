@@ -1,0 +1,6 @@
+openpyxl
+requests
+PySide6>=6.5
+pdfplumber
+# facultatif : mémoriser le mot de passe dans le trousseau Windows/macOS
+keyring

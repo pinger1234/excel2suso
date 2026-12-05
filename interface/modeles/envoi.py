@@ -1,0 +1,85 @@
+"""Envoi vers le Designer, indépendant de l'affichage (l'interface l'exécute dans un fil séparé)."""
+
+from moteur.compilation import compiler
+from moteur.designer import ClientDesigner
+from moteur.envoi import Envoi
+
+
+class ProcessusEnvoi:
+    """Connexion, création éventuelle du questionnaire, puis envoi.
+
+    poster(genre, *valeurs) reçoit les messages :
+      ("log", texte, style)   style : None, "ok" ou "err"
+      ("max", n) puis ("progress", k)
+      ("link", url), ("qid", identifiant du questionnaire créé),
+      ("compilation", ResultatCompilation)   après un envoi réussi, si compiler=True
+      ("done", réussite)"""
+
+    def __init__(self, url, login, mot_de_passe, cible, projet_valide, poster, annule=lambda: False, compiler=True):
+        self.url, self.login, self.mot_de_passe = url.rstrip("/"), login, mot_de_passe
+        self.cible, self.projet, self.poster, self.annule = cible, projet_valide, poster, annule
+        self.compiler = compiler
+
+    def executer(self):
+        try:
+            self.poster("log", "Connexion au Designer…", None)
+            client = ClientDesigner(self.url, self.login, self.mot_de_passe,
+                                    journal=lambda m: self.poster("log", m, None))
+            self.poster("log", "Connecté.", "ok")
+            if self.cible["mode"] == "nouveau":
+                qid = client.creer_questionnaire(self.cible["title"], self.cible["variable"], self.cible["public"])
+                self.poster("log", f"Questionnaire créé : {qid}", "ok")
+                self.poster("qid", qid)
+            else:
+                qid = self.cible["qid"]
+            self.poster("link", f"{self.url}/q/details/{qid}")
+            dernier = [0]
+
+            def progression(k, n):
+                if k == 1:
+                    self.poster("max", n)
+                self.poster("progress", k)
+                if k - dernier[0] >= 10 or k == n:
+                    dernier[0] = k
+                    self.poster("log", f"{k}/{n} commandes envoyées", None)
+            ok = Envoi(client, self.projet, qid, self.cible["mode"], progression=progression, annule=self.annule,
+                       journal=lambda m: self.poster("log", m, None)).executer()
+            if ok and self.compiler:
+                self.poster("log", "Envoi terminé. Compilation par le Designer…", "ok")
+                try:
+                    resultat = compiler(client, qid, self.projet)
+                except Exception as e:  # noqa: BLE001 - l'envoi a réussi : la compilation reste facultative
+                    self.poster("log", f"Compilation impossible ({e}) : lancez-la dans le Designer (COMPILE).", "err")
+                else:
+                    self.poster("log", resultat.resume(), "ok" if resultat.ok else "err")
+                    self.poster("compilation", resultat)
+            elif ok:
+                self.poster("log", "Terminé. Ouvrez le questionnaire et lancez la compilation (COMPILE).", "ok")
+            if client.reprises:
+                self.poster("log", f"{client.reprises} reprise(s) après une coupure réseau.", None)
+            self.poster("done", ok)
+        except Exception as e:  # noqa: BLE001
+            self.poster("log", f"Erreur : {e}", "err")
+            self.poster("done", False)
+
+
+def tester_connexion(url, login, mot_de_passe):
+    """-> (réussite, message)"""
+    try:
+        ClientDesigner(url, login, mot_de_passe)
+        return True, "Connexion réussie."
+    except Exception as e:  # noqa: BLE001
+        return False, str(e)
+
+
+def compiler_seul(url, login, mot_de_passe, qid, projet_valide=None):
+    """Compilation d'un questionnaire déjà envoyé. -> ResultatCompilation (lève une exception si impossible)."""
+    client = ClientDesigner(url.rstrip("/"), login, mot_de_passe)
+    return compiler(client, qid, projet_valide)
+
+
+def importer_depuis_designer(url, login, mot_de_passe, qid, dossier, progression=None):
+    """Lecture complète d'un questionnaire du Designer. -> (Projet, RapportImport)"""
+    from moteur.designer_import import importer_designer
+    client = ClientDesigner(url.rstrip("/"), login, mot_de_passe)
+    return importer_designer(client, qid, dossier, progression)

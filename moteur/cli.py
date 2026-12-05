@@ -1,0 +1,211 @@
+"""Ligne de commande : python excel2suso.py <classeur.xlsx> [options]"""
+
+import argparse
+import getpass
+import json
+import os
+import re
+import sys
+
+from .classeur import Classeur
+from .commandes import ConstructeurCommandes
+from .compilation import compiler
+from .constantes import DESIGNER_URL, RE_VARIABLE
+from .designer import ClientDesigner, ErreurDesigner
+from .envoi import Envoi
+from .validation import ErreursValidation, Validateur
+
+
+class LigneDeCommande:
+    """Analyse les options puis exécute l'action demandée (modèle, vérification ou envoi)."""
+
+    def __init__(self, argv=None):
+        self.args = self._analyseur().parse_args(argv)
+
+    @staticmethod
+    def _analyseur():
+        ap = argparse.ArgumentParser(description="Crée ou met à jour un questionnaire Survey Solutions depuis Excel.")
+        ap.add_argument("excel", help="fichier Excel à lire (ou à créer avec --modele)")
+        ap.add_argument("--modele", action="store_true", help="écrire un modèle Excel dans le fichier indiqué, puis quitter")
+        ap.add_argument("--vierge", action="store_true", help="avec --modele : modèle sans l'exemple")
+        ap.add_argument("--depuis-pdf", metavar="PDF",
+                        help="convertir l'export PDF d'un questionnaire du Designer dans le fichier Excel indiqué, "
+                             "puis quitter")
+        ap.add_argument("--designer", default=DESIGNER_URL, help=f"URL du Designer (défaut : {DESIGNER_URL})")
+        ap.add_argument("--login", help="login ou e-mail du compte Designer")
+        ap.add_argument("--titre", help="titre du nouveau questionnaire")
+        ap.add_argument("--variable", help="variable du nouveau questionnaire (ex. enquete_2027)")
+        ap.add_argument("--public", action="store_true", help="rendre le nouveau questionnaire public")
+        ap.add_argument("--questionnaire-id", help="mettre à jour un questionnaire existant (avec --remplacer ou --ajouter)")
+        g = ap.add_mutually_exclusive_group()
+        g.add_argument("--remplacer", action="store_true", help="remplacer tout le contenu du questionnaire existant")
+        g.add_argument("--ajouter", action="store_true", help="ajouter le contenu à la fin du questionnaire existant")
+        ap.add_argument("--dry-run", action="store_true", help="vérifier et afficher les commandes sans rien envoyer")
+        ap.add_argument("--depuis-designer", metavar="QUESTIONNAIRE",
+                        help="lire tout un questionnaire du Designer (lien ou identifiant) et l'écrire dans le "
+                             "fichier Excel indiqué, puis quitter (avec --login)")
+        ap.add_argument("--compiler", action="store_true",
+                        help="avec --questionnaire-id seul : compiler le questionnaire dans le Designer et afficher "
+                             "les erreurs rattachées aux lignes du fichier Excel")
+        ap.add_argument("--sans-compilation", action="store_true",
+                        help="ne pas lancer la compilation du Designer après l'envoi")
+        return ap
+
+    def executer(self):
+        a = self.args
+        if a.modele:
+            return self._modele()
+        if a.depuis_pdf:
+            return self._depuis_pdf()
+        if a.depuis_designer:
+            return self._depuis_designer()
+        if a.compiler and a.questionnaire_id and not (a.remplacer or a.ajouter):
+            return self._compiler_seul()
+        projet = self._lire()
+        if a.dry_run:
+            return self._simulation(projet)
+        self._verifier_options()
+        return self._envoyer(projet)
+
+    # -------------------------------------------------------------- actions
+    def _modele(self):
+        Classeur.ecrire_modele(self.args.excel, exemple=not self.args.vierge)
+        print(f"Modèle écrit : {self.args.excel}" + ("  (+ dossier images/ de l'exemple)" if not self.args.vierge else ""))
+
+    def _depuis_pdf(self):
+        from .pdf import ErreurImport, importer_pdf
+        print(f"Lecture de {self.args.depuis_pdf}…")
+        try:
+            projet, rapport = importer_pdf(self.args.depuis_pdf)
+        except ErreurImport as e:
+            sys.exit(f"Import impossible : {e}")
+        Classeur.ecrire(self.args.excel, projet)
+        print(f"Classeur écrit : {self.args.excel}\n")
+        print(rapport.texte())
+
+    def _normaliser_id(self):
+        """--questionnaire-id accepte un lien du Designer (…/q/details/…) ou un identifiant."""
+        a = self.args
+        if a.questionnaire_id:
+            m = re.search(r"([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12})",
+                          a.questionnaire_id)
+            if not m:
+                sys.exit("--questionnaire-id : lien ou identifiant de questionnaire non reconnu.")
+            a.questionnaire_id = m.group(1).replace("-", "")
+
+    def _client(self):
+        a = self.args
+        if not a.login:
+            sys.exit("--login est obligatoire")
+        mot_de_passe = os.environ.get("SUSO_PASSWORD") or getpass.getpass("Mot de passe Designer : ")
+        try:
+            return ClientDesigner(a.designer, a.login, mot_de_passe, journal=print)
+        except ErreurDesigner as e:
+            sys.exit(f"Erreur : {e}")
+
+    def _depuis_designer(self):
+        from .designer_import import importer_designer
+        m = re.search(r"([0-9a-fA-F]{32}|[0-9a-fA-F-]{36})", self.args.depuis_designer)
+        if not m:
+            sys.exit("Lien ou identifiant de questionnaire non reconnu.")
+        client = self._client()
+        dossier = os.path.dirname(os.path.abspath(self.args.excel))
+        try:
+            projet, rapport = importer_designer(client, m.group(1), dossier,
+                                                lambda k, n: print(f"\r{k}/{n} éléments lus", end="", flush=True))
+        except ErreurDesigner as e:
+            sys.exit(f"\nErreur : {e}")
+        print()
+        Classeur.ecrire(self.args.excel, projet)
+        print(f"Classeur écrit : {self.args.excel}\n")
+        print(rapport.texte())
+
+    @staticmethod
+    def _afficher_compilation(resultat):
+        print(resultat.texte())
+        return 0 if resultat.ok else 2
+
+    def _compiler_seul(self):
+        self._normaliser_id()
+        projet = None
+        if os.path.exists(self.args.excel):
+            try:
+                projet = Validateur(Classeur.lire(self.args.excel)).valider()
+            except ErreursValidation:
+                print("(fichier Excel non valide : les erreurs ne seront pas rattachées à ses lignes)")
+        client = self._client()
+        try:
+            resultat = compiler(client, self.args.questionnaire_id.replace("-", ""), projet)
+        except ErreurDesigner as e:
+            sys.exit(f"Erreur : {e}")
+        sys.exit(self._afficher_compilation(resultat))
+
+    def _lire(self):
+        try:
+            projet = Validateur(Classeur.lire(self.args.excel)).valider()
+        except (ErreursValidation, ValueError, KeyError) as e:
+            sys.exit(f"Erreurs dans le fichier Excel :\n{e}")
+        n = projet.compter()
+        print(f"{len(projet.items)} lignes lues, dont {n['questions']} questions ; {n['categories']} liste(s) de "
+              f"catégories, {n['macros']} macro(s), {n['tables']} table(s), {n['images']} image(s), "
+              f"{n['regles']} règle(s) critique(s), {n['traductions']} traduction(s).")
+        return projet
+
+    def _simulation(self, projet):
+        etapes = ConstructeurCommandes(projet, "0" * 32, couverture="COUVERTURE", stables=True).construire()
+        with open("commandes.json", "w", encoding="utf-8") as f:
+            json.dump([e.en_dict() for e in etapes], f, ensure_ascii=False, indent=2)
+        print(f"Fichier valide. {len(etapes)} commandes prêtes, écrites dans commandes.json (rien n'a été envoyé).")
+
+    def _verifier_options(self):
+        a = self.args
+        self._normaliser_id()
+        if not a.login:
+            sys.exit("--login est obligatoire (sauf avec --dry-run)")
+        if a.questionnaire_id:
+            if not (a.remplacer or a.ajouter):
+                sys.exit("Avec --questionnaire-id, précisez --remplacer (tout le contenu est recréé, sans doublons) "
+                         "ou --ajouter (le contenu est ajouté à la fin).")
+        elif not (a.titre and a.variable):
+            sys.exit("Donnez --titre et --variable pour créer un questionnaire, ou --questionnaire-id pour en "
+                     "mettre un à jour.")
+        if a.variable and not RE_VARIABLE.match(a.variable):
+            sys.exit("--variable invalide (lettre puis lettres/chiffres/_)")
+
+    def _envoyer(self, projet):
+        import requests
+        a = self.args
+        mot_de_passe = os.environ.get("SUSO_PASSWORD") or getpass.getpass("Mot de passe Designer : ")
+        try:
+            client = ClientDesigner(a.designer, a.login, mot_de_passe, journal=lambda m: print("\n" + m))
+            print("Connecté au Designer.")
+            if a.questionnaire_id:
+                qid = a.questionnaire_id.replace("-", "")
+                mode = "remplacer" if a.remplacer else "ajouter"
+            else:
+                qid = client.creer_questionnaire(a.titre, a.variable, a.public)
+                mode = "nouveau"
+                print(f"Questionnaire créé : {qid}")
+            Envoi(client, projet, qid, mode,
+                  progression=lambda k, n: print(f"\r{k}/{n} commandes envoyées", end="", flush=True),
+                  journal=lambda m: print("\n" + m)).executer()
+            print()
+        except requests.RequestException as e:
+            sys.exit(f"\nDesigner injoignable ({a.designer}) : {e}")
+        except ErreurDesigner as e:
+            sys.exit(f"\nErreur : {e}")
+        print(f"Envoi terminé : {a.designer}/q/details/{qid}")
+        if a.sans_compilation:
+            print("Lancez la compilation dans le Designer (bouton COMPILE).")
+            return
+        print("Compilation par le Designer…")
+        try:
+            resultat = compiler(client, qid, projet)
+        except ErreurDesigner as e:
+            print(f"Compilation impossible ({e}) : lancez-la dans le Designer (bouton COMPILE).")
+            return
+        sys.exit(self._afficher_compilation(resultat))
+
+
+def main(argv=None):
+    LigneDeCommande(argv).executer()

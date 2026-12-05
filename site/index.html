@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>excel2suso — Questionnaires Survey Solutions depuis Excel</title>
+<meta name="description" content="Rédigez un questionnaire Survey Solutions dans Excel : l'outil le vérifie, l'envoie dans le Designer et le fait compiler.">
+<style>
+  :root {
+    --fond: #f6f5f1; --carte: #ffffff; --encre: #1d1f24; --doux: #5b606b; --trait: #e3e1da;
+    --accent: #4b3fd6; --accent-doux: #ecebfb; --ok: #1f7a4d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #15161a; --carte: #1d1f25; --encre: #eceef2; --doux: #a3a8b3; --trait: #2c2f37;
+            --accent: #8f86ff; --accent-doux: #25234a; --ok: #5fd39a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--encre);
+         font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 56px 24px 80px; }
+  .marque { font-weight: 700; letter-spacing: -0.01em; color: var(--accent); font-size: 15px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 14px 0 16px; }
+  .chapeau { font-size: 19px; color: var(--doux); max-width: 640px; margin: 0 0 32px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .bouton { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 10px;
+            font-weight: 600; text-decoration: none; border: 1px solid var(--trait); color: var(--encre);
+            background: var(--carte); }
+  .bouton.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .bouton:hover { filter: brightness(1.05); }
+  .version { color: var(--doux); font-size: 14px; }
+  .cycle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 48px 0 12px; }
+  .etape { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 16px; }
+  .etape b { display: block; margin-bottom: 4px; }
+  .etape span { color: var(--doux); font-size: 14px; }
+  .etape.cle { border-color: var(--accent); background: var(--accent-doux); }
+  .retour { color: var(--doux); font-size: 14px; margin: 0 0 48px; }
+  h2 { font-size: 22px; margin: 48px 0 16px; letter-spacing: -0.01em; }
+  .grille { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .grille div { background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: 18px; }
+  .grille h3 { margin: 0 0 6px; font-size: 16px; }
+  .grille p { margin: 0; color: var(--doux); font-size: 15px; }
+  ol { padding-left: 22px; } ol li { margin: 6px 0; }
+  code { background: var(--accent-doux); padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+  .note { border-left: 3px solid var(--trait); padding: 4px 0 4px 14px; color: var(--doux); font-size: 15px; }
+  footer { margin-top: 64px; color: var(--doux); font-size: 14px; border-top: 1px solid var(--trait); padding-top: 20px; }
+  a { color: var(--accent); }
+  @media (max-width: 700px) { .cycle, .grille { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="marque">excel2suso</div>
+  <h1>Vos questionnaires Survey Solutions, rédigés dans Excel.</h1>
+  <p class="chapeau">L'outil vérifie le classeur, l'envoie dans votre compte Designer, lance la compilation et
+    rattache chaque erreur à la ligne du classeur concernée.</p>
+  <div class="actions">
+    <a class="bouton principal" id="telecharger" href="#">⬇ Télécharger pour Windows</a>
+    <a class="bouton" id="source" href="#">Code source et guide</a>
+    <span class="version" id="version"></span>
+  </div>
+
+  <div class="cycle" aria-label="Cycle de travail">
+    <div class="etape cle"><b>Classeur Excel</b><span>rédigé, ou importé du Designer ou d'un PDF</span></div>
+    <div class="etape"><b>Vérification</b><span>types, rosters, cascades, expressions</span></div>
+    <div class="etape"><b>Envoi</b><span>dans votre compte, sans doublons</span></div>
+    <div class="etape"><b>Compilation</b><span>par le Designer, comme COMPILE</span></div>
+  </div>
+  <p class="retour">↺ Une erreur ? Elle renvoie à sa ligne du classeur : on corrige, on renvoie.</p>
+
+  <h2>Ce que l'outil apporte</h2>
+  <div class="grille">
+    <div><h3>Rédaction en tableau</h3><p>Copier-coller depuis Excel, des centaines de questions en quelques minutes, tous les types du Designer.</p></div>
+    <div><h3>Vérification avant envoi</h3><p>Noms de variables, modalités, rosters, cascades, traductions, noms inconnus dans les expressions.</p></div>
+    <div><h3>Mise à jour sans doublons</h3><p>Le même classeur renvoyé redonne le même questionnaire, avec des identifiants stables.</p></div>
+    <div><h3>Import d'un questionnaire existant</h3><p>Depuis le Designer (tout est repris) ou depuis son export PDF.</p></div>
+  </div>
+
+  <h2>Installer</h2>
+  <ol>
+    <li>Téléchargez <code>excel2suso-windows.zip</code> et décompressez-le dans un dossier.</li>
+    <li>Double-cliquez sur <code>excel2suso.exe</code>.</li>
+    <li>Au premier lancement, si Windows affiche « Windows a protégé votre ordinateur », cliquez sur
+      <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b> (l'exécutable n'est pas signé).</li>
+  </ol>
+  <p class="note">Gardez tout le dossier : l'exécutable a besoin des fichiers placés à côté de lui. L'outil
+    fonctionne sur votre ordinateur ; votre mot de passe du Designer n'est envoyé qu'au Designer.</p>
+
+  <footer>excel2suso — outil indépendant pour Survey Solutions (Banque mondiale), non affilié à la Banque mondiale.</footer>
+</main>
+<script>
+  // Compte et dépôt déduits de l'adresse GitHub Pages : https://<compte>.github.io/<dépôt>/
+  (function () {
+    var compte = location.hostname.split(".")[0];
+    var depot = location.pathname.split("/").filter(Boolean)[0] || (compte + ".github.io");
+    var base = "https://github.com/" + compte + "/" + depot;
+    document.getElementById("telecharger").href = base + "/releases/latest/download/excel2suso-windows.zip";
+    document.getElementById("source").href = base;
+    fetch("https://api.github.com/repos/" + compte + "/" + depot + "/releases/latest")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) {
+        if (v && v.tag_name) {
+          var date = v.published_at ? new Date(v.published_at).toLocaleDateString("fr-FR") : "";
+          document.getElementById("version").textContent = "Version " + v.tag_name + (date ? " · " + date : "");
+        }
+      })
+      .catch(function () {});
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+"""Import direct d'un questionnaire du Designer : lit tout son paramétrage par l'API de l'éditeur et le
+convertit au format du classeur (feuilles questions, catégories, macros, tables, images, règles, traductions).
+
+Contrairement à l'export PDF, rien n'est deviné : macros, cascades, listes complètes, étiquettes, masques…"""
+
+import io
+import mimetypes
+import re
+from pathlib import Path
+
+from .pdf.assemblage import RapportImport
+from .projet import Projet
+
+LIMITE_CELLULE = 30000     # au-delà, une liste de réponses va dans la feuille categories (limite d'Excel)
+TYPES_VARIABLE = {"LongInteger": "entier", "Double": "decimal", "Boolean": "booleen", "DateTime": "date",
+                  "String": "texte"}
+PORTEES = {"Interviewer": "", "Supervisor": "superviseur", "Hidden": "cachee", "Headquarter": "cachee"}
+AFFICHAGES = {"SubSection": "", "Flat": "plat", "Table": "tableau", "Matrix": "matrice"}
+GEOMETRIES = {"Polygon": "polygone", "Polyline": "ligne", "Point": "point", "Multipoint": "multipoint"}
+MODES = {"Manual": "manuel", "Automatic": "automatique", "Semiautomatic": "semi_automatique"}
+TYPES_TRADUCTION = {"Title": "texte", "Instruction": "instruction", "ValidationMessage": "validation",
+                    "OptionTitle": "modalite", "FixedRosterTitle": "liste_fixe", "SpecialValue": "valeur_speciale",
+                    "CriticalRuleMessage": "message"}
+NON_REPRIS = ("« masquer si désactivé », « masquer les instructions », affichage en liste des combobox, "
+              "qualité des photos et scénarios de test : l'outil ne les gère pas")
+
+
+def _n(g):
+    return re.sub(r"[^0-9a-f]", "", str(g or "").lower())
+
+
+def _cle(d, *noms, defaut=None):
+    """Lecture tolérante d'une clé (camelCase ou PascalCase)."""
+    for nom in noms:
+        for k in (nom, nom[:1].upper() + nom[1:]):
+            if isinstance(d, dict) and d.get(k) is not None:
+                return d[k]
+    return defaut
+
+
+def _valeur(v):
+    try:
+        f = float(v)
+        return str(int(f)) if f.is_integer() else str(f)
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def lire_tsv(texte):
+    """Liste de réponses exportée par le Designer -> [(valeur, libellé, parent, image)]."""
+    lignes = [l for l in texte.replace("\r\n", "\n").split("\n") if l.strip()]
+    if not lignes:
+        return []
+    entetes = [h.strip().lower() for h in lignes[0].split("\t")]
+
+    def col(*noms):
+        return next((entetes.index(n) for n in noms if n in entetes), None)
+    iv, it, ip, ia = col("value", "id"), col("title", "text"), col("parentvalue", "parentid"), col("attachmentname")
+    if iv is None or it is None:
+        iv, it, debut = 0, 1, 0          # sans en-tête
+    else:
+        debut = 1
+    sortie = []
+    for l in lignes[debut:]:
+        c = l.split("\t")
+        get = lambda i: c[i].strip() if i is not None and i < len(c) else ""   # noqa: E731
+        if get(iv) == "":
+            continue
+        sortie.append((_valeur(get(iv)), get(it), _valeur(get(ip)) if get(ip) else "", get(ia)))
+    return sortie
+
+
+class ImportDesigner:
+    """ImportDesigner(client, qid, dossier).executer() -> (Projet, RapportImport).
+    dossier : où le classeur sera enregistré (les images y sont écrites, dans images/)."""
+
+    def __init__(self, client, qid, dossier=None, progression=None):
+        self.c, self.qid = client, qid.replace("-", "")
+        self.dossier = dossier
+        self.progression = progression or (lambda k, n: None)
+        self.rapport = RapportImport()
+        self.rapport.non_repris = NON_REPRIS
+        self.variables = {}          # id normalisé -> variable
+        self.lignes = []
+        self.categories = []         # lignes de la feuille categories
+        self.noms_listes = {}        # id de liste -> nom
+        self.cles_statiques = {}     # id de texte statique -> clé de traduction
+        self.masques = 0
+        self.fait = self.total = 0
+
+    # ------------------------------------------------------------ ensemble
+    def executer(self):
+        infos = self.c.infos(self.qid)
+        self.rapport.titre = _cle(infos, "title", defaut="") or ""
+        sections = _cle(infos, "chapters", defaut=[]) or []
+        arbres = [(s, self.c.section(self.qid, _cle(s, "itemId", "chapterId"))) for s in sections]
+        arbres = [(s, _cle(a, "chapter", defaut=a)) for s, a in arbres]
+        for _, a in arbres:
+            self._recenser(_cle(a, "items", defaut=[]) or [])
+        self.total += len(arbres) + len(_cle(infos, "categories", defaut=[]) or [])
+        self._categories(infos)
+        for s, a in arbres:
+            self._section(s, a)
+        macros = [{"nom": _cle(m, "name", defaut=""), "contenu": _cle(m, "content", defaut="") or "",
+                   "description": _cle(m, "description", defaut="") or ""} for m in _cle(infos, "macros", defaut=[]) or []]
+        regles = self._regles(infos)
+        tables = self._tables(infos)
+        images = self._images(infos)
+        traductions = self._traductions(infos, regles)
+        self._comptes()
+        if self.masques:
+            self.rapport.revoir(f"{self.masques} élément(s) avec « masquer si désactivé » : réglage non repris "
+                                "(l'élément sera simplement grisé)")
+        numerote = lambda rows: [dict(r, _ligne=i + 2) for i, r in enumerate(rows)]   # noqa: E731
+        projet = Projet(questions=numerote(self.lignes), categories=numerote(self.categories),
+                        macros=numerote(macros), regles=numerote(regles), images=numerote(images), tables=tables,
+                        traductions=traductions, dossier=self.dossier or "")
+        return projet, self.rapport
+
+    def _avancer(self):
+        self.fait += 1
+        self.progression(self.fait, max(self.total, self.fait))
+
+    def _recenser(self, items):
+        """Premier passage : id -> variable (pour les cascades, liaisons, tailles et titres de rosters)."""
+        for it in items:
+            self.total += 1
+            var = _cle(it, "variable", defaut="") or _cle(_cle(it, "variableData", defaut={}), "name", defaut="")
+            if var:
+                self.variables[_n(_cle(it, "itemId", "id"))] = var
+            self._recenser(_cle(it, "items", defaut=[]) or [])
+
+    def _var(self, eid):
+        return self.variables.get(_n(eid), "") if eid else ""
+
+    # ------------------------------------------------------------ structure
+    @staticmethod
+    def _genre(it):
+        t = str(_cle(it, "itemType", defaut=""))
+        if t in ("Group", "Roster", "Chapter") or _cle(it, "isRoster") is not None or _cle(it, "items") is not None:
+            return "roster" if (t == "Roster" or _cle(it, "isRoster")) else "groupe"
+        if t == "Variable" or _cle(it, "variableData") is not None:
+            return "variable"
+        if t == "StaticText" or (_cle(it, "text") is not None and _cle(it, "type") is None):
+            return "statique"
+        return "question"
+
+    def _section(self, s, arbre):
+        eid = _cle(s, "itemId", "chapterId")
+        if _cle(s, "isCover"):
+            self.lignes.append({"type": "couverture"})
+        else:
+            g = _cle(self.c.detail(self.qid, "groupe", eid), "group", defaut={})
+            self._masquer(g)
+            if _cle(g, "variableName"):
+                self.variables[_n(eid)] = _cle(g, "variableName")
+            self.lignes.append({"type": "section", "texte": _cle(g, "title", defaut=_cle(s, "title", defaut="")),
+                                "variable": _cle(g, "variableName", defaut=""),
+                                "condition": _cle(g, "enablementCondition", defaut="")})
+        self._avancer()
+        self._elements(_cle(arbre, "items", defaut=[]) or [])
+
+    def _elements(self, items):
+        for it in items:
+            genre, eid = self._genre(it), _cle(it, "itemId", "id")
+            d = self.c.detail(self.qid, genre, eid)
+            self._masquer(_cle(d, "group", defaut=d))
+            if genre == "groupe":
+                g = _cle(d, "group", defaut=d)
+                self.lignes.append({"type": "sous_section", "texte": _cle(g, "title", defaut=""),
+                                    "variable": _cle(g, "variableName", defaut=""),
+                                    "condition": _cle(g, "enablementCondition", defaut="")})
+            elif genre == "roster":
+                self.lignes.append(self._roster(d))
+            elif genre == "statique":
+                self.lignes.append(self._statique(d, eid))
+            elif genre == "variable":
+                self.lignes.append(self._variable(d))
+            else:
+                self.lignes.append(self._question(d, eid))
+            self._avancer()
+            if genre in ("groupe", "roster"):
+                self._elements(_cle(it, "items", defaut=[]) or [])
+                self.lignes.append({"type": "fin"})
+
+    def _masquer(self, d):
+        if _cle(d, "hideIfDisabled"):
+            self.masques += 1
+
+    @staticmethod
+    def _validations(d, ligne):
+        conds = _cle(d, "validationConditions", defaut=[]) or []
+        if conds:
+            ligne["validation"] = "\n".join(_cle(v, "expression", defaut="") for v in conds)
+            ligne["message_validation"] = "\n".join(
+                ("avertissement: " if str(_cle(v, "severity", defaut="")) in ("Warning", "1") else "")
+                + (_cle(v, "message", defaut="") or "").replace("\n", " ") for v in conds)
+
+    def _roster(self, d):
+        ligne = {"type": "roster", "texte": _cle(d, "title", defaut=""), "variable": _cle(d, "variableName", defaut=""),
+                 "condition": _cle(d, "enablementCondition", defaut=""),
+                 "affichage": AFFICHAGES.get(str(_cle(d, "displayMode", defaut="")), "")}
+        if str(_cle(d, "type", defaut="")) in ("Fixed", "3"):
+            ligne["liste_fixe"] = "\n".join(f"{_valeur(_cle(f, 'value'))}={_cle(f, 'title', defaut='')}"
+                                            for f in _cle(d, "fixedRosterTitles", defaut=[]) or [])
+        else:
+            source = _cle(d, "rosterSizeNumericQuestionId", "rosterSizeMultiQuestionId", "rosterSizeListQuestionId")
+            ligne["taille_roster"] = self._var(source)
+            ligne["titre_roster"] = self._var(_cle(d, "rosterTitleQuestionId"))
+        return ligne
+
+    def _statique(self, d, eid):
+        ligne = {"type": "texte_statique", "texte": _cle(d, "text", defaut=""),
+                 "condition": _cle(d, "enablementCondition", defaut=""), "image": _cle(d, "attachmentName", defaut="")}
+        cle = f"texte_{len(self.cles_statiques) + 1}"
+        self.cles_statiques[_n(eid)] = cle
+        ligne["variable"] = cle               # clé des traductions (n'est pas envoyée au Designer)
+        self._validations(d, ligne)
+        return ligne
+
+    @staticmethod
+    def _variable(d):
+        v = _cle(d, "variableData", defaut={})
+        return {"type": "variable", "variable": _cle(v, "name", defaut=""), "expression": _cle(v, "expression", defaut=""),
+                "type_variable": TYPES_VARIABLE.get(str(_cle(v, "type", defaut="")), "booleen"),
+                "etiquette": _cle(v, "label", defaut="") or "", "exporter": "non" if _cle(v, "doNotExport") else ""}
+
+    def _question(self, d, eid):
+        t = str(_cle(d, "type", defaut=""))
+        ligne = {"variable": _cle(d, "variableName", defaut=""), "texte": _cle(d, "title", defaut=""),
+                 "condition": _cle(d, "enablementCondition", defaut=""), "instruction": _cle(d, "instructions", defaut=""),
+                 "etiquette": _cle(d, "variableLabel", defaut=""), "critique": "oui" if _cle(d, "isCritical") else "",
+                 "portee": PORTEES.get(str(_cle(d, "questionScope", defaut="")), "")}
+        if _cle(d, "isPreFilled") and self.lignes and not any(l["type"] == "section" for l in self.lignes):
+            pass                               # dans la couverture : identification automatique
+        elif _cle(d, "isPreFilled"):
+            ligne["portee"] = "identification"
+        self._validations(d, ligne)
+        options = [(_valeur(_cle(o, "value")), _cle(o, "title", defaut=""),
+                    _valeur(_cle(o, "parentValue")) if _cle(o, "parentValue") is not None else "")
+                   for o in _cle(d, "options", defaut=[]) or []]
+        if t == "Text":
+            ligne.update(type="texte", masque=_cle(d, "mask", defaut=""))
+        elif t == "Numeric":
+            ligne["type"] = "entier" if _cle(d, "isInteger") else "decimal"
+            if not _cle(d, "isInteger") and _cle(d, "countOfDecimalPlaces"):
+                ligne["decimales"] = str(_cle(d, "countOfDecimalPlaces"))
+            ligne["separateur_milliers"] = "oui" if _cle(d, "useFormatting") else ""
+            ligne["non_negatif"] = "oui" if _cle(d, "isNonNegative") else ""
+            if options:
+                ligne["valeurs_speciales"] = "\n".join(f"{v}={l}" for v, l, _ in options)
+        elif t == "DateTime":
+            ligne["type"] = "date"
+            ligne["heure_actuelle"] = "oui" if _cle(d, "isTimestamp") else ""
+            defaut = str(_cle(d, "defaultDate", defaut="") or "")[:10]
+            ligne["date_defaut"] = defaut if re.match(r"\d{4}-\d{2}-\d{2}$", defaut) else ""
+        elif t == "GpsCoordinates":
+            ligne["type"] = "gps"
+        elif t == "TextList":
+            ligne.update(type="liste", max_reponses=_valeur(_cle(d, "maxAnswerCount")) if _cle(d, "maxAnswerCount") else "")
+        elif t == "QRBarcode":
+            ligne["type"] = "code_barres"
+        elif t == "Multimedia":
+            ligne.update(type="photo", signature="oui" if _cle(d, "isSignature") else "")
+        elif t == "Audio":
+            ligne["type"] = "audio"
+        elif t == "Area":
+            ligne.update(type="geographie", geometrie=GEOMETRIES.get(str(_cle(d, "geometryType", defaut="")), ""),
+                         mode_saisie=MODES.get(str(_cle(d, "geometryInputMode", defaut="")), ""),
+                         chevauchement="oui" if _cle(d, "geometryOverlapDetection") else "")
+        elif t in ("SingleOption", "MultyOption"):
+            self._choix(d, eid, t, ligne, options)
+        else:
+            ligne["type"] = "texte"
+            self.rapport.revoir(f"{ligne['variable']} : type « {t} » inconnu, importé en texte")
+        return ligne
+
+    def _choix(self, d, eid, t, ligne, options):
+        if t == "SingleOption":
+            ligne["type"] = "choix_unique"
+            ligne["cascade_de"] = self._var(_cle(d, "cascadeFromQuestionId"))
+        else:
+            ligne["type"] = "oui_non" if _cle(d, "yesNoView") else "choix_multiple"
+            ligne["ordonne"] = "oui" if _cle(d, "areAnswersOrdered") else ""
+            if _cle(d, "maxAllowedAnswers"):
+                ligne["max_reponses"] = _valeur(_cle(d, "maxAllowedAnswers"))
+        ligne["combobox"] = "oui" if _cle(d, "isFilteredCombobox") and not ligne.get("cascade_de") else ""
+        liee = _cle(d, "linkedToEntityId")
+        if liee:
+            ligne["liee_a"] = self._var(liee)
+            ligne["filtre"] = _cle(d, "linkedFilterExpression", defaut="") or ""
+            return
+        ligne["filtre"] = _cle(d, "optionsFilterExpression", defaut="") or ""
+        cat = _cle(d, "categoriesId")
+        if cat:
+            ligne["categories"] = self.noms_listes.get(_n(cat), "")
+            if not ligne["categories"]:
+                self.rapport.revoir(f"{ligne['variable']} : liste de catégories introuvable")
+            return
+        if _cle(d, "wereOptionsTruncated"):
+            options = [(v, l, p) for v, l, p, _ in lire_tsv(self.c.options(self.qid, eid,
+                                                                             cascade=bool(ligne.get("cascade_de"))))]
+        cascade = bool(ligne.get("cascade_de"))
+        texte = "\n".join(f"{v}={l}" + (f"|{p}" if cascade and p else "") for v, l, p in options)
+        if len(texte) > LIMITE_CELLULE:     # trop long pour une cellule Excel : liste de la feuille categories
+            nom = ("l_" + ligne["variable"])[:25]
+            for v, l, p in options:
+                self.categories.append({"categorie": nom, "valeur": v, "libelle": l, "parent": p if cascade else ""})
+            ligne["categories"] = nom
+            self.rapport.hypothese(f"{ligne['variable']} : {len(options)} réponses, trop pour une cellule Excel ; "
+                                   f"placées dans la liste « {nom} » de la feuille categories")
+        else:
+            ligne["modalites"] = texte
+
+    # ------------------------------------------------------------ annexes
+    def _categories(self, infos):
+        for c in _cle(infos, "categories", defaut=[]) or []:
+            cid, nom = _cle(c, "categoriesId", "id"), _cle(c, "name", defaut="")
+            self.noms_listes[_n(cid)] = nom
+            for v, l, p, img in lire_tsv(self.c.options(self.qid, cid, categories=True, cascade=True)):
+                self.categories.append({"categorie": nom, "valeur": v, "libelle": l, "parent": p, "image": img})
+            self._avancer()
+
+    def _regles(self, infos):
+        regles = []
+        for k, r in enumerate(_cle(infos, "criticalityConditions", "criticalRules", defaut=[]) or [], start=1):
+            regles.append({"nom": f"regle_{k}", "message": _cle(r, "message", defaut="") or "",
+                           "expression": _cle(r, "expression", defaut="") or "",
+                           "description": _cle(r, "description", defaut="") or "", "_id": _n(_cle(r, "id"))})
+        if regles:
+            self.rapport.hypothese(f"{len(regles)} règle(s) critique(s) : le Designer ne leur donne pas de nom, "
+                                   "elles sont nommées regle_1, regle_2…")
+        return regles
+
+    def _tables(self, infos):
+        tables = {}
+        for t in _cle(infos, "lookupTables", defaut=[]) or []:
+            nom = _cle(t, "name", defaut="")
+            try:
+                texte = self.c.table(self.qid, _cle(t, "itemId", "id"))
+            except Exception as e:  # noqa: BLE001
+                self.rapport.revoir(f"table « {nom} » : contenu non téléchargé ({e})")
+                continue
+            lignes = [l.split("\t") for l in texte.replace("\r\n", "\n").split("\n") if l.strip()]
+            if lignes:
+                tables[nom] = {"colonnes": [c.strip() for c in lignes[0]],
+                               "lignes": [[c.strip() for c in l] for l in lignes[1:]]}
+        return tables
+
+    def _images(self, infos):
+        images = []
+        for a in _cle(infos, "attachments", defaut=[]) or []:
+            nom = _cle(a, "name", defaut="")
+            try:
+                contenu, type_mime = self.c.image(self.qid, _cle(a, "attachmentId", "id"))
+            except Exception as e:  # noqa: BLE001
+                self.rapport.revoir(f"image « {nom} » : non téléchargée ({e})")
+                continue
+            ext = mimetypes.guess_extension((type_mime or "").split(";")[0].strip()) or ".png"
+            ext = ".jpg" if ext in (".jpe", ".jpeg") else ext
+            dossier = Path(self.dossier or ".") / "images"
+            dossier.mkdir(parents=True, exist_ok=True)
+            fichier = dossier / f"{nom}{ext}"
+            fichier.write_bytes(contenu)
+            images.append({"nom": nom, "fichier": f"images/{fichier.name}" if self.dossier else str(fichier)})
+        return images
+
+    def _traductions(self, infos, regles):
+        import openpyxl
+        langues, lignes = [], {}
+        par_id = dict(self.variables)
+        par_id.update(self.cles_statiques)
+        regles_par_id = {r.pop("_id"): r["nom"] for r in regles}
+        listes = {nom.lower()[:27]: nom for nom in self.noms_listes.values()}
+        ignorees = 0
+        for t in _cle(infos, "translations", defaut=[]) or []:
+            nom = _cle(t, "name", defaut="")
+            contenu = self.c.base_traduction(self.qid, _cle(t, "translationId", "id"))
+            if not contenu:
+                self.rapport.revoir(f"traduction « {nom} » : non téléchargée")
+                continue
+            langues.append(nom)
+            wb = openpyxl.load_workbook(io.BytesIO(contenu), read_only=True, data_only=True)
+            for ws in wb.worksheets:
+                rangees = ws.iter_rows(values_only=True)
+                entetes = [str(h or "") for h in next(rangees, [])]
+                if "Translation" not in entetes:
+                    continue
+                i = {h: k for k, h in enumerate(entetes)}
+                liste = None
+                if ws.title.startswith("@@@_"):
+                    liste = listes.get(ws.title[4:].lower()[:27])
+                for r in rangees:
+                    get = lambda h: str(r[i[h]]).strip() if h in i and i[h] < len(r) and r[i[h]] is not None else ""  # noqa: E731
+                    traduction = get("Translation")
+                    if not traduction:
+                        continue
+                    if liste:
+                        cle = (liste, f"modalite:{get('Index')}")
+                    else:
+                        genre = TYPES_TRADUCTION.get(get("Type"))
+                        eid = _n(get("Entity Id"))
+                        if genre == "message":
+                            cle = (regles_par_id.get(eid, ""), "message")
+                        elif eid == _n(self.qid) and genre == "texte":
+                            cle = ("", "titre")
+                        else:
+                            v = par_id.get(eid, "")
+                            index = get("Index")
+                            cle = (v, f"{genre}:{index}" if index and genre not in ("texte", "instruction") else
+                                   (f"{genre}:1" if genre == "validation" else genre))
+                    if not genre_ok(cle):
+                        ignorees += 1
+                        continue
+                    ligne = lignes.setdefault(cle, {"variable": cle[0], "element": cle[1], "original": get("Original text")})
+                    ligne[nom] = traduction
+        if ignorees:
+            self.rapport.revoir(f"{ignorees} texte(s) traduit(s) non repris : élément sans nom de variable "
+                                "(section ou sous-section sans variable)")
+        return {"langues": langues, "lignes": list(lignes.values())}
+
+    def _comptes(self):
+        from .constantes import TYPES_QUESTION
+        compte = {"sections": 0, "sous_sections": 0, "rosters": 0, "questions": 0, "variables": 0}
+        for l in self.lignes:
+            t = l["type"]
+            compte["sections"] += t in ("section", "couverture")
+            compte["sous_sections"] += t == "sous_section"
+            compte["rosters"] += t == "roster"
+            compte["questions"] += t in TYPES_QUESTION
+            compte["variables"] += t == "variable"
+        self.rapport.comptes = {k: (v, None) for k, v in compte.items()}
+
+
+def genre_ok(cle):
+    v, element = cle
+    return bool(element) and (bool(v) or element == "titre")
+
+
+def importer_designer(client, qid, dossier=None, progression=None):
+    """-> (Projet, RapportImport)"""
+    projet, rapport = ImportDesigner(client, qid, dossier, progression).executer()
+    for ligne in projet.questions:
+        for k in [k for k, v in ligne.items() if v in ("", None)]:
+            del ligne[k]
+    return projet, rapport
+

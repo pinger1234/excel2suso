@@ -1,0 +1,41 @@
+# Construit l'exécutable Windows sur une machine Windows de GitHub.
+# - à chaque envoi : le zip est disponible dans les « Artifacts » de l'exécution (onglet Actions) ;
+# - pour publier une version : créez une étiquette v1.0, v1.1… (git tag v1.0 && git push --tags, ou
+#   « Releases → Draft a new release ») : le zip est joint à la version, et la page de téléchargement
+#   (GitHub Pages) propose toujours la dernière.
+name: Exécutable Windows
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Construction
+        shell: cmd
+        env:
+          CI: "1"
+        run: windows\construire.bat
+      - name: Essai de l'exécutable (ligne de commande)
+        shell: cmd
+        run: |
+          dist\excel2suso\excel2suso_cli.exe essai.xlsx --modele
+          dist\excel2suso\excel2suso_cli.exe essai.xlsx --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: excel2suso-windows
+          path: dist/excel2suso
+      - name: Publication de la version
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/excel2suso-windows.zip
+          generate_release_notes: true
