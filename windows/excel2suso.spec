@@ -16,7 +16,7 @@ def application(script, nom, console):
                  excludes=["tkinter", "matplotlib", "numpy.tests"])
     pyz = PYZ(a.pure)
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name=nom, console=console, upx=False,
-              icon=None)
+              icon=os.path.join(racine, "windows", "excel2suso.ico"))
     return a, exe
 
 a_gui, exe_gui = application("lanceur_gui.py", "excel2suso", console=False)
