@@ -24,7 +24,7 @@ class LigneDeCommande:
 
     @staticmethod
     def _analyseur():
-        ap = argparse.ArgumentParser(description="Crée ou met à jour un questionnaire Survey Solutions depuis Excel.")
+        ap = argparse.ArgumentParser(prog="excel2suso", description="Crée ou met à jour un questionnaire Survey Solutions depuis Excel.")
         ap.add_argument("excel", help="fichier Excel à lire (ou à créer avec --modele)")
         ap.add_argument("--modele", action="store_true", help="écrire un modèle Excel dans le fichier indiqué, puis quitter")
         ap.add_argument("--vierge", action="store_true", help="avec --modele : modèle sans l'exemple")

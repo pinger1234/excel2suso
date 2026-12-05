@@ -4,10 +4,10 @@ Cet outil crée et met à jour un questionnaire dans le **Designer de Survey Sol
 
 | Fichier ou dossier | Rôle |
 |---|---|
-| `excel2suso.py` | Lance la ligne de commande |
-| `excel2suso_gui.py` | Lance l'application de bureau |
-| `moteur/` | Le cœur de l'outil, sans interface : lecture du classeur, vérification, construction des commandes, dialogue avec le Designer |
-| `interface/` | L'application de bureau (PySide6 / Qt) |
+| `excel2suso/moteur/` | Le cœur de l'outil, sans interface : lecture du classeur, vérification, construction des commandes, dialogue avec le Designer |
+| `excel2suso/interface/` | L'application de bureau (PySide6 / Qt) |
+| `pyproject.toml` | Description du paquet Python, pour l'installer avec pip |
+| `excel2suso.py`, `excel2suso_gui.py` | Lanceurs pour utiliser l'outil sans l'installer, depuis ce dossier |
 | `modele_questionnaire.xlsx` + dossier `images/` | Le modèle avec un exemple complet, une feuille d'aide et les images de l'exemple |
 | `modele_questionnaire_vierge.xlsx` | Le même modèle, vide |
 
@@ -56,37 +56,62 @@ Pour faire évoluer un questionnaire, modifiez le fichier et envoyez-le en mode 
 
 ## 2. Installation
 
-Il faut Python 3.9 ou plus récent.
+### Avec pip (recommandé)
+
+Il faut Python 3.10 ou plus récent. L'outil s'installe comme un paquet Python, directement depuis GitHub :
 
 ```bash
-pip install openpyxl requests
+pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"
 ```
 
-Pour l'application de bureau, il faut aussi **PySide6** (Qt pour Python), sur Windows, macOS et Linux :
+Ou, sans Git, depuis le fichier `.whl` joint à chaque version (page **Releases** du dépôt) :
 
 ```bash
-pip install PySide6
+pip install "excel2suso-1.0.0-py3-none-any.whl[tout]"
 ```
 
-Pour importer l'export PDF d'un questionnaire existant (voir « Partir d'un questionnaire existant »), il faut **pdfplumber** :
+`[tout]` installe aussi les modules facultatifs. Pour n'installer que le nécessaire, choisissez les options utiles :
+
+| Installation | Ce qu'elle ajoute |
+|---|---|
+| `excel2suso` | La ligne de commande et le module Python (openpyxl, requests) |
+| `excel2suso[gui]` | L'application de bureau (PySide6) |
+| `excel2suso[pdf]` | L'import d'un export PDF du Designer (pdfplumber) |
+| `excel2suso[trousseau]` | La mémorisation du mot de passe dans le trousseau Windows ou macOS (keyring) |
+| `excel2suso[tout]` | Les trois |
+
+Après l'installation, deux commandes sont disponibles partout :
 
 ```bash
-pip install pdfplumber
+excel2suso --help        # la ligne de commande (aussi : python -m excel2suso)
+excel2suso-gui           # l'application de bureau
 ```
 
-Pour que l'application puisse, **si vous le demandez**, mémoriser le mot de passe dans le trousseau sécurisé du système (Gestionnaire d'identification Windows, Trousseau macOS), installez **keyring** (facultatif) :
+Sous Windows, si la commande est introuvable, utilisez `python -m excel2suso`, ou ajoutez au PATH le dossier `Scripts` de Python que pip indique à l'installation.
+
+Mise à jour : la même commande avec `--upgrade`. Désinstallation : `pip uninstall excel2suso`.
+
+Pour l'utiliser dans un programme Python :
+
+```python
+from excel2suso import Classeur, Validateur
+
+projet = Validateur(Classeur.lire("questionnaire.xlsx")).valider()
+```
+
+### Sans installation, depuis le dossier de l'outil
 
 ```bash
-pip install keyring
+pip install -r requirements.txt
+python excel2suso.py --help       # la ligne de commande
+python excel2suso_gui.py          # l'application
 ```
 
-Ou, en une fois : `pip install -r requirements.txt`. La ligne de commande fonctionne sans PySide6.
+Les lanceurs `excel2suso.py` et `excel2suso_gui.py` doivent rester à côté du dossier `excel2suso/`. Dans le reste de ce guide, `python excel2suso.py` peut toujours être remplacé par la commande `excel2suso`.
 
 ### Version Windows sans Python (exécutable)
 
 Sur un PC Windows avec Python, depuis le dossier de l'outil, lancez `windows\construire.bat`. Le script installe ce qu'il faut dans un environnement à part et construit `dist\excel2suso\` avec `excel2suso.exe` (l'application) et `excel2suso_cli.exe` (la ligne de commande). Zippez **tout le dossier** `dist\excel2suso` pour le diffuser : les utilisateurs n'ont alors besoin ni de Python ni d'aucune installation. Windows SmartScreen peut avertir au premier lancement d'un exécutable non signé (« Informations complémentaires » → « Exécuter quand même »).
-
-Gardez tout le dossier tel quel : les deux lanceurs `excel2suso.py` et `excel2suso_gui.py` doivent rester à côté des dossiers `moteur/` et `interface/`.
 
 ---
 
@@ -503,7 +528,7 @@ Le mot de passe est demandé au clavier. Pour un usage automatisé, il peut êtr
 
 ## 9. Organisation du code
 
-Le code est réparti en deux paquets. **`moteur/`** fait tout le travail et ne dépend d'aucune interface : la ligne de commande et l'application de bureau l'utilisent de la même façon. **`interface/`** ne contient que l'application de bureau.
+Le code est un paquet Python, `excel2suso`, réparti en deux sous-paquets. **`excel2suso/moteur/`** fait tout le travail et ne dépend d'aucune interface : la ligne de commande et l'application de bureau l'utilisent de la même façon. **`excel2suso/interface/`** ne contient que l'application de bureau.
 
 ### Le parcours d'un envoi
 
@@ -517,7 +542,7 @@ Envoi(client, projet_valide, qid, mode).executer()       envoi via ClientDesigne
 En Python, depuis le dossier de l'outil :
 
 ```python
-from moteur import Classeur, Validateur, ClientDesigner, Envoi
+from excel2suso import Classeur, Validateur, ClientDesigner, Envoi
 
 projet = Validateur(Classeur.lire("mon_questionnaire.xlsx")).valider()
 client = ClientDesigner("https://designer.mysurvey.solutions", "login", "mot de passe")
@@ -525,7 +550,7 @@ qid = client.creer_questionnaire("Enquête ménages", "enquete_menages")
 Envoi(client, projet, qid, "nouveau").executer()
 ```
 
-### `moteur/` — le cœur
+### `excel2suso/moteur/` — le cœur
 
 | Fichier | Contenu |
 |---|---|
@@ -546,7 +571,7 @@ Envoi(client, projet, qid, "nouveau").executer()
 | `cli.py` | **`LigneDeCommande`** : les options de `excel2suso.py` |
 | `pdf/` | Import d'un export PDF du Designer : **`LecturePdf`** (mots, polices, positions, blocs entre les traits), **`Recolleur`** (espaces aux coupures de ligne), **`AnalyseurBlocs`** (en-têtes, questions, textes statiques, variables), `lire_annexes` (catégories et expressions longues), **`ImportPdf`** (imbrication, cascades, catégories, macros) et **`RapportImport`** ; `libelles.py` contient les libellés imprimés par le Designer en français et en anglais |
 
-### `interface/` — l'application de bureau
+### `excel2suso/interface/` — l'application de bureau
 
 L'application est coupée en deux. **`interface/modeles/`** contient toute la logique de l'éditeur, sans aucune dépendance graphique : on peut la tester sans écran. **`interface/vues/`** ne fait que l'affichage, avec PySide6.
 

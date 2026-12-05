@@ -28,12 +28,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from moteur.classeur import Classeur  # noqa: E402
-from moteur.compilation import compiler  # noqa: E402
-from moteur.designer import ClientDesigner  # noqa: E402
-from moteur.designer_import import importer_designer  # noqa: E402
-from moteur.envoi import Envoi  # noqa: E402
-from moteur.validation import Validateur  # noqa: E402
+from excel2suso.moteur.classeur import Classeur  # noqa: E402
+from excel2suso.moteur.compilation import compiler  # noqa: E402
+from excel2suso.moteur.designer import ClientDesigner  # noqa: E402
+from excel2suso.moteur.designer_import import importer_designer  # noqa: E402
+from excel2suso.moteur.envoi import Envoi  # noqa: E402
+from excel2suso.moteur.validation import Validateur  # noqa: E402
 
 ECHECS = []
 

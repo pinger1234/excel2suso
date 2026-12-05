@@ -1,8 +1,8 @@
 """Envoi vers le Designer, indépendant de l'affichage (l'interface l'exécute dans un fil séparé)."""
 
-from moteur.compilation import compiler
-from moteur.designer import ClientDesigner
-from moteur.envoi import Envoi
+from excel2suso.moteur.compilation import compiler
+from excel2suso.moteur.designer import ClientDesigner
+from excel2suso.moteur.envoi import Envoi
 
 
 class ProcessusEnvoi:
@@ -80,6 +80,6 @@ def compiler_seul(url, login, mot_de_passe, qid, projet_valide=None):
 
 def importer_depuis_designer(url, login, mot_de_passe, qid, dossier, progression=None):
     """Lecture complète d'un questionnaire du Designer. -> (Projet, RapportImport)"""
-    from moteur.designer_import import importer_designer
+    from excel2suso.moteur.designer_import import importer_designer
     client = ClientDesigner(url.rstrip("/"), login, mot_de_passe)
     return importer_designer(client, qid, dossier, progression)

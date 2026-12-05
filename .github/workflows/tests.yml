@@ -18,11 +18,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install openpyxl requests pdfplumber
+      - name: Installation du paquet (pip)
+        run: pip install ".[pdf]"
       - name: Vérification de l'exemple (sans envoi)
         run: |
-          python excel2suso.py exemple.xlsx --modele
-          python excel2suso.py exemple.xlsx --dry-run
+          excel2suso exemple.xlsx --modele
+          excel2suso exemple.xlsx --dry-run
       - name: Test contre le Designer
         env:
           SUSO_TEST_URL: ${{ inputs.designer }}

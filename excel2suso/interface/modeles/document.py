@@ -5,10 +5,10 @@ import os
 import time
 from pathlib import Path
 
-from moteur.classeur import Classeur
-from moteur.exemple import ecrire_images_exemple
-from moteur.projet import Projet
-from moteur.validation import ErreursValidation, Validateur
+from excel2suso.moteur.classeur import Classeur
+from excel2suso.moteur.exemple import ecrire_images_exemple
+from excel2suso.moteur.projet import Projet
+from excel2suso.moteur.validation import ErreursValidation, Validateur
 
 from .questions import ModeleQuestions
 from .tableaux import ModeleCategories, ModeleImages, ModeleMacros, ModeleRegles, ModeleTables, ModeleTraductions
@@ -167,7 +167,7 @@ class Document:
     def importer_pdf(self, chemin_pdf, progression=None):
         """Convertit l'export PDF d'un questionnaire du Designer ; renvoie le rapport d'import.
         Le document n'est pas encore enregistré : un nom de classeur est proposé à côté du PDF."""
-        from moteur.pdf import importer_pdf
+        from excel2suso.moteur.pdf import importer_pdf
         projet, rapport = importer_pdf(chemin_pdf, progression)
         self.charger_projet(projet)
         self.modifie = True

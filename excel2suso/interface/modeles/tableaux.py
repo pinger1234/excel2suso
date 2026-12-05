@@ -8,9 +8,9 @@ import os
 import re
 from pathlib import Path
 
-from moteur.constantes import COL_CATEGORIES, COL_IMAGES, COL_MACROS, COL_REGLES, RE_NOM, RE_VARIABLE, TRAD_FIXES
-from moteur.outils import norm
-from moteur.traductions import Traductions
+from excel2suso.moteur.constantes import COL_CATEGORIES, COL_IMAGES, COL_MACROS, COL_REGLES, RE_NOM, RE_VARIABLE, TRAD_FIXES
+from excel2suso.moteur.outils import norm
+from excel2suso.moteur.traductions import Traductions
 
 
 class ErreurSaisie(ValueError):
@@ -224,7 +224,7 @@ class ModeleTraductions(ModeleGrille):
 
     def preremplir(self, projet):
         """Ajoute une ligne par texte traduisible absent et met à jour les originaux. Renvoie le nombre ajouté."""
-        from moteur.validation import Validateur
+        from excel2suso.moteur.validation import Validateur
         validateur = Validateur(projet)
         categories, _ = validateur.valider_categories()
         regles = validateur.valider_regles()

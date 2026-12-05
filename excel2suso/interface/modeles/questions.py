@@ -2,8 +2,8 @@
 
 import re
 
-from moteur.constantes import (TYPES_CHOIX, TYPES_GROUPE, TYPES_LIABLES, TYPES_QUESTION, TYPES_TAILLE_ROSTER)
-from moteur.outils import norm
+from excel2suso.moteur.constantes import (TYPES_CHOIX, TYPES_GROUPE, TYPES_LIABLES, TYPES_QUESTION, TYPES_TAILLE_ROSTER)
+from excel2suso.moteur.outils import norm
 
 from .champs import ConversionLigne
 

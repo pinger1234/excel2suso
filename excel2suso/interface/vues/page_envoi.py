@@ -8,7 +8,7 @@ from PySide6.QtCore import QThread, Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QFormLayout, QHBoxLayout, QLineEdit, QPlainTextEdit, QProgressBar,
                                QScrollArea, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from moteur.constantes import DESIGNER_URL
+from excel2suso.moteur.constantes import DESIGNER_URL
 
 from ..modeles.champs import SYMBOLES_TYPES
 from ..modeles.envoi import ProcessusEnvoi, compiler_seul, tester_connexion

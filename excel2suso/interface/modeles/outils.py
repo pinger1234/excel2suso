@@ -4,7 +4,7 @@ import os
 import re
 import sys
 
-from moteur.outils import norm
+from excel2suso.moteur.outils import norm
 
 
 def suggerer_variable(titre):

@@ -8,7 +8,7 @@ from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QHBoxLayout, QListWidget, QListWidgetItem,
                                QMainWindow, QMenu, QMessageBox, QStackedWidget, QToolButton, QVBoxLayout, QWidget)
 
-from moteur.classeur import Classeur
+from excel2suso.moteur.classeur import Classeur
 
 from ..modeles import Document, Reglages
 from ..modeles.champs import TITRE_APP

@@ -2,8 +2,8 @@
 
 import re
 
-from moteur.constantes import COLONNES, TYPES, TYPES_CANONIQUES
-from moteur.outils import norm
+from excel2suso.moteur.constantes import COLONNES, TYPES, TYPES_CANONIQUES
+from excel2suso.moteur.outils import norm
 
 TITRE_APP = "Excel → Survey Solutions"
 

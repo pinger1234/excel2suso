@@ -6,8 +6,8 @@ from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFrame, 
                                QLineEdit, QListWidget, QListWidgetItem, QMenu, QPlainTextEdit, QScrollArea,
                                QSplitter, QStyle, QStyledItemDelegate, QToolButton, QVBoxLayout, QWidget)
 
-from moteur.constantes import NON
-from moteur.outils import est_oui, norm
+from excel2suso.moteur.constantes import NON
+from excel2suso.moteur.outils import est_oui, norm
 
 from ..modeles.champs import (AIDES_TYPES, CASES, CHAMPS, CHAMPS_VISIBLES, DESCRIPTIONS_COURTES, FAMILLES_TYPES,
                               SECTIONS_FORMULAIRE, SYMBOLES_TYPES, VALEURS_FIXES, couleur_type, libelle_type)

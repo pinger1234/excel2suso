@@ -1,0 +1,57 @@
+# Construit le paquet Python (wheel + sources) et l'essaie après installation par pip, sous Windows, macOS et Linux.
+# À la publication d'une version (Releases), les fichiers .whl et .tar.gz sont joints à la version.
+name: Paquet Python
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquet-python
+          path: dist/*
+      - name: Publication de la version
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+  essayer:
+    needs: construire
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquet-python
+          path: dist
+      - name: Installation par pip
+        shell: bash
+        run: pip install dist/*.whl
+      - name: Essai de la commande
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          excel2suso essai.xlsx --modele
+          excel2suso essai.xlsx --dry-run
+          python -c "import excel2suso; print('excel2suso', excel2suso.__version__)"

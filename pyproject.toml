@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "excel2suso"
+version = "1.0.0"   # à garder égal à excel2suso/__init__.py : __version__
+description = "Questionnaires Survey Solutions rédigés dans Excel : vérification, envoi au Designer, compilation et import"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Propriétaire" }
+authors = [{ name = "pinger1234" }]
+keywords = ["Survey Solutions", "CAPI", "questionnaire", "Excel", "Designer", "Banque mondiale"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Natural Language :: French",
+    "Environment :: Console",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = ["openpyxl>=3.0", "requests>=2.25"]
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.5"]
+pdf = ["pdfplumber>=0.10"]
+trousseau = ["keyring>=23"]
+tout = ["PySide6>=6.5", "pdfplumber>=0.10", "keyring>=23"]
+
+[project.scripts]
+excel2suso = "excel2suso.moteur.cli:main"
+
+[project.gui-scripts]
+excel2suso-gui = "excel2suso.interface:main"
+
+[project.urls]
+"Page d'accueil" = "https://pinger1234.github.io/excel2suso/"
+"Code source" = "https://github.com/pinger1234/excel2suso"
+Guide = "https://github.com/pinger1234/excel2suso/tree/main/docs"
+
+[tool.setuptools.packages.find]
+include = ["excel2suso*"]

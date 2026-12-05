@@ -29,7 +29,7 @@ class FilImport(QThread):
 
 
 def import_pdf(chemin):
-    from moteur.pdf import importer_pdf
+    from excel2suso.moteur.pdf import importer_pdf
     return lambda progression: importer_pdf(chemin, progression)
 
 
@@ -133,7 +133,7 @@ class DialogueImportDesigner(QDialog):
 
     def __init__(self, parent, reglages):
         from PySide6.QtWidgets import QFormLayout, QLineEdit
-        from moteur.constantes import DESIGNER_URL
+        from excel2suso.moteur.constantes import DESIGNER_URL
         super().__init__(parent)
         self.setWindowTitle("Importer depuis le Designer")
         self.setMinimumWidth(520)
