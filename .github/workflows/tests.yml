@@ -1,0 +1,31 @@
+# Test d'intégration contre un vrai Designer, lancé à la demande depuis l'onglet Actions.
+# À régler une fois : Settings → Secrets and variables → Actions → New repository secret
+#   SUSO_TEST_LOGIN  identifiant d'un compte Designer DE TEST
+#   SUSO_PASSWORD    son mot de passe
+# Puis : Actions → « Test d'intégration » → Run workflow.
+name: Test d'intégration
+on:
+  workflow_dispatch:
+    inputs:
+      designer:
+        description: "Adresse du Designer"
+        default: "https://designer.mysurvey.solutions"
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl requests pdfplumber
+      - name: Vérification de l'exemple (sans envoi)
+        run: |
+          python excel2suso.py exemple.xlsx --modele
+          python excel2suso.py exemple.xlsx --dry-run
+      - name: Test contre le Designer
+        env:
+          SUSO_TEST_URL: ${{ inputs.designer }}
+          SUSO_TEST_LOGIN: ${{ secrets.SUSO_TEST_LOGIN }}
+          SUSO_PASSWORD: ${{ secrets.SUSO_PASSWORD }}
+        run: python tests/integration_designer.py
