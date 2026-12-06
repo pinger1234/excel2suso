@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structure du classeur — Documentation excel2suso</title>
+<meta name="description" content="Un questionnaire excel2suso est un classeur .xlsx de quelques feuilles. Seule la feuille questions est obligatoire ; les autres s&#x27;ajoutent selon les besoins.">
+<meta property="og:title" content="Structure du classeur — Documentation excel2suso">
+<meta property="og:description" content="Un questionnaire excel2suso est un classeur .xlsx de quelques feuilles. Seule la feuille questions est obligatoire ; les autres s&#x27;ajoutent selon les besoins.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=1.7.0">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="icone-lien" href="https://github.com/pinger1234/excel2suso" aria-label="Code source sur GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+<a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html" class="actif" aria-current="page">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Concevoir le questionnaire</span></div>
+<h1>Structure du classeur</h1>
+<p class="resume">Un questionnaire excel2suso est un classeur .xlsx de quelques feuilles. Seule la feuille questions est obligatoire ; les autres s'ajoutent selon les besoins.</p>
+<h2 id="les-feuilles">Les feuilles<a class="ancre" href="#les-feuilles" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Feuille</th>
+<th>Contenu</th>
+<th>Obligatoire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>questions</code></td>
+<td>Structure et questions, une ligne par élément</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td>Listes de réponses réutilisables, avec parent et image facultatifs</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>macros</code></td>
+<td>Fragments d'expression réutilisables (<code>$nom</code>)</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>regles_critiques</code></td>
+<td>Règles vérifiées sur l'ensemble de l'entretien</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td>Images, sons, vidéos et PDF joints au questionnaire</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>table_&lt;nom&gt;</code></td>
+<td>Une feuille par table de correspondance</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>traductions</code></td>
+<td>Textes traduits, une colonne par langue</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>parametres</code></td>
+<td>Réglages et métadonnées du questionnaire</td>
+<td>Non</td>
+</tr>
+<tr>
+<td><code>aide</code></td>
+<td>Rappel des colonnes, logo et version du modèle ; ignorée à la lecture</td>
+<td>Non</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="regles-generales">Règles générales<a class="ancre" href="#regles-generales" title="Lien vers cette section">#</a></h2>
+<ul>
+<li>La <strong>première ligne</strong> de chaque feuille contient les en-têtes. Leur ordre n'a pas d'importance ; la casse et les accents sont ignorés.</li>
+<li>Les <strong>lignes vides</strong> sont ignorées.</li>
+<li>Les <strong>listes</strong> (modalités, valeurs spéciales, validations) s'écrivent séparées par <code>;</code>, ou une par ligne dans la cellule — ce qui autorise un <code>;</code> dans un libellé.</li>
+<li>Les <strong>noms de variables</strong> commencent par une lettre, ne contiennent que des lettres, chiffres et <code>_</code>, font au plus 32 caractères et sont uniques dans le questionnaire.</li>
+</ul>
+<h2 id="obtenir-le-modele">Obtenir le modèle<a class="ancre" href="#obtenir-le-modele" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Depuis</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L'application</td>
+<td>Carte <strong>Télécharger le modèle Excel</strong> de l'accueil, ou menu <strong>⋯</strong> ; avec l'exemple ou vierge</td>
+</tr>
+<tr>
+<td>La ligne de commande</td>
+<td><code>excel2suso mon_fichier.xlsx --modele</code> (ajoutez <code>--vierge</code> pour un modèle vide)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le modèle avec l'exemple crée aussi, à côté du classeur, le dossier <code>images/</code> utilisé par l'exemple. Il contient des listes déroulantes pour les colonnes à valeurs fixes (<code>type</code>, <code>portee</code>, <code>affichage</code>, <code>combobox</code>, <code>type_variable</code>, <code>exporter</code>, cases oui/non).</p>
+<h2 id="editer-le-classeur">Éditer le classeur<a class="ancre" href="#editer-le-classeur" title="Lien vers cette section">#</a></h2>
+<p>Trois façons de travailler, librement combinables :</p>
+<ul>
+<li><strong>Dans l'éditeur d'excel2suso</strong>, qui affiche les seuls champs utiles et vérifie en continu.</li>
+<li><strong>Dans Excel, LibreOffice ou Google Sheets</strong> (en téléchargeant ensuite le fichier au format <code>.xlsx</code>).</li>
+<li><strong>Les deux à la fois</strong> : menu <strong>⋯ → Ouvrir dans Excel</strong>. Quand vous revenez dans excel2suso, le fichier est rechargé automatiquement ; en cas de modifications des deux côtés, excel2suso vous demande quelle version garder.</li>
+</ul>
+<h2 id="pages-de-reference">Pages de référence<a class="ancre" href="#pages-de-reference" title="Lien vers cette section">#</a></h2>
+<div class="cartes-doc">
+<a href="questions.html"><b>Feuille questions</b><span>Types de lignes et colonnes.</span></a>
+<a href="choix-et-listes.html"><b>Réponses et listes</b><span>Modalités, catégories, cascades, liaisons.</span></a>
+<a href="rosters.html"><b>Rosters</b><span>Taille, affichage, titre des lignes.</span></a>
+<a href="expressions.html"><b>Expressions</b><span>Conditions, validations, macros, règles critiques.</span></a>
+<a href="medias-et-tables.html"><b>Images et tables</b><span>Fichiers joints et tables de correspondance.</span></a>
+<a href="parametres.html"><b>Réglages et métadonnées</b><span>Feuille parametres.</span></a>
+</div>
+<nav class="suite" aria-label="Pages voisines"><a href="prise-en-main.html"><small>← Précédent</small>Prise en main</a><a class="apres" href="questions.html"><small>Suivant →</small>Feuille questions</a></nav>
+<p class="meta">Documentation d'excel2suso 1.7.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/classeur.md">Proposer une correction</a></p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#les-feuilles">Les feuilles</a></li><li><a href="#regles-generales">Règles générales</a></li><li><a href="#obtenir-le-modele">Obtenir le modèle</a></li><li><a href="#editer-le-classeur">Éditer le classeur</a></li><li><a href="#pages-de-reference">Pages de référence</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 1.7.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=1.7.0" defer></script>
+</body>
+</html>

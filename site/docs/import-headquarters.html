@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Récupération depuis Headquarters — Documentation excel2suso</title>
+<meta name="description" content="Récupérez un questionnaire déployé sur votre serveur Headquarters, même s&#x27;il n&#x27;est pas, ou plus, dans votre compte Designer. Headquarters conserve le questionnaire complet de chaque version importée.">
+<meta property="og:title" content="Récupération depuis Headquarters — Documentation excel2suso">
+<meta property="og:description" content="Récupérez un questionnaire déployé sur votre serveur Headquarters, même s&#x27;il n&#x27;est pas, ou plus, dans votre compte Designer. Headquarters conserve le questionnaire complet de chaque version importée.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=1.7.0">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="icone-lien" href="https://github.com/pinger1234/excel2suso" aria-label="Code source sur GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+<a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html" class="actif" aria-current="page">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Reprendre un questionnaire</span></div>
+<h1>Récupération depuis Headquarters</h1>
+<p class="resume">Récupérez un questionnaire déployé sur votre serveur Headquarters, même s'il n'est pas, ou plus, dans votre compte Designer. Headquarters conserve le questionnaire complet de chaque version importée.</p>
+<h2 id="lancer-la-recuperation">Lancer la récupération<a class="ancre" href="#lancer-la-recuperation" title="Lien vers cette section">#</a></h2>
+<p><strong>Application</strong> : carte <strong>Récupérer depuis Headquarters…</strong> de l'accueil, ou menu <strong>⋯</strong>.</p>
+<ol>
+<li>Indiquez l'adresse du serveur, l'espace de travail (<code>primary</code> par défaut) et un compte.</li>
+<li>Cliquez sur <strong>Afficher les questionnaires</strong>.</li>
+<li>Choisissez le questionnaire et sa version, puis <strong>Récupérer</strong>.</li>
+</ol>
+<figure class="etroite" markdown="0"><img src="../images/import_headquarters.png" alt="La récupération depuis Headquarters." loading="lazy"><figcaption>La récupération depuis Headquarters.</figcaption></figure>
+
+<p><strong>Ligne de commande</strong> :</p>
+<pre><code class="language-bash"># lister les questionnaires et leurs versions
+excel2suso x.xlsx --depuis-headquarters https://monserveur.mysurvey.solutions --login MON_COMPTE_API
+
+# récupérer une version (sans $version : la plus récente)
+excel2suso enquete.xlsx --depuis-headquarters https://monserveur.mysurvey.solutions \
+    --login MON_COMPTE_API --questionnaire 1f2e3d4c5b6a79881726354a5b6c7d8e$3
+</code></pre>
+<p><code>--espace NOM</code> choisit un autre espace de travail.</p>
+<h2 id="compte-a-utiliser">Compte à utiliser<a class="ancre" href="#compte-a-utiliser" title="Lien vers cette section">#</a></h2>
+<p>De préférence un compte <strong>administrateur</strong> du serveur ; à défaut, un compte <strong>utilisateur API</strong> de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API). Les comptes superviseur, enquêteur et observateur n'ont pas accès aux interfaces nécessaires. Le mot de passe n'est jamais enregistré.</p>
+<div class="admonition note">
+<p class="admonition-title">Aucune connexion de tablette</p>
+<p>excel2suso utilise uniquement les interfaces publiques et le site de Headquarters. Il ne se fait jamais passer pour une tablette d'enquêteur ou de superviseur.</p>
+</div>
+<h2 id="ce-qui-est-repris">Ce qui est repris<a class="ancre" href="#ce-qui-est-repris" title="Lien vers cette section">#</a></h2>
+<p><strong>Dans tous les cas</strong> : sections, rosters, questions de tous types et leurs options, conditions, validations avec leur gravité, instructions, étiquettes, masques, cascades, liaisons, listes de réponses complètes, listes de catégories, variables calculées avec leur expression, textes statiques, macros avec leur contenu, règles critiques, réglages, métadonnées, et la traduction des questions et des réponses.</p>
+<p><strong>Compléments automatiques</strong> :</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Avec un compte administrateur</th>
+<th>Si le questionnaire est aussi dans votre Designer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traductions complètes (sections, instructions, messages, textes statiques)</td>
+<td>Oui, lues dans les PDF traduits conservés par Headquarters</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Images des textes statiques</td>
+<td>Oui, en qualité réduite</td>
+<td>Oui, en pleine qualité</td>
+</tr>
+<tr>
+<td>Images des réponses</td>
+<td>Non</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Tables de correspondance</td>
+<td>Non</td>
+<td>Oui</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le questionnaire porte le même identifiant sur Headquarters et dans le Designer. Si vos identifiants du Designer sont connus d'excel2suso (trousseau, ou saisis sur la page Envoyer pendant la session) et que le questionnaire vous est accessible, les tables, images et traductions y sont prises. En ligne de commande, fournissez-les par les variables <code>SUSO_DESIGNER_LOGIN</code> et <code>SUSO_DESIGNER_PASSWORD</code> (et <code>SUSO_DESIGNER_URL</code> pour un autre Designer).</p>
+<p>Le classeur récupéré se renvoie dans le Designer en mode <strong>Nouveau questionnaire</strong>, avec le titre et la variable préremplis.</p>
+<nav class="suite" aria-label="Pages voisines"><a href="import-designer.html"><small>← Précédent</small>Import depuis le Designer</a><a class="apres" href="import-pdf.html"><small>Suivant →</small>Import d'un PDF</a></nav>
+<p class="meta">Documentation d'excel2suso 1.7.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/import-headquarters.md">Proposer une correction</a></p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#lancer-la-recuperation">Lancer la récupération</a></li><li><a href="#compte-a-utiliser">Compte à utiliser</a></li><li><a href="#ce-qui-est-repris">Ce qui est repris</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 1.7.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=1.7.0" defer></script>
+</body>
+</html>

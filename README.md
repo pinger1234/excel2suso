@@ -578,6 +578,17 @@ Le mot de passe est demandé au clavier. Pour un usage automatisé, il peut êtr
 
 ---
 
+## Site et documentation en ligne
+
+Le site (`site/`, publié sur GitHub Pages) est **généré** par `python outils/site/generer.py` (module `markdown`) à partir de :
+
+- `outils/site/docs/*.md` : la documentation, une page par fichier (barre latérale, sommaire, recherche et pages précédente/suivante sont produits automatiquement) ;
+- `outils/site/pages/*.html` : accueil, confidentialité, assistance ;
+- `outils/site/assets/` : feuille de style et script ;
+- `docs/captures/*.png` : captures réelles de l'application, refaites par GitHub.
+
+GitHub régénère et publie le site à chaque modification de ces sources. Ne modifiez pas `site/` à la main.
+
 ## 8. Tests
 
 - **Tests automatiques** (sans réseau) : ils simulent le Designer et l'interface ; ils ne sont pas fournis dans le paquet.

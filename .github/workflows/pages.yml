@@ -1,10 +1,11 @@
-# Publie la page de téléchargement (dossier site/) sur GitHub Pages : https://<compte>.github.io/<dépôt>/
+# Publie le site et la documentation (dossier site/) sur GitHub Pages : https://<compte>.github.io/<dépôt>/
+# Le site est régénéré ici depuis outils/site/ (pages, documentation Markdown) et docs/captures/ (captures réelles).
 # À activer une fois : Settings → Pages → Source : « GitHub Actions ».
 name: Page de téléchargement
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "outils/site/**", "docs/captures/**", "excel2suso/__init__.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +22,13 @@ jobs:
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Génération du site et de la documentation
+        run: |
+          pip install markdown pillow
+          python outils/site/generer.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

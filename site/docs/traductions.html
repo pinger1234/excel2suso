@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traduire le questionnaire — Documentation excel2suso</title>
+<meta name="description" content="Les traductions se rangent dans une feuille dédiée, une colonne par langue. excel2suso la prépare, la vérifie et l&#x27;envoie dans le modèle de traduction du Designer.">
+<meta property="og:title" content="Traduire le questionnaire — Documentation excel2suso">
+<meta property="og:description" content="Les traductions se rangent dans une feuille dédiée, une colonne par langue. excel2suso la prépare, la vérifie et l&#x27;envoie dans le modèle de traduction du Designer.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=1.7.0">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="icone-lien" href="https://github.com/pinger1234/excel2suso" aria-label="Code source sur GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+<a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html" class="actif" aria-current="page">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Traduire</span></div>
+<h1>Traduire le questionnaire</h1>
+<p class="resume">Les traductions se rangent dans une feuille dédiée, une colonne par langue. excel2suso la prépare, la vérifie et l'envoie dans le modèle de traduction du Designer.</p>
+<h2 id="la-feuille-traductions">La feuille traductions<a class="ancre" href="#la-feuille-traductions" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>variable</th>
+<th>element</th>
+<th>original</th>
+<th>English</th>
+<th>Español</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td>titre</td>
+<td></td>
+<td>Household survey</td>
+<td>Encuesta de hogares</td>
+</tr>
+<tr>
+<td>sec_composition_du_menage</td>
+<td>texte</td>
+<td>Composition du ménage</td>
+<td>Household composition</td>
+<td>Composición del hogar</td>
+</tr>
+<tr>
+<td>taille_menage</td>
+<td>texte</td>
+<td>Combien de personnes…</td>
+<td>How many people…</td>
+<td>¿Cuántas personas…?</td>
+</tr>
+<tr>
+<td>taille_menage</td>
+<td>validation</td>
+<td>Entre 1 et 30 personnes</td>
+<td>Between 1 and 30 people</td>
+<td>Entre 1 y 30 personas</td>
+</tr>
+<tr>
+<td>sexe</td>
+<td>modalite:1</td>
+<td>Masculin</td>
+<td>Male</td>
+<td>Masculino</td>
+</tr>
+<tr>
+<td>professions</td>
+<td>modalite:1</td>
+<td>Agriculteur</td>
+<td>Farmer</td>
+<td>Agricultor</td>
+</tr>
+<tr>
+<td>chef_present</td>
+<td>message</td>
+<td>Le ménage doit…</td>
+<td>The household must…</td>
+<td>El hogar debe…</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Une colonne par langue.</strong> Le nom de la colonne devient le nom de la traduction dans le Designer, tel que le verront les enquêteurs.</li>
+<li><strong><code>variable</code></strong> : une variable du questionnaire, le nom d'une liste de catégories, le nom d'une règle critique, ou rien pour le titre.</li>
+<li><strong><code>original</code></strong> est informatif ; une <strong>cellule vide</strong> affiche le texte d'origine.</li>
+</ul>
+<h3 id="valeurs-de-la-colonne-element">Valeurs de la colonne element<a class="ancre" href="#valeurs-de-la-colonne-element" title="Lien vers cette section">#</a></h3>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>element</th>
+<th>Texte traduit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>texte</code></td>
+<td>Libellé de la question, titre du groupe ou texte statique</td>
+</tr>
+<tr>
+<td><code>instruction</code></td>
+<td>Instruction pour l'enquêteur</td>
+</tr>
+<tr>
+<td><code>validation</code>, <code>validation:2</code></td>
+<td>Message de la 1re, 2e… validation</td>
+</tr>
+<tr>
+<td><code>modalite:&lt;valeur&gt;</code></td>
+<td>Modalité, y compris issue d'une liste de catégories ou d'une cascade ; <code>modalite:11$1</code> si une même valeur existe sous deux parents</td>
+</tr>
+<tr>
+<td><code>liste_fixe:&lt;valeur&gt;</code></td>
+<td>Élément d'une liste fixe de roster</td>
+</tr>
+<tr>
+<td><code>valeur_speciale:&lt;valeur&gt;</code></td>
+<td>Valeur spéciale d'une question numérique</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>Message d'une règle critique</td>
+</tr>
+<tr>
+<td><code>titre</code></td>
+<td>Titre du questionnaire</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="preremplir">Préremplir<a class="ancre" href="#preremplir" title="Lien vers cette section">#</a></h2>
+<p>Sur la page <strong>Traductions</strong>, <strong>✨ Préremplir</strong> ajoute une ligne pour chaque texte traduisible du questionnaire — questions, instructions, validations, modalités, catégories, listes fixes, valeurs spéciales, titres des groupes, textes statiques et messages des règles critiques — avec son texte original. Les lignes existantes sont conservées.</p>
+<figure markdown="0"><img src="../images/traductions.png" alt="La page Traductions : une ligne par texte, une colonne par langue." loading="lazy"><figcaption>La page Traductions : une ligne par texte, une colonne par langue.</figcaption></figure>
+
+<h3 id="titres-des-sections-et-sous-sections">Titres des sections et sous-sections<a class="ancre" href="#titres-des-sections-et-sous-sections" title="Lien vers cette section">#</a></h3>
+<p>Une traduction se rattache à la variable de l'élément. Les sections, sous-sections et textes statiques sans variable en reçoivent une au préremplissage, tirée de leur titre (<code>sec_composition_du_menage</code>, <code>ss_caracteristiques_du_logement</code>, <code>txt_…</code>). Leur titre apparaît ensuite dans la feuille comme celui des questions. Les imports depuis le Designer et Headquarters appliquent la même règle.</p>
+<h2 id="gerer-les-langues">Gérer les langues<a class="ancre" href="#gerer-les-langues" title="Lien vers cette section">#</a></h2>
+<p>Le <strong>gestionnaire de langues</strong> (<strong>⚙ Langues…</strong> sur la page Traductions, ou <strong>⋯ → Gestionnaire de langues…</strong>) réunit :</p>
+<ul>
+<li>la <strong>langue d'origine</strong> du questionnaire (paramètre <code>langue_par_defaut</code>) ;</li>
+<li>pour chaque langue, son code, le nombre de lignes traduites et l'état de la traduction automatique ;</li>
+<li>les actions <strong>Ajouter</strong>, <strong>Renommer</strong> (la colonne et ses traductions suivent), <strong>Retirer</strong> et <strong>Traduire</strong> ;</li>
+<li>les modules de traduction hors ligne installés (onglet <em>Modules</em>).</li>
+</ul>
+<figure class="etroite" markdown="0"><img src="../images/langues_questionnaire.png" alt="Le gestionnaire de langues : langues du questionnaire et avancement." loading="lazy"><figcaption>Le gestionnaire de langues : langues du questionnaire et avancement.</figcaption></figure>
+
+<h2 id="envoi-des-traductions">Envoi des traductions<a class="ancre" href="#envoi-des-traductions" title="Lien vers cette section">#</a></h2>
+<p>Les traductions sont envoyées en dernier, dans le modèle de traduction téléchargé auprès du Designer, ce qui couvre aussi les feuilles de catégories. Une traduction qui vise un élément inexistant est signalée avant l'envoi.</p>
+<nav class="suite" aria-label="Pages voisines"><a href="envoi.html"><small>← Précédent</small>Envoyer au Designer</a><a class="apres" href="traduction-automatique.html"><small>Suivant →</small>Traduction automatique hors ligne</a></nav>
+<p class="meta">Documentation d'excel2suso 1.7.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/traductions.md">Proposer une correction</a></p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#la-feuille-traductions">La feuille traductions</a><ul><li><a href="#valeurs-de-la-colonne-element">Valeurs de la colonne element</a></li></ul></li><li><a href="#preremplir">Préremplir</a><ul><li><a href="#titres-des-sections-et-sous-sections">Titres des sections et sous-sections</a></li></ul></li><li><a href="#gerer-les-langues">Gérer les langues</a></li><li><a href="#envoi-des-traductions">Envoi des traductions</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 1.7.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=1.7.0" defer></script>
+</body>
+</html>

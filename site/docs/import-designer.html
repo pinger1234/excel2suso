@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import depuis le Designer — Documentation excel2suso</title>
+<meta name="description" content="La méthode de référence pour reprendre un questionnaire de votre compte Designer, ou partagé avec vous. Rien n&#x27;est deviné : tout est lu directement dans le Designer.">
+<meta property="og:title" content="Import depuis le Designer — Documentation excel2suso">
+<meta property="og:description" content="La méthode de référence pour reprendre un questionnaire de votre compte Designer, ou partagé avec vous. Rien n&#x27;est deviné : tout est lu directement dans le Designer.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=1.7.0">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="icone-lien" href="https://github.com/pinger1234/excel2suso" aria-label="Code source sur GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+<a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html" class="actif" aria-current="page">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Reprendre un questionnaire</span></div>
+<h1>Import depuis le Designer</h1>
+<p class="resume">La méthode de référence pour reprendre un questionnaire de votre compte Designer, ou partagé avec vous. Rien n'est deviné : tout est lu directement dans le Designer.</p>
+<h2 id="lancer-l-import">Lancer l'import<a class="ancre" href="#lancer-l-import" title="Lien vers cette section">#</a></h2>
+<ul>
+<li><strong>Application</strong> : carte <strong>Importer depuis le Designer…</strong> de l'accueil, ou menu <strong>⋯</strong>. Indiquez vos identifiants et le lien du questionnaire, puis l'emplacement du classeur.</li>
+<li><strong>Ligne de commande</strong> :</li>
+</ul>
+<pre><code class="language-bash">excel2suso nouveau_classeur.xlsx --login MON_LOGIN \
+    --depuis-designer https://designer.mysurvey.solutions/q/details/0f1e2d3c4b5a69788796a5b4c3d2e1f0
+</code></pre>
+<figure class="etroite" markdown="0"><img src="../images/import_designer.png" alt="La fenêtre d&#x27;import depuis le Designer." loading="lazy"><figcaption>La fenêtre d&#x27;import depuis le Designer.</figcaption></figure>
+
+<h2 id="ce-qui-est-repris">Ce qui est repris<a class="ancre" href="#ce-qui-est-repris" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Repris</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sections, sous-sections, page de couverture</td>
+<td>Oui, avec conditions et masquage</td>
+</tr>
+<tr>
+<td>Rosters</td>
+<td>Oui : taille, affichage, titre des lignes</td>
+</tr>
+<tr>
+<td>Questions de tous types</td>
+<td>Oui, avec leurs options (masques, décimales, valeurs spéciales, portée…)</td>
+</tr>
+<tr>
+<td>Listes de réponses</td>
+<td>Oui, <strong>complètes</strong>, au-delà de ce que l'éditeur du Designer affiche</td>
+</tr>
+<tr>
+<td>Cascades et liaisons</td>
+<td>Oui, avec la question parente</td>
+</tr>
+<tr>
+<td>Variables calculées</td>
+<td>Oui, avec expression, type et étiquette</td>
+</tr>
+<tr>
+<td>Textes statiques</td>
+<td>Oui, avec leurs images</td>
+</tr>
+<tr>
+<td>Listes de catégories</td>
+<td>Oui, réponses illustrées comprises</td>
+</tr>
+<tr>
+<td>Macros</td>
+<td>Oui, <strong>avec leur contenu</strong></td>
+</tr>
+<tr>
+<td>Tables de correspondance</td>
+<td>Oui</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Oui, enregistrées dans <code>images/</code> à côté du classeur</td>
+</tr>
+<tr>
+<td>Traductions</td>
+<td>Oui, y compris les titres des groupes</td>
+</tr>
+<tr>
+<td>Règles critiques</td>
+<td>Oui, nommées <code>regle_1</code>, <code>regle_2</code>…</td>
+</tr>
+<tr>
+<td>Réglages et métadonnées</td>
+<td>Oui, dans la feuille <code>parametres</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Le classeur obtenu se renvoie tel quel en mode <strong>Mettre à jour</strong> : excel2suso se positionne de lui-même sur ce questionnaire. Seuls les scénarios de test du Web Tester, qui ne font pas partie du questionnaire, ne sont pas repris.</p>
+<h2 id="le-rapport-d-import">Le rapport d'import<a class="ancre" href="#le-rapport-d-import" title="Lien vers cette section">#</a></h2>
+<p>À la fin, un rapport indique ce qui a été lu et les rares points à vérifier.</p>
+<figure class="etroite" markdown="0"><img src="../images/rapport.png" alt="Le rapport d&#x27;import : comptes, points à compléter, hypothèses et points à revoir." loading="lazy"><figcaption>Le rapport d&#x27;import : comptes, points à compléter, hypothèses et points à revoir.</figcaption></figure>
+<nav class="suite" aria-label="Pages voisines"><a href="traduction-automatique.html"><small>← Précédent</small>Traduction automatique hors ligne</a><a class="apres" href="import-headquarters.html"><small>Suivant →</small>Récupération depuis Headquarters</a></nav>
+<p class="meta">Documentation d'excel2suso 1.7.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/import-designer.md">Proposer une correction</a></p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#lancer-l-import">Lancer l'import</a></li><li><a href="#ce-qui-est-repris">Ce qui est repris</a></li><li><a href="#le-rapport-d-import">Le rapport d'import</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 1.7.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=1.7.0" defer></script>
+</body>
+</html>

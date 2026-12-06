@@ -1,0 +1,56 @@
+---
+titre: Expressions et logique
+resume: Conditions d'activation, validations, variables calculées, filtres, macros et règles critiques s'écrivent dans la syntaxe C# du Designer. excel2suso les relit avant l'envoi et rattache les erreurs de compilation à leur ligne.
+---
+
+## Où s'écrivent les expressions
+
+| Colonne ou feuille | Rôle | Exemple |
+|---|---|---|
+| `condition` | Active l'élément quand l'expression est vraie | `age >= 15` |
+| `validation` | Signale une erreur quand l'expression est fausse | `self >= 0 && self <= 120` |
+| `expression` (type `variable`) | Calcule une valeur | `membres.Count(x => x.age >= 18)` |
+| `filtre` | Restreint les réponses proposées | `@optioncode < 10` |
+| feuille `macros` | Fragment réutilisable | `age >= 18` |
+| feuille `regles_critiques` | Bloque l'envoi de l'entretien | `nb_adultes >= 1` |
+
+## Validations et messages
+
+Une question peut porter plusieurs validations : écrivez **une condition par ligne** dans la cellule `validation`, et le message correspondant à la même position dans `message_validation`. Un message préfixé par `avertissement:` produit un avertissement, que l'enquêteur peut ignorer, au lieu d'une erreur.
+
+| validation | message_validation |
+|---|---|
+| `self >= 1`<br>`self <= 30` | Au moins une personne<br>avertissement: Plus de 30 personnes, à confirmer |
+
+## Substitutions
+
+Dans un texte, `%variable%` insère la réponse à une question ou la valeur d'une variable calculée : `Quel âge a %nom_membre% ?`. Les substitutions sont conservées telles quelles par la traduction automatique.
+
+## Macros
+
+| nom | contenu | description |
+|---|---|---|
+| adulte_age | age >= 18 | Membre de 18 ans ou plus |
+
+Une macro s'utilise dans n'importe quelle expression sous la forme `$adulte_age`. Elle est remplacée par son contenu lors de la compilation.
+
+## Règles critiques
+
+| nom | message | expression |
+|---|---|---|
+| chef_present | Le ménage doit compter au moins un adulte | nb_adultes >= 1 |
+
+Si l'expression est fausse, le message s'affiche et l'entretien ne peut pas être envoyé. Le nom est facultatif ; il sert de clé dans la feuille des traductions.
+
+## Contrôles effectués par excel2suso
+
+Avant l'envoi, chaque expression est relue :
+
+- guillemets et parenthèses équilibrés ;
+- noms de questions et de variables inconnus, avec suggestion du nom le plus proche (« vouliez-vous dire `age_chef` ? ») ;
+- erreurs de majuscules dans un nom ;
+- macro `$nom` inexistante ;
+- question d'un roster utilisée en dehors de ce roster.
+
+!!! note "Vérification complète"
+    excel2suso n'est pas un compilateur C#. La compilation du Designer, lancée automatiquement après chaque envoi, reste la vérification de référence ; ses erreurs sont rattachées aux lignes du classeur.

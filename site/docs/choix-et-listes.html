@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réponses et listes — Documentation excel2suso</title>
+<meta name="description" content="Questions à choix, listes de catégories réutilisables, listes déroulantes, cascades et questions liées.">
+<meta property="og:title" content="Réponses et listes — Documentation excel2suso">
+<meta property="og:description" content="Questions à choix, listes de catégories réutilisables, listes déroulantes, cascades et questions liées.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=1.7.0">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="icone-lien" href="https://github.com/pinger1234/excel2suso" aria-label="Code source sur GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+<a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html" class="actif" aria-current="page">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Concevoir le questionnaire</span></div>
+<h1>Réponses et listes</h1>
+<p class="resume">Questions à choix, listes de catégories réutilisables, listes déroulantes, cascades et questions liées.</p>
+<h2 id="modalites-dans-la-ligne">Modalités dans la ligne<a class="ancre" href="#modalites-dans-la-ligne" title="Lien vers cette section">#</a></h2>
+<p>Pour une liste courte, écrivez les modalités dans la colonne <code>modalites</code> : <code>1=Oui; 2=Non</code>. Les valeurs sont des entiers ; les libellés ne doivent pas être répétés dans une même liste. Pour un libellé qui contient un <code>;</code>, écrivez une modalité par ligne dans la cellule.</p>
+<h2 id="feuille-categories">Feuille categories<a class="ancre" href="#feuille-categories" title="Lien vers cette section">#</a></h2>
+<p>Une liste longue, ou utilisée par plusieurs questions, se déclare une fois dans la feuille <code>categories</code>, puis s'appelle par son nom dans la colonne <code>categories</code> de la question.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>categorie</th>
+<th>valeur</th>
+<th>libelle</th>
+<th>parent</th>
+<th>image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>professions</td>
+<td>1</td>
+<td>Agriculteur</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>professions</td>
+<td>2</td>
+<td>Éleveur</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>communes</td>
+<td>11</td>
+<td>Commune A</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>toits</td>
+<td>1</td>
+<td>Tôle</td>
+<td></td>
+<td>toit_tole</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>La colonne <code>parent</code> est remplie pour toutes les lignes d'une liste en cascade, ou pour aucune.</li>
+<li>La colonne <code>image</code> (facultative) illustre la réponse avec une image de la feuille <code>images</code>.</li>
+<li>Dans l'application, coller deux colonnes « valeur, libellé » depuis Excel crée les lignes ; le nom de la liste est demandé.</li>
+</ul>
+<h2 id="listes-deroulantes">Listes déroulantes<a class="ancre" href="#listes-deroulantes" title="Lien vers cette section">#</a></h2>
+<p><code>combobox</code> = <code>oui</code> affiche une liste déroulante avec recherche, adaptée aux longues listes. Pour un choix unique, <code>afficher_en_liste</code> = <code>oui</code> déploie toute la liste, et un seuil (par exemple <code>20</code>) ne la déploie que tant que le nombre de réponses possibles reste sous ce seuil.</p>
+<h2 id="cascades">Cascades<a class="ancre" href="#cascades" title="Lien vers cette section">#</a></h2>
+<p>Une cascade restreint les réponses d'une question selon la réponse d'une question parente (par exemple la commune selon la région) :</p>
+<ol>
+<li>Indiquez la variable de la question parente dans <code>cascade_de</code>.</li>
+<li>Donnez à chaque modalité sa valeur parente : <code>11=Commune A|1; 12=Commune B|1; 21=Commune C|2</code>, ou utilisez la colonne <code>parent</code> de la feuille <code>categories</code>.</li>
+</ol>
+<p>Pour une cascade écrite dans <code>modalites</code>, excel2suso crée lui-même une liste de catégories nommée <code>cat_&lt;variable&gt;</code>.</p>
+<h2 id="questions-liees">Questions liées<a class="ancre" href="#questions-liees" title="Lien vers cette section">#</a></h2>
+<p>Une question liée propose comme réponses les lignes d'un roster : <code>liee_a</code> reçoit la variable du roster, ou celle d'une question placée dans le roster (ses réponses servent alors de libellés). Une question liée n'a pas de modalités. Le filtre <code>@current.age &gt;= 15</code> restreint les lignes proposées.</p>
+<h2 id="filtres">Filtres<a class="ancre" href="#filtres" title="Lien vers cette section">#</a></h2>
+<p>La colonne <code>filtre</code> restreint les réponses affichées :</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Cas</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question non liée, selon le code</td>
+<td><code>@optioncode &lt; 10</code></td>
+</tr>
+<tr>
+<td>Question non liée, selon d'autres réponses</td>
+<td><code>@optioncode != 3 \|\| age &gt;= 18</code></td>
+</tr>
+<tr>
+<td>Question liée, selon la ligne du roster</td>
+<td><code>@current.age &gt;= 15</code></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="suite" aria-label="Pages voisines"><a href="questions.html"><small>← Précédent</small>Feuille questions</a><a class="apres" href="rosters.html"><small>Suivant →</small>Rosters</a></nav>
+<p class="meta">Documentation d'excel2suso 1.7.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/choix-et-listes.md">Proposer une correction</a></p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#modalites-dans-la-ligne">Modalités dans la ligne</a></li><li><a href="#feuille-categories">Feuille categories</a></li><li><a href="#listes-deroulantes">Listes déroulantes</a></li><li><a href="#cascades">Cascades</a></li><li><a href="#questions-liees">Questions liées</a></li><li><a href="#filtres">Filtres</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 1.7.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=1.7.0" defer></script>
+</body>
+</html>

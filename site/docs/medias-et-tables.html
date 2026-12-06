@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Images et tables de correspondance — Documentation excel2suso</title>
+<meta name="description" content="Joindre des images, sons, vidéos ou PDF au questionnaire, et déclarer des tables de correspondance utilisables dans les expressions.">
+<meta property="og:title" content="Images et tables de correspondance — Documentation excel2suso">
+<meta property="og:description" content="Joindre des images, sons, vidéos ou PDF au questionnaire, et déclarer des tables de correspondance utilisables dans les expressions.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=1.7.0">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="icone-lien" href="https://github.com/pinger1234/excel2suso" aria-label="Code source sur GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+<a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html" class="actif" aria-current="page">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Concevoir le questionnaire</span></div>
+<h1>Images et tables de correspondance</h1>
+<p class="resume">Joindre des images, sons, vidéos ou PDF au questionnaire, et déclarer des tables de correspondance utilisables dans les expressions.</p>
+<h2 id="feuille-images">Feuille images<a class="ancre" href="#feuille-images" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>nom</th>
+<th>fichier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>logo</td>
+<td>images/logo.png</td>
+</tr>
+<tr>
+<td>toit_tole</td>
+<td>images/toit_tole.jpg</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Formats acceptés</strong> : jpg, png, gif, bmp, svg, mp3, wav, mp4 et pdf.</li>
+<li>Un chemin relatif part du dossier du classeur : conservez le dossier <code>images/</code> à côté du fichier Excel.</li>
+<li>Une image s'utilise dans la colonne <code>image</code> d'un <strong>texte statique</strong>, ou d'une <strong>catégorie</strong> (réponse illustrée).</li>
+</ul>
+<p>Dans l'application, la page <strong>Images</strong> permet d'ajouter plusieurs fichiers à la fois, de changer un fichier et d'afficher un aperçu. Les chemins sont enregistrés relativement au classeur quand c'est possible.</p>
+<h2 id="tables-de-correspondance">Tables de correspondance<a class="ancre" href="#tables-de-correspondance" title="Lien vers cette section">#</a></h2>
+<p>Une table de correspondance associe à un code des valeurs numériques, consultables dans les expressions. Chaque table occupe une feuille nommée <code>table_&lt;nom&gt;</code> :</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>rowcode</th>
+<th>min</th>
+<th>max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>150</td>
+<td>400</td>
+</tr>
+<tr>
+<td>2</td>
+<td>200</td>
+<td>550</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>La première colonne s'appelle <code>rowcode</code> et contient des entiers uniques.</li>
+<li>Les autres colonnes sont numériques et portent des noms de variables valides.</li>
+<li>Utilisation dans une expression : <code>prix[region.Value].max</code>.</li>
+</ul>
+<p>Dans l'application, la page <strong>Tables</strong> gère plusieurs tables (menu <strong>Gérer ▾</strong> : créer, renommer, supprimer, ajouter ou retirer une colonne). Un collage depuis Excel qui commence par la ligne d'en-têtes <code>rowcode…</code> remplace la table entière, après confirmation.</p>
+<nav class="suite" aria-label="Pages voisines"><a href="expressions.html"><small>← Précédent</small>Expressions et logique</a><a class="apres" href="parametres.html"><small>Suivant →</small>Réglages et métadonnées</a></nav>
+<p class="meta">Documentation d'excel2suso 1.7.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/medias-et-tables.md">Proposer une correction</a></p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#feuille-images">Feuille images</a></li><li><a href="#tables-de-correspondance">Tables de correspondance</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 1.7.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=1.7.0" defer></script>
+</body>
+</html>

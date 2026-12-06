@@ -1,0 +1,45 @@
+---
+titre: Notes de version
+resume: Les évolutions d'excel2suso, version par version.
+---
+
+## 1.7.0
+
+- **Titres des sections et sous-sections traduisibles** : les groupes et textes statiques sans variable reçoivent une clé tirée de leur titre au préremplissage et lors des imports.
+- **Gestionnaire de langues** : langues du questionnaire (langue d'origine, avancement, ajouter, renommer, retirer, traduire) et modules de traduction hors ligne (installer, supprimer, liens des modules manquants).
+
+## 1.6.0
+
+- **Traduction automatique hors ligne** de chaque ligne de la feuille des traductions, avec protection des substitutions, balises, macros et codes.
+- Langues proposées avec leur nom natif et l'état de leur module ; installation des modules sans connexion.
+- Ligne de commande : `--traduire`, `--installer-langues`, `--langues`.
+- `requirements.txt` généré depuis `pyproject.toml` et vérifié automatiquement.
+
+## 1.5.0
+
+- Accueil « Reprendre » avec les derniers classeurs, visite guidée au premier lancement.
+- Logo animé pendant les opérations longues, notification du système en fin d'envoi.
+- Pages vides explicatives ; commande « Ouvrir avec excel2suso » sous Windows ; logo dans le modèle Excel.
+
+## 1.4.0
+
+- Écran de démarrage, nouvelle identité visuelle, fenêtre « À propos ».
+
+## 1.3.0
+
+- Colonnes `masquer_si_desactive`, `masquer_instructions` et `afficher_en_liste`.
+- Feuille `parametres` : réglages et métadonnées du questionnaire.
+- Réponses illustrées dans les listes de catégories.
+
+## 1.2.0 et 1.2.1
+
+- Récupération depuis Headquarters : compléments automatiques (images, traductions et tables depuis le Designer ou les PDF conservés par Headquarters).
+- Correction : textes statiques et variables calculées désormais toujours repris.
+
+## 1.1.0
+
+- Récupération d'un questionnaire depuis un serveur Headquarters.
+
+## 1.0.0
+
+- Première version : classeur complet, application de bureau, envoi et compilation, imports depuis le Designer et depuis un PDF, ligne de commande, exécutable Windows et paquet pip.
