@@ -42,7 +42,7 @@ from excel2suso.interface.vues.fenetre import FenetrePrincipale  # noqa: E402
 from excel2suso.interface.vues.import_pdf import (DialogueImportDesigner, DialogueImportHeadquarters,  # noqa: E402
                                                   DialogueRapportImport)
 
-from excel2suso.interface.vues.demarrage import DialogueAPropos, EcranDemarrage  # noqa: E402
+from excel2suso.interface.vues.demarrage import DialogueAPropos, EcranDemarrage, VisiteGuidee  # noqa: E402
 
 f = FenetrePrincipale()
 f.resize(1280, 800)
@@ -91,9 +91,27 @@ ecran.grab().save(str(SORTIE / "demarrage.png"))
 print("capture :", SORTIE / "demarrage.png")
 ecran.close()
 
-# accueil
+# accueil, avec deux classeurs récents
+for nom in ("inspection_parcelles.xlsx", "enquete_menages_2027.xlsx"):
+    fichier = REGLAGES.parent / nom
+    fichier.write_bytes(b"")
+    f.reglages.ajouter_recent(str(fichier))
 f.afficher("accueil")
+f.pages["accueil"].rafraichir()
 capturer("accueil")
+
+# page sans contenu : logo grisé et action proposée
+f.afficher("macros")
+capturer("vide")
+
+
+def visite_derniere(d):
+    d._aller(1)
+    d._aller(1)
+
+
+dialogue("visite_1", VisiteGuidee(f), taille=(640, 0))
+dialogue("visite_3", VisiteGuidee(f), visite_derniere, taille=(640, 0))
 
 # page Questions : une question de roster, puis une variable calculée, puis une liste déroulante
 f.exemple()
@@ -151,7 +169,10 @@ pe.login.setText("mon.compte@exemple.org")
 pe.choisir_mode("nouveau")
 pe.titre_q.setText("Enquête ménages 2027")
 pe.variable_q.setText("enquete_menages_2027")
+f.activite_debut("Envoi en cours…")
+attendre(300)
 capturer("envoi")
+f.activite.definir(None)
 
 # erreur de compilation du Designer rattachée à sa ligne (résultat simulé)
 cible = questions[ligne("age")]

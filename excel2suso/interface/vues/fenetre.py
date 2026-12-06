@@ -207,6 +207,12 @@ class FenetrePrincipale(QMainWindow):
         self.puce.setCursor(Qt.PointingHandCursor)
         self.puce.clique.connect(self.montrer_problemes)
         lay.addWidget(self.puce)
+        from .demarrage import ActiviteLogo, Notifications
+        self.activite = ActiviteLogo()
+        self.activite.setCursor(Qt.PointingHandCursor)
+        self.activite.mousePressEvent = lambda _e: self.afficher("envoi")
+        lay.addWidget(self.activite)
+        self.notifications = Notifications(self)
         lay.addStretch(1)
         self.b_annuler = bouton_plat("↶", "Annuler (Ctrl+Z)", self.annuler)
         self.b_retablir = bouton_plat("↷", "Rétablir (Ctrl+Y)", self.retablir)
@@ -245,6 +251,13 @@ class FenetrePrincipale(QMainWindow):
         menu.addSeparator()
         menu.addAction("Thème clair / sombre", self.basculer_theme)
         menu.addAction("Raccourcis clavier", self.aide_raccourcis)
+        menu.addAction("Visite guidée", self.visite)
+        from ..modeles import association
+        if association.disponible():
+            self.action_association = menu.addAction("« Ouvrir avec excel2suso » sur les fichiers Excel",
+                                                     self.basculer_association)
+            self.action_association.setCheckable(True)
+            self.action_association.setChecked(association.est_active())
         menu.addAction("À propos d'excel2suso", self.a_propos)
         menu.addSeparator()
         menu.addAction("Quitter\tCtrl+Q", self.close)
@@ -699,6 +712,41 @@ class FenetrePrincipale(QMainWindow):
             (self.importer_pdf if chemin.lower().endswith(".pdf") else self.ouvrir)(chemin)
 
     # ================================================================= divers
+    # --- activité longue (envoi, compilation) : logo animé, puis notification si la fenêtre est en arrière-plan
+    def activite_debut(self, texte):
+        self.activite.definir("actif", texte)
+
+    def activite_fin(self, ok, titre, message):
+        self.activite.definir("ok" if ok else "err", message)
+        self.notifications.envoyer(titre, message, erreur=not ok)
+
+    def visite(self):
+        from .demarrage import VisiteGuidee
+        dialogue = VisiteGuidee(self)
+        dialogue.exec()
+        self.reglages["visite_vue"] = True
+        self.reglages.enregistrer()
+        if dialogue.exemple_demande:
+            self.exemple()
+
+    def proposer_visite(self):
+        """Au tout premier lancement seulement."""
+        if not self.reglages.get("visite_vue") and not self.reglages.get("last_file"):
+            QTimer.singleShot(1400, self.visite)   # après l'écran de démarrage
+
+    def basculer_association(self):
+        from ..modeles import association
+        try:
+            if association.est_active():
+                association.desactiver()
+                self.notifier("« Ouvrir avec excel2suso » retiré du menu des fichiers Excel.")
+            else:
+                association.activer()
+                self.notifier("Clic droit sur un fichier .xlsx → « Ouvrir avec excel2suso ».", duree=5000)
+        except OSError as e:
+            erreur(self, "Menu des fichiers Excel", f"Modification impossible : {e}")
+        self.action_association.setChecked(association.est_active())
+
     def a_propos(self):
         from .demarrage import DialogueAPropos
         DialogueAPropos(self).exec()

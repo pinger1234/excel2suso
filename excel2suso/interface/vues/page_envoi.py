@@ -383,6 +383,8 @@ class PageEnvoi(QScrollArea):
                             self.fenetre.rapport.projet_valide)
         self.fil.message.connect(self.traiter)
         self.fil.start()
+        self._compilation_envoi = None
+        self.fenetre.activite_debut("Envoi en cours…")
         self._maj_etat()
 
     def annuler(self):
@@ -416,6 +418,7 @@ class PageEnvoi(QScrollArea):
             self.fenetre.reglages["last_questionnaire"] = message[1]
             self.fenetre.reglages.enregistrer()
         elif genre == "compilation":
+            self._compilation_envoi = message[1]
             self._afficher_compilation(message[1])
         elif genre == "done":
             self._fin(message[1])
@@ -441,6 +444,15 @@ class PageEnvoi(QScrollArea):
         else:
             self._dernier_etat = "✗ L'envoi a échoué : voir le journal ci-dessous."
             self.fenetre.notifier("L'envoi a échoué : voir le journal.", erreur=True)
+        comp = getattr(self, "_compilation_envoi", None)
+        if ok:
+            suite = ("" if comp is None else " Compilation réussie." if comp.ok
+                     else f" {len(comp.erreurs)} erreur(s) de compilation à corriger.")
+            self.fenetre.activite_fin(comp is None or comp.ok, "Questionnaire envoyé",
+                                      f"Le questionnaire est dans le Designer.{suite}")
+        else:
+            self.fenetre.activite_fin(False, "Envoi arrêté" if annule else "Envoi échoué",
+                                      self._dernier_etat.lstrip("✗ "))
         self._maj_etat()
 
     def _trousseau(self):
@@ -465,6 +477,7 @@ class PageEnvoi(QScrollArea):
         self.fil_compilation.resultat.connect(self._fin_compilation)
         self.fil_compilation.echec.connect(self._echec_compilation)
         self.fil_compilation.start()
+        self.fenetre.activite_debut("Compilation en cours…")
         self._maj_etat()
 
     def _liberer_compilation(self):
@@ -476,10 +489,14 @@ class PageEnvoi(QScrollArea):
     def _fin_compilation(self, resultat):
         self._liberer_compilation()
         self._afficher_compilation(resultat)
+        self.fenetre.activite_fin(resultat.ok, "Compilation terminée",
+                                  "Compilation réussie." if resultat.ok
+                                  else f"{len(resultat.erreurs)} erreur(s) de compilation à corriger.")
 
     def _echec_compilation(self, message):
         self._liberer_compilation()
         self.puce_compilation.definir("✗ Compilation impossible", "err")
+        self.fenetre.activite_fin(False, "Compilation impossible", message)
         self.fenetre.notifier(message, erreur=True, duree=6000)
 
     def _afficher_compilation(self, resultat):

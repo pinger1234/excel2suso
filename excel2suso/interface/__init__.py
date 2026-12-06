@@ -70,4 +70,6 @@ def main():
         demarrage.terminer(fenetre)
     else:
         fenetre.show()
+    if not fichier:
+        fenetre.proposer_visite()
     return app.exec()

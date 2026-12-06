@@ -294,8 +294,30 @@ class EcritureClasseur:
             for r in table["lignes"]:
                 ws.append([nombre_ou_texte(v) for v in r])
 
+    def _logo_aide(self, ws):
+        """Logo et nom d'excel2suso en tête de la feuille « aide » ; renvoie la ligne des en-têtes."""
+        from pathlib import Path
+        logo = Path(__file__).resolve().parent / "ressources" / "logo.png"
+        try:
+            from openpyxl.drawing.image import Image
+            image = Image(str(logo))                  # demande Pillow : sans lui, pas de logo
+        except Exception:  # noqa: BLE001
+            return 1
+        from excel2suso import __version__
+        image.width = image.height = 56
+        ws.add_image(image, "A1")
+        ws.append([])
+        ws.append(["", "excel2suso"])
+        ws.append(["", f"Modèle de questionnaire Survey Solutions — version {__version__}. "
+                       "Cette feuille est ignorée à la lecture."])
+        ws.append([])
+        for n in (1, 2, 3, 4):
+            ws.row_dimensions[n].height = 18
+        return 5
+
     def _aide(self):
         ws = self.wb.create_sheet("aide")
+        debut = self._logo_aide(ws)
         for r in AIDE:
             ws.append(r)
         ws.column_dimensions["A"].width = 22
@@ -305,4 +327,7 @@ class EcritureClasseur:
                 c.alignment = self.Alignment(wrap_text=True, vertical="top")
             if ligne[0].value and not ligne[1].value:
                 ligne[0].font = self.Font(bold=True, size=12)
-        ws["A1"].font = ws["B1"].font = self.Font(bold=True)
+        ws.cell(debut, 1).font = ws.cell(debut, 2).font = self.Font(bold=True)
+        if debut > 1:
+            ws["B2"].font = self.Font(bold=True, size=16, color="1E1B4B")
+            ws["B3"].font = self.Font(size=10, color="5B5E78")

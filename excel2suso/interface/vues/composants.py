@@ -184,10 +184,21 @@ class EtatVide(QWidget):
         super().__init__(parent)
         lay = QVBoxLayout(self)
         lay.addStretch(1)
-        for w in (etiquette(symbole), etiquette(titre, "titreCarte"), etiquette(texte, "aide", True)):
+        from .demarrage import image_logo
+        marque = image_logo(64)
+        from PySide6.QtWidgets import QGraphicsOpacityEffect
+        attenue = QGraphicsOpacityEffect(marque)
+        attenue.setOpacity(0.22)                  # logo grisé : la page attend son contenu
+        marque.setGraphicsEffect(attenue)
+        ligne_logo = QHBoxLayout()
+        ligne_logo.addStretch(1)
+        ligne_logo.addWidget(marque)
+        ligne_logo.addStretch(1)
+        lay.addLayout(ligne_logo)
+        lay.addSpacing(6)
+        for w in (etiquette(f"{symbole}   {titre}", "titreCarte"), etiquette(texte, "aide", True)):
             w.setAlignment(Qt.AlignCenter)
             lay.addWidget(w)
-        lay.itemAt(1).widget().setStyleSheet("font-size: 30pt;")
         if bouton_texte:
             ligne = QHBoxLayout()
             ligne.addStretch(1)

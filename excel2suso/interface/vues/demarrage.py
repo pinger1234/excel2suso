@@ -173,3 +173,182 @@ class DialogueAPropos(QDialog):
         bas.addStretch(1)
         bas.addWidget(bouton("Fermer", principal=True, rappel=self.accept))
         lay.addLayout(bas)
+
+
+# ------------------------------------------------------------------ activité (envoi, compilation)
+class ActiviteLogo(QWidget):
+    """Le logo dans l'en-tête pendant un envoi ou une compilation : un arc ambre tourne autour ;
+    à la fin, une pastille ambre (✓) ou rouge (✗) reste quelques secondes."""
+    TAILLE = 34
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFixedSize(self.TAILLE, self.TAILLE)
+        self._image = logo(self.TAILLE - 8)
+        self._angle = 0
+        self._etat = None            # None, "actif", "ok", "err"
+        self._tic = QTimer(self)
+        self._tic.setInterval(30)
+        self._tic.timeout.connect(self._tourner)
+        self._effacer = QTimer(self)
+        self._effacer.setSingleShot(True)
+        self._effacer.timeout.connect(lambda: self.definir(None))
+        self.hide()
+
+    def definir(self, etat, info=""):
+        self._etat = etat
+        self.setToolTip(info)
+        self._effacer.stop()
+        if etat == "actif":
+            self._tic.start()
+        else:
+            self._tic.stop()
+            if etat in ("ok", "err"):
+                self._effacer.start(6000)
+        self.setVisible(etat is not None)
+        self.update()
+
+    def _tourner(self):
+        self._angle = (self._angle - 12) % 360
+        self.update()
+
+    def paintEvent(self, _):
+        from PySide6.QtCore import QRectF
+        from PySide6.QtGui import QColor, QPainter, QPen
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.drawPixmap(4, 4, self._image)
+        cadre = QRectF(1.5, 1.5, self.TAILLE - 3, self.TAILLE - 3)
+        if self._etat == "actif":
+            p.setPen(QPen(QColor(AMBRE), 3, Qt.SolidLine, Qt.RoundCap))
+            p.drawArc(cadre, self._angle * 16, 100 * 16)
+        elif self._etat in ("ok", "err"):
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(AMBRE if self._etat == "ok" else "#E11D48"))
+            p.drawEllipse(QRectF(self.TAILLE - 15, self.TAILLE - 15, 14, 14))
+            p.setPen(QPen(QColor(NUIT if self._etat == "ok" else "#FFFFFF"), 2))
+            f = p.font()
+            f.setPixelSize(10)
+            f.setBold(True)
+            p.setFont(f)
+            p.drawText(QRectF(self.TAILLE - 15, self.TAILLE - 15, 14, 14), Qt.AlignCenter,
+                       "✓" if self._etat == "ok" else "✗")
+        p.end()
+
+
+class Notifications:
+    """Notification du système à la fin d'une longue opération, quand la fenêtre n'est pas au premier plan."""
+
+    def __init__(self, fenetre):
+        self.fenetre = fenetre
+        self._icone = None
+
+    def envoyer(self, titre, message, erreur=False):
+        if self.fenetre.isActiveWindow():
+            return
+        QApplication.alert(self.fenetre, 0)          # fait clignoter la barre des tâches
+        from PySide6.QtWidgets import QSystemTrayIcon
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return
+        if self._icone is None:
+            from PySide6.QtGui import QIcon
+            self._icone = QSystemTrayIcon(QIcon(str(RESSOURCES / "icone.png")), self.fenetre)
+            self._icone.setToolTip("excel2suso")
+            self._icone.messageClicked.connect(self._revenir)
+            self._icone.activated.connect(lambda *_: self._revenir())
+        self._icone.show()
+        self._icone.showMessage(titre, message, QSystemTrayIcon.Critical if erreur else QSystemTrayIcon.Information,
+                                8000)
+        QTimer.singleShot(15000, self._icone.hide)
+
+    def _revenir(self):
+        self.fenetre.showNormal()
+        self.fenetre.raise_()
+        self.fenetre.activateWindow()
+
+
+# ------------------------------------------------------------------ visite guidée (premier lancement)
+ETAPES_VISITE = [
+    ("1", "Rédigez", "Une ligne par question, ici ou dans Excel : sections, rosters, conditions, validations, "
+     "listes de réponses, traductions. Le modèle Excel et l'exemple montrent toutes les possibilités."),
+    ("2", "Vérifiez", "Chaque modification est vérifiée en direct. Les problèmes s'affichent en bas de la fenêtre, "
+     "avec une suggestion quand un nom de question est mal écrit : un clic mène à la ligne."),
+    ("3", "Envoyez", "excel2suso crée le questionnaire dans votre compte Designer, lance la compilation et "
+     "rattache chaque erreur à la ligne du classeur. Vous corrigez, vous renvoyez."),
+]
+
+
+class VisiteGuidee(QDialog):
+    """Trois écrans au premier lancement : rédiger, vérifier, envoyer. Termine sur « Partir de l'exemple »."""
+
+    def __init__(self, parent=None):
+        from PySide6.QtWidgets import QStackedWidget
+        from .composants import bouton
+        super().__init__(parent)
+        self.setWindowTitle("Bienvenue dans excel2suso")
+        self.setMinimumSize(600, 400)
+        self.exemple_demande = False
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(32, 28, 32, 22)
+        lay.setSpacing(16)
+        haut = QHBoxLayout()
+        haut.setSpacing(14)
+        haut.addWidget(image_logo(48))
+        bienvenue = QLabel("Bienvenue dans excel2suso")
+        bienvenue.setObjectName("titrePage")
+        haut.addWidget(bienvenue, 1)
+        lay.addLayout(haut)
+        self.pile = QStackedWidget()
+        for numero, titre, texte in ETAPES_VISITE:
+            page = QWidget()
+            pl = QVBoxLayout(page)
+            pl.setContentsMargins(0, 8, 0, 0)
+            pl.setSpacing(10)
+            ligne = QHBoxLayout()
+            ligne.setSpacing(12)
+            pastille = QLabel(numero)
+            pastille.setFixedSize(34, 34)
+            pastille.setAlignment(Qt.AlignCenter)
+            pastille.setStyleSheet(f"background: {INDIGO}; color: white; border-radius: 17px; font-weight: 700;")
+            ligne.addWidget(pastille)
+            t = QLabel(titre)
+            t.setObjectName("grandTitre")
+            ligne.addWidget(t, 1)
+            pl.addLayout(ligne)
+            corps = QLabel(texte)
+            corps.setObjectName("sousTitre")
+            corps.setWordWrap(True)
+            pl.addWidget(corps)
+            pl.addStretch(1)
+            self.pile.addWidget(page)
+        lay.addWidget(self.pile, 1)
+        self.points = QLabel()
+        self.points.setAlignment(Qt.AlignCenter)
+        lay.addWidget(self.points)
+        bas = QHBoxLayout()
+        self.b_passer = bouton("Passer", nom="plat", rappel=self.reject)
+        bas.addWidget(self.b_passer)
+        bas.addStretch(1)
+        self.b_precedent = bouton("Précédent", rappel=lambda: self._aller(-1))
+        self.b_suivant = bouton("Suivant  →", principal=True, rappel=lambda: self._aller(1))
+        self.b_vierge = bouton("Questionnaire vierge", rappel=self.accept)
+        self.b_exemple = bouton("Partir de l'exemple", principal=True, rappel=self._exemple)
+        for b in (self.b_precedent, self.b_suivant, self.b_vierge, self.b_exemple):
+            bas.addWidget(b)
+        lay.addLayout(bas)
+        self._aller(0)
+
+    def _aller(self, pas):
+        k = max(0, min(self.pile.count() - 1, self.pile.currentIndex() + pas))
+        self.pile.setCurrentIndex(k)
+        dernier = k == self.pile.count() - 1
+        self.points.setText("   ".join("●" if i == k else "○" for i in range(self.pile.count())))
+        self.b_precedent.setVisible(k > 0)
+        self.b_suivant.setVisible(not dernier)
+        self.b_vierge.setVisible(dernier)
+        self.b_exemple.setVisible(dernier)
+        self.b_passer.setVisible(not dernier)
+
+    def _exemple(self):
+        self.exemple_demande = True
+        self.accept()

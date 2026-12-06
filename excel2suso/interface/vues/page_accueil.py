@@ -1,6 +1,9 @@
 """Page d'accueil : démarrer (vierge, exemple, fichier), fichiers récents, modèle Excel."""
 
+from datetime import datetime
 from pathlib import Path
+
+from PySide6.QtCore import Qt
 
 from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QScrollArea, QVBoxLayout, QWidget
 
@@ -22,10 +25,25 @@ class PageAccueil(QScrollArea):
         externe.addStretch(1)
 
         colonne.addSpacing(26)
-        colonne.addWidget(etiquette("Bonjour 👋", "grandTitre"))
-        colonne.addWidget(etiquette("Rédigez votre questionnaire ici ou dans Excel, vérifiez-le en direct, puis "
-                                    "envoyez-le au Designer de Survey Solutions en un clic.", "sousTitre", True))
+        tete = QHBoxLayout()
+        tete.setSpacing(20)
+        from .demarrage import image_logo
+        tete.addWidget(image_logo(72), 0, Qt.AlignTop)
+        titres = QVBoxLayout()
+        titres.setSpacing(4)
+        self.salut = etiquette("Bienvenue dans excel2suso", "grandTitre")
+        titres.addWidget(self.salut)
+        titres.addWidget(etiquette("Rédigez votre questionnaire ici ou dans Excel, vérifiez-le en direct, puis "
+                                   "envoyez-le au Designer de Survey Solutions en un clic.", "sousTitre", True))
+        tete.addLayout(titres, 1)
+        colonne.addLayout(tete)
         colonne.addSpacing(8)
+
+        self.recents = Carte("Reprendre")
+        self.liste_recents = QVBoxLayout()
+        self.liste_recents.setSpacing(2)
+        self.recents.corps.addLayout(self.liste_recents)
+        colonne.addWidget(self.recents)
 
         grille = QGridLayout()
         grille.setSpacing(12)
@@ -49,12 +67,6 @@ class PageAccueil(QScrollArea):
             grille.addWidget(carte, k // 2, k % 2, 1, 2 if k == len(cartes) - 1 and len(cartes) % 2 else 1)
         colonne.addLayout(grille)
 
-        self.recents = Carte("Fichiers récents")
-        self.liste_recents = QVBoxLayout()
-        self.liste_recents.setSpacing(2)
-        self.recents.corps.addLayout(self.liste_recents)
-        colonne.addWidget(self.recents)
-
         astuces = Carte("Astuces")
         for texte in ("Glissez un fichier .xlsx (ou l'export PDF d'un questionnaire) sur la fenêtre pour l'ouvrir.",
                       "Ctrl+Z / Ctrl+Y : annuler et rétablir, sur toutes les pages.",
@@ -72,9 +84,30 @@ class PageAccueil(QScrollArea):
                 w.deleteLater()
         fichiers = self.fenetre.reglages.fichiers_recents()
         self.recents.setVisible(bool(fichiers))
-        for chemin in fichiers:
+        self.salut.setText(f"{salutation()} — on reprend ?" if fichiers else "Bienvenue dans excel2suso")
+        for chemin in fichiers[:5]:
             p = Path(chemin)
-            b = bouton(f"📄   {p.name}      {p.parent}", nom="plat", info=chemin,
+            b = bouton(f"📄   {p.name}      {date_relative(p)}   ·   {p.parent}", nom="plat", info=chemin,
                        rappel=lambda _=False, c=chemin: self.fenetre.ouvrir(c))
             b.setStyleSheet("text-align: left;")
             self.liste_recents.addWidget(b)
+
+
+def salutation(maintenant=None):
+    heure = (maintenant or datetime.now()).hour
+    return "Bonjour" if 5 <= heure < 18 else "Bonsoir"
+
+
+def date_relative(chemin, maintenant=None):
+    """« modifié aujourd'hui à 15:40 », « hier à 09:12 », « le 28/11/2026 »."""
+    try:
+        quand = datetime.fromtimestamp(Path(chemin).stat().st_mtime)
+    except OSError:
+        return ""
+    maintenant = maintenant or datetime.now()
+    jours = (maintenant.date() - quand.date()).days
+    if jours == 0:
+        return f"modifié aujourd'hui à {quand:%H:%M}"
+    if jours == 1:
+        return f"modifié hier à {quand:%H:%M}"
+    return f"modifié le {quand:%d/%m/%Y}"
