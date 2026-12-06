@@ -9,9 +9,9 @@ PHRASES = {"fr": ["Quel âge a {0} ?", "Le chef de ménage est-il {0} ?", "Deman
                   "{0} habite-t-il ici depuis plus de {1} mois ?"],
            "en": ["How old is {0}?", "Is the head of household {0}?", "Ask {0} whether {1} went to school.",
                   "Has {0} lived here for more than {1} months?"]}
-STYLES = {"crochets": "[{k}]", "accolades": "{{{k}}}", "chevrons": "<{k}>", "X0X": "X{k}X", "VAR": "VAR{k}",
-          "noms": ["Kofi", "Amara", "Zuri"], "majuscules": ["ZORBU", "KEMLA", "TAVO"], "dièse": "#{k}"}
-for src, dst in [("fr", "en"), ("en", "es"), ("en", "ar"), ("en", "fr")]:
+STYLES = {"X0X": "X{k}X", "nombre": "7000{k}", "nombre9": "9{k}{k}9{k}", "souligné": "_{k}_", "tilde": "~{k}~",
+          "étoile": "*{k}*", "pipe": "|{k}|", "double": "[[{k}]]", "dollar": "${k}$", "num": "N°{k}", "Q": "Q{k}Q{k}"}
+for src, dst in [("en", "ar"), ("en", "es"), ("fr", "en")]:
     if T.chemin(src, dst) is None:
         continue
     t = T._Traducteur.charger(T.chemin(src, dst)[0])
