@@ -47,7 +47,8 @@ class Validateur:
             VerificateurExpressions(items, macros, tables, self.erreurs).verifier(macros, regles)
         traductions = Traductions.verifier(self.projet.traductions or {}, items, categories, regles, self.erreurs)
         valide = ProjetValide(items=items, categories=categories, cat_images=cat_images, macros=macros,
-                              regles=regles, images=images, tables=tables, traductions=traductions)
+                              regles=regles, images=images, tables=tables, traductions=traductions,
+                              parametres=self.valider_parametres())
         if not self.erreurs:
             from .commandes import ConstructeurCommandes, ErreurStructure
             try:
@@ -309,16 +310,54 @@ class Validateur:
         "geometrie": ({"geographie"}, "geographie"),
         "mode_saisie": ({"geographie"}, "geographie"),
         "chevauchement": ({"geographie"}, "geographie"),
+        "masquer_instructions": (TYPES_QUESTION, "(pas aux sections, rosters, textes statiques ni variables)"),
+        "afficher_en_liste": ({"choix_unique"}, "choix_unique"),
+        "masquer_si_desactive": (TYPES_QUESTION | {"section", "sous_section", "roster", "texte_statique"},
+                                 "ainsi qu'aux sections, sous-sections, rosters et textes statiques"),
     }
+    BOOLEENS = ("ordonne", "separateur_milliers", "non_negatif", "heure_actuelle", "signature", "chevauchement",
+                "masquer_instructions", "masquer_si_desactive")
     RE_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[ T]00:00(?::00)?)?$")
+
+    def valider_parametres(self):
+        """Feuille « parametres » -> {"hideIfDisabled": bool, "defaultLanguageName": str} (seulement ce qui est donné)."""
+        from .constantes import PARAMETRES
+        sortie = {}
+        for cle, valeur in (self.projet.parametres or {}).items():
+            valeur = str(valeur or "").strip()
+            if not valeur:
+                continue
+            if cle not in PARAMETRES:
+                self.erreurs.append(f"feuille parametres : paramètre inconnu « {cle} » ({', '.join(PARAMETRES)})")
+            elif cle == "masquer_si_desactive":
+                if norm(valeur) not in ("oui", "non"):
+                    self.erreurs.append("feuille parametres : masquer_si_desactive vaut « oui » ou « non »")
+                sortie["hideIfDisabled"] = est_oui(valeur)
+            elif cle == "langue_par_defaut":
+                sortie["defaultLanguageName"] = valeur[:32]
+            else:
+                from .constantes import METADONNEES, MODES_COLLECTE, TYPES_ETUDE
+                champ = METADONNEES[cle]
+                if cle == "annee":
+                    if not valeur.isdigit() or not 1900 <= int(valeur) <= 2100:
+                        self.erreurs.append("feuille parametres : annee doit être une année (ex. 2027)")
+                        continue
+                    valeur = int(valeur)
+                elif cle in ("type_etude", "mode_collecte"):
+                    choix = TYPES_ETUDE if cle == "type_etude" else MODES_COLLECTE
+                    trouve = next((c for c in choix if c.lower() == valeur.lower().replace(" ", "")), None)
+                    if not trouve:
+                        self.erreurs.append(f"feuille parametres : {cle} « {valeur} » inconnu ({', '.join(choix)})")
+                        continue
+                    valeur = trouve
+                sortie.setdefault("metadata", {})[champ] = valeur
+        return sortie
 
     def _options_du_type(self, rec, t, ou):
         """Colonnes réservées à un type (décimales, heure actuelle, géométrie…) ; valeurs normalisées en « _… »."""
         for colonne, (types, description) in self.OPTIONS_PAR_TYPE.items():
             valeur = str(rec.get(colonne, "") or "").strip()
-            if valeur and t not in types and not (colonne in ("ordonne", "separateur_milliers", "non_negatif",
-                                                              "heure_actuelle", "signature", "chevauchement")
-                                                   and not est_oui(valeur)):
+            if valeur and t not in types and not (colonne in self.BOOLEENS and not est_oui(valeur)):
                 self.erreurs.append(f"{ou} : « {colonne} » ne s'applique qu'aux questions {description}")
         decimales = str(rec.get("decimales", "") or "").strip()
         if decimales and t == "decimal":
@@ -333,6 +372,16 @@ class Validateur:
                 self.erreurs.append(f"{ou} : « date_defaut » doit être au format AAAA-MM-JJ (ex. 2027-01-31)")
             else:
                 rec["_date_defaut"] = f"{m.group(1)}-{m.group(2)}-{m.group(3)}T00:00:00"
+        liste = str(rec.get("afficher_en_liste", "") or "").strip()
+        if liste and t == "choix_unique" and norm(liste) not in ("non", "0"):
+            if not est_oui(rec.get("combobox")):
+                self.erreurs.append(f"{ou} : « afficher_en_liste » ne s'applique qu'à une combobox (combobox = oui)")
+            elif est_oui(liste):
+                rec["_liste"] = (True, None)
+            elif liste.isdigit() and int(liste) > 0:
+                rec["_liste"] = (True, int(liste))
+            else:
+                self.erreurs.append(f"{ou} : « afficher_en_liste » vaut « oui » ou un nombre de réponses (seuil)")
         if t == "geographie":
             geometrie = GEOMETRIES.get(norm(rec.get("geometrie", "")))
             mode = MODES_SAISIE.get(norm(rec.get("mode_saisie", "")))

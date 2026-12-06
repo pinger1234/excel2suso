@@ -25,6 +25,7 @@ class Projet:
     regles: list = field(default_factory=list)
     traductions: dict = field(default_factory=_traductions_vides)
     tables: dict = field(default_factory=dict)
+    parametres: dict = field(default_factory=dict)      # réglages du questionnaire (feuille « parametres »)
     dossier: str = ""
 
     FEUILLES_LISTES = ("questions", "categories", "macros", "images", "regles")
@@ -72,6 +73,7 @@ class ProjetValide:
     images: dict = field(default_factory=dict)
     tables: dict = field(default_factory=dict)
     traductions: dict = field(default_factory=dict)
+    parametres: dict = field(default_factory=dict)
 
     def compter(self):
         it = self.items

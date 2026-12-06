@@ -21,8 +21,7 @@ MODES = {"Manual": "manuel", "Automatic": "automatique", "Semiautomatic": "semi_
 TYPES_TRADUCTION = {"Title": "texte", "Instruction": "instruction", "ValidationMessage": "validation",
                     "OptionTitle": "modalite", "FixedRosterTitle": "liste_fixe", "SpecialValue": "valeur_speciale",
                     "CriticalRuleMessage": "message"}
-NON_REPRIS = ("« masquer si désactivé », « masquer les instructions », affichage en liste des combobox, "
-              "qualité des photos et scénarios de test : l'outil ne les gère pas")
+NON_REPRIS = "scénarios de test du Web Tester : ils restent dans le Designer et ne font pas partie du questionnaire"
 
 
 def _n(g):
@@ -85,7 +84,7 @@ class ImportDesigner:
         self.categories = []         # lignes de la feuille categories
         self.noms_listes = {}        # id de liste -> nom
         self.cles_statiques = {}     # id de texte statique -> clé de traduction
-        self.masques = 0
+        self.parametres = {}
         self.fait = self.total = 0
 
     # ------------------------------------------------------------ ensemble
@@ -108,13 +107,15 @@ class ImportDesigner:
         images = self._images(infos)
         traductions = self._traductions(infos, regles)
         self._comptes()
-        if self.masques:
-            self.rapport.revoir(f"{self.masques} élément(s) avec « masquer si désactivé » : réglage non repris "
-                                "(l'élément sera simplement grisé)")
+        if _cle(infos, "hideIfDisabled"):
+            self.parametres["masquer_si_desactive"] = "oui"
+        if _cle(infos, "defaultLanguageName"):
+            self.parametres["langue_par_defaut"] = _cle(infos, "defaultLanguageName")
+        self.parametres.update(metadonnees(_cle(infos, "metadata", defaut={}) or {}))
         numerote = lambda rows: [dict(r, _ligne=i + 2) for i, r in enumerate(rows)]   # noqa: E731
         projet = Projet(questions=numerote(self.lignes), categories=numerote(self.categories),
                         macros=numerote(macros), regles=numerote(regles), images=numerote(images), tables=tables,
-                        traductions=traductions, dossier=self.dossier or "")
+                        traductions=traductions, parametres=self.parametres, dossier=self.dossier or "")
         return projet, self.rapport
 
     def _avancer(self):
@@ -151,12 +152,11 @@ class ImportDesigner:
             self.lignes.append({"type": "couverture"})
         else:
             g = _cle(self.c.detail(self.qid, "groupe", eid), "group", defaut={})
-            self._masquer(g)
             if _cle(g, "variableName"):
                 self.variables[_n(eid)] = _cle(g, "variableName")
-            self.lignes.append({"type": "section", "texte": _cle(g, "title", defaut=_cle(s, "title", defaut="")),
-                                "variable": _cle(g, "variableName", defaut=""),
-                                "condition": _cle(g, "enablementCondition", defaut="")})
+            self.lignes.append(self._masquer(g, {"type": "section", "texte": _cle(g, "title", defaut=_cle(s, "title", defaut="")),
+                                                 "variable": _cle(g, "variableName", defaut=""),
+                                                 "condition": _cle(g, "enablementCondition", defaut="")}))
         self._avancer()
         self._elements(_cle(arbre, "items", defaut=[]) or [])
 
@@ -164,7 +164,7 @@ class ImportDesigner:
         for it in items:
             genre, eid = self._genre(it), _cle(it, "itemId", "id")
             d = self.c.detail(self.qid, genre, eid)
-            self._masquer(_cle(d, "group", defaut=d))
+            n = len(self.lignes)
             if genre == "groupe":
                 g = _cle(d, "group", defaut=d)
                 self.lignes.append({"type": "sous_section", "texte": _cle(g, "title", defaut=""),
@@ -178,14 +178,19 @@ class ImportDesigner:
                 self.lignes.append(self._variable(d))
             else:
                 self.lignes.append(self._question(d, eid))
+            if genre != "variable":
+                self._masquer(_cle(d, "group", defaut=d), self.lignes[n])
             self._avancer()
             if genre in ("groupe", "roster"):
                 self._elements(_cle(it, "items", defaut=[]) or [])
                 self.lignes.append({"type": "fin"})
 
-    def _masquer(self, d):
-        if _cle(d, "hideIfDisabled"):
-            self.masques += 1
+    @staticmethod
+    def _masquer(d, ligne):
+        """« masquer si désactivé » de l'élément (aussi dans commonQuestionParameters pour une question)."""
+        if _cle(d, "hideIfDisabled") or _cle(_cle(d, "commonQuestionParameters", defaut={}) or {}, "hideIfDisabled"):
+            ligne["masquer_si_desactive"] = "oui"
+        return ligne
 
     @staticmethod
     def _validations(d, ligne):
@@ -230,7 +235,9 @@ class ImportDesigner:
         ligne = {"variable": _cle(d, "variableName", defaut=""), "texte": _cle(d, "title", defaut=""),
                  "condition": _cle(d, "enablementCondition", defaut=""), "instruction": _cle(d, "instructions", defaut=""),
                  "etiquette": _cle(d, "variableLabel", defaut=""), "critique": "oui" if _cle(d, "isCritical") else "",
-                 "portee": PORTEES.get(str(_cle(d, "questionScope", defaut="")), "")}
+                 "portee": PORTEES.get(str(_cle(d, "questionScope", defaut="")), ""),
+                 "masquer_instructions": "oui" if (_cle(d, "hideInstructions") or _cle(
+                     _cle(d, "commonQuestionParameters", defaut={}) or {}, "hideInstructions")) else ""}
         if _cle(d, "isPreFilled") and self.lignes and not any(l["type"] == "section" for l in self.lignes):
             pass                               # dans la couverture : identification automatique
         elif _cle(d, "isPreFilled"):
@@ -239,6 +246,8 @@ class ImportDesigner:
         options = [(_valeur(_cle(o, "value")), _cle(o, "title", defaut=""),
                     _valeur(_cle(o, "parentValue")) if _cle(o, "parentValue") is not None else "")
                    for o in _cle(d, "options", defaut=[]) or []]
+        self._images_options = {_valeur(_cle(o, "value")): _cle(o, "attachmentName", defaut="")
+                                for o in _cle(d, "options", defaut=[]) or [] if _cle(o, "attachmentName")}
         if t == "Text":
             ligne.update(type="texte", masque=_cle(d, "mask", defaut=""))
         elif t == "Numeric":
@@ -285,6 +294,9 @@ class ImportDesigner:
             if _cle(d, "maxAllowedAnswers"):
                 ligne["max_reponses"] = _valeur(_cle(d, "maxAllowedAnswers"))
         ligne["combobox"] = "oui" if _cle(d, "isFilteredCombobox") and not ligne.get("cascade_de") else ""
+        if t == "SingleOption" and _cle(d, "showAsList"):
+            seuil = _cle(d, "showAsListThreshold")
+            ligne["afficher_en_liste"] = _valeur(seuil) if seuil else "oui"
         liee = _cle(d, "linkedToEntityId")
         if liee:
             ligne["liee_a"] = self._var(liee)
@@ -302,12 +314,15 @@ class ImportDesigner:
                                                                              cascade=bool(ligne.get("cascade_de"))))]
         cascade = bool(ligne.get("cascade_de"))
         texte = "\n".join(f"{v}={l}" + (f"|{p}" if cascade and p else "") for v, l, p in options)
-        if len(texte) > LIMITE_CELLULE:     # trop long pour une cellule Excel : liste de la feuille categories
+        images = getattr(self, "_images_options", {})
+        if len(texte) > LIMITE_CELLULE or images:   # trop long pour une cellule, ou réponses illustrées
             nom = ("l_" + ligne["variable"])[:25]
             for v, l, p in options:
-                self.categories.append({"categorie": nom, "valeur": v, "libelle": l, "parent": p if cascade else ""})
+                self.categories.append({"categorie": nom, "valeur": v, "libelle": l, "parent": p if cascade else "",
+                                        "image": images.get(v, "")})
             ligne["categories"] = nom
-            self.rapport.hypothese(f"{ligne['variable']} : {len(options)} réponses, trop pour une cellule Excel ; "
+            raison = "réponses illustrées par des images" if images else "trop pour une cellule Excel"
+            self.rapport.hypothese(f"{ligne['variable']} : {len(options)} réponses ({raison}) ; "
                                    f"placées dans la liste « {nom} » de la feuille categories")
         else:
             ligne["modalites"] = texte
@@ -430,6 +445,22 @@ class ImportDesigner:
             compte["questions"] += t in TYPES_QUESTION
             compte["variables"] += t == "variable"
         self.rapport.comptes = {k: (v, None) for k, v in compte.items()}
+
+
+def metadonnees(meta):
+    """Métadonnées du questionnaire (Designer ou Headquarters) -> clés de la feuille « parametres »."""
+    from .constantes import METADONNEES, MODES_COLLECTE, TYPES_ETUDE
+    sortie = {}
+    for cle, champ in METADONNEES.items():
+        v = _cle(meta, champ)
+        if v in (None, "", 0):
+            continue
+        if cle in ("type_etude", "mode_collecte") and str(v).isdigit():
+            choix = TYPES_ETUDE if cle == "type_etude" else MODES_COLLECTE
+            v = choix[int(v) - 1] if 1 <= int(v) <= len(choix) else ""
+        if str(v).strip():
+            sortie[cle] = str(v).strip()
+    return sortie
 
 
 def genre_ok(cle):

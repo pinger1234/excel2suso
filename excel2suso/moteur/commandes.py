@@ -81,9 +81,9 @@ class Charges:
             "variableName": rec["variable"],
             "variableLabel": rec.get("etiquette") or None,
             "enablementCondition": rec.get("condition") or None,
-            "hideIfDisabled": False,
+            "hideIfDisabled": est_oui(rec.get("masquer_si_desactive")),
             "instructions": rec.get("instruction") or None,
-            "hideInstructions": False,
+            "hideInstructions": est_oui(rec.get("masquer_instructions")),
             # filtre d'une question non liée (@optioncode) ; celui d'une question liée passe par linkedFilterExpression
             "optionsFilterExpression": (rec.get("filtre") or None) if not rec.get("_liee") else None,
             "geometryType": rec.get("_geometrie"),
@@ -103,7 +103,7 @@ class Charges:
             "title": rec.get("texte") or rec.get("variable"),
             "variableName": rec.get("variable") or None,
             "condition": rec.get("condition") or "",
-            "hideIfDisabled": False,
+            "hideIfDisabled": est_oui(rec.get("masquer_si_desactive")),
             "isRoster": rec["type"] == "roster",
             "rosterSizeQuestionId": taille_qid,
             "rosterSizeSource": "Question",
@@ -361,11 +361,12 @@ class StructureQuestionnaire:
         self.c._ajouter(rec["_ligne"], "AddStaticText", {"questionnaireId": qid, "entityId": eid,
                                                          "text": rec["texte"], "responsibleId": GUID_VIDE,
                                                          "parentId": self.pile[-1]})
-        if rec.get("condition") or rec.get("validation") or rec.get("image"):
+        if rec.get("condition") or rec.get("validation") or rec.get("image") or est_oui(rec.get("masquer_si_desactive")):
             self.c._ajouter(rec["_ligne"], "UpdateStaticText", {
                 "questionnaireId": qid, "entityId": eid, "text": rec["texte"],
                 "attachmentName": rec.get("image") or None, "responsibleId": GUID_VIDE,
-                "enablementCondition": rec.get("condition") or None, "hideIfDisabled": False,
+                "enablementCondition": rec.get("condition") or None,
+                "hideIfDisabled": est_oui(rec.get("masquer_si_desactive")),
                 "validationConditions": Charges.validations(rec)})
 
     def _variable(self, rec):
@@ -486,7 +487,8 @@ class CommandesQuestion:
                                                "linkedToEntityId": liee, "isFilteredCombobox": bool(filtree),
                                                "cascadeFromQuestionId": cascade,
                                                "linkedFilterExpression": (self.rec.get("filtre") or None) if liee else None,
-                                               "showAsList": None, "showAsListThreshold": None,
+                                               "showAsList": self.rec.get("_liste", (None, None))[0],
+                                               "showAsListThreshold": self.rec.get("_liste", (None, None))[1],
                                                "categoriesId": cat_id})
 
     def _choix_multiple(self):

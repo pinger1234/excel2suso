@@ -86,6 +86,9 @@ CHAMPS = [
     ("max_reponses", "Réponses max.", "saisie"),
     ("masque", "Masque de saisie", "saisie"),
     ("exporter", "Export", "case_export"),
+    ("masquer_si_desactive", "Si désactivé", "case_masquer"),
+    ("masquer_instructions", "Instruction masquée", "case_masquer_instr"),
+    ("afficher_en_liste", "Afficher en liste\n(oui, ou seuil)", "saisie"),
 ]
 # valeurs fixes des listes déroulantes (les autres sont calculées selon le questionnaire)
 VALEURS_FIXES = {
@@ -104,11 +107,13 @@ CASES = {"case_export": "Inclure dans l'export des données",
          "case_non_negatif": "Refuser les valeurs négatives",
          "case_heure": "Enregistrer la date et l'heure de la tablette (un appui suffit)",
          "case_signature": "Recueillir une signature au lieu d'une photo",
-         "case_chevauchement": "Signaler les tracés qui se chevauchent entre lignes du roster"}
+         "case_chevauchement": "Signaler les tracés qui se chevauchent entre lignes du roster",
+         "case_masquer": "Masquer (au lieu de griser) quand la condition est fausse",
+         "case_masquer_instr": "Masquer l'instruction derrière un bouton"}
 
 _Q = {"type", "variable", "texte", "condition", "validation", "message_validation", "instruction", "etiquette",
-      "portee", "critique"}
-_G = {"type", "texte", "variable", "condition"}
+      "portee", "critique", "masquer_si_desactive", "masquer_instructions"}
+_G = {"type", "texte", "variable", "condition", "masquer_si_desactive"}
 _LIAISON = {"liee_a", "filtre"}
 _NUM = {"separateur_milliers", "non_negatif", "valeurs_speciales"}
 CHAMPS_VISIBLES = {
@@ -123,10 +128,11 @@ CHAMPS_VISIBLES = {
     "photo": (_Q - {"validation", "message_validation"}) | {"signature"},
     "audio": _Q - {"validation", "message_validation"},
     "liste": _Q | {"max_reponses"},
-    "choix_unique": _Q | {"modalites", "categories", "combobox", "cascade_de"} | _LIAISON,
+    "choix_unique": _Q | {"modalites", "categories", "combobox", "afficher_en_liste", "cascade_de"} | _LIAISON,
     "choix_multiple": _Q | {"modalites", "categories", "combobox", "max_reponses", "ordonne"} | _LIAISON,
     "oui_non": _Q | {"modalites", "categories", "max_reponses", "ordonne", "filtre"},
-    "texte_statique": {"type", "variable", "texte", "condition", "validation", "message_validation", "image"},
+    "texte_statique": {"type", "variable", "texte", "condition", "validation", "message_validation", "image",
+                       "masquer_si_desactive"},
     "variable": {"type", "variable", "expression", "type_variable", "etiquette", "exporter"},
 }
 
@@ -169,13 +175,13 @@ class ConversionLigne:
 # sections du formulaire, dans l'ordre d'affichage (un champ masqué pour le type n'apparaît pas)
 SECTIONS_FORMULAIRE = [
     ("Essentiel", ["type", "variable", "texte", "expression", "type_variable"]),
-    ("Réponses", ["modalites", "categories", "combobox", "cascade_de", "liee_a", "filtre", "ordonne",
+    ("Réponses", ["modalites", "categories", "combobox", "afficher_en_liste", "cascade_de", "liee_a", "filtre", "ordonne",
                   "max_reponses", "valeurs_speciales", "decimales", "separateur_milliers", "non_negatif",
                   "heure_actuelle", "date_defaut", "signature", "masque", "image"]),
     ("Carte", ["geometrie", "mode_saisie", "chevauchement"]),
     ("Roster", ["taille_roster", "liste_fixe", "affichage", "titre_roster"]),
-    ("Logique", ["condition", "validation", "message_validation", "critique"]),
-    ("Présentation et export", ["instruction", "portee", "etiquette", "exporter"]),
+    ("Logique", ["condition", "masquer_si_desactive", "validation", "message_validation", "critique"]),
+    ("Présentation et export", ["instruction", "masquer_instructions", "portee", "etiquette", "exporter"]),
 ]
 
 # familles de types (menu « Ajouter »), avec une couleur et un symbole par famille

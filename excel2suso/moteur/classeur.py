@@ -4,7 +4,8 @@ import os
 
 import openpyxl
 
-from .constantes import (COL_CATEGORIES, COL_IMAGES, COL_MACROS, COL_REGLES, COLONNES, LARGEURS,
+from .constantes import (COL_CATEGORIES, COL_IMAGES, COL_MACROS, COL_PARAMETRES, COL_REGLES, COLONNES, LARGEURS,
+                         PARAMETRES,
                          ALIAS_COLONNES, LISTES_DEROULANTES, PREFIXE_TABLE, TRAD_FIXES, TYPES_CANONIQUES)
 from .exemple import ecrire_images_exemple
 from .outils import cellule, nombre_ou_texte, norm
@@ -51,6 +52,11 @@ AIDE = [
     ("mode_saisie", "Géographie : manuel (défaut, on dessine sur la carte), automatique (points GPS à "
                     "intervalle régulier) ou semi_automatique (un point GPS à chaque appui)."),
     ("chevauchement", "Géographie : « oui » pour signaler les réponses qui se chevauchent entre lignes d'un roster."),
+    ("masquer_si_desactive", "« oui » : l'élément (question, section, sous-section, roster, texte statique) est "
+                             "masqué au lieu d'être grisé quand sa condition est fausse."),
+    ("masquer_instructions", "Questions : « oui » pour masquer l'instruction derrière un bouton."),
+    ("afficher_en_liste", "Choix unique en combobox : « oui » pour afficher les réponses en liste, ou un nombre "
+                          "(seuil) : en liste tant qu'il reste au plus ce nombre de réponses."),
     ("etiquette", "Étiquette de variable (facultatif)."),
     ("max_reponses", "Choix multiple / oui-non : nombre maximum de réponses. Liste : nombre maximum d'éléments."),
     ("masque", "Question texte : masque de saisie, ex. ##-##-##."),
@@ -84,6 +90,13 @@ AIDE = [
     ("Feuilles « table_<nom> »", ""),
     ("rowcode", "Une feuille par table de correspondance. Première colonne « rowcode » (entiers uniques), "
                 "puis des colonnes numériques nommées comme des variables. Utilisée comme <nom>[code].colonne."),
+    ("", ""),
+    ("Feuille « parametres » (facultative)", ""),
+    ("masquer_si_desactive", "« oui » : tout élément désactivé est masqué dans tout le questionnaire."),
+    ("langue_par_defaut", "Nom de la langue d'origine (ex. Français), affiché à côté des traductions."),
+    ("sous_titre, type_etude…", "Métadonnées du questionnaire (sous_titre, type_etude, version, notes_version, "
+                                "nature_donnees, pays, annee, langue, couverture, univers, unite_analyse, "
+                                "investigateur_principal, financement, consultant, mode_collecte, notes, mots_cles)."),
     ("", ""),
     ("Feuille « traductions »", ""),
     ("variable", "Variable de l'élément à traduire, nom d'une liste de catégories, nom d'une règle critique, "
@@ -137,6 +150,11 @@ class Classeur:
                 setattr(projet, attribut, cls._lignes_feuille(wb[noms[feuille]])[1])
         if "traductions" in noms:
             projet.traductions = cls._lire_traductions(wb[noms["traductions"]])
+        if "parametres" in noms:
+            for r in cls._lignes_feuille(wb[noms["parametres"]])[1]:
+                cle = norm(r.get("parametre", ""))
+                if cle:
+                    projet.parametres[cle] = str(r.get("valeur", "") or "").strip()
         for cle, reel in noms.items():
             if cle.startswith(PREFIXE_TABLE) and len(cle) > len(PREFIXE_TABLE):
                 table = cls._lire_table(wb[reel])
@@ -202,6 +220,7 @@ class EcritureClasseur:
         self._simple("regles_critiques", COL_REGLES, self.projet.regles, [18, 45, 45, 40])
         self._simple("images", COL_IMAGES, self.projet.images, [20, 60])
         self._traductions()
+        self._parametres()
         self._tables()
         self._aide()
         self.wb.save(chemin)
@@ -247,6 +266,17 @@ class EcritureClasseur:
             dv = DataValidation(type="list", formula1='"' + ",".join(valeurs) + '"', allow_blank=True)
             ws.add_data_validation(dv)
             dv.add(f"{lettre}2:{lettre}3000")
+
+    def _parametres(self):
+        valeurs = {k: v for k, v in (self.projet.parametres or {}).items() if str(v or "").strip()}
+        if not valeurs:
+            return
+        ws = self.wb.create_sheet("parametres")
+        self._entete(ws, COL_PARAMETRES, [26, 40, 70])
+        ws.cell(row=1, column=3, value="aide")
+        for cle in list(PARAMETRES) + [k for k in valeurs if k not in PARAMETRES]:
+            if cle in valeurs:
+                ws.append([cle, valeurs[cle], PARAMETRES.get(cle, "")])
 
     def _traductions(self):
         tr = self.projet.traductions or {"langues": [], "lignes": []}

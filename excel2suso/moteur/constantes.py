@@ -87,7 +87,8 @@ COLONNES = ["type", "variable", "texte", "modalites", "condition", "validation",
             "categories", "combobox", "cascade_de", "liee_a", "filtre", "ordonne", "valeurs_speciales",
             "decimales", "separateur_milliers", "non_negatif", "heure_actuelle", "date_defaut", "signature",
             "geometrie", "mode_saisie", "chevauchement",
-            "etiquette", "max_reponses", "masque", "image", "expression", "type_variable", "exporter"]
+            "etiquette", "max_reponses", "masque", "image", "expression", "type_variable", "exporter",
+            "masquer_si_desactive", "masquer_instructions", "afficher_en_liste"]
 ALIAS_COLONNES = {"filtre_liaison": "filtre"}     # anciens noms de colonnes encore acceptés
 _LARGEURS = {"texte": 45, "modalites": 34, "condition": 26, "validation": 28, "message_validation": 32,
              "instruction": 30, "liste_fixe": 30, "expression": 34, "valeurs_speciales": 26, "etiquette": 22,
@@ -109,7 +110,32 @@ LISTES_DEROULANTES = {
     "geometrie": ["polygone", "ligne", "point", "multipoint"],
     "mode_saisie": ["manuel", "automatique", "semi_automatique"],
     "chevauchement": ["oui", "non"],
+    "masquer_si_desactive": ["oui", "non"],
+    "masquer_instructions": ["oui", "non"],
 }
+COL_PARAMETRES = ["parametre", "valeur"]
+PARAMETRES = {"masquer_si_desactive": "« oui » : tout élément désactivé est masqué (et non grisé) dans tout le "
+                                      "questionnaire",
+              "langue_par_defaut": "Nom de la langue d'origine du questionnaire, affiché à côté des traductions "
+                                   "(ex. Français)"}
+# métadonnées du questionnaire (Designer : Paramètres → Métadonnées) : clé de la feuille -> champ du Designer
+METADONNEES = {"sous_titre": "subTitle", "type_etude": "studyType", "version": "version",
+               "notes_version": "versionNotes", "nature_donnees": "kindOfData", "pays": "country", "annee": "year",
+               "langue": "language", "couverture": "coverage", "univers": "universe", "unite_analyse": "unitOfAnalysis",
+               "investigateur_principal": "primaryInvestigator", "financement": "funding", "consultant": "consultant",
+               "mode_collecte": "modeOfDataCollection", "notes": "notes", "mots_cles": "keywords"}
+TYPES_ETUDE = ["AdministrativeRecords", "AgriculturalCensus", "AgriculturalSurvey", "ChildLaborSurvey",
+               "CoreWelfareIndicatorsQuestionnaire", "DemographicAndHealthSurvey", "EnterpriseSurvey",
+               "EnterpriseCensus", "InformalSectorSurvey", "IntegratedSurvey", "MultipleIndicatorClusterSurvey",
+               "LaborForceSurvey", "LivingStandardsMeasurementStudy", "HouseholdHealthSurvey", "HouseholdSurvey",
+               "PriceSurvey", "PrioritySurvey", "PopulationAndHousingCensus", "SampleFrame",
+               "ServiceProvisionAssessments", "SocioEconomicMonitoringSurvey", "StatisticalInfoAndMonitoringProg",
+               "WorldFertilitySurvey", "WorldHealthSurvey"]                  # valeurs 1, 2, 3… du Designer
+MODES_COLLECTE = ["Capi", "Cati", "FaceToFace", "Mail", "FocusGroup", "Internet", "Other"]
+PARAMETRES.update({k: f"Métadonnées : {v}" + (f" ({', '.join(TYPES_ETUDE)})" if k == "type_etude" else
+                                              f" ({', '.join(MODES_COLLECTE)})" if k == "mode_collecte" else
+                                              " (année sur 4 chiffres)" if k == "annee" else "")
+                   for k, v in METADONNEES.items()})
 COL_CATEGORIES = ["categorie", "valeur", "libelle", "parent", "image"]
 COL_MACROS = ["nom", "contenu", "description"]
 COL_IMAGES = ["nom", "fichier"]

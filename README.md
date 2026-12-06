@@ -194,6 +194,9 @@ Dans chaque feuille, la première ligne contient les en-têtes. Leur ordre n'a p
 | `expression` | variable | Formule, ex. `membres.Count(x => x.age >= 18)` |
 | `type_variable` | variable | `entier`, `decimal`, `booleen` (défaut), `date` ou `texte` |
 | `exporter` | variable | `non` pour l'exclure de l'export |
+| `masquer_si_desactive` | questions, sections, rosters, textes statiques | `oui` : l'élément est caché (et non grisé) quand sa condition est fausse |
+| `masquer_instructions` | questions | `oui` : l'instruction est repliée derrière un bouton |
+| `afficher_en_liste` | choix unique avec `combobox=oui` | `oui`, ou un seuil (ex. `20`) : liste affichée en entier tant qu'il y a moins de réponses que le seuil |
 
 ### Rosters
 
@@ -255,6 +258,10 @@ Si l'expression est fausse, le message s'affiche et l'entretien ne peut pas êtr
 - Formats : jpg, png, gif, bmp, svg, mp3, wav, mp4 et pdf.
 - Un chemin relatif part du dossier du classeur. Gardez donc le dossier `images/` à côté du fichier Excel.
 - Utilisation : colonne `image` d'un texte statique, ou d'une catégorie.
+
+### Feuille `parametres` (facultative)
+
+Deux colonnes, `parametre` et `valeur`. Réglages du questionnaire : `masquer_si_desactive` (`oui` : tout élément désactivé est caché), `langue_par_defaut` (nom de la langue d'origine, ex. `Français`). Métadonnées (Designer : Paramètres → Métadonnées) : `sous_titre`, `type_etude` (ex. `HouseholdSurvey`), `version`, `notes_version`, `nature_donnees`, `pays`, `annee`, `langue`, `couverture`, `univers`, `unite_analyse`, `investigateur_principal`, `financement`, `consultant`, `mode_collecte` (ex. `Capi`), `notes`, `mots_cles`. Les métadonnées non renseignées gardent leur valeur dans le Designer. Les imports (Designer, Headquarters) remplissent cette feuille.
 
 ### Feuilles `table_<nom>`
 

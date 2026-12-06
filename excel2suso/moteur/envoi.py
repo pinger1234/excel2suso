@@ -42,6 +42,12 @@ class Envoi:
             self._annoncer_mises_a_jour(existants)
         etapes = ConstructeurCommandes(self.projet, self.qid_guid, couverture=couverture,
                                        stables=self.mode != "ajouter", existants=existants).construire()
+        reglages = self._reglages_questionnaire(infos)
+        if reglages:
+            etapes.append(reglages)
+        metadonnees = self._metadonnees(infos)
+        if metadonnees:
+            etapes.append(metadonnees)
         total = len(avant) + len(etapes) + len(apres)
         if avant and self.mode == "remplacer":
             self.journal(f"Suppression de l'ancien contenu ({len(avant) - 1} élément(s))…")
@@ -66,6 +72,32 @@ class Envoi:
             k += 1
             self.progression(k, total)
         return True
+
+    def _metadonnees(self, infos):
+        """Métadonnées de la feuille « parametres » -> UpdateMetadata (les champs non donnés sont conservés)."""
+        nouvelles = (getattr(self.projet, "parametres", None) or {}).get("metadata")
+        if not nouvelles:
+            return None
+        actuelles = dict(lire_cle(infos, "metadata", defaut={}) or {})
+        actuelles.update(nouvelles)
+        titre = lire_cle(infos, "title")
+        return self._etape("UpdateMetadata", title=titre, metadata=actuelles) if titre else None
+
+    def _reglages_questionnaire(self, infos):
+        """Feuille « parametres » -> commande UpdateQuestionnaire (titre, variable et visibilité inchangés)."""
+        parametres = {k: v for k, v in (getattr(self.projet, "parametres", None) or {}).items() if k != "metadata"}
+        if not parametres:
+            return None
+        titre, variable = lire_cle(infos, "title"), lire_cle(infos, "variable", "variableName")
+        if not titre or not variable:
+            self.journal("Réglages du questionnaire (feuille parametres) non envoyés : titre ou variable inconnus.")
+            return None
+        return self._etape("UpdateQuestionnaire", title=titre, variable=variable,
+                           isPublic=bool(lire_cle(infos, "isPublic", defaut=False)),
+                           hideIfDisabled=bool(parametres.get("hideIfDisabled", lire_cle(infos, "hideIfDisabled",
+                                                                                           defaut=False))),
+                           defaultLanguageName=parametres.get("defaultLanguageName",
+                                                              lire_cle(infos, "defaultLanguageName", defaut=None)))
 
     @staticmethod
     def _couverture(infos):

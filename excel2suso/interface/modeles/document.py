@@ -28,6 +28,7 @@ class Document:
     DELAI_REGROUPEMENT = 1.5
 
     def __init__(self):
+        self.parametres = {}                 # réglages du questionnaire (feuille « parametres »)
         self.questions = ModeleQuestions()
         self.categories = ModeleCategories()
         self.macros = ModeleMacros()
@@ -63,7 +64,8 @@ class Document:
         """Assemble le Projet (format du moteur) à partir de toutes les feuilles."""
         p = Projet(questions=self.questions.lignes_classeur(), categories=self.categories.donnees(),
                    macros=self.macros.donnees(), images=self.images.donnees(), regles=self.regles.donnees(),
-                   tables=self.tables.donnees(), traductions=self.traductions.donnees(), dossier=self.dossier)
+                   tables=self.tables.donnees(), traductions=self.traductions.donnees(),
+                   parametres=dict(getattr(self, "parametres", {}) or {}), dossier=self.dossier)
         return p.numeroter()
 
     def charger_projet(self, projet, chemin=None):
@@ -74,6 +76,7 @@ class Document:
         self.regles.charger(projet.regles)
         self.tables.charger(projet.tables)
         self.traductions.charger(projet.traductions)
+        self.parametres = dict(getattr(projet, "parametres", {}) or {})   # feuille « parametres », conservée
         self.chemin = chemin
         self.modifie = False
         self._annuler.clear()

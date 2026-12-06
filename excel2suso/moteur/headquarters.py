@@ -39,8 +39,7 @@ VARIABLES = {1: "LongInteger", 2: "Double", 3: "Boolean", 4: "DateTime", 5: "Str
 AFFICHAGES_N = {0: "SubSection", 1: "Flat", 2: "Table", 3: "Matrix"}
 GEOMETRIES_N = {0: "Polygon", 1: "Polyline", 2: "Point", 3: "Multipoint"}
 MODES_N = {0: "Manual", 1: "Automatic", 2: "Semiautomatic"}
-NON_REPRIS = ("« masquer si désactivé », « masquer les instructions », qualité des photos et scénarios de test : "
-              "l'outil ne les gère pas")
+NON_REPRIS = "scénarios de test du Web Tester : ils ne font pas partie du questionnaire déployé"
 LEGENDES_PDF = {(2100, 1362), (2100, 771)}              # images de légende en fin de PDF, à ignorer
 
 
@@ -334,7 +333,7 @@ class ImportHeadquarters:
         self.rapport.non_repris = NON_REPRIS
         self.variables, self.lignes, self.categories = {}, [], []
         self.noms_listes, self.options_par_variable = {}, {}
-        self.images_retirees, self.masques = [], 0
+        self.images_retirees, self.parametres = [], {}
         self.fait, self.total = 0, 1
 
     def _avancer(self):
@@ -380,13 +379,17 @@ class ImportHeadquarters:
         self.noms_images = [_cle(a, "name", defaut="") for a in _liste(_cle(doc, "attachments"))]
         self.traductions_doc = traductions
         lignes_traduction = self._traductions(traductions)
-        if _cle(doc, "hideIfDisabled") or self.masques:
-            self.rapport.revoir(f"{self.masques} élément(s) avec « masquer si désactivé » : réglage non repris")
+        if _cle(doc, "hideIfDisabled"):
+            self.parametres["masquer_si_desactive"] = "oui"
+        if _cle(doc, "defaultLanguageName"):
+            self.parametres["langue_par_defaut"] = _cle(doc, "defaultLanguageName")
+        from .designer_import import metadonnees
+        self.parametres.update(metadonnees(_cle(doc, "metadata", defaut={}) or {}))
         self._comptes()
         numerote = lambda rows: [dict(r, _ligne=i + 2) for i, r in enumerate(rows)]   # noqa: E731
         projet = Projet(questions=numerote(self.lignes), categories=numerote(self.categories),
                         macros=numerote(macros), regles=numerote(regles), images=[], tables={},
-                        traductions=lignes_traduction, dossier=self.dossier or "")
+                        traductions=lignes_traduction, parametres=self.parametres, dossier=self.dossier or "")
         return projet, self.rapport
 
     def _recenser(self, entites):
@@ -407,17 +410,16 @@ class ImportHeadquarters:
         if couverture:
             self.lignes.append({"type": "couverture"})
         else:
-            self._masquer(s)
-            self.lignes.append({"type": "section", "texte": _cle(s, "title", defaut=""),
-                                "variable": _cle(s, "variableName", defaut=""),
-                                "condition": _cle(s, "conditionExpression", defaut="")})
+            self.lignes.append(self._masquer(s, {"type": "section", "texte": _cle(s, "title", defaut=""),
+                                                 "variable": _cle(s, "variableName", defaut=""),
+                                                 "condition": _cle(s, "conditionExpression", defaut="")}))
         self._avancer()
         self._elements(_enfants(s), couverture)
 
     def _elements(self, entites, couverture=False):
         for e in entites:
             g = _genre(e)
-            self._masquer(e)
+            n = len(self.lignes)
             if g == "groupe":
                 self.lignes.append({"type": "sous_section", "texte": _cle(e, "title", defaut=""),
                                     "variable": _cle(e, "variableName", defaut=""),
@@ -430,14 +432,18 @@ class ImportHeadquarters:
                 self.lignes.append(self._variable(e))
             else:
                 self.lignes.append(self._question(e, couverture))
+            if g != "variable":
+                self._masquer(e, self.lignes[n])
             self._avancer()
             if g in ("groupe", "roster"):
                 self._elements(_enfants(e))
                 self.lignes.append({"type": "fin"})
 
-    def _masquer(self, e):
+    @staticmethod
+    def _masquer(e, ligne):
         if _cle(e, "hideIfDisabled"):
-            self.masques += 1
+            ligne["masquer_si_desactive"] = "oui"
+        return ligne
 
     @staticmethod
     def _validations(e, ligne):
@@ -483,6 +489,7 @@ class ImportHeadquarters:
                  "condition": _cle(e, "conditionExpression", defaut=""), "instruction": _cle(e, "instructions", defaut=""),
                  "etiquette": _cle(e, "variableLabel", defaut=""),
                  "critique": "oui" if _cle(prop, "isCritical") else "",
+                 "masquer_instructions": "oui" if _cle(prop, "hideInstructions") else "",
                  "portee": PORTEES.get(int(_cle(e, "questionScope", defaut=0) or 0)
                                        if str(_cle(e, "questionScope", defaut=0)).isdigit() else 0, "")}
         if _cle(e, "featured") and not couverture:
@@ -540,6 +547,9 @@ class ImportHeadquarters:
             if _cle(e, "maxAllowedAnswers"):
                 ligne["max_reponses"] = _valeur(_cle(e, "maxAllowedAnswers"))
         ligne["combobox"] = "oui" if _cle(e, "isFilteredCombobox") and not ligne.get("cascade_de") else ""
+        if t == "SingleOption" and _cle(e, "showAsList"):
+            seuil = _cle(e, "showAsListThreshold")
+            ligne["afficher_en_liste"] = _valeur(seuil) if seuil else "oui"
         liee = _cle(e, "linkedToRosterId", "linkedToQuestionId")
         if liee:
             ligne["liee_a"] = self._var(liee)
@@ -556,16 +566,17 @@ class ImportHeadquarters:
         if complet and len(complet) > len(reponses):          # le document ne contenait qu'une partie des réponses
             reponses = [(_valeur(o.get("value")), o.get("title", ""),
                          _valeur(o["parentValue"]) if o.get("parentValue") is not None else "", "") for o in complet]
-        if any(img for *_, img in reponses):
-            self.images_retirees.extend(img for *_, img in reponses if img)
+        illustrees = any(img for *_, img in reponses)
         cascade = bool(ligne.get("cascade_de"))
         texte = "\n".join(f"{v}={l}" + (f"|{p}" if cascade and p else "") for v, l, p, _ in reponses)
-        if len(texte) > 30000:
+        if len(texte) > 30000 or illustrees:      # trop long pour une cellule, ou réponses illustrées
             nom = ("l_" + ligne["variable"])[:25]
-            for v, l, p, _ in reponses:
-                self.categories.append({"categorie": nom, "valeur": v, "libelle": l, "parent": p if cascade else ""})
+            for v, l, p, img in reponses:
+                self.categories.append({"categorie": nom, "valeur": v, "libelle": l, "parent": p if cascade else "",
+                                        "image": img})
             ligne["categories"] = nom
-            self.rapport.hypothese(f"{ligne['variable']} : {len(reponses)} réponses, trop pour une cellule Excel ; "
+            raison = "réponses illustrées par des images" if illustrees else "trop pour une cellule Excel"
+            self.rapport.hypothese(f"{ligne['variable']} : {len(reponses)} réponses ({raison}) ; "
                                    f"placées dans la liste « {nom} » de la feuille categories")
         else:
             ligne["modalites"] = texte
@@ -837,20 +848,14 @@ class Completion:
             self.rapport.completer(f"tables de correspondance ({', '.join(self.imp.noms_tables)}) : contenu non "
                                    "disponible (ni Headquarters ni le Designer). Recréez les feuilles table_<nom> "
                                    "avant d'envoyer, sinon les expressions qui les utilisent seront refusées.")
-        if "images" not in self.fait:
-            retirees = sorted({l.pop("image") for l in self.projet.questions if l.get("image")}
-                              | set(self.imp.images_retirees))
-            if retirees:
-                self.rapport.completer(f"images ({', '.join(retirees)}) : fichiers non disponibles ; les renvois "
-                                       "ont été retirés. Ajoutez-les dans la feuille images si besoin.")
-        else:
-            connues = {i["nom"] for i in self.projet.images}
-            for l in self.projet.questions:
-                if l.get("image") and l["image"] not in connues:
-                    l.pop("image")
-        if self.imp.images_retirees and "images" in self.fait and self.sources.get("images", "").startswith("le PDF"):
-            self.rapport.completer(f"images des réponses ({', '.join(sorted(set(self.imp.images_retirees)))}) : "
-                                   "absentes du PDF, renvois retirés")
+        connues = {i["nom"] for i in self.projet.images}
+        retirees = set()
+        for l in self.projet.questions + self.projet.categories:      # renvois vers des images non récupérées
+            if l.get("image") and l["image"] not in connues:
+                retirees.add(l.pop("image"))
+        if retirees:
+            self.rapport.completer(f"images ({', '.join(sorted(retirees))}) : fichiers non disponibles ; les renvois "
+                                   "ont été retirés. Ajoutez-les dans la feuille images si besoin.")
         if "traductions" not in self.fait and self.imp.traductions_doc:
             self.rapport.completer("traductions : seuls les textes des questions et des réponses ont pu être lus ; "
                                    "titres des sections, instructions, messages de validation et textes statiques "
