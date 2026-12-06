@@ -7,7 +7,7 @@ Exemple :
     from excel2suso import Classeur, Validateur, ClientDesigner, Envoi
 """
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 
 from .moteur import *  # noqa: E402,F401,F403
 from .moteur import __all__  # noqa: E402,F401

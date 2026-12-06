@@ -385,6 +385,10 @@ La fenêtre se compose de trois zones :
 
 Le thème clair ou sombre se choisit en bas de la barre de navigation. Ce choix est mémorisé.
 
+### Démarrage
+
+Au lancement, un écran de démarrage montre le logo, la version et l'étape en cours (chargement de l'interface, ouverture du dernier classeur), puis s'efface quand la fenêtre est prête. Pour s'en passer (scripts, postes lents), définissez la variable d'environnement `EXCEL2SUSO_SANS_DEMARRAGE=1`. Menu **⋯ → À propos d'excel2suso** : version, liens vers le site, le code source et le guide.
+
 ### Accueil
 
 Sept cartes : **Nouveau questionnaire**, **Ouvrir un classeur…**, **Partir de l'exemple**, **Télécharger le modèle Excel**, **Importer depuis le Designer…**, **Récupérer depuis Headquarters…** et **Importer un PDF du Designer…**. En dessous apparaissent les fichiers récents. Vous pouvez aussi **glisser un fichier .xlsx ou un PDF du Designer** sur la fenêtre. Au lancement, excel2suso rouvre le dernier fichier utilisé.
