@@ -301,6 +301,34 @@ Tout est repris : sections, rosters (taille, affichage, titre des lignes), toute
 
 Le classeur obtenu se renvoie tel quel en mode **Mettre à jour** : l'application se place d'elle-même sur ce questionnaire. Le rapport d'import signale les rares points à vérifier : les règles critiques n'ont pas de nom dans le Designer (elles sont nommées `regle_1`, `regle_2`…), et ce que l'outil ne gère pas (« masquer si désactivé », qualité des photos, scénarios de test…).
 
+### Partir d'un questionnaire existant : récupération depuis Headquarters
+
+Pour un questionnaire **importé sur votre serveur Headquarters**, même s'il n'est pas (ou plus) dans votre compte Designer : Headquarters garde le questionnaire complet de chaque version importée.
+
+- dans l'application : carte **Récupérer depuis Headquarters…** de l'accueil ou menu **⋯**. Indiquez l'adresse du serveur, l'espace de travail (`primary` par défaut) et un compte, cliquez sur **Afficher les questionnaires**, choisissez le questionnaire et sa version, puis **Récupérer** ;
+- en ligne de commande :
+
+  ```bash
+  # liste des questionnaires et versions du serveur
+  excel2suso x.xlsx --depuis-headquarters https://monserveur.mysurvey.solutions --login MON_COMPTE_API
+  # récupération d'une version (sans $version : la plus récente)
+  excel2suso enquete.xlsx --depuis-headquarters https://monserveur.mysurvey.solutions --login MON_COMPTE_API \
+      --questionnaire 1f2e3d4c5b6a79881726354a5b6c7d8e$3
+  ```
+
+  `--espace NOM` choisit un autre espace de travail.
+
+**Compte à utiliser** : un compte **utilisateur API** de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API) ou un compte **administrateur**. Les comptes superviseur, enquêteur ou observateur n'ont pas accès à ces API. Le mot de passe n'est jamais enregistré.
+
+**Ce qui est repris** : sections, rosters, toutes les sortes de questions et leurs options, conditions, validations (avec leur gravité), instructions, étiquettes, masques, cascades, liaisons, listes de réponses complètes, listes de catégories réutilisables, variables calculées, textes statiques, macros avec leur contenu, règles critiques, et les traductions des textes des questions et des réponses.
+
+**Ce que Headquarters ne fournit pas** (le rapport le signale) :
+- le contenu des **tables de correspondance** : recréez les feuilles `table_<nom>` avant d'envoyer ;
+- les fichiers des **images** : les renvois vers les images sont retirés ; ajoutez les images dans la feuille `images` si besoin ;
+- dans les **traductions**, les titres des sections, instructions, messages de validation et textes statiques.
+
+Le classeur récupéré se renvoie dans le Designer en mode **Nouveau questionnaire** : l'application préremplit le titre et la variable.
+
 ### Partir d'un questionnaire existant : import d'un PDF
 
 Pour un questionnaire auquel vous n'avez **pas accès** dans le Designer (reçu d'un partenaire, par exemple).
@@ -344,7 +372,7 @@ Le thème clair ou sombre se choisit en bas de la barre de navigation. Ce choix 
 
 ### Accueil
 
-Six cartes : **Nouveau questionnaire**, **Ouvrir un classeur…**, **Partir de l'exemple**, **Télécharger le modèle Excel**, **Importer depuis le Designer…** et **Importer un PDF du Designer…**. En dessous apparaissent les fichiers récents. Vous pouvez aussi **glisser un fichier .xlsx ou un PDF du Designer** sur la fenêtre. Au lancement, l'application rouvre le dernier fichier utilisé.
+Sept cartes : **Nouveau questionnaire**, **Ouvrir un classeur…**, **Partir de l'exemple**, **Télécharger le modèle Excel**, **Importer depuis le Designer…**, **Récupérer depuis Headquarters…** et **Importer un PDF du Designer…**. En dessous apparaissent les fichiers récents. Vous pouvez aussi **glisser un fichier .xlsx ou un PDF du Designer** sur la fenêtre. Au lancement, l'application rouvre le dernier fichier utilisé.
 
 ### Page « Questions »
 
@@ -477,6 +505,9 @@ Après un envoi, la compilation est lancée automatiquement ; le code de sortie 
 | `--compiler` | Avec `--questionnaire-id` seul : compiler dans le Designer, sans rien envoyer |
 | `--sans-compilation` | Ne pas compiler après l'envoi |
 | `--depuis-designer LIEN` | Lire un questionnaire du Designer et l'écrire dans le fichier indiqué |
+| `--depuis-headquarters URL` | Récupérer un questionnaire depuis Headquarters ; sans `--questionnaire`, liste les questionnaires du serveur |
+| `--questionnaire ID[$VERSION]` | Avec `--depuis-headquarters` : questionnaire et version (défaut : la plus récente) |
+| `--espace NOM` | Avec `--depuis-headquarters` : espace de travail (défaut : `primary`) |
 | `--depuis-pdf PDF` | Convertir l'export PDF d'un questionnaire en classeur |
 
 Le mot de passe est demandé au clavier. Pour un usage automatisé, il peut être lu dans la variable d'environnement `SUSO_PASSWORD`.
@@ -566,6 +597,7 @@ Envoi(client, projet, qid, "nouveau").executer()
 | `designer.py` | **`ClientDesigner`** : connexion, création d'un questionnaire, envoi des commandes et des fichiers (avec nouvelles tentatives), lectures (structure, détails, listes complètes, tables, images, compilation) |
 | `compilation.py` | **`compiler()`** : compilation par le Designer ; **`Localisateur`** retrouve la ligne du classeur de chaque élément (identifiants stables recalculés, ou nom de variable) |
 | `designer_import.py` | **`ImportDesigner`** : lecture complète d'un questionnaire du Designer en `Projet` |
+| `headquarters.py` | **`ClientHeadquarters`** (API REST et GraphQL de Headquarters) et **`ImportHeadquarters`** : récupération d'un questionnaire importé sur Headquarters |
 | `expressions.py` | **`VerificateurExpressions`** : relecture des expressions C# (équilibre, noms connus, macros, portée des rosters) |
 | `envoi.py` | **`Envoi`** : un envoi complet selon le mode (nettoyage en mode « remplacer », mise à jour des annexes en mode « ajouter ») |
 | `cli.py` | **`LigneDeCommande`** : les options de `excel2suso.py` |

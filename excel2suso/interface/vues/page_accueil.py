@@ -38,6 +38,8 @@ class PageAccueil(QScrollArea):
              fenetre.telecharger_modele),
             ("⇅", "Importer depuis le Designer…", "Lit tout un questionnaire existant de votre compte et le "
              "convertit en classeur, sans rien deviner.", fenetre.importer_designer),
+            ("⇩", "Récupérer depuis Headquarters…", "Un questionnaire importé sur votre serveur Headquarters, même "
+             "absent de votre compte Designer.", fenetre.importer_headquarters),
             ("⇪", "Importer un PDF du Designer…", "Pour un questionnaire auquel vous n'avez pas accès : "
              "conversion de son export PDF.", fenetre.importer_pdf),
         ]

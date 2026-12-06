@@ -175,3 +175,89 @@ class DialogueImportDesigner(QDialog):
             self.message.setText("Lien ou identifiant du questionnaire non reconnu.")
         else:
             self.accept()
+
+
+class DialogueImportHeadquarters(QDialog):
+    """Connexion à Headquarters, choix du questionnaire et de sa version."""
+
+    def __init__(self, parent, reglages):
+        from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit
+        super().__init__(parent)
+        self.setWindowTitle("Récupérer depuis Headquarters")
+        self.setMinimumWidth(600)
+        self.questionnaires = []
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(22, 20, 22, 18)
+        lay.setSpacing(12)
+        lay.addWidget(etiquette("Récupérer un questionnaire depuis Headquarters", "titreCarte"))
+        lay.addWidget(etiquette("Pour un questionnaire importé sur votre serveur Headquarters, même s'il n'est pas "
+                                "dans votre compte Designer. Utilisez un compte « utilisateur API » de l'espace de "
+                                "travail (Headquarters → Équipes et rôles → Utilisateurs API) ou un compte "
+                                "administrateur.", "aide", True))
+        f = QFormLayout()
+        self.url = QLineEdit(reglages.get("hq_url", ""))
+        self.url.setPlaceholderText("https://monserveur.mysurvey.solutions")
+        self.espace = QLineEdit(reglages.get("hq_espace", "primary"))
+        self.login = QLineEdit(reglages.get("hq_login", ""))
+        self.mdp = QLineEdit()
+        self.mdp.setEchoMode(QLineEdit.Password)
+        self.mdp.setPlaceholderText("Jamais enregistré")
+        self.choix = QComboBox()
+        self.choix.setPlaceholderText("Cliquez sur « Afficher les questionnaires »")
+        for libelle, champ in (("Adresse du serveur", self.url), ("Espace de travail", self.espace),
+                               ("Identifiant API", self.login), ("Mot de passe", self.mdp)):
+            f.addRow(libelle, champ)
+        self.b_lister = bouton("Afficher les questionnaires", rappel=self.lister)
+        f.addRow("", self.b_lister)
+        f.addRow("Questionnaire", self.choix)
+        lay.addLayout(f)
+        self.message = etiquette("", "aide", True)
+        lay.addWidget(self.message)
+        boutons = QHBoxLayout()
+        boutons.addStretch(1)
+        boutons.addWidget(bouton("Annuler", rappel=self.reject))
+        self.b_ok = bouton("Récupérer", principal=True, rappel=self._valider)
+        boutons.addWidget(self.b_ok)
+        lay.addLayout(boutons)
+
+    def _identifiants(self):
+        return (self.url.text().strip(), self.espace.text().strip() or "primary", self.login.text().strip(),
+                self.mdp.text())
+
+    def lister(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication
+        from ..modeles.envoi import lister_headquarters
+        url, espace, login, mdp = self._identifiants()
+        if not (url and login and mdp):
+            self.message.setText("Renseignez l'adresse du serveur, l'identifiant et le mot de passe.")
+            return
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            self.questionnaires = lister_headquarters(url, espace, login, mdp)
+        except Exception as e:  # noqa: BLE001 - message lisible
+            self.questionnaires = []
+            self.message.setText(f"✗ {e}")
+        else:
+            self.message.setText(f"✓ {len(self.questionnaires)} questionnaire(s) et version(s) dans l'espace "
+                                 f"« {espace} »." if self.questionnaires else "Aucun questionnaire dans cet espace.")
+        finally:
+            QApplication.restoreOverrideCursor()
+        self.choix.clear()
+        for q in self.questionnaires:
+            self.choix.addItem(f"{q['titre']} — version {q['version']} ({q['variable']}, {q['date']})")
+        if self.questionnaires:
+            self.choix.setCurrentIndex(0)
+
+    def selection(self):
+        k = self.choix.currentIndex()
+        return self.questionnaires[k] if 0 <= k < len(self.questionnaires) else None
+
+    def _valider(self):
+        url, _, login, mdp = self._identifiants()
+        if not (url and login and mdp):
+            self.message.setText("Renseignez l'adresse du serveur, l'identifiant et le mot de passe.")
+        elif not self.selection():
+            self.message.setText("Affichez les questionnaires puis choisissez-en un.")
+        else:
+            self.accept()

@@ -83,3 +83,16 @@ def importer_depuis_designer(url, login, mot_de_passe, qid, dossier, progression
     from excel2suso.moteur.designer_import import importer_designer
     client = ClientDesigner(url.rstrip("/"), login, mot_de_passe)
     return importer_designer(client, qid, dossier, progression)
+
+
+def lister_headquarters(url, espace, login, mot_de_passe):
+    """Questionnaires d'un espace de travail de Headquarters -> [{"id", "version", "titre", "variable", "date"}]"""
+    from excel2suso.moteur.headquarters import ClientHeadquarters
+    return ClientHeadquarters(url, login, mot_de_passe, espace).questionnaires()
+
+
+def importer_depuis_headquarters(url, espace, login, mot_de_passe, qid, version, dossier, progression=None):
+    """Récupération d'un questionnaire depuis Headquarters. -> (Projet, RapportImport)"""
+    from excel2suso.moteur.headquarters import ClientHeadquarters, importer_headquarters
+    client = ClientHeadquarters(url, login, mot_de_passe, espace)
+    return importer_headquarters(client, qid, version, dossier, progression)

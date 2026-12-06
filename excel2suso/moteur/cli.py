@@ -44,6 +44,15 @@ class LigneDeCommande:
         ap.add_argument("--depuis-designer", metavar="QUESTIONNAIRE",
                         help="lire tout un questionnaire du Designer (lien ou identifiant) et l'écrire dans le "
                              "fichier Excel indiqué, puis quitter (avec --login)")
+        ap.add_argument("--depuis-headquarters", metavar="URL",
+                        help="récupérer un questionnaire depuis un serveur Headquarters (adresse du serveur) et "
+                             "l'écrire dans le fichier Excel indiqué (avec --login d'un compte API). Sans "
+                             "--questionnaire : affiche la liste des questionnaires du serveur")
+        ap.add_argument("--espace", default="primary", metavar="NOM",
+                        help="avec --depuis-headquarters : espace de travail (défaut : primary)")
+        ap.add_argument("--questionnaire", metavar="ID[$VERSION]",
+                        help="avec --depuis-headquarters : identifiant du questionnaire, éventuellement suivi de "
+                             "$version (défaut : la version la plus récente)")
         ap.add_argument("--compiler", action="store_true",
                         help="avec --questionnaire-id seul : compiler le questionnaire dans le Designer et afficher "
                              "les erreurs rattachées aux lignes du fichier Excel")
@@ -59,6 +68,8 @@ class LigneDeCommande:
             return self._depuis_pdf()
         if a.depuis_designer:
             return self._depuis_designer()
+        if a.depuis_headquarters:
+            return self._depuis_headquarters()
         if a.compiler and a.questionnaire_id and not (a.remplacer or a.ajouter):
             return self._compiler_seul()
         projet = self._lire()
@@ -102,6 +113,35 @@ class LigneDeCommande:
             return ClientDesigner(a.designer, a.login, mot_de_passe, journal=print)
         except ErreurDesigner as e:
             sys.exit(f"Erreur : {e}")
+
+    def _depuis_headquarters(self):
+        from .headquarters import ClientHeadquarters, ErreurHeadquarters, identifiant, importer_headquarters
+        a = self.args
+        if not a.login:
+            sys.exit("--login est obligatoire (compte « utilisateur API » de Headquarters)")
+        mot_de_passe = os.environ.get("SUSO_PASSWORD") or getpass.getpass("Mot de passe Headquarters : ")
+        client = ClientHeadquarters(a.depuis_headquarters, a.login, mot_de_passe, a.espace, journal=print)
+        try:
+            if not a.questionnaire:
+                liste = client.questionnaires()
+                if not liste:
+                    print("Aucun questionnaire dans cet espace de travail.")
+                for q in liste:
+                    print(f"{q['id']}${q['version']:<4} {q['date']}  {q['variable']:<25} {q['titre']}")
+                print("\nRelancez avec --questionnaire ID$VERSION pour en récupérer un.")
+                return
+            qid, version = identifiant(a.questionnaire)
+            if not qid:
+                sys.exit("--questionnaire : identifiant non reconnu.")
+            dossier = os.path.dirname(os.path.abspath(a.excel))
+            projet, rapport = importer_headquarters(
+                client, qid, version, dossier, lambda k, n: print(f"\r{k}/{n} éléments lus", end="", flush=True))
+        except ErreurHeadquarters as e:
+            sys.exit(f"\nErreur : {e}")
+        print()
+        Classeur.ecrire(a.excel, projet)
+        print(f"Classeur écrit : {a.excel}\n")
+        print(rapport.texte())
 
     def _depuis_designer(self):
         from .designer_import import importer_designer

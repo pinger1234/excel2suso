@@ -15,7 +15,7 @@ from ..modeles.champs import TITRE_APP
 from ..modeles.outils import ouvrir_fichier
 from . import theme
 from .composants import Puce, Toast, bouton, bouton_plat, demander_enregistrement, erreur, etiquette, raccourci
-from .import_pdf import (DialogueImportDesigner, DialogueProgression, DialogueRapportImport, FilImport,
+from .import_pdf import (DialogueImportDesigner, DialogueImportHeadquarters, DialogueProgression, DialogueRapportImport, FilImport,
                          import_pdf)
 from .page_accueil import PageAccueil
 from .page_envoi import PageEnvoi
@@ -231,6 +231,7 @@ class FenetrePrincipale(QMainWindow):
         menu.addAction("Ouvrir dans Excel", self.ouvrir_dans_excel)
         menu.addSeparator()
         menu.addAction("Importer depuis le Designer…", self.importer_designer)
+        menu.addAction("Récupérer depuis Headquarters…", self.importer_headquarters)
         menu.addAction("Importer un PDF du Designer…", self.importer_pdf)
         menu.addAction("Partir de l'exemple", self.exemple)
         menu.addAction("Télécharger le modèle Excel…", self.telecharger_modele)
@@ -552,6 +553,51 @@ class FenetrePrincipale(QMainWindow):
         self.afficher("questions")
         dialogue = DialogueRapportImport(self, rapport)
         dialogue.exec()
+
+    # --- récupération depuis Headquarters ---
+    def importer_headquarters(self):
+        if not self._peut_abandonner():
+            return
+        dialogue = DialogueImportHeadquarters(self, self.reglages)
+        if not dialogue.exec():
+            return
+        url, espace, login, mdp = dialogue._identifiants()
+        choix = dialogue.selection()
+        self.reglages.update(hq_url=url, hq_espace=espace, hq_login=login)
+        self.reglages.enregistrer()
+        nom = (choix["variable"] or "questionnaire") + f"_v{choix['version']}.xlsx"
+        chemin = QFileDialog.getSaveFileName(self, "Enregistrer le classeur récupéré",
+                                             str(Path(self.document.dossier or Path.home()) / nom),
+                                             "Classeurs Excel (*.xlsx)")[0]
+        if not chemin:
+            return
+        if not chemin.lower().endswith(".xlsx"):
+            chemin += ".xlsx"
+        from ..modeles.envoi import importer_depuis_headquarters
+        dossier = str(Path(chemin).parent)
+        self._progression = DialogueProgression(self, "questionnaire de Headquarters", ("Lecture des éléments…", None))
+        self._fil_import = FilImport(lambda progression: importer_depuis_headquarters(
+            url, espace, login, mdp, choix["id"], choix["version"], dossier, progression))
+        self._fil_import.avancement.connect(self._progression.avancer)
+        self._fil_import.termine.connect(lambda projet, rapport: self._import_hq_termine(chemin, projet, rapport))
+        self._fil_import.echec.connect(self._import_echoue)
+        self._fil_import.start()
+        self._progression.show()
+
+    def _import_hq_termine(self, chemin, projet, rapport):
+        self._fin_fil_import()
+        self.document.charger_projet(projet)
+        self.document.chemin = chemin
+        self.document.rapport_import = rapport
+        self._ecrire(chemin)
+        self._apres_chargement()
+        envoi = self.pages["envoi"]                 # questionnaire à recréer dans le Designer
+        envoi.choisir_mode("nouveau")
+        envoi.titre_q.setText(getattr(rapport, "titre_questionnaire", ""))
+        if hasattr(envoi, "variable_q"):
+            envoi.variable_q.setText(getattr(rapport, "variable_questionnaire", ""))
+        self.afficher("questions")
+        DialogueRapportImport(self, rapport).exec()
 
     def ouvrir_dans_excel(self):
         if (self.document.modifie or not self.document.chemin) and not self.enregistrer():
