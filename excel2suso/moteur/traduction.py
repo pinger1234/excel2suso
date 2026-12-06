@@ -334,55 +334,79 @@ class Traduction:
         self.source, self.cible = source, cible
         self.etapes = [_Traducteur.charger(m) for m in etapes]
 
-    def _brut(self, textes):
-        """Traduction sans protection : chaque texte découpé en lignes puis en phrases."""
+    def _brut(self, textes, etape):
+        """Traduction d'une étape (un modèle), texte découpé en lignes puis en phrases."""
         plan, segments = [], []
         for texte in textes:
             morceaux = []
             for ligne in texte.split("\n"):
                 parts = phrases(ligne) if ligne.strip() else [ligne]
-                morceaux.append([(p, len(segments) + k) if p.strip() else (p, None)
-                                 for k, p in enumerate(parts)])
-                segments += [p for p in parts]
+                morceaux.append([(p, len(segments) + k) for k, p in enumerate(parts)])
+                segments += parts
             plan.append(morceaux)
-        a_traduire = [s for s in segments if s.strip()]
-        traduits = a_traduire
-        for etape in self.etapes:
-            traduits = etape.traduire(traduits)
-        correspondance = dict(zip([i for i, s in enumerate(segments) if s.strip()], traduits))
-        sortie = []
-        for morceaux in plan:
-            lignes = []
-            for parts in morceaux:
-                lignes.append("".join(correspondance.get(k, p) if k is not None else p for p, k in parts)
-                              if parts else "")
-            sortie.append("\n".join(lignes))
-        return sortie
+        indices = [i for i, s in enumerate(segments) if s.strip()]
+        correspondance = dict(zip(indices, etape.traduire([segments[i] for i in indices])))
+        return ["\n".join("".join(correspondance.get(k, p) for p, k in parts) for parts in morceaux)
+                for morceaux in plan]
 
-    def traduire(self, textes):
-        """Liste de textes -> liste de (traduction, à_vérifier). Les parties protégées sont gardées."""
-        proteges = [proteger(t) for t in textes]
-        premiers = self._brut([p[0] for p in proteges])
-        sortie, reprendre = [], []
-        for k, ((_, parties), trad) in enumerate(zip(proteges, premiers)):
-            remis = restaurer(trad, parties)
-            if remis is None:
-                reprendre.append(k)
-                sortie.append(None)
+    def _etape(self, etape, textes):
+        """Une étape de traduction en gardant les parties protégées : on essaie plusieurs formes de jetons
+        (les modèles n'en respectent pas tous), puis, en dernier recours, morceau par morceau."""
+        resultats = [None] * len(textes)
+        douteux = [False] * len(textes)
+        restants = []
+        for k, texte in enumerate(textes):
+            if PROTEGES.search(texte):
+                restants.append(k)
             else:
-                sortie.append((remis, False))
-        for k in reprendre:                                   # morceau par morceau, protections intactes
+                resultats[k] = None                      # traduits ensemble ci-dessous
+        sans = [k for k in range(len(textes)) if k not in restants]
+        for k, trad in zip(sans, self._brut([textes[k] for k in sans], etape)):
+            resultats[k] = trad
+        for forme in JETONS:
+            if not restants:
+                break
+            essais = []
+            for k in restants:
+                parties = PROTEGES.findall(textes[k])
+                jetons = [forme(n) for n in range(len(parties))]
+                if any(j in textes[k] for j in jetons):
+                    continue                              # le jeton existe déjà dans le texte : forme suivante
+                it = iter(jetons)
+                essais.append((k, PROTEGES.sub(lambda _m: next(it), textes[k]), parties, jetons))
+            traduits = self._brut([e[1] for e in essais], etape)
+            for (k, _, parties, jetons), trad in zip(essais, traduits):
+                if all(trad.count(j) == 1 for j in jetons):
+                    for j, p in zip(jetons, parties):
+                        trad = trad.replace(j, p)
+                    resultats[k] = trad
+            restants = [k for k in restants if resultats[k] is None]
+        for k in restants:                                # morceau par morceau, protections intactes
             morceaux = PROTEGES.split(textes[k])
             gardes = PROTEGES.findall(textes[k])
-            traduits = self._brut([m for m in morceaux if m.strip()])
-            it = iter(traduits)
+            a_traduire = [m for m in morceaux if m.strip()]
+            it = iter(self._brut(a_traduire, etape))
             texte = ""
             for i, m in enumerate(morceaux):
-                texte += (next(it) if m.strip() else m)
+                texte += next(it) if m.strip() else m
                 if i < len(gardes):
                     texte += (" " if texte and not texte.endswith(" ") else "") + gardes[i] + " "
-            sortie[k] = (re.sub(r"\s+([?!:;.,])", r" \1" if self.cible == "fr" else r"\1", texte).strip(), True)
-        return sortie
+            resultats[k] = re.sub(r"\s+([?!:;.,])", r"\1", texte).strip()
+            douteux[k] = True
+        return resultats, douteux
+
+    def traduire(self, textes):
+        """Liste de textes -> liste de (traduction, à_vérifier). Les parties protégées sont gardées ;
+        par l'anglais, elles sont remises en place après chaque étape."""
+        courants, douteux = list(textes), [False] * len(textes)
+        for etape in self.etapes:
+            courants, d = self._etape(etape, courants)
+            douteux = [a or b for a, b in zip(douteux, d)]
+        return list(zip(courants, douteux))
+
+
+# formes de jetons, de la plus sûre à la moins sûre (mesuré sur fr→en, en→es, en→fr, en→ar)
+JETONS = [lambda n: f"X{n}X", lambda n: f"Q{n}Q{n}", lambda n: f"7000{n}", lambda n: f"9{n}{n}9{n}"]
 
 
 def remplir(lignes, colonne, source, cible, ecraser=False, progression=None, arret=None, modeles=None):
