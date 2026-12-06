@@ -6,7 +6,7 @@ name: Langues
 on:
   push:
     branches: [main]
-    paths: ["excel2suso/moteur/traduction.py", "tests/traduction_reelle.py", ".github/workflows/langues.yml"]
+    paths: ["excel2suso/moteur/traduction.py", "tests/traduction_reelle.py", "tests/essai_jetons.py", ".github/workflows/langues.yml"]
   release:
     types: [published]
   workflow_dispatch:
@@ -24,9 +24,11 @@ jobs:
       - name: Modèles d'essai
         run: |
           mkdir packs
-          for p in translate-fr_en-1_9 translate-en_es-1_0; do
+          for p in translate-fr_en-1_9 translate-en_es-1_0 translate-en_ar-1_0 translate-en_fr-1_9; do
             curl -sSfL -o packs/$p.argosmodel https://argos-net.com/v1/$p.argosmodel
           done
+      - name: Diagnostic des jetons de protection
+        run: python tests/essai_jetons.py packs
       - name: Traduction réelle, hors ligne
         run: python tests/traduction_reelle.py packs
       - name: Ligne de commande
