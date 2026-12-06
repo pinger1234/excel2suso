@@ -267,6 +267,10 @@ Page **Traductions** : **🌐 Ajouter une langue…** propose les langues couran
 
 Le moteur utilise les modèles libres d'Argos Translate (CTranslate2 + SentencePiece, inclus dans la version Windows ; sinon `pip install "excel2suso[traduction]"`). Les packs de langues se téléchargent **une fois** (page des versions GitHub : `excel2suso-langues-essentielles.zip` = français ↔ anglais + espagnol, portugais, arabe, swahili ; autres langues en `.argosmodel`), puis s'installent sans connexion : **Installer des packs de langues…** ou `excel2suso --installer-langues FICHIER`. Le français et les autres langues passent par l'anglais. Ligne de commande : `excel2suso enquete.xlsx --traduire English,Español`.
 
+**Titres des sections et sous-sections** : une traduction se rattache à la variable de l'élément. Au préremplissage (et aux imports Designer / Headquarters), les sections, sous-sections et textes statiques sans variable en reçoivent une, tirée du titre (`sec_composition_du_menage`, `ss_…`, `txt_…`), pour que leur titre se traduise comme les questions.
+
+**Gestionnaire de langues** (page Traductions → **⚙ Langues…**, ou **⋯ → Gestionnaire de langues…**) : langues du questionnaire (langue d'origine, code, lignes traduites, état de la traduction automatique ; ajouter, renommer, retirer, traduire) et modules de traduction hors ligne (version, taille, origine ; installer, supprimer, ouvrir le dossier, copier les liens des modules manquants).
+
 ### Feuille `parametres` (facultative)
 
 Deux colonnes, `parametre` et `valeur`. Réglages du questionnaire : `masquer_si_desactive` (`oui` : tout élément désactivé est caché), `langue_par_defaut` (nom de la langue d'origine, ex. `Français`). Métadonnées (Designer : Paramètres → Métadonnées) : `sous_titre`, `type_etude` (ex. `HouseholdSurvey`), `version`, `notes_version`, `nature_donnees`, `pays`, `annee`, `langue`, `couverture`, `univers`, `unite_analyse`, `investigateur_principal`, `financement`, `consultant`, `mode_collecte` (ex. `Capi`), `notes`, `mots_cles`. Les métadonnées non renseignées gardent leur valeur dans le Designer. Les imports (Designer, Headquarters) remplissent cette feuille.

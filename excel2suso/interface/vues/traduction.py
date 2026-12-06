@@ -310,7 +310,8 @@ class GestionnaireLangues(QDialog):
         ligne.addWidget(etiquette("Langue d'origine du questionnaire", "aide"))
         self.origine = QComboBox()
         for code in T.PROPOSEES:
-            self.origine.addItem(f"{NATIFS[code]}  —  {T.nom_langue(code)}", code)
+            nom = T.nom_langue(code)
+            self.origine.addItem(nom if NATIFS[code] == nom else f"{NATIFS[code]}  —  {nom}", code)
         self.origine.setCurrentIndex(max(0, self.origine.findData(page._langue_source())))
         self.origine.currentIndexChanged.connect(self._changer_origine)
         ligne.addWidget(self.origine, 1)
@@ -319,6 +320,8 @@ class GestionnaireLangues(QDialog):
         self.arbre_langues.setHeaderLabels(["Langue (nom vu par les enquêteurs)", "Code", "Lignes traduites",
                                             "Traduction automatique"])
         self.arbre_langues.setRootIsDecorated(False)
+        for k, largeur in enumerate((280, 60, 120)):
+            self.arbre_langues.setColumnWidth(k, largeur)
         ql.addWidget(self.arbre_langues, 1)
         boutons = QHBoxLayout()
         for texte, action in (("🌐  Ajouter…", self._ajouter), ("Renommer…", self._renommer),
@@ -338,6 +341,8 @@ class GestionnaireLangues(QDialog):
         self.arbre_modules = QTreeWidget()
         self.arbre_modules.setHeaderLabels(["Module", "Version", "Taille", "Origine"])
         self.arbre_modules.setRootIsDecorated(False)
+        for k, largeur in enumerate((380, 80, 90)):
+            self.arbre_modules.setColumnWidth(k, largeur)
         ml.addWidget(self.arbre_modules, 1)
         boutons = QHBoxLayout()
         boutons.addWidget(bouton("Installer des modules…", principal=True, rappel=self._installer))
