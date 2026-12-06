@@ -28,8 +28,7 @@ import markdown
 RACINE = Path(__file__).resolve().parents[2]
 SOURCES = Path(__file__).resolve().parent
 SORTIE = RACINE / "site"
-sys.path.insert(0, str(RACINE))
-from excel2suso import __version__  # noqa: E402
+__version__ = re.search(r'__version__ = "([^"]+)"', (RACINE / "excel2suso" / "__init__.py").read_text(encoding="utf-8")).group(1)
 
 DEPOT = "https://github.com/pinger1234/excel2suso"
 VERSIONS = DEPOT + "/releases/latest"
