@@ -50,7 +50,7 @@ LANGUES = {
     "pl": ("Polonais", ["polish", "polonais", "polski", "pol"]),
 }
 # langues proposées en premier pour des enquêtes (ordre d'affichage)
-PROPOSEES = ["en", "es", "pt", "ar", "sw", "fr", "ru", "fa", "ur", "hi", "bn", "id", "tr", "uk", "vi", "zh", "de", "it"]
+PROPOSEES = ["en", "es", "pt", "ar", "sw", "fr", "ru", "fa", "ur", "hi", "bn", "tr", "uk", "vi", "zh", "de", "it"]
 # packs à télécharger une fois (index libre d'Argos Translate) ; le français et les autres langues passent par l'anglais
 SOURCE_PACKS = "https://argos-net.com/v1/"
 PACKS = {"fr_en": "translate-fr_en-1_9", "en_fr": "translate-en_fr-1_9", "en_es": "translate-en_es-1_0",
@@ -58,9 +58,8 @@ PACKS = {"fr_en": "translate-fr_en-1_9", "en_fr": "translate-en_fr-1_9", "en_es"
          "en_sw": "translate-en_sw-1_11", "en_de": "translate-en_de-1_3", "en_it": "translate-en_it-1_0",
          "en_nl": "translate-en_nl-1_8", "en_ru": "translate-en_ru-1_9", "en_uk": "translate-en_uk-1_4",
          "en_tr": "translate-en_tr-1_5", "en_fa": "translate-en_fa-1_5", "en_ur": "translate-en_ur-1_9",
-         "en_hi": "translate-en_hi-1_1", "en_bn": "translate-en_bn-1_9", "en_id": "translate-en_id-1_9",
-         "en_vi": "translate-en_vi-1_9", "en_th": "translate-en_th-1_9", "en_zh": "translate-en_zh-1_9",
-         "en_ja": "translate-en_ja-1_1", "en_ko": "translate-en_ko-1_1", "en_pl": "translate-en_pl-1_9"}
+         "en_hi": "translate-en_hi-1_1", "en_bn": "translate-en_bn-1_9", "en_vi": "translate-en_vi-1_9", "en_th": "translate-en_th-1_9", "en_zh": "translate-en_zh-1_9",
+         "en_ja": "translate-en_ja-1_1", "en_ko": "translate-en_ko-1_1"}
 
 
 def _norm(t):

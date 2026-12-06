@@ -261,7 +261,7 @@ Si l'expression est fausse, le message s'affiche et l'entretien ne peut pas êtr
 
 ### Traduction automatique, hors ligne
 
-Page **Traductions** : **🌐 Ajouter une langue…** propose les langues courantes des enquêtes (English, Español, Português, العربية, Kiswahili, Русский, فارسی, اردو, हिन्दी, Bahasa Indonesia, Türkçe, 中文…), avec l'état de leur modèle ; **🌍 Traduire** préremplit la feuille au besoin puis remplit **chaque ligne** par traduction automatique, sans connexion. Les `%variables%`, balises, `$macros` et `@optioncode` sont conservés ; les cellules déjà remplies sont gardées (sauf option). Une seule étape d'annulation (Ctrl+Z).
+Page **Traductions** : **🌐 Ajouter une langue…** propose les langues courantes des enquêtes (English, Español, Português, العربية, Kiswahili, Русский, فارسی, اردو, हिन्दी, Türkçe, 中文…), avec l'état de leur modèle ; **🌍 Traduire** préremplit la feuille au besoin puis remplit **chaque ligne** par traduction automatique, sans connexion. Les `%variables%`, balises, `$macros` et `@optioncode` sont conservés ; les cellules déjà remplies sont gardées (sauf option). Une seule étape d'annulation (Ctrl+Z).
 
 Le moteur utilise les modèles libres d'Argos Translate (CTranslate2 + SentencePiece, inclus dans la version Windows ; sinon `pip install "excel2suso[traduction]"`). Les packs de langues se téléchargent **une fois** (page des versions GitHub : `excel2suso-langues-essentielles.zip` = français ↔ anglais + espagnol, portugais, arabe, swahili ; autres langues en `.argosmodel`), puis s'installent sans connexion : **Installer des packs de langues…** ou `excel2suso --installer-langues FICHIER`. Le français et les autres langues passent par l'anglais. Ligne de commande : `excel2suso enquete.xlsx --traduire English,Español`.
 
