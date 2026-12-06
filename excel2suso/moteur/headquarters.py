@@ -59,15 +59,27 @@ def _enum(valeur, table):
 
 
 def _genre(entite):
-    """Genre d'une entité du document : groupe, roster, question, statique, variable."""
-    t = str(entite.get("$type", ""))
-    if "Group" in t or "Children" in entite and "QuestionType" not in entite:
-        return "roster" if entite.get("IsRoster") or entite.get("isRoster") else "groupe"
-    if "StaticText" in t or ("Text" in entite and "QuestionType" not in entite and "Expression" not in entite):
+    """Genre d'une entité du document : groupe, roster, question, statique, variable.
+    Le "$type" fait foi : dans le document, questions, textes statiques et variables ont aussi une liste
+    "Children" (vide), comme les groupes."""
+    t = str(entite.get("$type", "")).split(",")[0].strip()
+    nom = t.rsplit(".", 1)[-1]
+    if nom == "Group" or nom == "QuestionnaireDocument":
+        return "roster" if _cle(entite, "isRoster") else "groupe"
+    if nom == "StaticText":
         return "statique"
-    if t.split(",")[0].endswith(".Variable") or ("Expression" in entite and "QuestionType" not in entite):
+    if nom == "Variable":
         return "variable"
-    return "question"
+    if nom.endswith("Question") or "QuestionType" in entite or "questionType" in entite:
+        return "question"
+    # sans "$type" : d'après les propriétés propres à chaque genre
+    if _cle(entite, "stataExportCaption") is not None or _cle(entite, "questionText") is not None:
+        return "question"
+    if _cle(entite, "expression") is not None and _cle(entite, "name") is not None:
+        return "variable"
+    if _cle(entite, "text") is not None and _cle(entite, "title") is None:
+        return "statique"
+    return "roster" if _cle(entite, "isRoster") else "groupe"
 
 
 def _enfants(entite):
