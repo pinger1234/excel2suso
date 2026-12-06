@@ -389,6 +389,12 @@ Le thème clair ou sombre se choisit en bas de la barre de navigation. Ce choix 
 
 Au lancement, un écran de démarrage montre le logo, la version et l'étape en cours (chargement de l'interface, ouverture du dernier classeur), puis s'efface quand la fenêtre est prête. Pour s'en passer (scripts, postes lents), définissez la variable d'environnement `EXCEL2SUSO_SANS_DEMARRAGE=1`. Menu **⋯ → À propos d'excel2suso** : version, liens vers le site, le code source et le guide.
 
+Au tout premier lancement, une **visite guidée** en trois écrans (rédiger, vérifier, envoyer) se termine sur « Partir de l'exemple » ou « Questionnaire vierge » ; **⋯ → Visite guidée** la relance. L'accueil propose de **reprendre** les cinq derniers classeurs, avec leur date de modification.
+
+Pendant un envoi ou une compilation, le **logo de l'en-tête s'anime** (arc ambre) ; à la fin, une pastille ✓ ou ✗ s'y affiche quelques secondes. Si la fenêtre est en arrière-plan, une **notification du système** donne le résultat et l'icône clignote dans la barre des tâches. Les pages encore vides affichent le logo grisé et la première action à faire.
+
+Sous Windows, **⋯ → « Ouvrir avec excel2suso » sur les fichiers Excel** ajoute cette commande au clic droit des fichiers `.xlsx` (compte de l'utilisateur seulement, Excel reste le programme par défaut) ; la même entrée la retire. Le modèle Excel porte le logo et sa version en tête de la feuille `aide`.
+
 ### Accueil
 
 Sept cartes : **Nouveau questionnaire**, **Ouvrir un classeur…**, **Partir de l'exemple**, **Télécharger le modèle Excel**, **Importer depuis le Designer…**, **Récupérer depuis Headquarters…** et **Importer un PDF du Designer…**. En dessous apparaissent les fichiers récents. Vous pouvez aussi **glisser un fichier .xlsx ou un PDF du Designer** sur la fenêtre. Au lancement, excel2suso rouvre le dernier fichier utilisé.
