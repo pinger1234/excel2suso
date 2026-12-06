@@ -318,14 +318,22 @@ Pour un questionnaire **importé sur votre serveur Headquarters**, même s'il n'
 
   `--espace NOM` choisit un autre espace de travail.
 
-**Compte à utiliser** : un compte **utilisateur API** de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API) ou un compte **administrateur**. Les comptes superviseur, enquêteur ou observateur n'ont pas accès à ces API. Le mot de passe n'est jamais enregistré.
+**Compte à utiliser** : de préférence un compte **administrateur** du serveur ; à défaut un compte **utilisateur API** de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API). Les comptes superviseur, enquêteur ou observateur n'ont pas accès à ces API. Le mot de passe n'est jamais enregistré.
 
-**Ce qui est repris** : sections, rosters, toutes les sortes de questions et leurs options, conditions, validations (avec leur gravité), instructions, étiquettes, masques, cascades, liaisons, listes de réponses complètes, listes de catégories réutilisables, variables calculées, textes statiques, macros avec leur contenu, règles critiques, et les traductions des textes des questions et des réponses.
+**Ce qui est repris dans tous les cas** : sections, rosters, toutes les sortes de questions et leurs options, conditions, validations (avec leur gravité), instructions, étiquettes, masques, cascades, liaisons, listes de réponses complètes, listes de catégories réutilisables, variables calculées, textes statiques, macros avec leur contenu, règles critiques, et la traduction des textes des questions et des réponses.
 
-**Ce que Headquarters ne fournit pas** (le rapport le signale) :
-- le contenu des **tables de correspondance** : recréez les feuilles `table_<nom>` avant d'envoyer ;
-- les fichiers des **images** : les renvois vers les images sont retirés ; ajoutez les images dans la feuille `images` si besoin ;
-- dans les **traductions**, les titres des sections, instructions, messages de validation et textes statiques.
+**Ce qui est complété automatiquement**, sans réglage :
+
+| Élément | Avec un compte administrateur | Si le questionnaire est aussi dans votre Designer |
+|---|---|---|
+| Traductions complètes (sections, instructions, messages, textes statiques) | Oui, lues dans les PDF traduits que Headquarters conserve | Oui |
+| Images des textes statiques | Oui, en vignettes (qualité réduite) | Oui, en pleine qualité |
+| Images des réponses | Non | Oui |
+| Tables de correspondance | Non | Oui |
+
+Le questionnaire garde le même identifiant sur Headquarters et dans le Designer : si les identifiants du Designer sont connus de l'outil (mot de passe mémorisé dans le trousseau, ou saisi sur la page Envoyer pendant la session) et que le questionnaire vous appartient ou vous est partagé, l'outil y prend les tables, images et traductions. En ligne de commande, fournissez-les par les variables d'environnement `SUSO_DESIGNER_LOGIN` et `SUSO_DESIGNER_PASSWORD` (et `SUSO_DESIGNER_URL` pour un autre Designer). Si la version du Designer a changé depuis le déploiement, le rapport le signale.
+
+Seules les **tables de correspondance** restent impossibles à récupérer depuis Headquarters seul : recréez alors les feuilles `table_<nom>` (à partir des fichiers d'origine) avant d'envoyer. Le rapport d'import dit précisément ce qui a été complété, d'où, et ce qui reste à faire. Dans les traductions lues dans les PDF, les titres de sections sont en majuscules (comme dans le PDF) : à relire.
 
 Le classeur récupéré se renvoie dans le Designer en mode **Nouveau questionnaire** : l'application préremplit le titre et la variable.
 

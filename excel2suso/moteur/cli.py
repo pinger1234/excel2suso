@@ -134,8 +134,13 @@ class LigneDeCommande:
             if not qid:
                 sys.exit("--questionnaire : identifiant non reconnu.")
             dossier = os.path.dirname(os.path.abspath(a.excel))
+            designer = None                   # complément depuis le Designer, si ses identifiants sont fournis
+            if os.environ.get("SUSO_DESIGNER_LOGIN") and os.environ.get("SUSO_DESIGNER_PASSWORD"):
+                designer = (os.environ.get("SUSO_DESIGNER_URL", a.designer), os.environ["SUSO_DESIGNER_LOGIN"],
+                            os.environ["SUSO_DESIGNER_PASSWORD"])
             projet, rapport = importer_headquarters(
-                client, qid, version, dossier, lambda k, n: print(f"\r{k}/{n} éléments lus", end="", flush=True))
+                client, qid, version, dossier, lambda k, n: print(f"\r{k}/{n} éléments lus", end="", flush=True),
+                designer=designer)
         except ErreurHeadquarters as e:
             sys.exit(f"\nErreur : {e}")
         print()

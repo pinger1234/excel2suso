@@ -91,8 +91,19 @@ def lister_headquarters(url, espace, login, mot_de_passe):
     return ClientHeadquarters(url, login, mot_de_passe, espace).questionnaires()
 
 
-def importer_depuis_headquarters(url, espace, login, mot_de_passe, qid, version, dossier, progression=None):
-    """Récupération d'un questionnaire depuis Headquarters. -> (Projet, RapportImport)"""
+def importer_depuis_headquarters(url, espace, login, mot_de_passe, qid, version, dossier, progression=None,
+                                 designer=None):
+    """Récupération d'un questionnaire depuis Headquarters. -> (Projet, RapportImport)
+    designer : (url, identifiant, mot de passe) du Designer s'ils sont connus, pour compléter le questionnaire."""
     from excel2suso.moteur.headquarters import ClientHeadquarters, importer_headquarters
     client = ClientHeadquarters(url, login, mot_de_passe, espace)
-    return importer_headquarters(client, qid, version, dossier, progression)
+    return importer_headquarters(client, qid, version, dossier, progression, designer=designer)
+
+
+def identifiants_designer(reglages):
+    """Identifiants du Designer connus de l'application (mot de passe mémorisé dans le trousseau), ou None."""
+    from excel2suso.moteur.constantes import DESIGNER_URL
+    from . import trousseau
+    url, login = reglages.get("designer", DESIGNER_URL), reglages.get("login", "")
+    mdp = trousseau.lire(url, login) if login else ""
+    return (url, login, mdp) if login and mdp else None

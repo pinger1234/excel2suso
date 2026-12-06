@@ -191,9 +191,11 @@ class DialogueImportHeadquarters(QDialog):
         lay.setSpacing(12)
         lay.addWidget(etiquette("Récupérer un questionnaire depuis Headquarters", "titreCarte"))
         lay.addWidget(etiquette("Pour un questionnaire importé sur votre serveur Headquarters, même s'il n'est pas "
-                                "dans votre compte Designer. Utilisez un compte « utilisateur API » de l'espace de "
-                                "travail (Headquarters → Équipes et rôles → Utilisateurs API) ou un compte "
-                                "administrateur.", "aide", True))
+                                "dans votre compte Designer. Avec un compte administrateur, tout est récupéré, "
+                                "traductions et images comprises ; un compte « utilisateur API » donne le "
+                                "questionnaire sans les traductions complètes ni les images. Si le questionnaire est "
+                                "aussi accessible dans votre Designer, les tables et images en pleine qualité en "
+                                "sont reprises automatiquement.", "aide", True))
         f = QFormLayout()
         self.url = QLineEdit(reglages.get("hq_url", ""))
         self.url.setPlaceholderText("https://monserveur.mysurvey.solutions")

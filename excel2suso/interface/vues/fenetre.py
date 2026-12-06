@@ -573,11 +573,15 @@ class FenetrePrincipale(QMainWindow):
             return
         if not chemin.lower().endswith(".xlsx"):
             chemin += ".xlsx"
-        from ..modeles.envoi import importer_depuis_headquarters
+        from ..modeles.envoi import identifiants_designer, importer_depuis_headquarters
         dossier = str(Path(chemin).parent)
+        designer = identifiants_designer(self.reglages)
+        envoi = self.pages["envoi"]          # sinon, ceux saisis sur la page Envoyer pendant cette session
+        if not designer and envoi.url.text().strip() and envoi.login.text().strip() and envoi.mdp.text():
+            designer = (envoi.url.text().strip(), envoi.login.text().strip(), envoi.mdp.text())
         self._progression = DialogueProgression(self, "questionnaire de Headquarters", ("Lecture des éléments…", None))
         self._fil_import = FilImport(lambda progression: importer_depuis_headquarters(
-            url, espace, login, mdp, choix["id"], choix["version"], dossier, progression))
+            url, espace, login, mdp, choix["id"], choix["version"], dossier, progression, designer))
         self._fil_import.avancement.connect(self._progression.avancer)
         self._fil_import.termine.connect(lambda projet, rapport: self._import_hq_termine(chemin, projet, rapport))
         self._fil_import.echec.connect(self._import_echoue)

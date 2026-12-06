@@ -9,12 +9,20 @@ Ce qui est lu, avec un compte « utilisateur API » (ou administrateur) de l'esp
   * GraphQL   questionnaireItems(id, version, language)   listes de réponses complètes (y compris les listes de
               catégories réutilisables) et textes traduits des questions et réponses
 
-Headquarters ne donne pas, par ces API, le contenu des tables de correspondance ni les fichiers des images :
-le rapport d'import les signale."""
+Ce que ces API ne donnent pas est complété automatiquement, quand c'est possible :
+  * depuis le Designer, si le questionnaire y est accessible avec les identifiants Designer connus de l'outil
+    (même identifiant de questionnaire) : tables de correspondance, images en pleine qualité, traductions complètes ;
+  * depuis le site de Headquarters, si le compte est un administrateur : Headquarters garde le PDF du questionnaire
+    dans chaque langue, d'où les traductions complètes (sections, instructions, messages, textes statiques) et les
+    images des textes statiques (en vignettes).
+Le rapport d'import dit ce qui a été complété et ce qui reste à faire."""
 
 import json
 import re
+import tempfile
 import time
+from difflib import SequenceMatcher
+from pathlib import Path
 
 from .designer import ErreurDesigner
 from .designer_import import AFFICHAGES, GEOMETRIES, MODES, TYPES_VARIABLE, _cle, _n, _valeur, genre_ok
@@ -31,9 +39,9 @@ VARIABLES = {1: "LongInteger", 2: "Double", 3: "Boolean", 4: "DateTime", 5: "Str
 AFFICHAGES_N = {0: "SubSection", 1: "Flat", 2: "Table", 3: "Matrix"}
 GEOMETRIES_N = {0: "Polygon", 1: "Polyline", 2: "Point", 3: "Multipoint"}
 MODES_N = {0: "Manual", 1: "Automatic", 2: "Semiautomatic"}
-NON_REPRIS = ("contenu des tables de correspondance et fichiers des images (Headquarters ne les fournit pas par "
-              "ses API) ; « masquer si désactivé », « masquer les instructions », qualité des photos et scénarios "
-              "de test : l'outil ne les gère pas")
+NON_REPRIS = ("« masquer si désactivé », « masquer les instructions », qualité des photos et scénarios de test : "
+              "l'outil ne les gère pas")
+LEGENDES_PDF = {(2100, 1362), (2100, 771)}              # images de légende en fin de PDF, à ignorer
 
 
 class ErreurHeadquarters(ErreurDesigner):
@@ -204,6 +212,100 @@ class ClientHeadquarters:
         return (d.get("data") or {}).get("questionnaireItems") or []
 
 
+class SiteHeadquarters:
+    """Connexion au site web de Headquarters (comme un navigateur) pour télécharger les PDF du questionnaire.
+    Réservé aux comptes administrateur (et Headquarter) : les comptes API ne peuvent pas se connecter au site."""
+
+    def __init__(self, url, login, mot_de_passe, espace=ESPACE_DEFAUT):
+        import requests
+        self.url = url.rstrip("/")
+        self.espace = (espace or ESPACE_DEFAUT).strip().strip("/")
+        self.session = requests.Session()
+        self.session.headers["User-Agent"] = "Mozilla/5.0 (excel2suso)"
+        self.login, self.mot_de_passe = login, mot_de_passe
+
+    def connecter(self):
+        """-> None si connecté, sinon la raison (texte)."""
+        try:
+            page = self.session.get(f"{self.url}/Account/LogOn", timeout=60)
+        except Exception as e:  # noqa: BLE001
+            return f"site injoignable ({e})"
+        jeton = re.search(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"', page.text) or \
+            re.search(r'value="([^"]+)"[^>]*name="__RequestVerificationToken"', page.text)
+        donnees = {"UserName": self.login, "Password": self.mot_de_passe}
+        if jeton:
+            donnees["__RequestVerificationToken"] = jeton.group(1)
+        try:
+            r = self.session.post(f"{self.url}/Account/LogOn", data=donnees, allow_redirects=False, timeout=60)
+        except Exception as e:  # noqa: BLE001
+            return f"site injoignable ({e})"
+        cible = r.headers.get("Location", "")
+        if r.status_code in (301, 302, 303) and "LogOn2fa" in cible:
+            return "le compte est protégé par la double authentification"
+        if r.status_code in (301, 302, 303) and "LogOn" not in cible:
+            return None
+        texte = r.text or ""
+        if "captcha" in texte.lower():
+            return "le site demande un captcha (trop d'échecs de connexion récents)"
+        return ("ce compte ne peut pas se connecter au site (les comptes « utilisateur API » n'y ont pas accès : "
+                "il faut un compte administrateur)")
+
+    def pdf(self, qid, version, traduction=None):
+        """PDF du questionnaire conservé par Headquarters (dans une langue si traduction est donné) -> octets."""
+        ident = f"{qid.replace('-', '').lower()}${int(version)}"
+        params = {"translation": _guid(_n(traduction))} if traduction else None
+        for prefixe in (f"/{self.espace}", ""):
+            try:
+                r = self.session.get(f"{self.url}{prefixe}/Questionnaires/Pdf/{ident}", params=params, timeout=300)
+            except Exception:  # noqa: BLE001
+                continue
+            if r.status_code == 200 and r.content[:4] == b"%PDF":
+                return r.content
+        return None
+
+
+def _images_pdf(contenu):
+    """Images d'un PDF du Designer, dans l'ordre de lecture, sans la légende -> [(octets, extension)]."""
+    import io
+
+    import pdfplumber
+    sortie = []
+    with pdfplumber.open(io.BytesIO(contenu)) as pdf:
+        for k, page in enumerate(pdf.pages):
+            if k == 0:
+                continue
+            for im in sorted(page.images, key=lambda i: (i["top"], i["x0"])):
+                if tuple(im.get("srcsize", ())) in LEGENDES_PDF:
+                    continue
+                donnees = _image_brute(im)
+                if donnees:
+                    sortie.append(donnees)
+    return sortie
+
+
+def _image_brute(im):
+    """Objet image de pdfplumber -> (octets, extension) ; JPEG tel quel, sinon reconstruit en PNG."""
+    import io
+    flux = im["stream"]
+    filtre = str(flux.get("Filter", ""))
+    try:
+        if "DCT" in filtre:
+            return flux.get_rawdata(), ".jpg"
+        from PIL import Image
+        largeur, hauteur = (int(x) for x in im["srcsize"])
+        brut = flux.get_data()
+        espace = str(flux.get("ColorSpace", ""))
+        mode = "L" if "Gray" in espace else "RGB"
+        if len(brut) < largeur * hauteur * (1 if mode == "L" else 3):
+            return None
+        image = Image.frombytes(mode, (largeur, hauteur), brut[:largeur * hauteur * (1 if mode == "L" else 3)])
+        sortie = io.BytesIO()
+        image.save(sortie, "PNG")
+        return sortie.getvalue(), ".png"
+    except Exception:  # noqa: BLE001 - image illisible : ignorée
+        return None
+
+
 def _guid(qid):
     h = qid.replace("-", "").lower()
     return f"{h[:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:]}"
@@ -261,18 +363,10 @@ class ImportHeadquarters:
         if regles:
             self.rapport.hypothese(f"{len(regles)} règle(s) critique(s) : sans nom dans le questionnaire, elles "
                                    "sont nommées regle_1, regle_2…")
-        tables = _dictionnaire(_cle(doc, "lookupTables", defaut={}))
-        if tables:
-            noms = ", ".join(sorted(_cle(t, "tableName", defaut="") for t in tables.values()))
-            self.rapport.completer(f"tables de correspondance ({noms}) : Headquarters ne fournit pas leur contenu. "
-                                   "Recréez les feuilles table_<nom> (depuis le fichier d'origine ou le Designer) "
-                                   "avant d'envoyer, sinon les expressions qui les utilisent seront refusées.")
-        images = [_cle(a, "name", defaut="") for a in _liste(_cle(doc, "attachments"))]
-        if images or self.images_retirees:
-            noms = ", ".join(sorted(set(images) | set(self.images_retirees)))
-            self.rapport.completer(f"images ({noms}) : Headquarters ne fournit pas les fichiers ; les renvois vers "
-                                   "ces images ont été retirés. Ajoutez-les dans la feuille images puis "
-                                   "rétablissez-les si besoin.")
+        self.noms_tables = sorted(_cle(t, "tableName", defaut="") for t in
+                                  _dictionnaire(_cle(doc, "lookupTables", defaut={})).values())
+        self.noms_images = [_cle(a, "name", defaut="") for a in _liste(_cle(doc, "attachments"))]
+        self.traductions_doc = traductions
         lignes_traduction = self._traductions(traductions)
         if _cle(doc, "hideIfDisabled") or self.masques:
             self.rapport.revoir(f"{self.masques} élément(s) avec « masquer si désactivé » : réglage non repris")
@@ -357,11 +451,10 @@ class ImportHeadquarters:
         return ligne
 
     def _statique(self, e):
-        image = _cle(e, "attachmentName", defaut="") or ""
-        if image:
-            self.images_retirees.append(image)
         ligne = {"type": "texte_statique", "texte": _cle(e, "text", defaut=""),
-                 "condition": _cle(e, "conditionExpression", defaut="")}
+                 "condition": _cle(e, "conditionExpression", defaut=""),
+                 "image": _cle(e, "attachmentName", defaut="") or "",
+                 "variable": f"texte_{sum(1 for l in self.lignes if l['type'] == 'texte_statique') + 1}"}
         self._validations(e, ligne)
         return ligne
 
@@ -513,10 +606,6 @@ class ImportHeadquarters:
                         if genre_ok(cle):
                             lignes.setdefault(cle, {"variable": v, "element": cle[1], "original": ""})[nom] = o.get("title", "")
             self._avancer()
-        if langues:
-            self.rapport.completer(f"traductions ({', '.join(langues)}) : seuls les textes des questions et des "
-                                   "réponses sont fournis par Headquarters ; titres des sections, instructions, "
-                                   "messages de validation et textes statiques restent à traduire.")
         return {"langues": langues, "lignes": list(lignes.values())}
 
     def _comptes(self):
@@ -532,15 +621,243 @@ class ImportHeadquarters:
         self.rapport.comptes = {k: (v, None) for k, v in compte.items()}
 
 
-def importer_headquarters(client, qid, version=None, dossier=None, progression=None):
-    """-> (Projet, RapportImport). version None : la plus récente importée sur Headquarters."""
+# ====================================================================== compléments
+def _cle_alignement(r):
+    t = r["type"]
+    if t in ("couverture", "section", "sous_section", "fin", "texte_statique"):
+        return t
+    return "v:" + str(r.get("variable", "")).lower()
+
+
+def _aligner(lignes_a, lignes_b):
+    """Paires (a, b) de lignes qui se correspondent dans deux lectures du même questionnaire."""
+    ka, kb = [_cle_alignement(r) for r in lignes_a], [_cle_alignement(r) for r in lignes_b]
+    paires = []
+    for bloc in SequenceMatcher(None, ka, kb, autojunk=False).get_matching_blocks():
+        paires.extend((lignes_a[bloc.a + k], lignes_b[bloc.b + k]) for k in range(bloc.size))
+    return paires
+
+
+def _messages(texte):
+    return [re.sub(r"^\s*avertissement\s*:\s*", "", m).strip() for m in str(texte or "").split("\n")]
+
+
+def _traductions_pdf(lignes_hq, lignes_pdf, titre_pdf, langue, existantes):
+    """Lignes de traduction tirées du PDF d'une langue, alignées sur le questionnaire récupéré."""
+    from .outils import lire_modalites
+    ajout, sans_cle = 0, 0
+
+    def poser(var, element, original, texte):
+        nonlocal ajout
+        texte = (texte or "").strip()
+        if not texte or texte == (original or "").strip():
+            return
+        ligne = existantes.setdefault((var, element), {"variable": var, "element": element, "original": original or ""})
+        if not ligne.get(langue):
+            ligne[langue] = texte
+            ajout += 1
+    if titre_pdf:
+        poser("", "titre", "", titre_pdf)
+    for h, t in _aligner(lignes_hq, lignes_pdf):
+        if h["type"] in ("couverture", "fin"):
+            continue
+        var = h.get("variable", "")
+        if not var:
+            sans_cle += 1
+            continue
+        poser(var, "texte", h.get("texte", ""), t.get("texte", ""))
+        if h.get("instruction"):
+            poser(var, "instruction", h["instruction"], t.get("instruction", ""))
+        if h.get("message_validation") and t.get("message_validation"):
+            for k, (mh, mt) in enumerate(zip(_messages(h["message_validation"]), _messages(t["message_validation"])), 1):
+                poser(var, f"validation:{k}", mh, mt)
+        if h.get("liste_fixe") and t.get("liste_fixe"):
+            try:
+                fh = {str(v): l for v, l, *_ in lire_modalites(h["liste_fixe"], "x")}
+                ft = {str(v): l for v, l, *_ in lire_modalites(t["liste_fixe"], "x")}
+            except Exception:  # noqa: BLE001
+                fh = ft = {}
+            for code, libelle in ft.items():
+                if code in fh:
+                    poser(var, f"liste_fixe:{code}", fh[code], libelle)
+    return ajout, sans_cle
+
+
+class Completion:
+    """Complète un questionnaire récupéré de Headquarters : tables, images, traductions."""
+
+    def __init__(self, imp, projet, client, designer=None, progression=None):
+        self.imp, self.projet, self.client, self.designer = imp, projet, client, designer
+        self.rapport = imp.rapport
+        self.progression = progression or (lambda k, n: None)
+        self.fait = set()
+        self.sources = {}
+
+    def executer(self):
+        if self.designer and all(self.designer):
+            self._designer()
+        manque_trad = "traductions" not in self.fait and self.imp.traductions_doc
+        manque_img = "images" not in self.fait and any(l.get("image") for l in self.projet.questions)
+        if manque_trad or manque_img:
+            self._site(manque_trad, manque_img)
+        self._bilan()
+
+    # ------------------------------------------------------------ Designer
+    def _designer(self):
+        from .designer import ClientDesigner
+        from .designer_import import ImportDesigner
+        url, login, mdp = self.designer
+        try:
+            c = ClientDesigner(url, login, mdp)
+            c.infos(self.imp.qid)
+        except Exception as e:  # noqa: BLE001 - questionnaire absent ou non partagé : pas de complément
+            self.rapport.revoir(f"complément depuis le Designer impossible : questionnaire introuvable ou non "
+                                f"partagé avec le compte {login} ({str(e)[:120]})")
+            return
+        try:
+            pd, _ = ImportDesigner(c, self.imp.qid, self.imp.dossier).executer()
+        except Exception as e:  # noqa: BLE001
+            self.rapport.revoir(f"complément depuis le Designer interrompu ({str(e)[:160]})")
+            return
+        identique = ([_cle_alignement(r) for r in pd.questions] ==
+                     [_cle_alignement(r) for r in self.projet.questions])
+        if not identique:
+            self.rapport.hypothese("la version actuelle du Designer diffère de la version déployée sur Headquarters : "
+                                   "tables, images et traductions viennent du Designer, vérifiez qu'elles "
+                                   "correspondent toujours")
+        if pd.tables:
+            self.projet.tables = pd.tables
+            self.fait.add("tables")
+        if pd.images:
+            self.projet.images = pd.images
+            self.fait.add("images")
+            images = {(c_["categorie"], str(c_["valeur"])): c_.get("image") for c_ in pd.categories if c_.get("image")}
+            for c_ in self.projet.categories:
+                if (c_["categorie"], str(c_["valeur"])) in images:
+                    c_["image"] = images[(c_["categorie"], str(c_["valeur"]))]
+        if pd.traductions.get("langues"):
+            connus = ({l.get("variable") for l in self.projet.questions} | {c_["categorie"] for c_ in self.projet.categories}
+                      | {r_["nom"] for r_ in self.projet.regles} | {""})
+            gardees = [l for l in pd.traductions["lignes"] if l.get("variable", "") in connus]
+            if len(gardees) < len(pd.traductions["lignes"]):
+                self.rapport.revoir(f"{len(pd.traductions['lignes']) - len(gardees)} texte(s) traduit(s) du Designer "
+                                    "sans correspondance dans la version de Headquarters : non repris")
+            self.projet.traductions = {"langues": pd.traductions["langues"], "lignes": gardees}
+            self.fait.add("traductions")
+        for k in ("tables", "images", "traductions"):
+            if k in self.fait:
+                self.sources[k] = "le Designer"
+
+    # ------------------------------------------------------------ site de Headquarters (PDF)
+    def _site(self, traductions, images):
+        site = SiteHeadquarters(self.client.url, *self.client.session.auth, espace=self.client.espace)
+        raison = site.connecter()
+        if raison:
+            self.rapport.revoir(f"compléments depuis le site de Headquarters impossibles : {raison}")
+            return
+        if images:
+            self._images_pdf(site)
+        if traductions:
+            self._traductions_pdf(site)
+
+    def _images_pdf(self, site):
+        contenu = site.pdf(self.imp.qid, self.imp.version)
+        if not contenu:
+            self.rapport.revoir("PDF du questionnaire non disponible sur Headquarters : images non récupérées")
+            return
+        statiques = [l for l in self.projet.questions if l.get("type") == "texte_statique" and l.get("image")]
+        trouvees = _images_pdf(contenu)
+        if len(trouvees) != len(statiques):
+            self.rapport.revoir(f"images : {len(trouvees)} trouvée(s) dans le PDF pour {len(statiques)} texte(s) "
+                                "statique(s) illustré(s) ; correspondance incertaine, images non reprises")
+            return
+        dossier = Path(self.imp.dossier or ".") / "images"
+        dossier.mkdir(parents=True, exist_ok=True)
+        deja = {i["nom"] for i in self.projet.images}
+        for ligne, (octets, ext) in zip(statiques, trouvees):
+            nom = ligne["image"]
+            if nom in deja:
+                continue
+            fichier = dossier / f"{nom}{ext}"
+            fichier.write_bytes(octets)
+            self.projet.images.append({"nom": nom, "fichier": f"images/{fichier.name}" if self.imp.dossier
+                                       else str(fichier)})
+            deja.add(nom)
+        self.fait.add("images")
+        self.sources["images"] = "le PDF conservé par Headquarters (vignettes, qualité réduite)"
+
+    def _traductions_pdf(self, site):
+        from .pdf import importer_pdf
+        existantes = {(l["variable"], l["element"]): l for l in self.projet.traductions.get("lignes", [])}
+        langues = list(self.projet.traductions.get("langues", []))
+        lues = []
+        for nom, tid in self.imp.traductions_doc:
+            contenu = site.pdf(self.imp.qid, self.imp.version, tid)
+            if not contenu:
+                self.rapport.revoir(f"traduction « {nom} » : PDF non disponible sur Headquarters")
+                continue
+            with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+                f.write(contenu)
+                chemin = f.name
+            try:
+                pp, rp = importer_pdf(chemin)
+            except Exception as e:  # noqa: BLE001
+                self.rapport.revoir(f"traduction « {nom} » : PDF illisible ({str(e)[:120]})")
+                continue
+            finally:
+                Path(chemin).unlink(missing_ok=True)
+            _traductions_pdf(self.projet.questions, pp.questions, rp.titre, nom, existantes)
+            if nom not in langues:
+                langues.append(nom)
+            lues.append(nom)
+        if lues:
+            self.projet.traductions = {"langues": langues, "lignes": list(existantes.values())}
+            self.fait.add("traductions")
+            self.sources["traductions"] = "les PDF traduits conservés par Headquarters"
+            self.rapport.revoir("traductions lues dans les PDF : les titres des sections et sous-sections y sont en "
+                                "majuscules, et les textes longs peuvent contenir des coupures de mots à relire")
+
+    # ------------------------------------------------------------ bilan
+    def _bilan(self):
+        for k, source in self.sources.items():
+            self.rapport.hypothese(f"{k} complété(e)s depuis {source}")
+        if "tables" not in self.fait and self.imp.noms_tables:
+            self.rapport.completer(f"tables de correspondance ({', '.join(self.imp.noms_tables)}) : contenu non "
+                                   "disponible (ni Headquarters ni le Designer). Recréez les feuilles table_<nom> "
+                                   "avant d'envoyer, sinon les expressions qui les utilisent seront refusées.")
+        if "images" not in self.fait:
+            retirees = sorted({l.pop("image") for l in self.projet.questions if l.get("image")}
+                              | set(self.imp.images_retirees))
+            if retirees:
+                self.rapport.completer(f"images ({', '.join(retirees)}) : fichiers non disponibles ; les renvois "
+                                       "ont été retirés. Ajoutez-les dans la feuille images si besoin.")
+        else:
+            connues = {i["nom"] for i in self.projet.images}
+            for l in self.projet.questions:
+                if l.get("image") and l["image"] not in connues:
+                    l.pop("image")
+        if self.imp.images_retirees and "images" in self.fait and self.sources.get("images", "").startswith("le PDF"):
+            self.rapport.completer(f"images des réponses ({', '.join(sorted(set(self.imp.images_retirees)))}) : "
+                                   "absentes du PDF, renvois retirés")
+        if "traductions" not in self.fait and self.imp.traductions_doc:
+            self.rapport.completer("traductions : seuls les textes des questions et des réponses ont pu être lus ; "
+                                   "titres des sections, instructions, messages de validation et textes statiques "
+                                   "restent à traduire (connectez-vous avec un compte administrateur pour les "
+                                   "récupérer aussi).")
+
+
+def importer_headquarters(client, qid, version=None, dossier=None, progression=None, designer=None):
+    """-> (Projet, RapportImport). version None : la plus récente importée sur Headquarters.
+    designer : (url, identifiant, mot de passe) du Designer, pour compléter tables, images et traductions."""
     qid = qid.replace("-", "").lower()
     if version is None:
         versions = client.versions(qid)
         if not versions:
             raise ErreurHeadquarters("questionnaire introuvable dans cet espace de travail de Headquarters")
         version = versions[0]
-    projet, rapport = ImportHeadquarters(client, qid, version, dossier, progression).executer()
+    imp = ImportHeadquarters(client, qid, version, dossier, progression)
+    projet, rapport = imp.executer()
+    Completion(imp, projet, client, designer, progression).executer()
     for ligne in projet.questions:
         for k in [k for k, v in ligne.items() if v in ("", None)]:
             del ligne[k]
