@@ -1,6 +1,13 @@
-openpyxl
-requests
+# Dépendances d'excel2suso, toutes options comprises : pip install -r requirements.txt
+# Fichier GÉNÉRÉ depuis pyproject.toml (seule source) : ne pas modifier à la main.
+#     python tests/verifier_dependances.py --ecrire
+# Obligatoires : openpyxl, requests. Les autres servent à l'application de bureau (PySide6), à l'import PDF
+# (pdfplumber, Pillow), au trousseau (keyring) et à la traduction hors ligne (ctranslate2, sentencepiece).
+openpyxl>=3.0
+requests>=2.25
 PySide6>=6.5
-pdfplumber
-# facultatif : mémoriser le mot de passe dans le trousseau Windows/macOS
-keyring
+pdfplumber>=0.10
+Pillow>=9
+keyring>=23
+ctranslate2>=4.0
+sentencepiece>=0.2

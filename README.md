@@ -107,6 +107,8 @@ python excel2suso.py --help       # la ligne de commande
 python excel2suso_gui.py          # application de bureau
 ```
 
+`requirements.txt` installe toutes les options (application de bureau, import PDF, trousseau, traduction hors ligne). Il est **généré depuis `pyproject.toml`**, la seule liste à modifier : après un changement de dépendance, lancez `python tests/verifier_dependances.py --ecrire`. GitHub vérifie à chaque envoi qu'il est à jour et que chaque module importé par le code est déclaré.
+
 Les lanceurs `excel2suso.py` et `excel2suso_gui.py` doivent rester à côté du dossier `excel2suso/`. Dans le reste de ce guide, `python excel2suso.py` peut toujours être remplacé par la commande `excel2suso`.
 
 ### Version Windows sans Python (exécutable)

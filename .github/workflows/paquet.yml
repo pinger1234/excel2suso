@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: requirements.txt à jour avec pyproject.toml, modules importés tous déclarés
+        run: python tests/verifier_dependances.py
       - run: pip install build
       - run: python -m build
       - uses: actions/upload-artifact@v4
