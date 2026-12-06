@@ -66,12 +66,16 @@ def ligne(variable, defaut=5):
     return next((i for i, r in enumerate(f.document.questions.lignes) if r.get("variable") == variable), defaut)
 
 
-def dialogue(nom, d, preparer=None):
+def dialogue(nom, d, preparer=None, taille=None):
     d.show()
     if preparer:
         preparer(d)
+    attendre(300)
+    largeur = (taille or (d.width(), 0))[0]
+    hauteur = max((taille or (0, 0))[1], d.layout().totalHeightForWidth(largeur) if d.layout().hasHeightForWidth()
+                  else d.sizeHint().height())
+    d.resize(largeur, hauteur)
     attendre(500)
-    d.adjustSize()
     capturer(nom, d)
     d.close()
 
@@ -87,8 +91,26 @@ f.pages["questions"].aller_a(ligne("age"))
 capturer("questions")
 f.pages["questions"].aller_a(ligne("nb_adultes"))
 capturer("variable")
+questions = f.document.questions.lignes
+questions[ligne("profession")]["afficher_en_liste"] = "20"
+f.pages["questions"].aller_a(ligne("nb_adultes"))
 f.pages["questions"].aller_a(ligne("profession"))
 capturer("choix")
+
+
+def bas_du_formulaire():
+    from PySide6.QtWidgets import QScrollArea
+    for zone in f.pages["questions"].findChildren(QScrollArea):
+        zone.verticalScrollBar().setValue(zone.verticalScrollBar().maximum())
+
+
+questions[ligne("scolarise")]["masquer_si_desactive"] = "oui"
+f.pages["questions"].aller_a(ligne("scolarise"))
+attendre()
+bas_du_formulaire()
+capturer("affichage")
+questions[ligne("scolarise")]["masquer_si_desactive"] = ""
+questions[ligne("profession")]["afficher_en_liste"] = ""
 
 # pages en tableau
 f.afficher("categories")
@@ -137,7 +159,7 @@ f.problemes.hide()
 # boîtes de dialogue d'import
 reglages = {"designer": "https://designer.mysurvey.solutions", "login": "mon.compte@exemple.org",
             "last_questionnaire": "https://designer.mysurvey.solutions/q/details/3f2a9c4e1b7d4e8a9f0c2d5e6a7b8c9d"}
-dialogue("import_designer", DialogueImportDesigner(f, reglages))
+dialogue("import_designer", DialogueImportDesigner(f, reglages), taille=(620, 0))
 
 
 def liste_hq(d):
@@ -155,7 +177,7 @@ def liste_hq(d):
 
 
 dialogue("import_headquarters", DialogueImportHeadquarters(
-    f, {"hq_url": "https://monserveur.mysurvey.solutions", "hq_espace": "primary", "hq_login": "admin"}), liste_hq)
+    f, {"hq_url": "https://monserveur.mysurvey.solutions", "hq_espace": "primary", "hq_login": "admin"}), liste_hq, taille=(680, 560))
 
 rapport = RapportImport(titre="Enquête ménages 2027")
 rapport.comptes = {"sections": (6, 6), "questions": (84, 84), "variables": (12, 12), "textes_statiques": (5, 5),
@@ -164,6 +186,6 @@ rapport.completer("Macro « adulte_age » : contenu à recopier depuis le Design
 rapport.hypothese("Question « commune » : cascade rattachée à « region » d'après les codes communs.")
 rapport.hypothese("Question « revenu » : nombre décimal déduit du format des valeurs spéciales.")
 rapport.revoir("Page 14 : texte de validation coupé en fin de page, à relire.")
-dialogue("rapport", DialogueRapportImport(f, rapport))
+dialogue("rapport", DialogueRapportImport(f, rapport), taille=(760, 620))
 
 print(f"{len(list(SORTIE.glob('*.png')))} captures dans {SORTIE}")
