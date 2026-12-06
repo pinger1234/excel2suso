@@ -39,8 +39,8 @@ QToolTip {{ background: {c['texte']}; color: {c['surface']}; border: none; paddi
 /* --- barre latérale --- */
 #barreLaterale {{ background: {c['barre']}; }}
 #barreLaterale QLabel {{ color: {c['barre_texte']}; }}
-#logo {{ color: white; font-size: 13pt; font-weight: 700; padding: 18px 18px 4px 18px; }}
-#sousLogo {{ color: {c['barre_texte']}; font-size: 8.5pt; padding: 0 18px 14px 18px; }}
+#logo {{ color: white; font-size: 14pt; font-weight: 700; padding: 0; }}
+#sousLogo {{ color: {c['barre_texte']}; font-size: 8.5pt; padding: 2px 18px 14px 18px; }}
 #navigation {{ background: transparent; border: none; outline: none; }}
 #navigation::item {{ color: {c['barre_texte']}; padding: 9px 14px; margin: 1px 10px; border-radius: 8px; }}
 #navigation::item:hover {{ background: rgba(255,255,255,0.06); color: white; }}

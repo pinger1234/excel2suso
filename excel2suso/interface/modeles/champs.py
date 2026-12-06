@@ -5,7 +5,7 @@ import re
 from excel2suso.moteur.constantes import COLONNES, TYPES, TYPES_CANONIQUES
 from excel2suso.moteur.outils import norm
 
-TITRE_APP = "Excel → Survey Solutions"
+TITRE_APP = "excel2suso"
 
 LIBELLES_TYPES = {
     "couverture": "Page de couverture", "section": "Section", "sous_section": "Sous-section",

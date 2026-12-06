@@ -155,7 +155,14 @@ class FenetrePrincipale(QMainWindow):
         lay = QVBoxLayout(barre)
         lay.setContentsMargins(0, 0, 0, 12)
         lay.setSpacing(0)
-        lay.addWidget(etiquette("Excel → SuSo", "logo"))
+        marque = QHBoxLayout()
+        marque.setContentsMargins(18, 18, 18, 4)
+        marque.setSpacing(10)
+        from .demarrage import image_logo
+        marque.addWidget(image_logo(30))
+        nom = etiquette("excel2suso", "logo")
+        marque.addWidget(nom, 1)
+        lay.addLayout(marque)
         lay.addWidget(etiquette("Questionnaires Survey Solutions", "sousLogo"))
         self.navigation = QListWidget()
         self.navigation.setObjectName("navigation")
@@ -238,6 +245,7 @@ class FenetrePrincipale(QMainWindow):
         menu.addSeparator()
         menu.addAction("Thème clair / sombre", self.basculer_theme)
         menu.addAction("Raccourcis clavier", self.aide_raccourcis)
+        menu.addAction("À propos d'excel2suso", self.a_propos)
         menu.addSeparator()
         menu.addAction("Quitter\tCtrl+Q", self.close)
         return menu
@@ -691,6 +699,10 @@ class FenetrePrincipale(QMainWindow):
             (self.importer_pdf if chemin.lower().endswith(".pdf") else self.ouvrir)(chemin)
 
     # ================================================================= divers
+    def a_propos(self):
+        from .demarrage import DialogueAPropos
+        DialogueAPropos(self).exec()
+
     def aide_raccourcis(self):
         QMessageBox.information(self, "Raccourcis clavier", (
             "Ctrl+O  ouvrir    ·    Ctrl+S  enregistrer    ·    Ctrl+Shift+S  enregistrer sous\n"

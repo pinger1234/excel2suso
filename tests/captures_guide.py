@@ -42,6 +42,8 @@ from excel2suso.interface.vues.fenetre import FenetrePrincipale  # noqa: E402
 from excel2suso.interface.vues.import_pdf import (DialogueImportDesigner, DialogueImportHeadquarters,  # noqa: E402
                                                   DialogueRapportImport)
 
+from excel2suso.interface.vues.demarrage import DialogueAPropos, EcranDemarrage  # noqa: E402
+
 f = FenetrePrincipale()
 f.resize(1280, 800)
 f.show()
@@ -79,6 +81,15 @@ def dialogue(nom, d, preparer=None, taille=None):
     capturer(nom, d)
     d.close()
 
+
+# écran de démarrage
+ecran = EcranDemarrage()
+ecran.show()
+ecran.avancer("Ouverture de enquete_menages_2027.xlsx…", 55)
+attendre(500)
+ecran.grab().save(str(SORTIE / "demarrage.png"))
+print("capture :", SORTIE / "demarrage.png")
+ecran.close()
 
 # accueil
 f.afficher("accueil")
@@ -187,5 +198,7 @@ rapport.hypothese("Question « commune » : cascade rattachée à « region » d
 rapport.hypothese("Question « revenu » : nombre décimal déduit du format des valeurs spéciales.")
 rapport.revoir("Page 14 : texte de validation coupé en fin de page, à relire.")
 dialogue("rapport", DialogueRapportImport(f, rapport), taille=(760, 0))
+
+dialogue("a_propos", DialogueAPropos(f), taille=(520, 0))
 
 print(f"{len(list(SORTIE.glob('*.png')))} captures dans {SORTIE}")
