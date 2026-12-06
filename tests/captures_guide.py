@@ -186,6 +186,6 @@ rapport.completer("Macro « adulte_age » : contenu à recopier depuis le Design
 rapport.hypothese("Question « commune » : cascade rattachée à « region » d'après les codes communs.")
 rapport.hypothese("Question « revenu » : nombre décimal déduit du format des valeurs spéciales.")
 rapport.revoir("Page 14 : texte de validation coupé en fin de page, à relire.")
-dialogue("rapport", DialogueRapportImport(f, rapport), taille=(760, 620))
+dialogue("rapport", DialogueRapportImport(f, rapport), taille=(760, 0))
 
 print(f"{len(list(SORTIE.glob('*.png')))} captures dans {SORTIE}")
