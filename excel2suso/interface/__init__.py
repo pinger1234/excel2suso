@@ -5,6 +5,7 @@
 """
 
 import sys
+from pathlib import Path
 
 MESSAGE_PYSIDE = """L'interface graphique a besoin de PySide6 (Qt pour Python).
 
@@ -19,7 +20,7 @@ La ligne de commande excel2suso.py fonctionne sans PySide6."""
 def main():
     try:
         from PySide6.QtCore import Qt
-        from PySide6.QtGui import QFont
+        from PySide6.QtGui import QFont, QIcon
         from PySide6.QtWidgets import QApplication
     except ImportError:
         print(MESSAGE_PYSIDE, file=sys.stderr)
@@ -39,6 +40,9 @@ def main():
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName(TITRE_APP)
     app.setStyle("Fusion")
+    icone = Path(__file__).resolve().parent / "ressources" / "icone.png"
+    if icone.exists():
+        app.setWindowIcon(QIcon(str(icone)))
     police = QFont("Segoe UI" if sys.platform.startswith("win") else "Inter")
     police.setStyleHint(QFont.SansSerif)
     police.setPointSize(10)

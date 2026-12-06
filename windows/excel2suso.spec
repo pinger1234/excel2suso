@@ -7,7 +7,8 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 racine = os.path.abspath(os.path.join(SPECPATH, ".."))
 sys.path.insert(0, racine)   # pour que collect_submodules trouve le paquet excel2suso/
-donnees = collect_data_files("pdfminer") + collect_data_files("openpyxl")
+donnees = (collect_data_files("pdfminer") + collect_data_files("openpyxl")
+           + [(os.path.join(racine, "excel2suso", "interface", "ressources"), "excel2suso/interface/ressources")])
 caches = (collect_submodules("excel2suso")
           + ["keyring.backends.Windows", "keyring.backends.macOS", "keyring.backends.SecretService"])
 

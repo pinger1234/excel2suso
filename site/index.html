@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>excel2suso — Questionnaires Survey Solutions depuis Excel</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icone-32.png">
+<link rel="apple-touch-icon" href="icone-180.png">
 <meta name="description" content="Rédigez un questionnaire Survey Solutions dans Excel : excel2suso le vérifie, l'envoie dans le Designer et le fait compiler.">
 <style>
   :root {
@@ -18,7 +20,7 @@
   body { margin: 0; background: var(--fond); color: var(--encre);
          font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
   main { max-width: 920px; margin: 0 auto; padding: 56px 24px 80px; }
-  .marque { font-weight: 700; letter-spacing: -0.01em; color: var(--accent); font-size: 15px; }
+  .marque { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--accent); font-size: 15px; }
   h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; letter-spacing: -0.02em; margin: 14px 0 16px; }
   .chapeau { font-size: 19px; color: var(--doux); max-width: 640px; margin: 0 0 32px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
@@ -49,7 +51,7 @@
 </head>
 <body>
 <main>
-  <div class="marque">excel2suso</div>
+  <div class="marque"><img src="icone-180.png" alt="" width="32" height="32" style="border-radius:7px">excel2suso</div>
   <h1>Vos questionnaires Survey Solutions, rédigés dans Excel.</h1>
   <p class="chapeau">excel2suso vérifie le classeur, l'envoie dans votre compte Designer, lance la compilation et
     rattache chaque erreur à la ligne du classeur concernée.</p>
