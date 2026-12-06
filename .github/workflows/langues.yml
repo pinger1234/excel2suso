@@ -71,6 +71,25 @@ jobs:
         with:
           name: excel2suso-langues-essentielles
           path: excel2suso-langues-essentielles.zip
+      - name: Toutes les langues dans un seul dossier
+        run: |
+          mkdir toutes
+          cp essentiels/*.argosmodel autres/*.argosmodel toutes/
+          cat > toutes/LISEZMOI.txt <<'TXT'
+          Modules de langue d'excel2suso (traduction automatique hors ligne, modèles libres Argos Translate).
+          Installation, sans connexion : excel2suso, page Traductions → « Installer des packs de langues… »,
+          puis sélectionnez les fichiers .argosmodel voulus (ou ce dossier entier avec la ligne de commande :
+          excel2suso --installer-langues DOSSIER). Version Windows : copiez les fichiers dans un dossier
+          « langues » à côté de excel2suso.exe.
+          Pour un questionnaire en français : translate-fr_en est obligatoire (les autres langues passent
+          par l'anglais), puis un translate-en_XX par langue voulue.
+          TXT
+          du -sh toutes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: excel2suso-langues-toutes
+          path: toutes/
+          compression-level: 0
       - name: Jointure à la version
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
