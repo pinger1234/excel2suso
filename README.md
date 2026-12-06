@@ -1,25 +1,25 @@
 # excel2suso — Créer un questionnaire Survey Solutions depuis Excel
 
-Cet outil crée et met à jour un questionnaire dans le **Designer de Survey Solutions** à partir d'un fichier Excel. Vous décrivez le questionnaire dans un tableur ou dans l'éditeur de l'application, puis l'outil le crée sur votre compte Designer, sans saisie manuelle. Le fichier couvre les sections, les rosters, les questions, les catégories, les macros, les tables de correspondance, les images, les règles critiques et les traductions.
+excel2suso crée et met à jour un questionnaire dans le **Designer de Survey Solutions** à partir d'un fichier Excel. Vous décrivez le questionnaire dans un tableur ou dans l'éditeur d'excel2suso, puis excel2suso le crée sur votre compte Designer, sans saisie manuelle. Le fichier couvre les sections, les rosters, les questions, les catégories, les macros, les tables de correspondance, les images, les règles critiques et les traductions.
 
 | Fichier ou dossier | Rôle |
 |---|---|
-| `excel2suso/moteur/` | Le cœur de l'outil, sans interface : lecture du classeur, vérification, construction des commandes, dialogue avec le Designer |
-| `excel2suso/interface/` | L'application de bureau (PySide6 / Qt) |
+| `excel2suso/moteur/` | Le cœur d'excel2suso, sans interface : lecture du classeur, vérification, construction des commandes, dialogue avec le Designer |
+| `excel2suso/interface/` | Application de bureau d'excel2suso (PySide6 / Qt) |
 | `pyproject.toml` | Description du paquet Python, pour l'installer avec pip |
-| `excel2suso.py`, `excel2suso_gui.py` | Lanceurs pour utiliser l'outil sans l'installer, depuis ce dossier |
+| `excel2suso.py`, `excel2suso_gui.py` | Lanceurs pour utiliser excel2suso sans l'installer, depuis ce dossier |
 | `modele_questionnaire.xlsx` + dossier `images/` | Le modèle avec un exemple complet, une feuille d'aide et les images de l'exemple |
 | `modele_questionnaire_vierge.xlsx` | Le même modèle, vide |
 
 La section 8 décrit l'organisation du code.
 
-> ⚠️ **Outil non officiel.** Le Designer n'offre pas d'import de questionnaire pour les utilisateurs ordinaires. L'outil passe donc par l'API interne que l'interface web du Designer utilise. Cette API n'est pas documentée et peut changer après une mise à jour du Designer. Si l'outil cesse de fonctionner du jour au lendemain, c'est la cause la plus probable.
+> ⚠️ **Outil non officiel.** Le Designer n'offre pas d'import de questionnaire pour les utilisateurs ordinaires. excel2suso passe donc par l'API interne que l'interface web du Designer utilise. Cette API n'est pas documentée et peut changer après une mise à jour du Designer. Si excel2suso cesse de fonctionner du jour au lendemain, c'est la cause la plus probable.
 
 ---
 
 ## 1. Comment ça marche
 
-Quand vous travaillez dans le Designer, votre navigateur envoie des « commandes » au serveur. Par exemple, `AddDefaultTypeQuestion` puis `UpdateSingleOptionQuestion` créent une question, et un envoi de fichier ajoute une liste de catégories ou une traduction. L'outil envoie exactement les mêmes commandes à partir du fichier Excel.
+Quand vous travaillez dans le Designer, votre navigateur envoie des « commandes » au serveur. Par exemple, `AddDefaultTypeQuestion` puis `UpdateSingleOptionQuestion` créent une question, et un envoi de fichier ajoute une liste de catégories ou une traduction. excel2suso envoie exactement les mêmes commandes à partir du fichier Excel.
 
 ```
 Fichier Excel ──► lecture et vérification ──► liste de commandes ──► Designer
@@ -36,7 +36,7 @@ Fichier Excel ──► lecture et vérification ──► liste de commandes �
 2. **Connexion au Designer** avec votre login et votre mot de passe.
 3. **Choix de la destination** : nouveau questionnaire, mise à jour d'un questionnaire existant, ou ajout à la fin d'un questionnaire existant (voir plus bas).
 4. **Envoi** (une coupure réseau ou un Designer momentanément indisponible ne l'arrête pas : chaque commande est retentée jusqu'à 4 fois, après 2, 5 puis 15 secondes, et le journal l'indique), dans cet ordre : images, listes de catégories, macros, tables de correspondance, règles critiques, page de couverture, sections et questions, titres des lignes de rosters, puis traductions. Les traductions sont écrites dans le modèle de traduction téléchargé auprès du Designer, ce qui couvre aussi les feuilles de catégories.
-5. **Compilation par le Designer, lancée par l'outil.** Après l'envoi, l'outil demande au Designer de compiler le questionnaire (comme le bouton **COMPILE**). Chaque erreur s'affiche dans le panneau des problèmes, **rattachée à la ligne du classeur** concernée : un clic y mène. On peut aussi relancer la compilation seule (bouton **⚙ Compiler**, ou `--compiler`).
+5. **Compilation par le Designer, lancée par excel2suso.** Après l'envoi, excel2suso demande au Designer de compiler le questionnaire (comme le bouton **COMPILE**). Chaque erreur s'affiche dans le panneau des problèmes, **rattachée à la ligne du classeur** concernée : un clic y mène. On peut aussi relancer la compilation seule (bouton **⚙ Compiler**, ou `--compiler`).
 
 ### Créer, mettre à jour ou ajouter
 
@@ -58,7 +58,7 @@ Pour faire évoluer un questionnaire, modifiez le fichier et envoyez-le en mode 
 
 ### Avec pip (recommandé)
 
-Il faut Python 3.10 ou plus récent. L'outil s'installe comme un paquet Python, directement depuis GitHub :
+Il faut Python 3.10 ou plus récent. excel2suso s'installe comme un paquet Python, directement depuis GitHub :
 
 ```bash
 pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"
@@ -75,7 +75,7 @@ pip install "excel2suso-1.0.0-py3-none-any.whl[tout]"
 | Installation | Ce qu'elle ajoute |
 |---|---|
 | `excel2suso` | La ligne de commande et le module Python (openpyxl, requests) |
-| `excel2suso[gui]` | L'application de bureau (PySide6) |
+| `excel2suso[gui]` | Application de bureau d'excel2suso (PySide6) |
 | `excel2suso[pdf]` | L'import d'un export PDF du Designer (pdfplumber) |
 | `excel2suso[trousseau]` | La mémorisation du mot de passe dans le trousseau Windows ou macOS (keyring) |
 | `excel2suso[tout]` | Les trois |
@@ -84,7 +84,7 @@ Après l'installation, deux commandes sont disponibles partout :
 
 ```bash
 excel2suso --help        # la ligne de commande (aussi : python -m excel2suso)
-excel2suso-gui           # l'application de bureau
+excel2suso-gui           # application de bureau d'excel2suso
 ```
 
 Sous Windows, si la commande est introuvable, utilisez `python -m excel2suso`, ou ajoutez au PATH le dossier `Scripts` de Python que pip indique à l'installation.
@@ -99,19 +99,19 @@ from excel2suso import Classeur, Validateur
 projet = Validateur(Classeur.lire("questionnaire.xlsx")).valider()
 ```
 
-### Sans installation, depuis le dossier de l'outil
+### Sans installation, depuis le dossier d'excel2suso
 
 ```bash
 pip install -r requirements.txt
 python excel2suso.py --help       # la ligne de commande
-python excel2suso_gui.py          # l'application
+python excel2suso_gui.py          # application de bureau
 ```
 
 Les lanceurs `excel2suso.py` et `excel2suso_gui.py` doivent rester à côté du dossier `excel2suso/`. Dans le reste de ce guide, `python excel2suso.py` peut toujours être remplacé par la commande `excel2suso`.
 
 ### Version Windows sans Python (exécutable)
 
-Sur un PC Windows avec Python, depuis le dossier de l'outil, lancez `windows\construire.bat`. Le script installe ce qu'il faut dans un environnement à part et construit `dist\excel2suso\` avec `excel2suso.exe` (l'application) et `excel2suso_cli.exe` (la ligne de commande). Zippez **tout le dossier** `dist\excel2suso` pour le diffuser : les utilisateurs n'ont alors besoin ni de Python ni d'aucune installation. Windows SmartScreen peut avertir au premier lancement d'un exécutable non signé (« Informations complémentaires » → « Exécuter quand même »).
+Sur un PC Windows avec Python, depuis le dossier d'excel2suso, lancez `windows\construire.bat`. Le script installe ce qu'il faut dans un environnement à part et construit `dist\excel2suso\` avec `excel2suso.exe` (excel2suso) et `excel2suso_cli.exe` (la ligne de commande). Zippez **tout le dossier** `dist\excel2suso` pour le diffuser : les utilisateurs n'ont alors besoin ni de Python ni d'aucune installation. Windows SmartScreen peut avertir au premier lancement d'un exécutable non signé (« Informations complémentaires » → « Exécuter quand même »).
 
 ---
 
@@ -220,7 +220,7 @@ Les questions placées sous une ligne `couverture` sont automatiquement des ques
 
 - **Liste courte** : écrivez les modalités dans `modalites`.
 - **Liste longue ou réutilisée** : créez-la dans la feuille `categories` et indiquez son nom dans `categories`. Ajoutez `combobox` = `oui` pour une liste déroulante avec recherche.
-- **Cascade** (ex. commune selon la région) : `cascade_de` = variable de la question parente. Chaque modalité indique sa valeur parente : `11=Commune A|1; 12=Commune B|1; 21=Commune C|2`, ou une colonne `parent` dans la feuille `categories`. Pour une cascade écrite dans `modalites`, l'outil crée lui-même une liste de catégories nommée `cat_<variable>`.
+- **Cascade** (ex. commune selon la région) : `cascade_de` = variable de la question parente. Chaque modalité indique sa valeur parente : `11=Commune A|1; 12=Commune B|1; 21=Commune C|2`, ou une colonne `parent` dans la feuille `categories`. Pour une cascade écrite dans `modalites`, excel2suso crée lui-même une liste de catégories nommée `cat_<variable>`.
 
 ### Feuille `categories`
 
@@ -294,25 +294,25 @@ Une feuille par table de correspondance. La première colonne s'appelle `rowcode
 
 ### Obtenir le modèle
 
-- Dans l'application : carte **Télécharger le modèle Excel** de l'accueil (ou menu **⋯**), en version vierge ou avec l'exemple.
+- Dans excel2suso : carte **Télécharger le modèle Excel** de l'accueil (ou menu **⋯**), en version vierge ou avec l'exemple.
 - En ligne de commande : `python excel2suso.py mon_fichier.xlsx --modele`, avec `--vierge` pour un modèle vide. Le modèle avec l'exemple crée aussi, à côté du classeur, le dossier `images/` utilisé par l'exemple.
 
 ### Partir d'un questionnaire existant : import depuis le Designer
 
-C'est la méthode à privilégier pour un questionnaire de votre compte (ou partagé avec vous) : l'outil le lit directement dans le Designer, sans rien deviner.
+C'est la méthode à privilégier pour un questionnaire de votre compte (ou partagé avec vous) : excel2suso le lit directement dans le Designer, sans rien deviner.
 
-- dans l'application : carte **Importer depuis le Designer…** de l'accueil ou menu **⋯** ; indiquez vos identifiants et le lien du questionnaire, puis l'emplacement du classeur ;
+- dans excel2suso : carte **Importer depuis le Designer…** de l'accueil ou menu **⋯** ; indiquez vos identifiants et le lien du questionnaire, puis l'emplacement du classeur ;
 - en ligne de commande : `python excel2suso.py nouveau_classeur.xlsx --login MON_LOGIN --depuis-designer LIEN_OU_ID`.
 
 Tout est repris : sections, rosters (taille, affichage, titre des lignes), toutes les sortes de questions et leurs options, variables calculées, textes statiques, étiquettes de variables, masques, décimales, cascades avec leur question parente, **listes complètes** (même au-delà de ce que l'éditeur affiche), listes de catégories, **macros avec leur contenu**, tables de correspondance, **images** (enregistrées dans `images/` à côté du classeur), **traductions** et règles critiques.
 
-Le classeur obtenu se renvoie tel quel en mode **Mettre à jour** : l'application se place d'elle-même sur ce questionnaire. Le rapport d'import signale les rares points à vérifier : les règles critiques n'ont pas de nom dans le Designer (elles sont nommées `regle_1`, `regle_2`…), et ce que l'outil ne gère pas (« masquer si désactivé », qualité des photos, scénarios de test…).
+Le classeur obtenu se renvoie tel quel en mode **Mettre à jour** : excel2suso se place de lui-même sur ce questionnaire. Le rapport d'import signale les rares points à vérifier : les règles critiques n'ont pas de nom dans le Designer (elles sont nommées `regle_1`, `regle_2`…), et ce qu'excel2suso ne gère pas (« masquer si désactivé », qualité des photos, scénarios de test…).
 
 ### Partir d'un questionnaire existant : récupération depuis Headquarters
 
 Pour un questionnaire **importé sur votre serveur Headquarters**, même s'il n'est pas (ou plus) dans votre compte Designer : Headquarters garde le questionnaire complet de chaque version importée.
 
-- dans l'application : carte **Récupérer depuis Headquarters…** de l'accueil ou menu **⋯**. Indiquez l'adresse du serveur, l'espace de travail (`primary` par défaut) et un compte, cliquez sur **Afficher les questionnaires**, choisissez le questionnaire et sa version, puis **Récupérer** ;
+- dans excel2suso : carte **Récupérer depuis Headquarters…** de l'accueil ou menu **⋯**. Indiquez l'adresse du serveur, l'espace de travail (`primary` par défaut) et un compte, cliquez sur **Afficher les questionnaires**, choisissez le questionnaire et sa version, puis **Récupérer** ;
 - en ligne de commande :
 
   ```bash
@@ -338,19 +338,19 @@ Pour un questionnaire **importé sur votre serveur Headquarters**, même s'il n'
 | Images des réponses | Non | Oui |
 | Tables de correspondance | Non | Oui |
 
-Le questionnaire garde le même identifiant sur Headquarters et dans le Designer : si les identifiants du Designer sont connus de l'outil (mot de passe mémorisé dans le trousseau, ou saisi sur la page Envoyer pendant la session) et que le questionnaire vous appartient ou vous est partagé, l'outil y prend les tables, images et traductions. En ligne de commande, fournissez-les par les variables d'environnement `SUSO_DESIGNER_LOGIN` et `SUSO_DESIGNER_PASSWORD` (et `SUSO_DESIGNER_URL` pour un autre Designer). Si la version du Designer a changé depuis le déploiement, le rapport le signale.
+Le questionnaire garde le même identifiant sur Headquarters et dans le Designer : si les identifiants du Designer sont connus d'excel2suso (mot de passe mémorisé dans le trousseau, ou saisi sur la page Envoyer pendant la session) et que le questionnaire vous appartient ou vous est partagé, excel2suso y prend les tables, images et traductions. En ligne de commande, fournissez-les par les variables d'environnement `SUSO_DESIGNER_LOGIN` et `SUSO_DESIGNER_PASSWORD` (et `SUSO_DESIGNER_URL` pour un autre Designer). Si la version du Designer a changé depuis le déploiement, le rapport le signale.
 
 Seules les **tables de correspondance** restent impossibles à récupérer depuis Headquarters seul : recréez alors les feuilles `table_<nom>` (à partir des fichiers d'origine) avant d'envoyer. Le rapport d'import dit précisément ce qui a été complété, d'où, et ce qui reste à faire. Dans les traductions lues dans les PDF, les titres de sections sont en majuscules (comme dans le PDF) : à relire.
 
-Le classeur récupéré se renvoie dans le Designer en mode **Nouveau questionnaire** : l'application préremplit le titre et la variable.
+Le classeur récupéré se renvoie dans le Designer en mode **Nouveau questionnaire** : excel2suso préremplit le titre et la variable.
 
 ### Partir d'un questionnaire existant : import d'un PDF
 
 Pour un questionnaire auquel vous n'avez **pas accès** dans le Designer (reçu d'un partenaire, par exemple).
 
-Le Designer sait exporter un questionnaire en PDF (bouton **PDF** de la liste des questionnaires, ou menu du questionnaire). L'outil convertit cet export, en français ou en anglais, en classeur au format du modèle :
+Le Designer sait exporter un questionnaire en PDF (bouton **PDF** de la liste des questionnaires, ou menu du questionnaire). excel2suso convertit cet export, en français ou en anglais, en classeur au format du modèle :
 
-- dans l'application : carte **Importer un PDF du Designer** de l'accueil, menu **⋯**, ou glisser le PDF sur la fenêtre ;
+- dans excel2suso : carte **Importer un PDF du Designer** de l'accueil, menu **⋯**, ou glisser le PDF sur la fenêtre ;
 - en ligne de commande : `python excel2suso.py nouveau_classeur.xlsx --depuis-pdf export.pdf`.
 
 Sont repris : sections, sous-sections, rosters (taille ou liste fixe), toutes les sortes de questions, variables calculées, textes statiques, titres, instructions, conditions, validations et messages (avec les avertissements), filtres, questions critiques, portée, listes de catégories complètes (annexe du PDF) et valeurs spéciales.
@@ -360,18 +360,18 @@ Sont repris : sections, sous-sections, rosters (taille ou liste fixe), toutes le
 - **les comptes**, comparés à ceux de la page de garde du PDF (sections, sous-sections, rosters, questions, variables) ;
 - **ce qu'il faut compléter** : le contenu des **macros**, que le PDF n'imprime pas (la feuille `macros` est créée avec leurs noms) ;
 - **les hypothèses à vérifier** :
-  - **Cascades.** Le PDF dit qu'une question est en cascade, mais pas de quelle question elle dépend. Si sa liste a exactement les mêmes codes qu'une question à choix unique placée plus haut, l'outil la rattache à cette question, chaque élément ayant pour parent l'élément de même code. Sinon, la question devient une simple liste déroulante.
+  - **Cascades.** Le PDF dit qu'une question est en cascade, mais pas de quelle question elle dépend. Si sa liste a exactement les mêmes codes qu'une question à choix unique placée plus haut, excel2suso la rattache à cette question, chaque élément ayant pour parent l'élément de même code. Sinon, la question devient une simple liste déroulante.
   - **Libellés en double.** Dans une liste sans parent, ils sont numérotés, car le Designer les refuserait.
   - **Signatures.** Les questions photo dont le titre commence par « Signature » sont mises en mode signature.
-- **les points à relire** : le PDF coupe les lignes au milieu des mots ; l'outil remet les espaces d'après le vocabulaire du document, et compte les coupures où il a hésité.
+- **les points à relire** : le PDF coupe les lignes au milieu des mots ; excel2suso remet les espaces d'après le vocabulaire du document, et compte les coupures où il a hésité.
 
 Ne sont pas dans le PDF, donc pas repris : étiquettes de variables, masques de saisie, nombre de décimales, titre des lignes et affichage des rosters, mise en forme des textes statiques, images, traductions, règles critiques et tables de correspondance.
 
-Le modèle se remplit dans Excel, LibreOffice ou Google Sheets (en le téléchargeant ensuite en `.xlsx`), ou directement dans l'éditeur de l'application. Il contient des listes déroulantes pour `type`, `portee`, `affichage`, `combobox`, `type_variable` et `exporter`.
+Le modèle se remplit dans Excel, LibreOffice ou Google Sheets (en le téléchargeant ensuite en `.xlsx`), ou directement dans l'éditeur d'excel2suso. Il contient des listes déroulantes pour `type`, `portee`, `affichage`, `combobox`, `type_variable` et `exporter`.
 
 ---
 
-## 4. Utiliser l'application de bureau
+## 4. Utiliser l'application de bureau d'excel2suso
 
 ```bash
 python excel2suso_gui.py                 # ou : python excel2suso_gui.py mon_questionnaire.xlsx
@@ -387,7 +387,7 @@ Le thème clair ou sombre se choisit en bas de la barre de navigation. Ce choix 
 
 ### Accueil
 
-Sept cartes : **Nouveau questionnaire**, **Ouvrir un classeur…**, **Partir de l'exemple**, **Télécharger le modèle Excel**, **Importer depuis le Designer…**, **Récupérer depuis Headquarters…** et **Importer un PDF du Designer…**. En dessous apparaissent les fichiers récents. Vous pouvez aussi **glisser un fichier .xlsx ou un PDF du Designer** sur la fenêtre. Au lancement, l'application rouvre le dernier fichier utilisé.
+Sept cartes : **Nouveau questionnaire**, **Ouvrir un classeur…**, **Partir de l'exemple**, **Télécharger le modèle Excel**, **Importer depuis le Designer…**, **Récupérer depuis Headquarters…** et **Importer un PDF du Designer…**. En dessous apparaissent les fichiers récents. Vous pouvez aussi **glisser un fichier .xlsx ou un PDF du Designer** sur la fenêtre. Au lancement, excel2suso rouvre le dernier fichier utilisé.
 
 ### Page « Questions »
 
@@ -420,7 +420,7 @@ Ces pages fonctionnent comme un tableur :
 
 Les lignes en erreur sont surlignées : leur numéro porte ⚠, et le message s'affiche au survol et dans le bandeau.
 
-- **Catégories** : si vous collez seulement « valeur, libellé », l'application demande le nom de la liste.
+- **Catégories** : si vous collez seulement « valeur, libellé », excel2suso demande le nom de la liste.
 - **Tables** : choisissez la table dans la liste. Le menu **Gérer ▾** permet de créer, renommer ou supprimer une table, et d'ajouter ou supprimer une colonne. Un collage qui commence par la ligne d'en-têtes `rowcode…` remplace toute la table, après confirmation.
 - **Images** : **Ajouter des images…** (plusieurs à la fois) ou **Changer le fichier…**. Un aperçu s'affiche à droite. Les chemins sont enregistrés relativement au classeur quand c'est possible.
 - **Traductions** : **Ajouter une langue…**, puis **✨ Préremplir**, qui ajoute chaque texte traduisible avec son original. La colonne « Texte original » est en lecture seule.
@@ -429,14 +429,14 @@ Les lignes en erreur sont surlignées : leur numéro porte ⚠, et le message s'
 
 - **Ctrl+Z / Ctrl+Y** annulent et rétablissent toute modification, sur toutes les pages : saisie, ajout, déplacement, collage, préremplissage… Les frappes successives dans un même champ comptent comme une seule étape.
 - **Ctrl+S** enregistre ; **Ctrl+Shift+S** enregistre sous. Si le fichier est ouvert dans Excel, un message l'indique.
-- **⋯ → Ouvrir dans Excel** : modifiez le classeur dans Excel et enregistrez-le. Quand vous revenez dans l'application, le fichier est **rechargé automatiquement**. Si vous aviez aussi des modifications non enregistrées, l'application vous demande laquelle des deux versions garder.
-- En quittant ou en changeant de fichier, l'application propose d'enregistrer.
+- **⋯ → Ouvrir dans Excel** : modifiez le classeur dans Excel et enregistrez-le. Quand vous revenez dans excel2suso, le fichier est **rechargé automatiquement**. Si vous aviez aussi des modifications non enregistrées, excel2suso vous demande laquelle des deux versions garder.
+- En quittant ou en changeant de fichier, excel2suso propose d'enregistrer.
 
 ### Page « Envoyer »
 
 La page se remplit en quatre étapes numérotées.
 
-1. **Connexion** : adresse du Designer, identifiant et mot de passe. **Tester la connexion** vérifie les identifiants sans rien envoyer. L'adresse et l'identifiant sont mémorisés. Le mot de passe n'est **jamais** écrit dans un fichier de l'outil ; si le module `keyring` est installé, la case **Mémoriser le mot de passe dans le trousseau sécurisé du système** le confie au Gestionnaire d'identification Windows (ou au Trousseau macOS). Décocher la case l'en retire au prochain envoi.
+1. **Connexion** : adresse du Designer, identifiant et mot de passe. **Tester la connexion** vérifie les identifiants sans rien envoyer. L'adresse et l'identifiant sont mémorisés. Le mot de passe n'est **jamais** écrit dans un fichier d'excel2suso ; si le module `keyring` est installé, la case **Mémoriser le mot de passe dans le trousseau sécurisé du système** le confie au Gestionnaire d'identification Windows (ou au Trousseau macOS). Décocher la case l'en retire au prochain envoi.
 2. **Destination** : trois cartes à choisir.
    - **Nouveau questionnaire** : titre et variable. La variable est proposée à partir du titre.
    - **Mettre à jour** : remplace le contenu ; une confirmation est demandée.
@@ -447,12 +447,12 @@ La page se remplit en quatre étapes numérotées.
 4. **🚀 Envoyer vers le Designer.**
    - Le bouton reste grisé tant qu'il manque quelque chose, et la raison s'affiche dessous.
    - Pendant l'envoi, une barre de progression et un journal en couleur suivent chaque étape. **Arrêter** interrompt l'envoi entre deux commandes.
-   - À la fin, l'outil lance la **compilation** par le Designer. Une pastille donne le résultat (**✓ Compilation réussie** ou **✗ N erreur(s)**) ; les erreurs vont dans le panneau des problèmes, rattachées aux lignes du classeur. Corrigez, renvoyez : la compilation est relancée.
+   - À la fin, excel2suso lance la **compilation** par le Designer. Une pastille donne le résultat (**✓ Compilation réussie** ou **✗ N erreur(s)**) ; les erreurs vont dans le panneau des problèmes, rattachées aux lignes du classeur. Corrigez, renvoyez : la compilation est relancée.
    - **⚙ Compiler** relance la compilation seule, sans rien envoyer (par exemple après une modification faite dans le Designer).
    - **↗ Ouvrir dans le Designer** ouvre le questionnaire dans le navigateur.
    - Après une création, la page passe d'elle-même en **Mettre à jour** sur ce questionnaire.
 
-### Raccourcis clavier (F1 dans l'application)
+### Raccourcis clavier (F1 dans excel2suso)
 
 | Raccourci | Action |
 |---|---|
@@ -534,14 +534,14 @@ Le mot de passe est demandé au clavier. Pour un usage automatisé, il peut êtr
 | Message | Cause probable | Que faire |
 |---|---|---|
 | `ligne N : …` ou `feuille X, ligne N : …` | Erreur dans le classeur | Corriger la ligne indiquée et relancer |
-| `connexion refusée` | Mauvais login/mot de passe, double authentification ou captcha | Vérifier les identifiants ; avec la double authentification, l'outil ne peut pas se connecter |
+| `connexion refusée` | Mauvais login/mot de passe, double authentification ou captcha | Vérifier les identifiants ; avec la double authentification, excel2suso ne peut pas se connecter |
 | `Arrêt (ligne Excel N) : … refusé (HTTP 406) : …` | Le Designer a rejeté une commande (variable réservée, texte trop long, combinaison non permise…). Son message est affiché. | Corriger la ligne N, puis relancer en mode **Mettre à jour** : le questionnaire incomplet est remplacé proprement. |
 | `ce questionnaire n'a pas de page de couverture` | Ligne `couverture` sur un questionnaire ancien | Utiliser `portee` = `identification` dans une section ordinaire |
 | `HTTP 403` / `vous n'avez pas accès` | Pas le droit de modifier ce questionnaire | Vérifier qu'il vous appartient ou qu'il est partagé avec vous en écriture |
 | `Designer injoignable` | Pas de connexion, mauvaise adresse | Vérifier l'adresse et la connexion Internet |
 | `section temporaire … n'a pas pu être supprimée` | Le Designer refuse de supprimer la dernière section | Supprimer à la main la section « excel2suso (temporaire) » |
 | Erreurs de compilation (panneau des problèmes) | Syntaxe d'une condition, validation, expression ou macro | Cliquer sur l'erreur pour aller à la ligne, corriger, renvoyer en mode **Mettre à jour** |
-| `Connexion interrompue … nouvelle tentative` | Coupure réseau passagère | Rien : l'outil reprend seul. Après 4 échecs, l'envoi s'arrête ; relancez en mode **Mettre à jour** |
+| `Connexion interrompue … nouvelle tentative` | Coupure réseau passagère | Rien : excel2suso reprend seul. Après 4 échecs, l'envoi s'arrête ; relancez en mode **Mettre à jour** |
 
 **Bon réflexe :** attendez la pastille **✓ Prêt à envoyer** (ou lancez `--dry-run`) avant un envoi, et testez un nouveau fichier sur un questionnaire de brouillon.
 
@@ -549,7 +549,7 @@ Le mot de passe est demandé au clavier. Pour un usage automatisé, il peut êtr
 
 ## 7. Limites actuelles
 
-- **Scénarios de test.** Le Designer ne permet pas d'en créer par son API : un scénario s'enregistre dans le Web Tester. L'outil ne supprime jamais les scénarios existants, y compris en mode **Mettre à jour**. Comme les identifiants restent stables, ceux-ci devraient continuer à fonctionner.
+- **Scénarios de test.** Le Designer ne permet pas d'en créer par son API : un scénario s'enregistre dans le Web Tester. excel2suso ne supprime jamais les scénarios existants, y compris en mode **Mettre à jour**. Comme les identifiants restent stables, ceux-ci devraient continuer à fonctionner.
 - **Traduction des catégories.** Elle s'appuie sur le modèle de traduction du Designer, qui nomme lui-même les feuilles de catégories. Si le Designer change ce nommage, le journal d'envoi signale les textes de catégories qui n'ont pas été placés.
 - **Images.** Elles ne s'attachent qu'aux textes statiques et aux catégories, comme dans le Designer. Pour une modalité écrite directement dans `modalites`, passez par une liste de la feuille `categories`.
 - **Questions liées.** Le Designer vérifie lui-même la cible à la compilation (type de question, niveau de roster).
@@ -574,7 +574,7 @@ Le mot de passe est demandé au clavier. Pour un usage automatisé, il peut êtr
 
 ## 9. Organisation du code
 
-Le code est un paquet Python, `excel2suso`, réparti en deux sous-paquets. **`excel2suso/moteur/`** fait tout le travail et ne dépend d'aucune interface : la ligne de commande et l'application de bureau l'utilisent de la même façon. **`excel2suso/interface/`** ne contient que l'application de bureau.
+Le code est un paquet Python, `excel2suso`, réparti en deux sous-paquets. **`excel2suso/moteur/`** fait tout le travail et ne dépend d'aucune interface : la ligne de commande et l'application de bureau d'excel2suso l'utilisent de la même façon. **`excel2suso/interface/`** ne contient que l'application de bureau d'excel2suso.
 
 ### Le parcours d'un envoi
 
@@ -585,7 +585,7 @@ ConstructeurCommandes(projet_valide…)  → [Etape]         commandes du Design
 Envoi(client, projet_valide, qid, mode).executer()       envoi via ClientDesigner
 ```
 
-En Python, depuis le dossier de l'outil :
+En Python, depuis le dossier d'excel2suso :
 
 ```python
 from excel2suso import Classeur, Validateur, ClientDesigner, Envoi
@@ -618,13 +618,13 @@ Envoi(client, projet, qid, "nouveau").executer()
 | `cli.py` | **`LigneDeCommande`** : les options de `excel2suso.py` |
 | `pdf/` | Import d'un export PDF du Designer : **`LecturePdf`** (mots, polices, positions, blocs entre les traits), **`Recolleur`** (espaces aux coupures de ligne), **`AnalyseurBlocs`** (en-têtes, questions, textes statiques, variables), `lire_annexes` (catégories et expressions longues), **`ImportPdf`** (imbrication, cascades, catégories, macros) et **`RapportImport`** ; `libelles.py` contient les libellés imprimés par le Designer en français et en anglais |
 
-### `excel2suso/interface/` — l'application de bureau
+### `excel2suso/interface/` — l'application de bureau d'excel2suso
 
-L'application est coupée en deux. **`interface/modeles/`** contient toute la logique de l'éditeur, sans aucune dépendance graphique : on peut la tester sans écran. **`interface/vues/`** ne fait que l'affichage, avec PySide6.
+L'interface d'excel2suso est coupée en deux. **`interface/modeles/`** contient toute la logique de l'éditeur, sans aucune dépendance graphique : on peut la tester sans écran. **`interface/vues/`** ne fait que l'affichage, avec PySide6.
 
 ```
 interface/
-├── __init__.py          main() : vérifie PySide6, crée l'application et la fenêtre
+├── __init__.py          main() : vérifie PySide6, crée la QApplication et la fenêtre
 ├── modeles/             logique, sans Qt
 │   ├── document.py      Document : toutes les feuilles, le fichier, annuler/rétablir (appliquer, annuler, retablir)
 │   ├── questions.py     ModeleQuestions : lignes, imbrication, ajout, glisser-déposer, recherche, propositions

@@ -13,7 +13,7 @@ excel2suso
 
 Rédigez vos questionnaires Survey Solutions dans Excel : excel2suso les vérifie, les crée dans votre compte Designer, lance la compilation et vous montre chaque erreur sur la ligne du classeur concernée.
 
-Construire un questionnaire de plusieurs centaines de questions dans l'éditeur web du Designer prend des jours de clics. Avec excel2suso, vous écrivez les questions dans un tableau, une ligne par question, et l'outil fait le reste en quelques minutes.
+Construire un questionnaire de plusieurs centaines de questions dans l'éditeur web du Designer prend des jours de clics. Avec excel2suso, vous écrivez les questions dans un tableau, une ligne par question, et excel2suso fait le reste en quelques minutes.
 
 RÉDIGER
 • Un éditeur complet : arbre des sections, rosters et questions à gauche, formulaire à droite, qui n'affiche que les champs utiles au type choisi.
@@ -27,7 +27,7 @@ VÉRIFIER AVANT D'ENVOYER
 
 ENVOYER ET COMPILER
 • Création d'un nouveau questionnaire ou mise à jour d'un questionnaire existant, sans doublons : le même classeur redonne toujours le même questionnaire.
-• À la fin de l'envoi, la compilation du Designer est lancée automatiquement ; ses erreurs apparaissent dans l'outil, rattachées à la ligne du classeur. Un clic y mène.
+• À la fin de l'envoi, la compilation du Designer est lancée automatiquement ; ses erreurs apparaissent dans excel2suso, rattachées à la ligne du classeur. Un clic y mène.
 • Envoi résistant aux coupures de réseau : chaque commande est retentée automatiquement.
 
 REPRENDRE L'EXISTANT
@@ -35,10 +35,10 @@ REPRENDRE L'EXISTANT
 • Import de l'export PDF d'un questionnaire, en français ou en anglais.
 
 POUR LES SCRIPTS
-• Une ligne de commande, « excel2suso », fait tout ce que fait l'application, pour automatiser vos envois.
+• Une ligne de commande, « excel2suso », fait tout ce que fait la version graphique d'excel2suso, pour automatiser vos envois.
 
 CONFIDENTIALITÉ
-• L'outil ne communique qu'avec le Designer dont vous indiquez l'adresse. Aucune donnée n'est envoyée à l'auteur de l'outil, aucune statistique d'usage n'est collectée.
+• excel2suso ne communique qu'avec le Designer dont vous indiquez l'adresse. Aucune donnée n'est envoyée à l'auteur d'excel2suso, aucune statistique d'usage n'est collectée.
 • Votre mot de passe n'est jamais écrit dans un fichier ; vous pouvez choisir de le confier au Gestionnaire d'identification de Windows.
 
 Un compte sur le Designer de Survey Solutions (designer.mysurvey.solutions, ou le Designer de votre organisation) est nécessaire pour envoyer un questionnaire. L'éditeur, la vérification, l'exemple et le modèle Excel fonctionnent sans compte.
@@ -78,7 +78,7 @@ Première version publiée sur le Microsoft Store.
 
 ## Captures d'écran (10 au plus, 1366 × 768 au minimum)
 
-Fichiers : `store/captures/` (1920 × 1080, captures réelles de l'application). Légendes proposées :
+Fichiers : `store/captures/` (1920 × 1080, captures réelles d'excel2suso). Légendes proposées :
 
 | Fichier | Légende (200 caractères au plus) |
 |---|---|

@@ -1,6 +1,6 @@
 """Mot de passe du Designer dans le trousseau du système (Gestionnaire d'identification Windows, Trousseau macOS,
 Secret Service sous Linux), uniquement si l'utilisateur le demande et si le module « keyring » est installé.
-Le mot de passe n'est jamais écrit dans les réglages ni dans un fichier de l'outil."""
+Le mot de passe n'est jamais écrit dans les réglages ni dans un fichier d'excel2suso."""
 
 SERVICE = "excel2suso"
 

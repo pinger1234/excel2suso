@@ -665,7 +665,7 @@ class FenetrePrincipale(QMainWindow):
         if self.document.modifie:
             boite = QMessageBox(self)
             boite.setWindowTitle("Fichier modifié")
-            boite.setText(f"« {nom} » a été modifié en dehors de l'application.")
+            boite.setText(f"« {nom} » a été modifié en dehors d'excel2suso.")
             boite.setInformativeText("Recharger le fichier ? Vos modifications non enregistrées seront perdues.")
             b_oui = boite.addButton("Recharger", QMessageBox.AcceptRole)
             boite.addButton("Garder ma version", QMessageBox.RejectRole)

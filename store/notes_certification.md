@@ -31,7 +31,7 @@ user. It collects no telemetry. Privacy policy: https://pinger1234.github.io/exc
 excel2suso est un outil de bureau (Python / Qt, empaqueté avec PyInstaller) pour les concepteurs de questionnaires
 Survey Solutions (logiciel d'enquête de la Banque mondiale). L'interface est en français.
 
-Pour tester sans compte : 1. lancer l'application et cliquer sur « Partir de l'exemple » ; 2. parcourir les pages et
+Pour tester sans compte : 1. lancer excel2suso et cliquer sur « Partir de l'exemple » ; 2. parcourir les pages et
 modifier une ligne, vérifiée pendant la saisie, la barre du haut indique « Prêt à envoyer » ; 3. « Enregistrer » ;
 4. en ligne de commande : « excel2suso test.xlsx --modele » puis « excel2suso test.xlsx --dry-run ».
 

@@ -105,7 +105,7 @@ class PageEnvoi(QScrollArea):
         from ..modeles import trousseau
         self.memoriser = QCheckBox("Mémoriser le mot de passe dans le trousseau sécurisé du système")
         self.memoriser.setToolTip("Gestionnaire d'identification Windows (ou Trousseau macOS). "
-                                  "Le mot de passe n'est jamais écrit dans un fichier de l'outil.")
+                                  "Le mot de passe n'est jamais écrit dans un fichier d'excel2suso.")
         self.memoriser.setVisible(trousseau.disponible())
         memorise = trousseau.lire(self.url.text().strip(), self.login.text().strip())
         if memorise:

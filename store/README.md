@@ -11,7 +11,7 @@ GitHub ; le Store le signe lui-même, sans certificat à acheter.
 | `fiche_store_en.md` | Les mêmes textes en anglais (facultatif) |
 | `notes_certification.md` | Texte à donner aux testeurs de Microsoft |
 | `classification_age.md` | Réponses au questionnaire de classification par âge |
-| `captures/` | Captures d'écran réelles de l'application, 1920 × 1080 (mises à jour par GitHub à chaque modification de l'interface) |
+| `captures/` | Captures d'écran réelles d'excel2suso, 1920 × 1080 (mises à jour par GitHub à chaque modification de l'interface) |
 
 Pages web publiées avec la page de téléchargement (GitHub Pages) et demandées par le Store :
 
