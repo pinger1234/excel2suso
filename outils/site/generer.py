@@ -30,6 +30,9 @@ SOURCES = Path(__file__).resolve().parent
 SORTIE = RACINE / "site"
 __version__ = re.search(r'__version__ = "([^"]+)"', (RACINE / "excel2suso" / "__init__.py").read_text(encoding="utf-8")).group(1)
 
+import hashlib  # noqa: E402
+# empreinte des styles et du script : un changement force les navigateurs à recharger
+EMPREINTE = hashlib.sha1(b"".join((SOURCES / "assets" / n).read_bytes() for n in ("site.css", "site.js"))).hexdigest()[:10]
 DEPOT = "https://github.com/pinger1234/excel2suso"
 VERSIONS = DEPOT + "/releases/latest"
 NAVIGATION = [
@@ -119,7 +122,7 @@ def page(titre, description, corps, racine="", actif="", classe_corps=""):
 <meta name="theme-color" content="#1e1b4b">
 <link rel="icon" type="image/png" sizes="32x32" href="{racine}icone-32.png">
 <link rel="apple-touch-icon" href="{racine}icone-180.png">
-<link rel="stylesheet" href="{racine}assets/site.css?v={__version__}">
+<link rel="stylesheet" href="{racine}assets/site.css?v={EMPREINTE}">
 </head>
 <body{f' class="{classe_corps}"' if classe_corps else ''}>
 <a class="sr" href="#contenu">Aller au contenu</a>
@@ -128,7 +131,7 @@ def page(titre, description, corps, racine="", actif="", classe_corps=""):
 {corps}
 </main>
 {pied(racine)}
-<script src="{racine}assets/site.js?v={__version__}" defer></script>
+<script src="{racine}assets/site.js?v={EMPREINTE}" defer></script>
 </body>
 </html>
 """
