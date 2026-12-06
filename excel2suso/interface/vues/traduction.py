@@ -137,7 +137,8 @@ class DialogueTraduction(QDialog):
         haut.addWidget(etiquette("Langue du questionnaire", "aide"))
         self.source = QComboBox()
         for code in T.PROPOSEES:
-            self.source.addItem(f"{T.nom_langue(code)} ({NATIFS[code]})", code)
+            nom = T.nom_langue(code)
+            self.source.addItem(nom if NATIFS[code] == nom else f"{nom} ({NATIFS[code]})", code)
         self.source.setCurrentIndex(max(0, self.source.findData(source or "fr")))
         self.source.currentIndexChanged.connect(lambda *_: self._etats())
         haut.addWidget(self.source, 1)

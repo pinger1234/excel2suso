@@ -461,11 +461,11 @@ class PageTraductions(PageTableau):
 
     def _outils_specifiques(self, barre):
         barre.addWidget(bouton("🌐  Ajouter une langue…", rappel=self.ajouter_langue))
-        barre.addWidget(bouton("Supprimer une langue…", rappel=self.supprimer_langue))
+        barre.addWidget(bouton("Retirer…", rappel=self.supprimer_langue, info="Retirer une langue et ses traductions"))
         barre.addWidget(bouton("✨  Préremplir", rappel=self.preremplir,
                                info="Ajoute les textes traduisibles du questionnaire"))
-        barre.addWidget(bouton("🌍  Traduire automatiquement", principal=True, rappel=self.traduire,
-                               info="Remplit chaque ligne par traduction automatique, hors ligne"))
+        barre.addWidget(bouton("🌍  Traduire", principal=True, rappel=self.traduire,
+                               info="Traduction automatique de chaque ligne, sans connexion"))
 
     def _toujours_tableau(self):
         return bool(self.tableau.langues)
