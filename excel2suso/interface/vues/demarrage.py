@@ -26,10 +26,13 @@ def logo(taille):
     return image
 
 
-def image_logo(taille, parent=None):
+def image_logo(taille, parent=None, bordure=False):
+    """Le logo dans une étiquette ; bordure=True le détache d'un fond sombre de la même couleur."""
     l = QLabel(parent)
     l.setPixmap(logo(taille))
     l.setFixedSize(taille, taille)
+    if bordure:
+        l.setStyleSheet(f"border: 1px solid rgba(255, 255, 255, 0.28); border-radius: {round(taille * 0.2)}px;")
     l.setAccessibleName("Logo excel2suso")
     return l
 
@@ -49,14 +52,14 @@ class EcranDemarrage(QWidget):
         fond.setObjectName("demarrage")
         fond.setGeometry(0, 0, 520, 320)
         fond.setStyleSheet(f"""
-            #demarrage {{ background: {NUIT}; border-radius: 18px; }}
-            #demarrage QLabel {{ color: white; background: transparent; }}
-            #nomDemarrage {{ font-size: 24pt; font-weight: 700; }}
-            #sousTitreDemarrage {{ color: #C7C9F2; font-size: 10.5pt; }}
-            #etapeDemarrage {{ color: #A5A8D8; font-size: 9pt; }}
-            #versionDemarrage {{ color: #8487BE; font-size: 8.5pt; }}
-            QProgressBar {{ background: #2E2A6B; border: none; border-radius: 2px; }}
-            QProgressBar::chunk {{ background: {AMBRE}; border-radius: 2px; }}""")
+            #demarrage {{ background: #FFFFFF; border: 1px solid #DADCEA; border-radius: 18px; }}
+            #demarrage QLabel {{ background: transparent; }}
+            #nomDemarrage {{ color: {NUIT}; font-size: 24pt; font-weight: 700; }}
+            #sousTitreDemarrage {{ color: #4A4D63; font-size: 10.5pt; }}
+            #etapeDemarrage {{ color: #5B5E78; font-size: 9pt; }}
+            #versionDemarrage {{ color: #7A7D96; font-size: 8.5pt; }}
+            QProgressBar {{ background: #E8E9F3; border: none; border-radius: 2px; }}
+            QProgressBar::chunk {{ background: {INDIGO}; border-radius: 2px; }}""")
         lay = QVBoxLayout(fond)
         lay.setContentsMargins(40, 40, 40, 28)
         lay.setSpacing(0)

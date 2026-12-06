@@ -159,7 +159,7 @@ class FenetrePrincipale(QMainWindow):
         marque.setContentsMargins(18, 18, 18, 4)
         marque.setSpacing(10)
         from .demarrage import image_logo
-        marque.addWidget(image_logo(30))
+        marque.addWidget(image_logo(30, bordure=True))
         nom = etiquette("excel2suso", "logo")
         marque.addWidget(nom, 1)
         lay.addLayout(marque)
