@@ -25,7 +25,7 @@ class LigneDeCommande:
     @staticmethod
     def _analyseur():
         ap = argparse.ArgumentParser(prog="excel2suso", description="Crée ou met à jour un questionnaire Survey Solutions depuis Excel.")
-        ap.add_argument("excel", help="fichier Excel à lire (ou à créer avec --modele)")
+        ap.add_argument("excel", nargs="?", help="fichier Excel à lire (ou à créer avec --modele)")
         ap.add_argument("--modele", action="store_true", help="écrire un modèle Excel dans le fichier indiqué, puis quitter")
         ap.add_argument("--vierge", action="store_true", help="avec --modele : modèle sans l'exemple")
         ap.add_argument("--depuis-pdf", metavar="PDF",
@@ -58,10 +58,27 @@ class LigneDeCommande:
                              "les erreurs rattachées aux lignes du fichier Excel")
         ap.add_argument("--sans-compilation", action="store_true",
                         help="ne pas lancer la compilation du Designer après l'envoi")
+        t = ap.add_argument_group("traduction automatique hors ligne")
+        t.add_argument("--traduire", metavar="LANGUE[,LANGUE]",
+                       help="préremplir la feuille traductions puis remplir chaque ligne dans ces langues "
+                            "(ex. English,Español), et enregistrer le classeur")
+        t.add_argument("--langue-source", metavar="CODE",
+                       help="langue du questionnaire (fr, en…) ; défaut : langue_par_defaut, sinon fr")
+        t.add_argument("--ecraser-traductions", action="store_true",
+                       help="avec --traduire : remplacer aussi les traductions déjà saisies")
+        t.add_argument("--installer-langues", metavar="FICHIER", nargs="+",
+                       help="installer des packs de langues (.argosmodel ou .zip), sans connexion")
+        t.add_argument("--langues", action="store_true", help="lister les modèles de traduction installés")
         return ap
 
     def executer(self):
         a = self.args
+        if a.installer_langues or a.langues:
+            return self._langues()
+        if not a.excel:
+            self._analyseur().error("indiquez le fichier Excel")
+        if a.traduire:
+            return self._traduire()
         if a.modele:
             return self._modele()
         if a.depuis_pdf:
@@ -77,6 +94,54 @@ class LigneDeCommande:
             return self._simulation(projet)
         self._verifier_options()
         return self._envoyer(projet)
+
+    # -------------------------------------------------------------- traduction
+    def _langues(self):
+        from . import traduction as T
+        for f in self.args.installer_langues or []:
+            try:
+                for p in T.installer(f):
+                    print(f"Installé : {T.nom_langue(p.split('_')[0])} → {T.nom_langue(p.split('_')[1])}")
+            except (OSError, ValueError, KeyError) as e:
+                sys.exit(f"{f} : {e}")
+        modeles = T.modeles_installes()
+        print("Moteur de traduction : " + ("prêt" if T.moteur_disponible() else T.MESSAGE_MOTEUR))
+        print(f"Modèles installés ({len(modeles)}) :" if modeles else "Aucun modèle installé.")
+        for (src, dst), m in sorted(modeles.items()):
+            print(f"  {src} → {dst}   {T.nom_langue(src)} → {T.nom_langue(dst)}   v{m.version}   {m.dossier}")
+
+    def _traduire(self):
+        from excel2suso.interface.modeles.tableaux import ModeleTraductions
+        from . import traduction as T
+        projet = Classeur.lire(self.args.excel)
+        source = self.args.langue_source or T.code_langue((projet.parametres or {}).get("langue_par_defaut", "")) or "fr"
+        modele = ModeleTraductions()
+        modele.charger(projet.traductions)
+        for nom in [n.strip() for n in self.args.traduire.split(",") if n.strip()]:
+            if nom not in modele.langues:
+                modele.ajouter_langue(nom)
+        try:
+            ajoutees = modele.preremplir(projet)
+        except (ErreursValidation, ValueError, KeyError) as e:
+            sys.exit(f"Corrigez d'abord les erreurs du classeur :\n{e}")
+        print(f"{ajoutees} texte(s) ajouté(s) à la feuille traductions.")
+        for nom in [n.strip() for n in self.args.traduire.split(",") if n.strip()]:
+            code = T.code_langue(nom)
+            if not code:
+                sys.exit(f"Langue non reconnue : « {nom} » (ex. English, Español, Português, Kiswahili).")
+            def avance(fait, total, nom=nom):
+                print(f"\r  {nom} : {fait}/{total}", end="", flush=True)
+            try:
+                bilan = T.remplir(modele.lignes, nom, source, code, ecraser=self.args.ecraser_traductions,
+                                  progression=avance)
+            except RuntimeError as e:
+                sys.exit(f"\n{e}")
+            print(f"\r  {nom} : {bilan.traduites} ligne(s) traduite(s), {bilan.deja_remplies} déjà remplie(s)"
+                  + (f", {len(bilan.a_verifier)} à vérifier (lignes "
+                     + ", ".join(str(i + 2) for i, _ in bilan.a_verifier[:15]) + ")" if bilan.a_verifier else ""))
+        projet.traductions = modele.donnees()
+        Classeur.ecrire(self.args.excel, projet)
+        print(f"Classeur enregistré : {self.args.excel}. Relisez les traductions avant l'envoi.")
 
     # -------------------------------------------------------------- actions
     def _modele(self):
@@ -253,4 +318,7 @@ class LigneDeCommande:
 
 
 def main(argv=None):
+    for flux in (sys.stdout, sys.stderr):            # console Windows redirigée : pas d'erreur sur « → »
+        if hasattr(flux, "reconfigure"):
+            flux.reconfigure(errors="replace")
     LigneDeCommande(argv).executer()

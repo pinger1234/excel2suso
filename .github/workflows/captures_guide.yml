@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["excel2suso/interface/**", "tests/captures_guide.py", ".github/workflows/captures_guide.yml"]
+    paths: ["excel2suso/interface/**", "excel2suso/moteur/traduction.py", "tests/captures_guide.py", ".github/workflows/captures_guide.yml"]
 permissions:
   contents: write
 concurrency: captures-depot
@@ -18,11 +18,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install ".[tout]"
+      - name: Packs de langues d'essai (français → anglais → espagnol)
+        shell: bash
+        run: |
+          mkdir -p packs
+          for p in translate-fr_en-1_9 translate-en_es-1_0; do
+            curl -sSfL -o packs/$p.argosmodel https://argos-net.com/v1/$p.argosmodel
+          done
       - name: Captures
         env:
           QT_QPA_PLATFORM: offscreen
           QT_QPA_FONTDIR: C:\Windows\Fonts
           QT_SCALE_FACTOR: "1.5"
+          EXCEL2SUSO_PACKS: packs
+          EXCEL2SUSO_LANGUES: ${{ runner.temp }}\langues
         run: python tests/captures_guide.py docs/captures
       - uses: actions/upload-artifact@v4
         with:

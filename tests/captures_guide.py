@@ -222,4 +222,24 @@ dialogue("rapport", DialogueRapportImport(f, rapport), taille=(760, 0))
 
 dialogue("a_propos", DialogueAPropos(f), taille=(520, 0))
 
+# traduction automatique hors ligne (packs installés par le workflow si EXCEL2SUSO_PACKS est défini)
+from excel2suso.interface.vues.traduction import DialogueLangue, DialogueTraduction, FilTraduction  # noqa: E402
+from excel2suso.moteur import traduction as T  # noqa: E402
+if os.environ.get("EXCEL2SUSO_PACKS"):
+    T.installer(os.environ["EXCEL2SUSO_PACKS"])
+pt = f.pages["traductions"]
+dialogue("langue", DialogueLangue(f, "fr", pt.tableau.langues), taille=(620, 640))
+if "Español" not in pt.tableau.langues:
+    pt.tableau.ajouter_langue("Español")
+dialogue("traduire", DialogueTraduction(f, list(pt.tableau.langues), "fr"), taille=(680, 0))
+if T.moteur_disponible() and T.chemin("fr", "es") is not None:
+    fil = FilTraduction(pt.tableau.lignes, "fr", [("Español", "es")], True)
+    resultat = {}
+    fil.fini.connect(lambda lignes, bilans: resultat.update(lignes=lignes))
+    fil.run()
+    pt.tableau.lignes = resultat.get("lignes", pt.tableau.lignes)
+    f.afficher("traductions")
+    pt.rafraichir(0, 3)
+    capturer("traductions_auto")
+
 print(f"{len(list(SORTIE.glob('*.png')))} captures dans {SORTIE}")

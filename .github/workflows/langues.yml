@@ -1,0 +1,71 @@
+# Traduction automatique hors ligne :
+# - essai du moteur avec de vrais modèles (français → anglais, et espagnol par l'anglais) ;
+# - à la publication d'une version : packs de langues joints à la version, à télécharger une fois
+#   puis à installer sans connexion (excel2suso : page Traductions → « Installer des packs de langues… »).
+name: Langues
+on:
+  push:
+    branches: [main]
+    paths: ["excel2suso/moteur/traduction.py", "tests/traduction_reelle.py", ".github/workflows/langues.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[traduction]"
+      - name: Modèles d'essai
+        run: |
+          mkdir packs
+          for p in translate-fr_en-1_9 translate-en_es-1_0; do
+            curl -sSfL -o packs/$p.argosmodel https://argos-net.com/v1/$p.argosmodel
+          done
+      - name: Traduction réelle, hors ligne
+        run: python tests/traduction_reelle.py packs
+      - name: Ligne de commande
+        run: |
+          export EXCEL2SUSO_LANGUES=$PWD/langues_cli
+          excel2suso --installer-langues packs/translate-fr_en-1_9.argosmodel
+          excel2suso essai.xlsx --modele
+          excel2suso essai.xlsx --traduire English
+          excel2suso essai.xlsx --dry-run
+  packs:
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    needs: essai
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Téléchargement des packs (une fois, ici)
+        run: |
+          mkdir -p essentiels autres
+          python3 - <<'PY' > liste.txt
+          import re
+          s = open("excel2suso/moteur/traduction.py", encoding="utf-8").read()
+          bloc = s[s.index("PACKS = {"):s.index("}", s.index("PACKS = {"))]
+          for paire, nom in re.findall(r'"(\w+)": "([\w.-]+)"', bloc):
+              print(paire, nom)
+          PY
+          while read paire nom; do
+            case $paire in fr_en|en_fr|en_es|en_pt|en_ar|en_sw) d=essentiels ;; *) d=autres ;; esac
+            curl -sSfL -o $d/$nom.argosmodel https://argos-net.com/v1/$nom.argosmodel
+          done < liste.txt
+          (cd essentiels && zip -q -0 ../excel2suso-langues-essentielles.zip *.argosmodel)
+          ls -la essentiels autres
+      - uses: actions/upload-artifact@v4
+        with:
+          name: excel2suso-langues-essentielles
+          path: excel2suso-langues-essentielles.zip
+      - name: Jointure à la version
+        if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            excel2suso-langues-essentielles.zip
+            autres/*.argosmodel

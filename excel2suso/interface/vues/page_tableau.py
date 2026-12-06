@@ -454,21 +454,30 @@ class PageTables(PageTableau):
 
 class PageTraductions(PageTableau):
     AIDE = ("Une colonne par langue. « Préremplir » ajoute une ligne pour chaque texte traduisible du "
-            "questionnaire (questions, modalités, catégories, messages…). Laissez vide ce qui ne change pas.")
+            "questionnaire (questions, modalités, catégories, messages…) ; « Traduire » remplit chaque ligne par "
+            "traduction automatique, sans connexion. Laissez vide ce qui ne change pas.")
     VIDE = ("🌐", "Aucune traduction", "Ajoutez une langue, puis cliquez sur « Préremplir ».")
     VIDE_BOUTON, VIDE_ACTION = "🌐  Ajouter une langue…", "ajouter_langue"
 
     def _outils_specifiques(self, barre):
         barre.addWidget(bouton("🌐  Ajouter une langue…", rappel=self.ajouter_langue))
         barre.addWidget(bouton("Supprimer une langue…", rappel=self.supprimer_langue))
-        barre.addWidget(bouton("✨  Préremplir", principal=True, rappel=self.preremplir,
+        barre.addWidget(bouton("✨  Préremplir", rappel=self.preremplir,
                                info="Ajoute les textes traduisibles du questionnaire"))
+        barre.addWidget(bouton("🌍  Traduire automatiquement", principal=True, rappel=self.traduire,
+                               info="Remplit chaque ligne par traduction automatique, hors ligne"))
 
     def _toujours_tableau(self):
         return bool(self.tableau.langues)
 
+    def _langue_source(self):
+        from excel2suso.moteur.traduction import code_langue
+        return code_langue((self.document.parametres or {}).get("langue_par_defaut", "")) or "fr"
+
     def ajouter_langue(self):
-        nom = demander_texte(self, "Nouvelle langue", "Nom de la langue (ex. : English) :")
+        from .traduction import DialogueLangue
+        dialogue = DialogueLangue(self, self._langue_source(), self.tableau.langues)
+        nom = dialogue.langue() if dialogue.exec() else None
         if nom:
             self._appliquer(lambda: self.tableau.ajouter_langue(nom), message=f"Langue « {nom} » ajoutée.")
 
@@ -490,10 +499,65 @@ class PageTraductions(PageTableau):
             n = self.document.appliquer(lambda: self.tableau.preremplir(projet))
         except Exception as e:  # noqa: BLE001 - le questionnaire doit d'abord être valide
             self.fenetre.notifier("Corrigez d'abord les erreurs du questionnaire : " + str(e).split("\n")[0], erreur=True)
-            return
+            return False
         self.rafraichir(0, 3)
         self.modifie.emit()
         self.fenetre.notifier(f"{n} texte(s) ajouté(s) à traduire." if n else "Tous les textes sont déjà présents.")
+        return True
+
+    # --- traduction automatique hors ligne ---
+    def traduire(self):
+        from .traduction import DialogueAvancement, DialogueTraduction, FilTraduction
+        if not self.tableau.langues:
+            self.ajouter_langue()
+            if not self.tableau.langues:
+                return
+        if len(self.tableau.lignes) <= 1 and not self.preremplir():     # rien à traduire : préremplir d'abord
+            return
+        dialogue = DialogueTraduction(self, list(self.tableau.langues), self._langue_source())
+        if not dialogue.exec():
+            return
+        source, cibles, ecraser = dialogue.choix()
+        if not cibles:
+            self.fenetre.notifier("Aucune langue prête : installez le pack de langues correspondant.", erreur=True)
+            return
+        self._fil_trad = FilTraduction(self.tableau.lignes, source, cibles, ecraser)
+        self._avancement = DialogueAvancement(self, self._fil_trad)
+        self._fil_trad.fini.connect(self._traduction_finie)
+        self._fil_trad.echec.connect(self._traduction_echouee)
+        self.fenetre.activite_debut("Traduction en cours…")
+        self._fil_trad.start()
+        self._avancement.show()
+
+    def _fin_fil_trad(self):
+        self._fil_trad.wait()
+        self._avancement.hide()
+        self._avancement.deleteLater()
+
+    def _traduction_echouee(self, message):
+        self._fin_fil_trad()
+        self.fenetre.activite_fin(False, "Traduction impossible", message)
+        from .composants import erreur
+        erreur(self, "Traduction impossible", message)
+
+    def _traduction_finie(self, lignes, bilans):
+        self._fin_fil_trad()
+        def appliquer():
+            self.tableau.lignes = lignes
+        self.document.appliquer(appliquer)                     # une seule étape : Ctrl+Z annule tout
+        self.rafraichir(0, 3)
+        self.modifie.emit()
+        total = sum(b.traduites for b in bilans.values())
+        a_verifier = sorted({i for b in bilans.values() for i, _ in b.a_verifier})
+        resume = ", ".join(f"{c} : {b.traduites}" for c, b in bilans.items())
+        message = (f"{total} ligne(s) traduite(s) ({resume}). Relisez-les avant l'envoi."
+                   + (f" À vérifier en priorité : ligne(s) {', '.join(str(i + 1) for i in a_verifier[:12])}"
+                      + ("…" if len(a_verifier) > 12 else "") + " (variables ou balises replacées)."
+                      if a_verifier else ""))
+        self.fenetre.activite_fin(True, "Traduction terminée", message)
+        self.fenetre.notifier(message, duree=9000)
+        if a_verifier:
+            self.aller_a(a_verifier[0])
 
 
 PAGES_TABLEAU = {"categories": PageCategories, "macros": PageMacros, "tables": PageTables,

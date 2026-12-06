@@ -15,7 +15,7 @@ if not exist .venv-build (
 )
 call .venv-build\Scripts\activate.bat || goto erreur
 python -m pip install --upgrade pip || goto erreur
-python -m pip install -r requirements.txt keyring pyinstaller || goto erreur
+python -m pip install -r requirements.txt keyring ctranslate2 sentencepiece pyinstaller || goto erreur
 pyinstaller --noconfirm --clean --distpath dist --workpath build windows\excel2suso.spec || goto erreur
 copy /y README.md dist\excel2suso\LISEZMOI.md >nul
 if exist dist\excel2suso-windows.zip del dist\excel2suso-windows.zip

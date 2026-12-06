@@ -31,6 +31,7 @@ jobs:
         run: |
           dist\excel2suso\excel2suso_cli.exe essai.xlsx --modele
           dist\excel2suso\excel2suso_cli.exe essai.xlsx --dry-run
+          dist\excel2suso\excel2suso_cli.exe --langues | findstr /C:"Moteur de traduction : pr"
       - uses: actions/upload-artifact@v4
         with:
           name: excel2suso-windows
