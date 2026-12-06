@@ -58,6 +58,13 @@ jobs:
             case $paire in fr_en|en_fr|en_es|en_pt|en_ar|en_sw) d=essentiels ;; *) d=autres ;; esac
             curl -sSfL -o $d/$nom.argosmodel https://argos-net.com/v1/$nom.argosmodel
           done < liste.txt
+          python3 - <<'PY'
+          import glob, sys, zipfile
+          mauvais = [f for f in glob.glob("*/*.argosmodel")
+                     if not any(n.endswith("/sentencepiece.model") for n in zipfile.ZipFile(f).namelist())]
+          print("Packs sans SentencePiece (non pris en charge) :", mauvais or "aucun")
+          sys.exit(1 if mauvais else 0)
+          PY
           (cd essentiels && zip -q -0 ../excel2suso-langues-essentielles.zip *.argosmodel)
           ls -la essentiels autres
       - uses: actions/upload-artifact@v4
