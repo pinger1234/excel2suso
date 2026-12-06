@@ -278,3 +278,209 @@ class DialogueAvancement(QDialog):
     def closeEvent(self, event):
         self._arreter()
         event.ignore()
+
+
+# ------------------------------------------------------------------ gestionnaire de langues
+def _taille(octets):
+    return f"{octets / 1e6:.0f} Mo" if octets >= 1e6 else f"{octets / 1e3:.0f} ko"
+
+
+class GestionnaireLangues(QDialog):
+    """Tout ce qui touche aux langues : celles du questionnaire (ajouter, renommer, retirer, langue d'origine,
+    avancement) et les modules de traduction hors ligne (installer, supprimer, liens de téléchargement)."""
+
+    def __init__(self, page):
+        from PySide6.QtWidgets import QTabWidget, QTreeWidget, QWidget
+        super().__init__(page)
+        self.page = page
+        self.setWindowTitle("Gestionnaire de langues")
+        self.resize(820, 560)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(22, 20, 22, 18)
+        lay.setSpacing(12)
+        lay.addWidget(etiquette("Gestionnaire de langues", "titreCarte"))
+        onglets = QTabWidget()
+        lay.addWidget(onglets, 1)
+
+        # --- onglet 1 : langues du questionnaire
+        q = QWidget()
+        ql = QVBoxLayout(q)
+        ql.setSpacing(10)
+        ligne = QHBoxLayout()
+        ligne.addWidget(etiquette("Langue d'origine du questionnaire", "aide"))
+        self.origine = QComboBox()
+        for code in T.PROPOSEES:
+            self.origine.addItem(f"{NATIFS[code]}  —  {T.nom_langue(code)}", code)
+        self.origine.setCurrentIndex(max(0, self.origine.findData(page._langue_source())))
+        self.origine.currentIndexChanged.connect(self._changer_origine)
+        ligne.addWidget(self.origine, 1)
+        ql.addLayout(ligne)
+        self.arbre_langues = QTreeWidget()
+        self.arbre_langues.setHeaderLabels(["Langue (nom vu par les enquêteurs)", "Code", "Lignes traduites",
+                                            "Traduction automatique"])
+        self.arbre_langues.setRootIsDecorated(False)
+        ql.addWidget(self.arbre_langues, 1)
+        boutons = QHBoxLayout()
+        for texte, action in (("🌐  Ajouter…", self._ajouter), ("Renommer…", self._renommer),
+                              ("Retirer…", self._retirer)):
+            boutons.addWidget(bouton(texte, rappel=action))
+        boutons.addStretch(1)
+        boutons.addWidget(bouton("🌍  Traduire…", principal=True, rappel=self._traduire))
+        ql.addLayout(boutons)
+        onglets.addTab(q, "Langues du questionnaire")
+
+        # --- onglet 2 : modules de traduction
+        m = QWidget()
+        ml = QVBoxLayout(m)
+        ml.setSpacing(10)
+        self.etat_moteur = etiquette("", "aide", True)
+        ml.addWidget(self.etat_moteur)
+        self.arbre_modules = QTreeWidget()
+        self.arbre_modules.setHeaderLabels(["Module", "Version", "Taille", "Origine"])
+        self.arbre_modules.setRootIsDecorated(False)
+        ml.addWidget(self.arbre_modules, 1)
+        boutons = QHBoxLayout()
+        boutons.addWidget(bouton("Installer des modules…", principal=True, rappel=self._installer))
+        boutons.addWidget(bouton("Supprimer", rappel=self._supprimer))
+        boutons.addWidget(bouton("Ouvrir le dossier", rappel=self._ouvrir_dossier))
+        boutons.addStretch(1)
+        boutons.addWidget(bouton("Copier les liens manquants", rappel=self._copier_liens,
+                                 info="Liens de téléchargement des modules qui manquent pour vos langues"))
+        ml.addLayout(boutons)
+        onglets.addTab(m, "Modules de traduction (hors ligne)")
+        self.onglets = onglets
+
+        self.info = etiquette("", "aide", True)
+        lay.addWidget(self.info)
+        bas = QHBoxLayout()
+        bas.addStretch(1)
+        bas.addWidget(bouton("Fermer", rappel=self.accept))
+        lay.addLayout(bas)
+        self.rafraichir()
+
+    # --- affichage
+    def rafraichir(self):
+        from PySide6.QtWidgets import QTreeWidgetItem
+        modeles = T.modeles_installes()
+        source = self.origine.currentData()
+        tableau = self.page.tableau
+        self.arbre_langues.clear()
+        self._langues = list(tableau.langues)
+        etats = T.couverture(self._langues, source, modeles)
+        for nom in self._langues:
+            code, pret, detail = etats[nom]
+            faites, total = tableau.remplies(nom)
+            item = QTreeWidgetItem([nom, code or "?", f"{faites} / {total}", ("✓ " if pret else "") + detail])
+            self.arbre_langues.addTopLevelItem(item)
+        if not self._langues:
+            self.arbre_langues.addTopLevelItem(QTreeWidgetItem(["(aucune langue : cliquez sur « Ajouter… »)", "", "", ""]))
+        self.arbre_modules.clear()
+        self._modeles = sorted(modeles.values(), key=lambda x: (x.source != "fr", x.source, x.cible))
+        for mo in self._modeles:
+            self.arbre_modules.addTopLevelItem(QTreeWidgetItem([
+                f"{T.nom_langue(mo.source)} → {T.nom_langue(mo.cible)}   ({mo.paire})", mo.version or "",
+                _taille(mo.taille()), mo.origine]))
+        if not self._modeles:
+            self.arbre_modules.addTopLevelItem(QTreeWidgetItem(["(aucun module installé)", "", "", ""]))
+        moteur = "prêt" if T.moteur_disponible() else "absent — " + T.MESSAGE_MOTEUR.replace("\n", " ")
+        self.etat_moteur.setText(f"Moteur de traduction : {moteur}\nModules installés dans : "
+                                 f"{T.dossier_installation()}  ·  {len(self._modeles)} module(s). Le français et les "
+                                 "autres langues passent par l'anglais : français → anglais est toujours nécessaire.")
+
+    def _langue_choisie(self):
+        k = self.arbre_langues.indexOfTopLevelItem(self.arbre_langues.currentItem())
+        if 0 <= k < len(self._langues):
+            return self._langues[k]
+        self.info.setText("Sélectionnez une langue dans la liste.")
+        return None
+
+    def _module_choisi(self):
+        k = self.arbre_modules.indexOfTopLevelItem(self.arbre_modules.currentItem())
+        if 0 <= k < len(self._modeles):
+            return self._modeles[k]
+        self.info.setText("Sélectionnez un module dans la liste.")
+        return None
+
+    # --- langues du questionnaire
+    def _changer_origine(self, *_):
+        code = self.origine.currentData()
+        doc = self.page.document
+        def fixer():
+            if doc.parametres is None:
+                doc.parametres = {}
+            doc.parametres["langue_par_defaut"] = NATIFS.get(code, code)
+        doc.appliquer(fixer)
+        self.page.modifie.emit()
+        self.info.setText(f"Langue d'origine : {NATIFS.get(code, code)} (paramètre langue_par_defaut).")
+        self.rafraichir()
+
+    def _ajouter(self):
+        self.page.ajouter_langue()
+        self.rafraichir()
+
+    def _renommer(self):
+        from .composants import demander_texte
+        nom = self._langue_choisie()
+        if not nom:
+            return
+        nouveau = demander_texte(self, "Renommer la langue", "Nouveau nom (vu par les enquêteurs) :", nom)
+        if nouveau and nouveau != nom:
+            self.page._appliquer(lambda: self.page.tableau.renommer_langue(nom, nouveau),
+                                 message=f"« {nom} » renommée « {nouveau} ».")
+            self.rafraichir()
+
+    def _retirer(self):
+        from .composants import confirmer
+        nom = self._langue_choisie()
+        if nom and confirmer(self, "Retirer une langue", f"Retirer la langue « {nom} » et ses traductions ?",
+                             "Retirer", danger=True):
+            self.page._appliquer(lambda: self.page.tableau.supprimer_langue(nom), message=f"« {nom} » retirée.")
+            self.rafraichir()
+
+    def _traduire(self):
+        self.accept()
+        self.page.traduire()
+
+    # --- modules
+    def _installer(self):
+        message = installer_packs(self)
+        if message:
+            self.info.setText(message)
+            self.rafraichir()
+
+    def _supprimer(self):
+        from .composants import confirmer
+        mo = self._module_choisi()
+        if not mo:
+            return
+        if not mo.amovible:
+            self.info.setText("Ce module est fourni avec excel2suso (dossier « langues ») : supprimez-le depuis ce dossier.")
+            return
+        if confirmer(self, "Supprimer un module", f"Supprimer le module {T.nom_langue(mo.source)} → "
+                     f"{T.nom_langue(mo.cible)} ({_taille(mo.taille())}) ?", "Supprimer", danger=True):
+            T.desinstaller(mo.paire)
+            self.info.setText(f"Module {mo.paire} supprimé.")
+            self.rafraichir()
+
+    def _ouvrir_dossier(self):
+        from ..modeles.outils import ouvrir_fichier
+        dossier = T.dossier_installation()
+        dossier.mkdir(parents=True, exist_ok=True)
+        ouvrir_fichier(str(dossier))
+
+    def _copier_liens(self):
+        from PySide6.QtGui import QGuiApplication
+        source = self.origine.currentData()
+        modeles = T.modeles_installes()
+        paires = []
+        for nom in self._langues:
+            code = T.code_langue(nom)
+            if code and code != source:
+                paires += [p for p in T.manquants(source, code, modeles) if p not in paires]
+        liens = [T.lien_telechargement(p) for p in paires if T.lien_telechargement(p)]
+        if not liens:
+            self.info.setText("Aucun module ne manque pour les langues du questionnaire.")
+            return
+        QGuiApplication.clipboard().setText("\n".join(liens))
+        self.info.setText(f"{len(liens)} lien(s) copié(s) : téléchargez-les sur un ordinateur connecté, puis "
+                          "« Installer des modules… » ici, sans connexion.")

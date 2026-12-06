@@ -242,4 +242,15 @@ if T.moteur_disponible() and T.chemin("fr", "es") is not None:
     pt.rafraichir(0, 3)
     capturer("traductions_auto")
 
+# gestionnaire de langues : les deux onglets
+from excel2suso.interface.vues.traduction import GestionnaireLangues  # noqa: E402
+
+
+def onglet_modules(d):
+    d.onglets.setCurrentIndex(1)
+
+
+dialogue("langues_questionnaire", GestionnaireLangues(pt), taille=(860, 560))
+dialogue("langues_modules", GestionnaireLangues(pt), onglet_modules, taille=(860, 560))
+
 print(f"{len(list(SORTIE.glob('*.png')))} captures dans {SORTIE}")

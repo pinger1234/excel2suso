@@ -13,6 +13,34 @@ from .outils import cellule, norm
 class Traductions:
     """Règles de la feuille « traductions » : (variable, élément) -> texte à traduire."""
 
+    PREFIXES_CLES = {"section": "sec", "sous_section": "ss", "texte_statique": "txt"}
+
+    @classmethod
+    def nommer_pour_traduction(cls, lignes):
+        """Donne une variable aux sections, sous-sections et textes statiques qui n'en ont pas : c'est la clé
+        qui rattache leur traduction. Nom tiré du titre (ex. « sec_composition_du_menage »), unique.
+        Modifie les lignes (feuille « questions ») ; renvoie le nombre de variables ajoutées."""
+        import unicodedata
+        prises = {str(r.get("variable") or "").lower() for r in lignes}
+        ajoutees = 0
+        for r in lignes:
+            prefixe = cls.PREFIXES_CLES.get(r.get("type"))
+            if not prefixe or str(r.get("variable") or "").strip() or not str(r.get("texte") or "").strip():
+                continue
+            mots = unicodedata.normalize("NFKD", str(r["texte"])).encode("ascii", "ignore").decode().lower()
+            base = prefixe
+            for m in [m for m in re.findall(r"[a-z0-9]+", re.sub(r"%[^%]*%", " ", mots)) if len(m) > 1][:5]:
+                if len(base) + 1 + len(m) > 32:
+                    break
+                base += "_" + m
+            nom, k = base, 2
+            while nom.lower() in prises:
+                nom, k = f"{base[:32 - len(str(k)) - 1]}_{k}", k + 1
+            r["variable"] = nom
+            prises.add(nom.lower())
+            ajoutees += 1
+        return ajoutees
+
     @staticmethod
     def traduisibles(items, categories=None, regles=None):
         """{(variable, élément): texte original} pour tout ce qui peut être traduit."""

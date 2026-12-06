@@ -378,6 +378,8 @@ class ImportHeadquarters:
                                   _dictionnaire(_cle(doc, "lookupTables", defaut={})).values())
         self.noms_images = [_cle(a, "name", defaut="") for a in _liste(_cle(doc, "attachments"))]
         self.traductions_doc = traductions
+        from .traductions import Traductions
+        Traductions.nommer_pour_traduction(self.lignes)   # sections sans variable : clé pour leurs traductions
         lignes_traduction = self._traductions(traductions)
         if _cle(doc, "hideIfDisabled"):
             self.parametres["masquer_si_desactive"] = "oui"

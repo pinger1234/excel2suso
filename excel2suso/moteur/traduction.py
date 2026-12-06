@@ -132,6 +132,23 @@ class Modele:
     def paire(self):
         return f"{self.source}_{self.cible}"
 
+    def taille(self):
+        """Taille du modèle sur le disque, en octets."""
+        return sum(f.stat().st_size for f in self.dossier.rglob("*") if f.is_file())
+
+    @property
+    def amovible(self):
+        """Installé par l'utilisateur (dossier personnel) : il peut le supprimer depuis excel2suso."""
+        try:
+            self.dossier.resolve().relative_to(dossier_installation().resolve())
+            return True
+        except ValueError:
+            return False
+
+    @property
+    def origine(self):
+        return "installé par vous" if self.amovible else "fourni avec excel2suso"
+
 
 def modeles_installes():
     """{(source, cible): Modele} pour chaque modèle trouvé dans les dossiers de langues."""
@@ -225,9 +242,31 @@ def installer(fichier):
         return paires
 
 
+def lien_telechargement(paire):
+    """Adresse où télécharger une fois le pack d'une paire (« fr_en »), ou None."""
+    return SOURCE_PACKS + PACKS[paire] + ".argosmodel" if paire in PACKS else None
+
+
+def couverture(langues, source, modeles=None):
+    """Pour chaque nom de colonne : (code, prêt ?, détail) — état de la traduction automatique."""
+    modeles = modeles_installes() if modeles is None else modeles
+    sortie = {}
+    for nom in langues:
+        code = code_langue(nom)
+        if code is None:
+            sortie[nom] = (None, False, "langue non reconnue : traduction à la main")
+        elif code == source:
+            sortie[nom] = (code, False, "même langue que le questionnaire")
+        elif chemin(source, code, modeles) is not None:
+            sortie[nom] = (code, True, "traduction automatique prête" + ("" if "en" in (source, code) else " (par l'anglais)"))
+        else:
+            sortie[nom] = (code, False, "à installer : " + ", ".join(manquants(source, code, modeles)))
+    return sortie
+
+
 def desinstaller(paire):
     m = modeles_installes().get(tuple(paire.split("_")))
-    if m and dossier_installation() in m.dossier.parents:
+    if m and m.amovible:
         shutil.rmtree(m.dossier)
         _Traducteur.oublier()
         return True

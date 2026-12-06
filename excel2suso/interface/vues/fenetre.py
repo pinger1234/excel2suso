@@ -251,6 +251,7 @@ class FenetrePrincipale(QMainWindow):
         menu.addSeparator()
         menu.addAction("Thème clair / sombre", self.basculer_theme)
         menu.addAction("Raccourcis clavier", self.aide_raccourcis)
+        menu.addAction("Gestionnaire de langues…", self.gestionnaire_langues)
         menu.addAction("Visite guidée", self.visite)
         from ..modeles import association
         if association.disponible():
@@ -719,6 +720,10 @@ class FenetrePrincipale(QMainWindow):
     def activite_fin(self, ok, titre, message):
         self.activite.definir("ok" if ok else "err", message)
         self.notifications.envoyer(titre, message, erreur=not ok)
+
+    def gestionnaire_langues(self):
+        self.afficher("traductions")
+        self.pages["traductions"].gestionnaire()
 
     def visite(self):
         from .demarrage import VisiteGuidee

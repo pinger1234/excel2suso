@@ -215,6 +215,24 @@ class ModeleTraductions(ModeleGrille):
             raise ErreurSaisie(f"La langue « {nom} » existe déjà.")
         self.langues.append(nom)
 
+    def renommer_langue(self, ancien, nouveau):
+        nouveau = (nouveau or "").strip()
+        if ancien not in self.langues:
+            raise ErreurSaisie(f"Langue inconnue : « {ancien} ».")
+        if not nouveau:
+            raise ErreurSaisie("Indiquez le nouveau nom de la langue.")
+        if nouveau != ancien and (nouveau in self.langues or norm(nouveau) in TRAD_FIXES):
+            raise ErreurSaisie(f"La langue « {nouveau} » existe déjà.")
+        self.langues[self.langues.index(ancien)] = nouveau
+        for r in self.lignes:
+            if ancien in r:
+                r[nouveau] = r.pop(ancien)
+
+    def remplies(self, nom):
+        """(lignes traduites, lignes à traduire) pour une langue."""
+        a_traduire = [r for r in self.lignes if str(r.get("original") or "").strip()]
+        return sum(1 for r in a_traduire if str(r.get(nom) or "").strip()), len(a_traduire)
+
     def supprimer_langue(self, nom):
         if nom not in self.langues:
             raise ErreurSaisie(f"Langue inconnue : « {nom} ».")

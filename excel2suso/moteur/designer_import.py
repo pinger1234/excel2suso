@@ -81,6 +81,7 @@ class ImportDesigner:
         self.rapport.non_repris = NON_REPRIS
         self.variables = {}          # id normalisé -> variable
         self.lignes = []
+        self.groupes_sans_cle = []           # sections et sous-sections sans variable : clé de traduction à donner
         self.categories = []         # lignes de la feuille categories
         self.noms_listes = {}        # id de liste -> nom
         self.cles_statiques = {}     # id de texte statique -> clé de traduction
@@ -105,6 +106,10 @@ class ImportDesigner:
         regles = self._regles(infos)
         tables = self._tables(infos)
         images = self._images(infos)
+        from .traductions import Traductions
+        if Traductions.nommer_pour_traduction([l for _, l in self.groupes_sans_cle] + self.lignes):
+            for eid, ligne in self.groupes_sans_cle:     # leurs traductions se rattachent à cette variable
+                self.variables[_n(eid)] = ligne["variable"]
         traductions = self._traductions(infos, regles)
         self._comptes()
         if _cle(infos, "hideIfDisabled"):
@@ -157,6 +162,8 @@ class ImportDesigner:
             self.lignes.append(self._masquer(g, {"type": "section", "texte": _cle(g, "title", defaut=_cle(s, "title", defaut="")),
                                                  "variable": _cle(g, "variableName", defaut=""),
                                                  "condition": _cle(g, "enablementCondition", defaut="")}))
+            if not self.lignes[-1]["variable"]:
+                self.groupes_sans_cle.append((eid, self.lignes[-1]))
         self._avancer()
         self._elements(_cle(arbre, "items", defaut=[]) or [])
 
@@ -170,6 +177,8 @@ class ImportDesigner:
                 self.lignes.append({"type": "sous_section", "texte": _cle(g, "title", defaut=""),
                                     "variable": _cle(g, "variableName", defaut=""),
                                     "condition": _cle(g, "enablementCondition", defaut="")})
+                if not self.lignes[-1]["variable"]:
+                    self.groupes_sans_cle.append((eid, self.lignes[-1]))
             elif genre == "roster":
                 self.lignes.append(self._roster(d))
             elif genre == "statique":

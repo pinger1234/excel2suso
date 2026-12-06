@@ -120,6 +120,10 @@ class LigneDeCommande:
         for nom in [n.strip() for n in self.args.traduire.split(",") if n.strip()]:
             if nom not in modele.langues:
                 modele.ajouter_langue(nom)
+        from .traductions import Traductions
+        cles = Traductions.nommer_pour_traduction(projet.questions)
+        if cles:
+            print(f"{cles} section(s), sous-section(s) ou texte(s) statique(s) ont reçu une variable pour être traduits.")
         try:
             ajoutees = modele.preremplir(projet)
         except (ErreursValidation, ValueError, KeyError) as e:

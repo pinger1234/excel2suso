@@ -461,7 +461,8 @@ class PageTraductions(PageTableau):
 
     def _outils_specifiques(self, barre):
         barre.addWidget(bouton("🌐  Ajouter une langue…", rappel=self.ajouter_langue))
-        barre.addWidget(bouton("Retirer…", rappel=self.supprimer_langue, info="Retirer une langue et ses traductions"))
+        barre.addWidget(bouton("⚙  Langues…", rappel=self.gestionnaire,
+                               info="Gestionnaire de langues : langues du questionnaire et modules de traduction"))
         barre.addWidget(bouton("✨  Préremplir", rappel=self.preremplir,
                                info="Ajoute les textes traduisibles du questionnaire"))
         barre.addWidget(bouton("🌍  Traduire", principal=True, rappel=self.traduire,
@@ -469,6 +470,11 @@ class PageTraductions(PageTableau):
 
     def _toujours_tableau(self):
         return bool(self.tableau.langues)
+
+    def gestionnaire(self):
+        from .traduction import GestionnaireLangues
+        GestionnaireLangues(self).exec()
+        self.rafraichir()
 
     def _langue_source(self):
         from excel2suso.moteur.traduction import code_langue
@@ -494,15 +500,25 @@ class PageTraductions(PageTableau):
             self.ajouter_langue()
             if not self.tableau.langues:
                 return
-        projet = self.document.projet()
+        from excel2suso.moteur.traductions import Traductions
+
+        def preremplir():
+            # sections, sous-sections et textes statiques sans variable : on leur en donne une (clé de traduction)
+            self._cles_ajoutees = Traductions.nommer_pour_traduction(self.document.questions.lignes)
+            return self.tableau.preremplir(self.document.projet())
         try:
-            n = self.document.appliquer(lambda: self.tableau.preremplir(projet))
+            n = self.document.appliquer(preremplir)
         except Exception as e:  # noqa: BLE001 - le questionnaire doit d'abord être valide
             self.fenetre.notifier("Corrigez d'abord les erreurs du questionnaire : " + str(e).split("\n")[0], erreur=True)
             return False
         self.rafraichir(0, 3)
         self.modifie.emit()
-        self.fenetre.notifier(f"{n} texte(s) ajouté(s) à traduire." if n else "Tous les textes sont déjà présents.")
+        if self._cles_ajoutees:
+            self.fenetre.pages["questions"].rafraichir() if hasattr(self.fenetre.pages["questions"], "rafraichir") else None
+        cles = (f" {self._cles_ajoutees} section(s), sous-section(s) ou texte(s) statique(s) ont reçu une variable "
+                "pour être traduits." if self._cles_ajoutees else "")
+        self.fenetre.notifier((f"{n} texte(s) ajouté(s) à traduire." if n else "Tous les textes sont déjà présents.")
+                              + cles, duree=7000 if cles else 4000)
         return True
 
     # --- traduction automatique hors ligne ---
