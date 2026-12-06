@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Captures d'écran réelles de l'application pour le guide d'utilisation (docs/Guide excel2suso.docx).
+
+    python tests/captures_guide.py [dossier_de_sortie]        (défaut : docs/captures)
+
+Lance la vraie application (PySide6) sans afficher de fenêtre (plate-forme Qt « offscreen »), charge l'exemple
+et enregistre chaque écran et chaque boîte de dialogue en PNG. Aucune connexion n'est faite : les listes et
+rapports affichés sont des exemples.
+Variables : QT_SCALE_FACTOR (défaut 1.5, texte lisible une fois l'image réduite à la largeur d'une page A4).
+"""
+
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("QT_SCALE_FACTOR", "1.5")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from PySide6.QtCore import QTimer  # noqa: E402
+from PySide6.QtGui import QFont  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from excel2suso.interface.modeles import Reglages  # noqa: E402
+from excel2suso.moteur.compilation import ElementConcerne, MessageCompilation, ResultatCompilation  # noqa: E402
+from excel2suso.moteur.pdf.assemblage import RapportImport  # noqa: E402
+
+SORTIE = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "docs" / "captures")
+SORTIE.mkdir(parents=True, exist_ok=True)
+REGLAGES = Path(tempfile.mkdtemp()) / "reglages.json"
+Reglages.chemin = staticmethod(lambda: REGLAGES)          # réglages vierges, sans toucher à ceux de l'utilisateur
+
+app = QApplication(sys.argv)
+app.setStyle("Fusion")
+police = QFont("Segoe UI" if sys.platform.startswith("win") else "Inter")
+police.setStyleHint(QFont.SansSerif)
+police.setPointSize(10)
+app.setFont(police)
+
+from excel2suso.interface.vues.fenetre import FenetrePrincipale  # noqa: E402
+from excel2suso.interface.vues.import_pdf import (DialogueImportDesigner, DialogueImportHeadquarters,  # noqa: E402
+                                                  DialogueRapportImport)
+
+f = FenetrePrincipale()
+f.resize(1280, 800)
+f.show()
+
+
+def attendre(ms=400):
+    fin = QTimer()
+    fin.setSingleShot(True)
+    fin.start(ms)
+    while fin.isActive():
+        app.processEvents()
+
+
+def capturer(nom, widget=None):
+    f.toast.hide()
+    attendre()
+    (widget or f).grab().save(str(SORTIE / f"{nom}.png"))
+    print("capture :", SORTIE / f"{nom}.png")
+
+
+def ligne(variable, defaut=5):
+    return next((i for i, r in enumerate(f.document.questions.lignes) if r.get("variable") == variable), defaut)
+
+
+def dialogue(nom, d, preparer=None):
+    d.show()
+    if preparer:
+        preparer(d)
+    attendre(500)
+    d.adjustSize()
+    capturer(nom, d)
+    d.close()
+
+
+# accueil
+f.afficher("accueil")
+capturer("accueil")
+
+# page Questions : une question de roster, puis une variable calculée, puis une liste déroulante
+f.exemple()
+f.problemes.hide()
+f.pages["questions"].aller_a(ligne("age"))
+capturer("questions")
+f.pages["questions"].aller_a(ligne("nb_adultes"))
+capturer("variable")
+f.pages["questions"].aller_a(ligne("profession"))
+capturer("choix")
+
+# pages en tableau
+f.afficher("categories")
+capturer("categories")
+f.afficher("traductions")
+capturer("traductions")
+
+# vérification : une erreur d'expression signalée avant l'envoi
+questions = f.document.questions.lignes
+k = next((i for i, r in enumerate(questions) if r.get("condition")), None)
+if k is not None:
+    ancienne = questions[k]["condition"]
+    questions[k]["condition"] = ancienne.replace(ancienne.split()[0], ancienne.split()[0] + "x", 1)
+    f.verifier()
+    f.montrer_problemes()
+    f.pages["questions"].aller_a(k)
+    capturer("verification")
+    questions[k]["condition"] = ancienne
+    f.verifier()
+f.problemes.hide()
+
+# page Envoyer
+f.afficher("envoi")
+pe = f.pages["envoi"]
+pe.url.setText("https://designer.mysurvey.solutions")
+pe.login.setText("mon.compte@exemple.org")
+pe.choisir_mode("nouveau")
+pe.titre_q.setText("Enquête ménages 2027")
+pe.variable_q.setText("enquete_menages_2027")
+capturer("envoi")
+
+# erreur de compilation du Designer rattachée à sa ligne (résultat simulé)
+cible = questions[ligne("age")]
+resultat = ResultatCompilation(erreurs=[MessageCompilation(
+    code="WB0017", gravite="erreur",
+    message="La substitution fait référence à une question ou une variable inexistante.",
+    elements=[ElementConcerne(genre="Question", titre=cible.get("texte", ""), variable=cible.get("variable", ""),
+                              feuille="questions", ligne=questions.index(cible) + 2)])])
+f.afficher("questions")
+f.afficher_compilation(resultat)
+f.pages["questions"].aller_a(questions.index(cible))
+capturer("compilation")
+f.compilation = []
+f.problemes.hide()
+
+# boîtes de dialogue d'import
+reglages = {"designer": "https://designer.mysurvey.solutions", "login": "mon.compte@exemple.org",
+            "last_questionnaire": "https://designer.mysurvey.solutions/q/details/3f2a9c4e1b7d4e8a9f0c2d5e6a7b8c9d"}
+dialogue("import_designer", DialogueImportDesigner(f, reglages))
+
+
+def liste_hq(d):
+    d.mdp.setText("motdepasse")
+    d.questionnaires = [{"titre": "Enquête ménages 2027", "version": 3, "variable": "menages_2027",
+                         "date": "2026-11-28"},
+                        {"titre": "Enquête ménages 2027", "version": 2, "variable": "menages_2027",
+                         "date": "2026-10-14"},
+                        {"titre": "Inspection des parcelles", "version": 1, "variable": "inspection",
+                         "date": "2026-09-02"}]
+    for q in d.questionnaires:
+        d.choix.addItem(f"{q['titre']} — version {q['version']} ({q['variable']}, {q['date']})")
+    d.choix.setCurrentIndex(0)
+    d.message.setText("✓ 3 questionnaire(s) et version(s) dans l'espace « primary ».")
+
+
+dialogue("import_headquarters", DialogueImportHeadquarters(
+    f, {"hq_url": "https://monserveur.mysurvey.solutions", "hq_espace": "primary", "hq_login": "admin"}), liste_hq)
+
+rapport = RapportImport(titre="Enquête ménages 2027")
+rapport.comptes = {"sections": (6, 6), "questions": (84, 84), "variables": (12, 12), "textes_statiques": (5, 5),
+                   "rosters": (3, 3)}
+rapport.completer("Macro « adulte_age » : contenu à recopier depuis le Designer (le PDF ne donne que son nom).")
+rapport.hypothese("Question « commune » : cascade rattachée à « region » d'après les codes communs.")
+rapport.hypothese("Question « revenu » : nombre décimal déduit du format des valeurs spéciales.")
+rapport.revoir("Page 14 : texte de validation coupé en fin de page, à relire.")
+dialogue("rapport", DialogueRapportImport(f, rapport))
+
+print(f"{len(list(SORTIE.glob('*.png')))} captures dans {SORTIE}")

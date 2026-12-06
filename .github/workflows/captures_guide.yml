@@ -1,0 +1,39 @@
+# Captures d'écran réelles de l'application pour le guide d'utilisation (docs/captures).
+# Relancées à chaque modification de l'interface ; Actions → « Captures du guide » → Run workflow pour forcer.
+name: Captures du guide
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["excel2suso/interface/**", "tests/captures_guide.py", ".github/workflows/captures_guide.yml"]
+permissions:
+  contents: write
+concurrency: captures-depot
+jobs:
+  captures:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[tout]"
+      - name: Captures
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QPA_FONTDIR: C:\Windows\Fonts
+          QT_SCALE_FACTOR: "1.5"
+        run: python tests/captures_guide.py docs/captures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captures-guide
+          path: docs/captures/*.png
+      - name: Enregistrement des captures dans le dépôt (docs/captures)
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/captures
+          git diff --cached --quiet && exit 0
+          git commit -m "Captures du guide à jour [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done; exit 1
