@@ -44,6 +44,8 @@ async def ouvrir(pg, url):
 async def exemple(pg):
     await pg.evaluate("excel2suso.afficher('accueil')")
     await pg.click("text=Partir de l'exemple")
+    await pg.wait_for_function("excel2suso.S.vue.questions.length > 30 && excel2suso.S.page === 'questions'", timeout=120000)
+    await pg.wait_for_timeout(800)
     print("exemple :", await attendre_texte(pg, "#puce", "Prêt à envoyer"))
 
 
