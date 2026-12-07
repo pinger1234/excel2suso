@@ -52,7 +52,7 @@ async def main():
         if HORS_LIGNE:
             await pg.wait_for_timeout(1500)                       # brouillon écrit dans IndexedDB
             await ctx.set_offline(True)
-            await pg.reload()
+            await pg.goto(URL)                                     # sans ?brouillon=non : le brouillon est repris
             print("hors ligne, moteur :", await attendre_moteur(pg, 120))
             print("hors ligne, brouillon repris :", await attendre_pastille(pg, "problème"))
             await pg.click("#b-annuler") if not await pg.is_disabled("#b-annuler") else None
