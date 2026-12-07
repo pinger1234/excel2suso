@@ -49,8 +49,8 @@ class PageAccueil(QScrollArea):
         grille.setSpacing(12)
         cartes = [
             ("✚", "Nouveau questionnaire", "Une page blanche avec une première section.", fenetre.nouveau),
-            ("📂", "Ouvrir un classeur…", "Un fichier .xlsx rempli à partir du modèle (Ctrl+O).", fenetre.ouvrir),
-            ("✨", "Partir de l'exemple", "Un questionnaire complet qui montre toutes les possibilités.",
+            ("📂\ufe0e", "Ouvrir un classeur…", "Un fichier .xlsx rempli à partir du modèle (Ctrl+O).", fenetre.ouvrir),
+            ("✨\ufe0e", "Partir de l'exemple", "Un questionnaire complet qui montre toutes les possibilités.",
              fenetre.exemple),
             ("⬇", "Télécharger le modèle Excel", "Pour remplir le questionnaire dans Excel, puis l'ouvrir ici.",
              fenetre.telecharger_modele),
@@ -87,7 +87,7 @@ class PageAccueil(QScrollArea):
         self.salut.setText(f"{salutation()} — on reprend ?" if fichiers else "Bienvenue dans excel2suso")
         for chemin in fichiers[:5]:
             p = Path(chemin)
-            b = bouton(f"📄   {p.name}      {date_relative(p)}   ·   {p.parent}", nom="plat", info=chemin,
+            b = bouton(f"📄\ufe0e   {p.name}      {date_relative(p)}   ·   {p.parent}", nom="plat", info=chemin,
                        rappel=lambda _=False, c=chemin: self.fenetre.ouvrir(c))
             b.setStyleSheet("text-align: left;")
             self.liste_recents.addWidget(b)

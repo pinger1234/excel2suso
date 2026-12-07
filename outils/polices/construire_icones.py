@@ -56,16 +56,6 @@ def telecharger(url, dossier):
 ALIAS = {0xFF0B: 0x2B}          # ＋ (plus pleine chasse) : dessiné comme le + de Noto Sans Math
 
 
-def rendre_couleur(police):
-    """Déclare la police comme police « couleur » (table COLR v0), chaque glyphe étant sa propre couche peinte
-    dans la couleur du texte (indice de palette 0xFFFF). L'aspect reste monochrome, mais les emoji
-    (🌐 ⛔ 📄 🚀…) sont alors acceptés par les moteurs qui réservent les emoji aux polices couleur (Qt 6.9+)."""
-    from fontTools.colorLib.builder import buildCOLR, buildCPAL
-    glyphes = [g for g in police.getGlyphOrder() if g != ".notdef"]
-    police["COLR"] = buildCOLR({g: [(g, 0xFFFF)] for g in glyphes}, version=0)
-    police["CPAL"] = buildCPAL([[(0.0, 0.0, 0.0, 1.0)]])
-
-
 def emoji_prioritaire(cp):
     return cp >= 0x1F000 or cp in (0x26D4, 0x2728, 0x2B50, 0x231B, 0x23F3)
 
@@ -122,8 +112,6 @@ def main():
                     rec.string = famille.replace(" ", "")
                 elif rec.nameID in (2, 17):
                     rec.string = "Regular"
-            if nom == "emoji":
-                rendre_couleur(police)
             fichier = SORTIE / f"x2s-icones-{numero}.ttf"
             police.save(fichier)
             plages = ",".join(f"U+{cp:X}" for cp in cps)

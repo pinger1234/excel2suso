@@ -32,11 +32,11 @@ NAVIGATION = [
     ("categories", "≡", "Catégories"),
     ("macros", "$", "Macros"),
     ("tables", "⊞", "Tables"),
-    ("images", "🖼", "Images"),
-    ("regles", "⛔", "Règles critiques"),
-    ("traductions", "🌐", "Traductions"),
+    ("images", "🖼\ufe0e", "Images"),
+    ("regles", "⛔\ufe0e", "Règles critiques"),
+    ("traductions", "🌐\ufe0e", "Traductions"),
     (None, None, "PUBLICATION"),
-    ("envoi", "🚀", "Envoyer"),
+    ("envoi", "🚀\ufe0e", "Envoyer"),
 ]
 TITRES = {cle: libelle for cle, _, libelle in NAVIGATION if cle}
 TITRES["envoi"] = "Envoyer vers le Designer"
@@ -219,7 +219,7 @@ class FenetrePrincipale(QMainWindow):
         for b in (self.b_annuler, self.b_retablir):
             b.setStyleSheet("font-size: 14pt;")
             lay.addWidget(b)
-        self.b_enregistrer = bouton("💾  Enregistrer", rappel=self.enregistrer, info="Ctrl+S")
+        self.b_enregistrer = bouton("💾\ufe0e  Enregistrer", rappel=self.enregistrer, info="Ctrl+S")
         lay.addWidget(self.b_enregistrer)
         plus = QToolButton()
         plus.setText("⋯")

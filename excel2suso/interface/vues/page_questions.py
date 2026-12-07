@@ -344,7 +344,7 @@ class PageQuestions(QWidget):
         haut = QHBoxLayout()
         self.recherche = QLineEdit()
         self.recherche.setObjectName("recherche")
-        self.recherche.setPlaceholderText("🔍  Rechercher (texte, variable, type)…")
+        self.recherche.setPlaceholderText("🔍\ufe0e  Rechercher (texte, variable, type)…")
         self.recherche.setClearButtonEnabled(True)
         self.recherche.textChanged.connect(self._filtrer)
         haut.addWidget(self.recherche, 1)
@@ -373,7 +373,7 @@ class PageQuestions(QWidget):
         self.b_dupliquer = bouton_plat("⧉", "Dupliquer (Ctrl+D)", self.dupliquer)
         self.b_monter = bouton_plat("↑", "Monter (Alt+↑)", lambda: self.deplacer(-1))
         self.b_descendre = bouton_plat("↓", "Descendre (Alt+↓)", lambda: self.deplacer(1))
-        self.b_supprimer = bouton_plat("🗑", "Supprimer (Suppr)", self.supprimer)
+        self.b_supprimer = bouton_plat("🗑\ufe0e", "Supprimer (Suppr)", self.supprimer)
         for b in (self.b_dupliquer, self.b_monter, self.b_descendre, self.b_supprimer):
             outils.addWidget(b)
         outils.addStretch(1)
@@ -450,7 +450,7 @@ class PageQuestions(QWidget):
         menu.addAction("↑  Monter", lambda: self.deplacer(-1))
         menu.addAction("↓  Descendre", lambda: self.deplacer(1))
         menu.addSeparator()
-        menu.addAction("🗑  Supprimer", self.supprimer)
+        menu.addAction("🗑\ufe0e  Supprimer", self.supprimer)
         menu.exec(self.liste.mapToGlobal(position))
 
     # ------------------------------------------------------------ affichage

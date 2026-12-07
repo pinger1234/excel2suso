@@ -319,11 +319,11 @@ class GestionnaireLangues(QDialog):
             self.arbre_langues.setColumnWidth(k, largeur)
         ql.addWidget(self.arbre_langues, 1)
         boutons = QHBoxLayout()
-        for texte, action in (("🌐  Ajouter…", self._ajouter), ("Renommer…", self._renommer),
+        for texte, action in (("🌐\ufe0e  Ajouter…", self._ajouter), ("Renommer…", self._renommer),
                               ("Retirer…", self._retirer)):
             boutons.addWidget(bouton(texte, rappel=action))
         boutons.addStretch(1)
-        boutons.addWidget(bouton("🌍  Traduire…", principal=True, rappel=self._traduire))
+        boutons.addWidget(bouton("🌍\ufe0e  Traduire…", principal=True, rappel=self._traduire))
         ql.addLayout(boutons)
         onglets.addTab(q, "Langues du questionnaire")
 

@@ -6,9 +6,9 @@
   // =================================================================== état
   var NAVIGATION = [
     ["accueil", "⌂", "Accueil"], [null, null, "RÉDACTION"], ["questions", "☰", "Questions"],
-    ["categories", "≡", "Catégories"], ["macros", "$", "Macros"], ["tables", "⊞", "Tables"], ["images", "🖼", "Images"],
-    ["regles", "⛔", "Règles critiques"], ["traductions", "🌐", "Traductions"], [null, null, "PUBLICATION"],
-    ["envoi", "🚀", "Envoyer"]
+    ["categories", "≡", "Catégories"], ["macros", "$", "Macros"], ["tables", "⊞", "Tables"], ["images", "🖼\ufe0e", "Images"],
+    ["regles", "⛔\ufe0e", "Règles critiques"], ["traductions", "🌐\ufe0e", "Traductions"], [null, null, "PUBLICATION"],
+    ["envoi", "🚀\ufe0e", "Envoyer"]
   ];
   var TITRES = {}; NAVIGATION.forEach(function (n) { if (n[0]) TITRES[n[0]] = n[2]; }); TITRES.envoi = "Envoyer vers le Designer";
   var PAGES_DOCUMENT = ["questions", "categories", "macros", "tables", "images", "regles", "traductions"];
@@ -494,13 +494,13 @@
       salut.textContent = (heure >= 5 && heure < 18 ? "Bonjour" : "Bonsoir") + " — on reprend ?";
       l.slice(0, 5).forEach(function (b) {
         recents.appendChild(h("button", { type: "button", class: "recent", title: b.nom, onclick: function () { reprendre(b.id); } },
-          "📄   " + b.nom + "      " + dateRelative(b.date) + "   ·   " + (b.enregistre ? "enregistré" : "brouillon") + " dans ce navigateur"));
+          "📄\ufe0e   " + b.nom + "      " + dateRelative(b.date) + "   ·   " + (b.enregistre ? "enregistré" : "brouillon") + " dans ce navigateur"));
       });
     });
     var cartes = [
       ["✚", "Nouveau questionnaire", "Une page blanche avec une première section.", nouveau],
-      ["📂", "Ouvrir un classeur…", "Un fichier .xlsx rempli à partir du modèle (Ctrl+O).", function () { ouvrir(); }],
-      ["✨", "Partir de l'exemple", "Un questionnaire complet qui montre toutes les possibilités.", exemple],
+      ["📂\ufe0e", "Ouvrir un classeur…", "Un fichier .xlsx rempli à partir du modèle (Ctrl+O).", function () { ouvrir(); }],
+      ["✨\ufe0e", "Partir de l'exemple", "Un questionnaire complet qui montre toutes les possibilités.", exemple],
       ["⬇", "Télécharger le modèle Excel", "Pour remplir le questionnaire dans Excel, puis l'ouvrir ici.", telechargerModele],
       ["⇅", "Importer depuis le Designer…", "Lit tout un questionnaire existant de votre compte et le convertit en classeur, sans rien deviner.", importerDesigner],
       ["⇩", "Récupérer depuis Headquarters…", "Un questionnaire importé sur votre serveur Headquarters, même absent de votre compte Designer.", importerHeadquarters],
@@ -534,13 +534,13 @@
     S.pages.questions = Q;
     var conteneur = h("div", { class: "questions" }); page.appendChild(conteneur); page.style.overflow = "hidden";
     var gauche = h("div", { class: "gauche" });
-    var recherche = h("input", { type: "search", class: "recherche", placeholder: "🔍  Rechercher (texte, variable, type)…", oninput: function () { Q.recherche = recherche.value.trim(); dessinerListe(); } });
+    var recherche = h("input", { type: "search", class: "recherche", placeholder: "🔍\ufe0e  Rechercher (texte, variable, type)…", oninput: function () { Q.recherche = recherche.value.trim(); dessinerListe(); } });
     var bAjouter = h("button", { type: "button", class: "btn", title: "Ajouter une ligne après la sélection (Ctrl+N)", onclick: function () { ouvrirMenu(menuAjout(), 0, 0, bAjouter); } }, "＋  Ajouter");
     gauche.appendChild(h("div", { class: "haut" }, recherche, bAjouter));
     var liste = h("div", { class: "liste-q", tabindex: "0", role: "listbox", "aria-label": "Lignes du questionnaire" });
     gauche.appendChild(liste);
     var bDup = boutonPlat("⧉", "Dupliquer (Ctrl+D)", dupliquer), bMonter = boutonPlat("↑", "Monter (Alt+↑)", function () { deplacer(-1); }),
-        bDesc = boutonPlat("↓", "Descendre (Alt+↓)", function () { deplacer(1); }), bSuppr = boutonPlat("🗑", "Supprimer (Suppr)", supprimer);
+        bDesc = boutonPlat("↓", "Descendre (Alt+↓)", function () { deplacer(1); }), bSuppr = boutonPlat("🗑\ufe0e", "Supprimer (Suppr)", supprimer);
     var compteur = etiquette("", "aide-champ");
     gauche.appendChild(h("div", { class: "outils-q" }, bDup, bMonter, bDesc, bSuppr, h("span", { class: "espace" }), compteur));
     var separateur = h("div", { class: "separateur", title: "Glisser pour redimensionner" });
@@ -723,7 +723,7 @@
       if (selection() == null) return ouvrirMenu(menuAjout(), x, y);
       ouvrirMenu([{ texte: "＋  Ajouter après", sous: menuAjout() }, { texte: "⧉  Dupliquer", action: dupliquer },
         { texte: "↑  Monter", action: function () { deplacer(-1); } }, { texte: "↓  Descendre", action: function () { deplacer(1); } }, "-",
-        { texte: "🗑  Supprimer", action: supprimer }], x, y);
+        { texte: "🗑\ufe0e  Supprimer", action: supprimer }], x, y);
     }
     function ajouterLigne(t) {
       Doc.modifier("q_ajouter", { type: t, apres: selection(), leger: "questions" }).then(function (i) {
@@ -768,13 +768,13 @@
     macros: { aide: "Macros : un nom et une expression C#. Utilisez-les dans les conditions et validations avec $nom.",
               vide: ["$", "Aucune macro", "Une macro évite de répéter une même expression dans plusieurs conditions."] },
     regles: { aide: "Règles critiques : vérifiées sur l'entretien entier. Si l'expression est vraie, le message s'affiche et l'envoi peut être bloqué selon le réglage de l'enquête.",
-              vide: ["⛔", "Aucune règle critique", "Ajoutez une règle : nom, message et expression C#."] },
+              vide: ["⛔\ufe0e", "Aucune règle critique", "Ajoutez une règle : nom, message et expression C#."] },
     images: { aide: "Images utilisables dans les textes statiques et les catégories. Le chemin peut être relatif au dossier du classeur.",
-              vide: ["🖼", "Aucune image", "Ajoutez des images depuis votre ordinateur (PNG, JPG, GIF…)."], videBouton: "🖼  Ajouter des images…" },
+              vide: ["🖼\ufe0e", "Aucune image", "Ajoutez des images depuis votre ordinateur (PNG, JPG, GIF…)."], videBouton: "🖼\ufe0e  Ajouter des images…" },
     tables: { aide: "Tables de correspondance (lookup tables), utilisables dans les expressions. La première colonne « rowcode » contient l'identifiant numérique de chaque ligne.",
               vide: ["⊞", "Aucune table", "Créez une table, ou collez un tableau copié depuis Excel avec sa ligne d'en-têtes (rowcode…)."], videBouton: "＋  Nouvelle table…" },
     traductions: { aide: "Une colonne par langue. « Préremplir » ajoute une ligne pour chaque texte traduisible du questionnaire (questions, modalités, catégories, messages…) ; « Traduire » remplit chaque ligne par traduction automatique. Laissez vide ce qui ne change pas.",
-                   vide: ["🌐", "Aucune traduction", "Ajoutez une langue, puis cliquez sur « Préremplir »."], videBouton: "🌐  Ajouter une langue…" }
+                   vide: ["🌐\ufe0e", "Aucune traduction", "Ajoutez une langue, puis cliquez sur « Préremplir »."], videBouton: "🌐\ufe0e  Ajouter une langue…" }
   };
 
   function pageTableau(page, cle) {
@@ -786,7 +786,7 @@
     var specifiques = [];
     var bMonter = boutonPlat("↑", "Monter la ligne", function () { deplacerLigne(-1); }),
         bDesc = boutonPlat("↓", "Descendre la ligne", function () { deplacerLigne(1); }),
-        bSuppr = boutonPlat("🗑", "Supprimer les lignes sélectionnées", supprimerLignes);
+        bSuppr = boutonPlat("🗑\ufe0e", "Supprimer les lignes sélectionnées", supprimerLignes);
     var bandeau = h("div", { class: "bandeau-err", hidden: true });
     var corps = h("div", { class: "corps-tableau" });
     var cadre = h("div", { class: "cadre-grille", tabindex: "-1" });
@@ -807,17 +807,17 @@
     }
     barre.appendChild(h("span", { style: { display: "contents" } }, specifiques));
     barre.appendChild(bouton("＋  Ligne", { rappel: ajouterLigne, info: "Ajouter une ligne après la sélection" }));
-    barre.appendChild(bouton("📋  Coller depuis Excel", { rappel: collerBouton, info: "Colle les cellules copiées dans Excel à partir de la cellule sélectionnée (Ctrl+V)" }));
+    barre.appendChild(bouton("📋\ufe0e  Coller depuis Excel", { rappel: collerBouton, info: "Colle les cellules copiées dans Excel à partir de la cellule sélectionnée (Ctrl+V)" }));
     if (cle === "images") {
-      barre.appendChild(bouton("🖼  Ajouter des images…", { rappel: ajouterImages }));
+      barre.appendChild(bouton("🖼\ufe0e  Ajouter des images…", { rappel: ajouterImages }));
       var bChanger = bouton("Changer le fichier…", { rappel: changerFichier }); barre.appendChild(bChanger);
       apercu = h("div", { class: "apercu", texte: "Aperçu" }); corps.appendChild(apercu);
     }
     if (cle === "traductions") {
-      barre.appendChild(bouton("🌐  Ajouter une langue…", { rappel: ajouterLangue }));
+      barre.appendChild(bouton("🌐\ufe0e  Ajouter une langue…", { rappel: ajouterLangue }));
       barre.appendChild(bouton("⚙  Langues…", { rappel: gestionnaireLangues, info: "Gestionnaire de langues : langues du questionnaire et modules de traduction" }));
-      barre.appendChild(bouton("✨  Préremplir", { rappel: preremplir, info: "Ajoute les textes traduisibles du questionnaire" }));
-      barre.appendChild(bouton("🌍  Traduire", { principal: true, rappel: traduire, info: "Traduction automatique de chaque ligne" }));
+      barre.appendChild(bouton("✨\ufe0e  Préremplir", { rappel: preremplir, info: "Ajoute les textes traduisibles du questionnaire" }));
+      barre.appendChild(bouton("🌍\ufe0e  Traduire", { principal: true, rappel: traduire, info: "Traduction automatique de chaque ligne" }));
     }
     barre.appendChild(h("span", { class: "espace" }));
     barre.appendChild(bMonter); barre.appendChild(bDesc); barre.appendChild(bSuppr);
@@ -1183,7 +1183,7 @@
         table.appendChild(tb); tableau.appendChild(table); zone.appendChild(tableau);
         var page = function () { return S.pages.traductions; };
         zone.appendChild(h("div", { class: "boutons" },
-          bouton("🌐  Ajouter…", { rappel: function () { dialogueLangue().then(function (n) { if (n) Doc.modifier("langue", { action: "ajouter", nom: n }).then(function () { ongletLangues(); if (page()) page().dessiner(); }).catch(function () {}); }); } }),
+          bouton("🌐\ufe0e  Ajouter…", { rappel: function () { dialogueLangue().then(function (n) { if (n) Doc.modifier("langue", { action: "ajouter", nom: n }).then(function () { ongletLangues(); if (page()) page().dessiner(); }).catch(function () {}); }); } }),
           bouton("Renommer…", { rappel: function () {
             if (!choisie) return (info.textContent = "Sélectionnez une langue dans la liste.");
             var ancien = choisie;
@@ -1195,7 +1195,7 @@
             confirmer("Retirer une langue", "Retirer la langue « " + nom + " » et ses traductions ?", "Retirer", true).then(function (ok) { if (ok) Doc.modifier("langue", { action: "supprimer", nom: nom }).then(function () { notifier("« " + nom + " » retirée."); ongletLangues(); if (page()) page().dessiner(); }); });
           } }),
           h("span", { class: "espace" }),
-          bouton("🌍  Traduire…", { principal: true, rappel: function () { api.fermer(); dialogueTraduction().then(function () { if (page()) page().dessiner(); }); } })));
+          bouton("🌍\ufe0e  Traduire…", { principal: true, rappel: function () { api.fermer(); dialogueTraduction().then(function () { if (page()) page().dessiner(); }); } })));
       }
       function ongletModules() {
         zone.innerHTML = "";
@@ -1267,7 +1267,7 @@
 
     // 4. envoi
     var c4 = carte(); c4.appendChild(titreEtape(4, "Envoi"));
-    var bEnvoyer = bouton("🚀  Envoyer vers le Designer", { principal: true, rappel: envoyer }); bEnvoyer.style.minHeight = "40px";
+    var bEnvoyer = bouton("🚀\ufe0e  Envoyer vers le Designer", { principal: true, rappel: envoyer }); bEnvoyer.style.minHeight = "40px";
     var bArreter = bouton("Arrêter", { nom: "danger", rappel: arreter }); bArreter.hidden = true;
     var bCompiler = bouton("⚙  Compiler", { rappel: compiler, info: "Demande au Designer de compiler le questionnaire (comme le bouton COMPILE) et affiche les erreurs sur les lignes du classeur" });
     var bOuvrir = bouton("↗  Ouvrir dans le Designer", { rappel: function () { if (E.lien) open(E.lien, "_blank", "noopener"); } }); bOuvrir.hidden = !E.lien || E.encours;
@@ -1407,7 +1407,7 @@
       var comp = r.compilation;
       if (comp) afficherCompilation(comp);
       if (t.ok) {
-        E.etat = "✓ Envoi terminé."; notifier("Questionnaire envoyé au Designer 🎉");
+        E.etat = "✓ Envoi terminé."; notifier("Questionnaire envoyé au Designer 🎉\ufe0e");
         if (E.mode === "nouveau") choisirMode("remplacer");
         else if (E.mode === "remplacer") R.set("last_questionnaire", extraireId(qid.value));
         var suite = !comp ? "" : comp.ok ? " Compilation réussie." : " " + comp.nb_erreurs + " erreur(s) de compilation à corriger.";

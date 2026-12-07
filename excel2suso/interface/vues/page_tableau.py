@@ -96,13 +96,13 @@ class PageTableau(QWidget):
         self.barre = QHBoxLayout()
         self.barre.setSpacing(6)
         self.barre.addWidget(bouton("＋  Ligne", rappel=self.ajouter_ligne, info="Ajouter une ligne après la sélection"))
-        self.barre.addWidget(bouton("📋  Coller depuis Excel", rappel=self.coller,
+        self.barre.addWidget(bouton("📋\ufe0e  Coller depuis Excel", rappel=self.coller,
                                     info="Colle les cellules copiées dans Excel à partir de la cellule sélectionnée (Ctrl+V)"))
         self._outils_specifiques(self.barre)
         self.barre.addStretch(1)
         self.b_monter = bouton_plat("↑", "Monter la ligne", lambda: self.deplacer(-1))
         self.b_descendre = bouton_plat("↓", "Descendre la ligne", lambda: self.deplacer(1))
-        self.b_supprimer = bouton_plat("🗑", "Supprimer les lignes sélectionnées", self.supprimer_lignes)
+        self.b_supprimer = bouton_plat("🗑\ufe0e", "Supprimer les lignes sélectionnées", self.supprimer_lignes)
         for b in (self.b_monter, self.b_descendre, self.b_supprimer):
             self.barre.addWidget(b)
         lay.addLayout(self.barre)
@@ -295,17 +295,17 @@ class PageMacros(PageTableau):
 class PageRegles(PageTableau):
     AIDE = ("Règles critiques : vérifiées sur l'entretien entier. Si l'expression est vraie, le message s'affiche "
             "et l'envoi peut être bloqué selon le réglage de l'enquête.")
-    VIDE = ("⛔", "Aucune règle critique", "Ajoutez une règle : nom, message et expression C#.")
+    VIDE = ("⛔\ufe0e", "Aucune règle critique", "Ajoutez une règle : nom, message et expression C#.")
 
 
 class PageImages(PageTableau):
     AIDE = ("Images utilisables dans les textes statiques et les catégories. Le chemin peut être relatif au "
             "dossier du classeur.")
-    VIDE = ("🖼", "Aucune image", "Ajoutez des images depuis votre ordinateur (PNG, JPG, GIF…).")
-    VIDE_BOUTON, VIDE_ACTION = "🖼  Ajouter des images…", "ajouter_images"
+    VIDE = ("🖼\ufe0e", "Aucune image", "Ajoutez des images depuis votre ordinateur (PNG, JPG, GIF…).")
+    VIDE_BOUTON, VIDE_ACTION = "🖼\ufe0e  Ajouter des images…", "ajouter_images"
 
     def _outils_specifiques(self, barre):
-        barre.addWidget(bouton("🖼  Ajouter des images…", rappel=self.ajouter_images))
+        barre.addWidget(bouton("🖼\ufe0e  Ajouter des images…", rappel=self.ajouter_images))
         self.b_changer = bouton("Changer le fichier…", rappel=self.changer_fichier)
         barre.addWidget(self.b_changer)
 
@@ -456,16 +456,16 @@ class PageTraductions(PageTableau):
     AIDE = ("Une colonne par langue. « Préremplir » ajoute une ligne pour chaque texte traduisible du "
             "questionnaire (questions, modalités, catégories, messages…) ; « Traduire » remplit chaque ligne par "
             "traduction automatique, sans connexion. Laissez vide ce qui ne change pas.")
-    VIDE = ("🌐", "Aucune traduction", "Ajoutez une langue, puis cliquez sur « Préremplir ».")
-    VIDE_BOUTON, VIDE_ACTION = "🌐  Ajouter une langue…", "ajouter_langue"
+    VIDE = ("🌐\ufe0e", "Aucune traduction", "Ajoutez une langue, puis cliquez sur « Préremplir ».")
+    VIDE_BOUTON, VIDE_ACTION = "🌐\ufe0e  Ajouter une langue…", "ajouter_langue"
 
     def _outils_specifiques(self, barre):
-        barre.addWidget(bouton("🌐  Ajouter une langue…", rappel=self.ajouter_langue))
+        barre.addWidget(bouton("🌐\ufe0e  Ajouter une langue…", rappel=self.ajouter_langue))
         barre.addWidget(bouton("⚙  Langues…", rappel=self.gestionnaire,
                                info="Gestionnaire de langues : langues du questionnaire et modules de traduction"))
-        barre.addWidget(bouton("✨  Préremplir", rappel=self.preremplir,
+        barre.addWidget(bouton("✨\ufe0e  Préremplir", rappel=self.preremplir,
                                info="Ajoute les textes traduisibles du questionnaire"))
-        barre.addWidget(bouton("🌍  Traduire", principal=True, rappel=self.traduire,
+        barre.addWidget(bouton("🌍\ufe0e  Traduire", principal=True, rappel=self.traduire,
                                info="Traduction automatique de chaque ligne, sans connexion"))
 
     def _toujours_tableau(self):

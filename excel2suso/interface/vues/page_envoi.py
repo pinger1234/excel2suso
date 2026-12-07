@@ -189,7 +189,7 @@ class PageEnvoi(QScrollArea):
         carte = Carte()
         carte.corps.addLayout(self._titre_etape(4, "Envoi"))
         ligne = QHBoxLayout()
-        self.b_envoyer = bouton("🚀  Envoyer vers le Designer", principal=True, rappel=self.envoyer)
+        self.b_envoyer = bouton("🚀\ufe0e  Envoyer vers le Designer", principal=True, rappel=self.envoyer)
         self.b_envoyer.setMinimumHeight(40)
         self.b_annuler = bouton("Arrêter", nom="danger", rappel=self.annuler)
         self.b_annuler.hide()
@@ -433,7 +433,7 @@ class PageEnvoi(QScrollArea):
         self.b_ouvrir.setVisible(bool(self.lien))
         if ok:
             self._dernier_etat = "✓ Envoi terminé."
-            self.fenetre.notifier("Questionnaire envoyé au Designer 🎉")
+            self.fenetre.notifier("Questionnaire envoyé au Designer 🎉\ufe0e")
             if self.mode == "nouveau":
                 self.choisir_mode("remplacer")   # les envois suivants mettent à jour ce questionnaire
             elif self.mode == "remplacer":

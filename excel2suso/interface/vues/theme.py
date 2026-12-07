@@ -36,11 +36,8 @@ def charger_polices_icones():
         ident = QFontDatabase.addApplicationFont(str(f))
         if ident >= 0:
             FAMILLES_ICONES.extend(QFontDatabase.applicationFontFamilies(ident))
-    # Qt 6.9+ dessine les emoji (🖼 ⛔ 🌐 💾…) avec la police emoji du système, hors de la liste des familles :
-    # nos symboles passent en tête des polices emoji, la police du système reste en secours.
-    if FAMILLES_ICONES and hasattr(QFontDatabase, "setEmojiFontFamilies"):
-        systeme = [f for f in QFontDatabase.emojiFontFamilies() if f not in FAMILLES_ICONES]
-        QFontDatabase.setEmojiFontFamilies(FAMILLES_ICONES + systeme)
+    # Les emoji de l'interface sont suivis du sélecteur de présentation texte (U+FE0E) : Qt 6.9+ les dessine
+    # alors comme du texte, avec ces polices et la couleur du texte, et non avec la police emoji du système.
     return list(FAMILLES_ICONES)
 
 
