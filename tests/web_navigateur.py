@@ -103,11 +103,11 @@ async def test_extension(p):
     await pg.click("text=Tester la connexion")
     print("connexion :", await attendre_texte(pg, ".envoi", "Connecté", 60))
     await pg.fill("input[placeholder='Ex. : Enquête ménages 2027']", "Enquête navigateur")
-    await pg.click("text=🚀  Envoyer vers le Designer")
+    await pg.click("button:has-text('Envoyer vers le Designer')")
     print("envoi :", (await attendre_texte(pg, ".journal", "Compilation réussie", 240))[-120:].replace("\n", " | "))
     await pg.screenshot(path="web_envoi_extension.png")
     print("mode après envoi : mise à jour =", await pg.evaluate("excel2suso.ENVOI.mode"))
-    await pg.click("text=⚙  Compiler")
+    await pg.click("button:has-text('Compiler')")
     await attendre_texte(pg, ".envoi", "✓ Compilation réussie", 120)
     print("compilation : ok")
     # réimport depuis le Designer
