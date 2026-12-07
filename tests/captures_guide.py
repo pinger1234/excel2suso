@@ -19,7 +19,6 @@ os.environ.setdefault("QT_SCALE_FACTOR", "1.5")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from PySide6.QtCore import QTimer  # noqa: E402
-from PySide6.QtGui import QFont  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from excel2suso.interface.modeles import Reglages  # noqa: E402
@@ -33,10 +32,8 @@ Reglages.chemin = staticmethod(lambda: REGLAGES)          # réglages vierges, s
 
 app = QApplication(sys.argv)
 app.setStyle("Fusion")
-police = QFont("Segoe UI" if sys.platform.startswith("win") else "Inter")
-police.setStyleHint(QFont.SansSerif)
-police.setPointSize(10)
-app.setFont(police)
+from excel2suso.interface.vues.theme import police_application  # noqa: E402
+app.setFont(police_application())               # même police que l'application, icônes embarquées comprises
 
 from excel2suso.interface.vues.fenetre import FenetrePrincipale  # noqa: E402
 from excel2suso.interface.vues.import_pdf import (DialogueImportDesigner, DialogueImportHeadquarters,  # noqa: E402

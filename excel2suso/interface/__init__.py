@@ -21,7 +21,7 @@ La ligne de commande excel2suso.py fonctionne sans PySide6."""
 def main():
     try:
         from PySide6.QtCore import Qt
-        from PySide6.QtGui import QFont, QIcon
+        from PySide6.QtGui import QIcon
         from PySide6.QtWidgets import QApplication
     except ImportError:
         print(MESSAGE_PYSIDE, file=sys.stderr)
@@ -44,13 +44,9 @@ def main():
     icone = Path(__file__).resolve().parent / "ressources" / "icone.png"
     if icone.exists():
         app.setWindowIcon(QIcon(str(icone)))
-    police = QFont("Segoe UI" if sys.platform.startswith("win") else "Inter")
-    police.setStyleHint(QFont.SansSerif)
-    police.setPointSize(10)
     # symboles de l'interface : polices embarquées, les mêmes que l'application web (aspect identique partout)
-    from .vues.theme import charger_polices_icones
-    police.setFamilies(charger_polices_icones() + police.families())
-    app.setFont(police)
+    from .vues.theme import police_application
+    app.setFont(police_application())
 
     # écran de démarrage pendant le chargement (EXCEL2SUSO_SANS_DEMARRAGE=1 pour s'en passer)
     demarrage = None

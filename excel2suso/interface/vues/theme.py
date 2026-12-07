@@ -44,6 +44,18 @@ def charger_polices_icones():
     return list(FAMILLES_ICONES)
 
 
+def police_application():
+    """Police de l'application : celle du système pour le texte, précédée des polices d'icônes embarquées.
+    Utilisée par l'application et par les scripts de captures, pour un rendu identique."""
+    import sys
+    from PySide6.QtGui import QFont
+    police = QFont("Segoe UI" if sys.platform.startswith("win") else "Inter")
+    police.setStyleHint(QFont.SansSerif)
+    police.setPointSize(10)
+    police.setFamilies(charger_polices_icones() + police.families())
+    return police
+
+
 def palette(nom):
     return PALETTES.get(nom, PALETTES["clair"])
 
