@@ -19,7 +19,7 @@ Le thème clair ou sombre se choisit en bas de la barre latérale.
 
 Au lancement, un écran de démarrage indique l'étape en cours, puis excel2suso rouvre le dernier classeur utilisé. Au tout premier lancement, une visite guidée en trois écrans présente la démarche ; elle se relance par **⋯ → Visite guidée**.
 
-L'accueil propose de **reprendre** les cinq derniers classeurs et sept points de départ : nouveau questionnaire, ouvrir un classeur, partir de l'exemple, télécharger le modèle Excel, importer depuis le Designer, récupérer depuis Headquarters et importer un PDF. Un fichier `.xlsx` ou un PDF du Designer peut aussi être déposé n'importe où sur la fenêtre.
+L'accueil propose de **reprendre** les cinq derniers classeurs et huit points de départ : nouveau questionnaire, ouvrir un classeur, partir de l'exemple, télécharger le modèle Excel, importer depuis le Designer, récupérer depuis Headquarters, importer un PDF et convertir un formulaire ODK / KoboToolbox. Un classeur `.xlsx`, un formulaire XLSForm ou un PDF du Designer peut aussi être déposé n'importe où sur la fenêtre : un formulaire ODK / KoboToolbox est reconnu et converti.
 
 ## La page Questions
 

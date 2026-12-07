@@ -34,7 +34,7 @@ Le classeur couvre l'ensemble d'un questionnaire : page de couverture, sections,
 <a href="installation.html"><b>Installer excel2suso</b><span>Exécutable Windows, paquet pip ou dossier source.</span></a>
 <a href="prise-en-main.html"><b>Prise en main</b><span>Un premier questionnaire envoyé au Designer en quelques minutes.</span></a>
 <a href="classeur.html"><b>Le classeur</b><span>Les feuilles, les colonnes et leurs règles.</span></a>
-<a href="import-designer.html"><b>Partir d'un questionnaire existant</b><span>Import depuis le Designer, Headquarters ou un PDF.</span></a>
+<a href="import-designer.html"><b>Partir d'un questionnaire existant</b><span>Import depuis le Designer, Headquarters, un PDF ou un formulaire ODK / KoboToolbox.</span></a>
 </div>
 
 !!! warning "Outil non officiel"

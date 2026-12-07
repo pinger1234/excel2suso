@@ -250,4 +250,16 @@ def onglet_modules(d):
 dialogue("langues_questionnaire", GestionnaireLangues(pt), taille=(860, 560))
 dialogue("langues_modules", GestionnaireLangues(pt), onglet_modules, taille=(860, 560))
 
+# conversion d'un formulaire ODK / KoboToolbox (formulaire de test de tests/xlsform_exemple.py)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import xlsform_exemple  # noqa: E402
+formulaire = xlsform_exemple.ecrire(str(Path(tempfile.mkdtemp()) / "enquete_menages_kobo.xlsx"))
+rapport_odk = f.document.importer_xlsform(formulaire)
+f._apres_chargement()
+f.afficher("questions")
+f.problemes.hide()
+f.pages["questions"].aller_a(ligne("ecole"))
+capturer("odk_questions")
+dialogue("rapport_odk", DialogueRapportImport(f, rapport_odk), taille=(760, 0))
+
 print(f"{len(list(SORTIE.glob('*.png')))} captures dans {SORTIE}")

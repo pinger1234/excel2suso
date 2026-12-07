@@ -3,6 +3,13 @@ titre: Notes de version
 resume: Les évolutions d'excel2suso, version par version.
 ---
 
+## 2.0.0
+
+- **Formulaires ODK et KoboToolbox** : conversion d'un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO, Ona…) en questionnaire Survey Solutions, dans l'application de bureau, l'application web et la ligne de commande (`--depuis-odk`). La conversion reprend les groupes, répétitions, listes de choix et cascades, ainsi que les conditions, contrôles et calculs, traduits de XPath en C#. Elle reprend aussi les questions obligatoires et les langues. Un rapport détaille ce qui reste à vérifier. Un formulaire ouvert ou glissé sur la fenêtre est reconnu automatiquement.
+- **Import d'un PDF dans l'application web**, sans serveur : le navigateur lit lui-même le PDF.
+- **Icônes identiques** dans l'application de bureau et l'application web, sur tous les systèmes : polices de symboles embarquées.
+- **Application web sur téléphone et tablette** : menu en tiroir, page Questions en deux temps, formulaires sur une colonne.
+
 ## 1.9.0
 
 - **Envoi depuis le navigateur** : avec la nouvelle extension excel2suso (Chrome, Edge), l'application web envoie, compile, teste la connexion, importe depuis le Designer et récupère depuis Headquarters, sans application de bureau ni serveur.

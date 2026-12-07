@@ -413,10 +413,33 @@
       (fichier ? Promise.resolve([fichier]) : choisirFichiers(".xlsx,.zip", false)).then(function (fs) {
         var f = fs[0]; if (!f) return;
         f.arrayBuffer().then(function (b) { return Doc.op("ouvrir", { fichier: b64(b), nom: f.name }); })
-          .then(function () { nouveauDoc(); apresChargement("questions", "« " + f.name + " » ouvert."); })
+          .then(function (r) {
+            nouveauDoc();
+            if (r && r.converti) return apresConversion(r);
+            apresChargement("questions", "« " + f.name + " » ouvert.");
+          })
           .catch(function (e) { if (!e.saisie) erreur("Ouverture impossible", "Impossible de lire ce fichier :\n" + e.message); });
       });
     });
+  }
+  /* Formulaire ODK / KoboToolbox (XLSForm) converti par le moteur : comme l'application de bureau. */
+  function convertirOdk(fichier) {
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      (fichier ? Promise.resolve([fichier]) : choisirFichiers(".xlsx,.xls", false)).then(function (fs) {
+        var f = fs[0]; if (!f) return;
+        if (/\.xls$/i.test(f.name)) return erreur("Conversion impossible", "Ce formulaire est au format Excel 97 (.xls) : ouvrez-le dans Excel et enregistrez-le au format .xlsx, puis recommencez.");
+        f.arrayBuffer().then(function (b) { return Doc.op("convertir_xlsform", { fichier: b64(b), nom: f.name }); })
+          .then(function (r) { nouveauDoc(); apresConversion(r); })
+          .catch(function (e) { if (!e.saisie) erreur("Conversion impossible", "Impossible de lire ce formulaire :\n" + e.message); });
+      });
+    });
+  }
+  function apresConversion(r) {
+    var rap = r.rapport || {};
+    ENVOI.mode = "nouveau"; ENVOI.titre = rap.titre_questionnaire || ""; ENVOI.variable = rap.variable_questionnaire || ""; ENVOI.variableAuto = !ENVOI.variable;
+    apresChargement("questions", "Formulaire ODK / KoboToolbox converti : enregistrez le classeur (Ctrl+S), puis vérifiez les points signalés.");
+    return dialogueRapport(rap);
   }
   function reprendre(id) {
     peutAbandonner().then(function (ok) {
@@ -504,7 +527,8 @@
       ["⬇", "Télécharger le modèle Excel", "Pour remplir le questionnaire dans Excel, puis l'ouvrir ici.", telechargerModele],
       ["⇅", "Importer depuis le Designer…", "Lit tout un questionnaire existant de votre compte et le convertit en classeur, sans rien deviner.", importerDesigner],
       ["⇩", "Récupérer depuis Headquarters…", "Un questionnaire importé sur votre serveur Headquarters, même absent de votre compte Designer.", importerHeadquarters],
-      ["⇪", "Importer un PDF du Designer…", "Pour un questionnaire auquel vous n'avez pas accès : conversion de son export PDF.", function () { importerPdf(); }]
+      ["⇪", "Importer un PDF du Designer…", "Pour un questionnaire auquel vous n'avez pas accès : conversion de son export PDF.", function () { importerPdf(); }],
+      ["⇄", "Convertir un formulaire ODK / KoboToolbox…", "Un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO…) converti en questionnaire Survey Solutions.", function () { convertirOdk(); }]
     ];
     var grille = h("div", { class: "grille" });
     cartes.forEach(function (c, k) {
@@ -514,7 +538,7 @@
     });
     col.appendChild(grille);
     var astuces = carte("Astuces");
-    ["Glissez un fichier .xlsx (ou l'export PDF d'un questionnaire) sur la fenêtre pour l'ouvrir.",
+    ["Glissez un classeur .xlsx, un formulaire ODK / KoboToolbox ou l'export PDF d'un questionnaire sur la fenêtre pour l'ouvrir.",
      "Ctrl+Z / Ctrl+Y : annuler et rétablir, sur toutes les pages.",
      "Dans la liste des questions : glissez-déposez pour réordonner, Ctrl+F pour chercher.",
      "Dans les tableaux : copiez des cellules dans Excel puis Ctrl+V.",
@@ -1489,7 +1513,7 @@
       c.appendChild(liste);
       if (r.non_repris) c.appendChild(etiquette("Non repris : " + r.non_repris + ".", "aide-champ"));
       c.appendChild(boutonsBas(bouton("Copier le rapport", { rappel: function () { if (navigator.clipboard) navigator.clipboard.writeText(r.texte || ""); notifier("Rapport copié."); } }),
-        [r.a_completer && r.a_completer.length ? bouton("Compléter les macros", { rappel: function () { api.fermer(); afficher("macros"); } }) : null,
+        [r.a_completer && r.a_completer.some(function (m) { return /macro/i.test(m); }) ? bouton("Compléter les macros", { rappel: function () { api.fermer(); afficher("macros"); } }) : null,
          bouton("Fermer", { principal: true, rappel: function () { api.fermer(); } })]));
     }, 760);
   }
@@ -1581,7 +1605,7 @@
   }
   function importerPdf(fichier) {
     var srv = Moteur.etat.serveur;
-    if (!(srv && srv.pdf)) return erreur("Import impossible", "La lecture d'un PDF se fait avec le serveur excel2suso-web (pip install \"excel2suso[pdf]\"), qui ne transmet le fichier à personne.");
+    if (Moteur.etat.local !== "pret" && !(srv && srv.pdf)) return erreur("Import impossible", "Le moteur de l'application n'est pas encore prêt : réessayez dans un instant.");
     peutAbandonner().then(function (ok) {
       if (!ok) return;
       (fichier ? Promise.resolve([fichier]) : choisirFichiers(".pdf", false)).then(function (fs) {
@@ -1677,6 +1701,7 @@
       { texte: "Importer depuis le Designer…", action: importerDesigner },
       { texte: "Récupérer depuis Headquarters…", action: importerHeadquarters },
       { texte: "Importer un PDF du Designer…", action: function () { importerPdf(); } },
+      { texte: "Convertir un formulaire ODK / KoboToolbox…", action: function () { convertirOdk(); } },
       { texte: "Partir de l'exemple", action: exemple },
       { texte: "Télécharger le modèle Excel…", action: telechargerModele },
       "-",

@@ -41,7 +41,7 @@ NAVIGATION = [
                                     "medias-et-tables", "parametres"]),
     ("Utiliser l'application", ["application-web", "interface", "envoi"]),
     ("Traduire", ["traductions", "traduction-automatique"]),
-    ("Reprendre un questionnaire", ["import-designer", "import-headquarters", "import-pdf"]),
+    ("Reprendre un questionnaire", ["import-designer", "import-headquarters", "import-pdf", "odk-kobotoolbox"]),
     ("Référence", ["ligne-de-commande", "depannage", "securite", "notes-de-version"]),
 ]
 

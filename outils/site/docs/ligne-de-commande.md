@@ -29,6 +29,7 @@ excel2suso questionnaire.xlsx --login MON_LOGIN \
 excel2suso nouveau.xlsx --login MON_LOGIN --depuis-designer LIEN_OU_ID
 excel2suso nouveau.xlsx --depuis-headquarters https://serveur --login COMPTE_API --questionnaire ID
 excel2suso nouveau.xlsx --depuis-pdf export.pdf
+excel2suso nouveau.xlsx --depuis-odk formulaire_kobo.xlsx
 
 # Traduire hors ligne
 excel2suso questionnaire.xlsx --traduire English,Español
@@ -64,6 +65,7 @@ Sans installation, remplacez `excel2suso` par `python excel2suso.py` ; avec l'ex
 | `--questionnaire ID[$VERSION]` | Questionnaire et version à récupérer (défaut : la plus récente) |
 | `--espace NOM` | Espace de travail Headquarters (défaut : `primary`) |
 | `--depuis-pdf PDF` | Convertir l'export PDF d'un questionnaire |
+| `--depuis-odk FORMULAIRE` | Convertir un formulaire ODK / KoboToolbox (XLSForm `.xlsx`) |
 
 ### Traduction
 

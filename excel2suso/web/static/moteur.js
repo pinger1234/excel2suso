@@ -164,6 +164,7 @@ var Moteur = (function () {
 
   /* Tâche longue (envoi, import, traduction) : sur le serveur s'il est là, sinon dans le navigateur. */
   function tache(chemin, donnees, suivi) {
+    if (chemin === "import/pdf" && etat.local === "pret") return tacheLocale(chemin, donnees, suivi);   // PDF : dans le navigateur
     if (voieReseau() === "navigateur" && chemin !== "traduire" && chemin !== "import/pdf") return tacheLocale(chemin, donnees, suivi);
     return api(chemin, donnees).then(function (r) {
       var id = r.tache, vus = 0, arret = false;

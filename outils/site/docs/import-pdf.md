@@ -7,7 +7,7 @@ resume: Pour un questionnaire auquel vous n'avez pas accès dans le Designer —
 
 Le Designer exporte un questionnaire en PDF (bouton **PDF** de la liste des questionnaires). excel2suso convertit cet export, en français ou en anglais :
 
-- **Application** : carte **Importer un PDF du Designer** de l'accueil, menu **⋯**, ou glisser le PDF sur la fenêtre ;
+- **Application de bureau et application web** : carte **Importer un PDF du Designer** de l'accueil, menu **⋯**, ou glisser le PDF sur la fenêtre. Dans l'application web, le PDF est lu par le navigateur lui-même, sans serveur ni extension. À la première utilisation, le navigateur télécharge les modules de lecture des PDF (environ 6 Mo, connexion nécessaire), puis il les garde pour les fois suivantes, même hors ligne ;
 - **Ligne de commande** : `excel2suso nouveau_classeur.xlsx --depuis-pdf export.pdf`.
 
 ## Ce qui est repris

@@ -13,9 +13,11 @@ L'application web est l'application de bureau dans le navigateur : mêmes pages 
 | Vérification continue, problèmes rattachés aux lignes, **F8** | ✓ hors ligne | ✓ | ✓ |
 | Enregistrer le classeur, le projet complet (classeur et images), les modèles | ✓ hors ligne | ✓ | ✓ |
 | Préremplir les traductions, gestionnaire de langues | ✓ hors ligne | ✓ | ✓ |
+| Convertir un formulaire ODK / KoboToolbox | ✓ hors ligne | ✓ | ✓ |
+| Importer un PDF du Designer | ✓ (connexion à la première utilisation) | ✓ | ✓ |
 | Envoyer au Designer, compiler, tester la connexion | — | ✓ | ✓ |
 | Importer depuis le Designer, récupérer depuis Headquarters | — | ✓ | ✓ |
-| Importer un PDF, traduction automatique | — | — | ✓ |
+| Traduction automatique | — | — | ✓ |
 
 Les derniers questionnaires sont gardés dans le navigateur : ils apparaissent dans **Reprendre** sur l'accueil et dans **⋯ → Fichiers récents**. Le dernier est rouvert au démarrage, comme dans l'application de bureau.
 
@@ -38,7 +40,7 @@ L'[extension excel2suso](../extension.html) lève cette limite. Une fois install
 
 ## Le serveur excel2suso-web (facultatif)
 
-Le serveur `excel2suso-web` est un petit programme qui sert l'application et transmet lui-même les demandes au Designer. Il ajoute l'import de PDF et la traduction automatique avec les modules de langue. Il tourne sur votre poste, ou sur un serveur de votre organisation.
+Le serveur `excel2suso-web` est un petit programme qui sert l'application et transmet lui-même les demandes au Designer. Il ajoute la traduction automatique avec les modules de langue. Il tourne sur votre poste, ou sur un serveur de votre organisation.
 
 ```bash
 pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"

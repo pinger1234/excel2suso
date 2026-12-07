@@ -194,7 +194,30 @@ class Session:
         else:
             chemin = os.path.join(self.dossier, self._nom_classeur(nom))
             Path(chemin).write_bytes(donnees)
+            from excel2suso.moteur.xlsform import est_xlsform
+            if est_xlsform(chemin):              # formulaire ODK / KoboToolbox : conversion
+                return self._convertir_xlsform(chemin)
         self.document.ouvrir(chemin)
+
+    def op_convertir_xlsform(self, a):
+        """Formulaire ODK / KoboToolbox (XLSForm .xlsx) -> questionnaire excel2suso."""
+        self._nouveau_dossier()
+        chemin = os.path.join(self.dossier, "formulaire_" + self._nom_classeur(a.get("nom")))
+        Path(chemin).write_bytes(base64.b64decode(a["fichier"]))
+        return self._convertir_xlsform(chemin, a.get("nom"))
+
+    def _convertir_xlsform(self, chemin, nom=None):
+        from excel2suso.moteur.xlsform import ErreurXlsform, importer_xlsform
+        from .operations import rapport_import_json
+        try:
+            rapport = self.document.importer_xlsform(chemin)
+        except ErreurXlsform as e:
+            raise ErreurSaisie(str(e)) from e
+        base = Path(nom or chemin).stem
+        if base.startswith("formulaire_") and not nom:
+            base = base[len("formulaire_"):]
+        self.document.chemin_suggere = base + "_suso.xlsx"
+        return {"converti": True, "rapport": rapport_import_json(rapport)}
 
     def op_charger(self, a):
         """État JSON (brouillon du navigateur, import du Designer ou de Headquarters) et ses images."""

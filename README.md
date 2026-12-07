@@ -381,6 +381,19 @@ Sont repris : sections, sous-sections, rosters (taille ou liste fixe), toutes le
 
 Ne sont pas dans le PDF, donc pas repris : étiquettes de variables, masques de saisie, nombre de décimales, titre des lignes et affichage des rosters, mise en forme des textes statiques, images, traductions, règles critiques et tables de correspondance.
 
+### Partir d'un formulaire ODK ou KoboToolbox
+
+excel2suso convertit un formulaire **XLSForm** (ODK, KoboToolbox, SurveyCTO, Ona…) en classeur : carte **Convertir un formulaire ODK / KoboToolbox** de l'accueil (bureau et web), menu **⋯**, ouverture ou glisser-déposer du formulaire, ou `excel2suso questionnaire.xlsx --depuis-odk formulaire.xlsx`.
+
+La conversion reprend :
+- les groupes (sections, sous-sections) et les répétitions (rosters, avec `repeat_count`) ;
+- tous les types de questions ayant un équivalent ;
+- les listes de choix (codes texte numérotés 1, 2, 3…) et les cascades (`choice_filter`) ;
+- `relevant`, `constraint` et `calculation`, traduits de XPath en C# (`${x} = 'oui'` → `x == 1`, `selected()` → `.Contains()`, `count-selected()` → `.Length`…) ;
+- les questions obligatoires (devenues critiques), les substitutions `${x}` → `%x%` et les langues (feuille `traductions`).
+
+Un rapport liste ce qui reste à compléter ou à vérifier. Détails : https://pinger1234.github.io/excel2suso/docs/odk-kobotoolbox.html
+
 Le modèle se remplit dans Excel, LibreOffice ou Google Sheets (en le téléchargeant ensuite en `.xlsx`), ou directement dans l'éditeur d'excel2suso. Il contient des listes déroulantes pour `type`, `portee`, `affichage`, `combobox`, `type_variable` et `exporter`.
 
 ---
@@ -389,7 +402,7 @@ Le modèle se remplit dans Excel, LibreOffice ou Google Sheets (en le téléchar
 
 L'application web s'ouvre sur https://pinger1234.github.io/excel2suso/app/. Elle a la même interface que l'application de bureau et utilise le même modèle de document. Après un premier chargement, l'édition, la vérification et l'enregistrement fonctionnent sans connexion : le moteur Python d'excel2suso s'exécute dans le navigateur (Pyodide).
 
-Le Designer et Headquarters refusent les appels venus d'un autre site (CORS). Avec l'extension `extension/` (Chrome, Edge 137+, voir https://pinger1234.github.io/excel2suso/extension.html), le navigateur envoie, compile et importe lui-même, sans serveur. Le serveur `excel2suso-web`, facultatif, ajoute l'import de PDF et la traduction automatique :
+Le Designer et Headquarters refusent les appels venus d'un autre site (CORS). Avec l'extension `extension/` (Chrome, Edge 137+, voir https://pinger1234.github.io/excel2suso/extension.html), le navigateur envoie, compile et importe lui-même, sans serveur. L'import d'un PDF et la conversion ODK / KoboToolbox se font aussi dans le navigateur. Le serveur `excel2suso-web`, facultatif, ajoute la traduction automatique :
 
 ```bash
 pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"

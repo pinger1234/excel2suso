@@ -87,6 +87,24 @@ async function demarrer() {
                 envoiDirect: typeof WebAssembly.Suspending === "function" });
 }
 
+// lecture des PDF : pdfminer.six et pdfplumber, installés à la première utilisation puis gardés en cache
+// (pypdfium2, qui sert seulement à dessiner les pages, n'est pas nécessaire)
+var pdfPret = null;
+function chargerPdf(id) {
+  if (!pdfPret) {
+    postMessage({ id: id, suivi: { message: { texte: "Préparation de la lecture des PDF (première utilisation)…", style: null } } });
+    pdfPret = (async function () {
+      await py.loadPackage(["micropip", "cryptography"]);
+      var micropip = py.pyimport("micropip");
+      await micropip.install(["charset-normalizer", "pdfminer.six==20260107"]);
+      await micropip.install.callKwargs("pdfplumber==0.11.10", { deps: false });
+      micropip.destroy();
+    })();
+    pdfPret.catch(function () { pdfPret = null; });
+  }
+  return pdfPret;
+}
+
 function message(e) {
   var texte = String(e && e.message || e);
   var derniere = texte.trim().split("\n").pop();
@@ -117,6 +135,10 @@ onmessage = async function (ev) {
 async function executer(m) {
   try {
     await pret;
+    if (m.tache === "import/pdf") {
+      try { await chargerPdf(m.id); }
+      catch (e) { throw new Error("La lecture des PDF n'a pas pu être préparée : une connexion est nécessaire la première fois. (" + message(e) + ")"); }
+    }
     if (m.tache) {
       var fonction = py.globals.get("tache");
       var rappel = function (texte) { postMessage({ id: m.id, suivi: JSON.parse(texte) }); };

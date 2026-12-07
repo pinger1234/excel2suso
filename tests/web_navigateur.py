@@ -49,6 +49,65 @@ async def exemple(pg):
     print("exemple :", await attendre_texte(pg, "#puce", "Prêt à envoyer"))
 
 
+def pdf_minimal(texte="Questionnaire de test"):
+    """Un petit PDF valide (une page, une ligne de texte), pour vérifier que la lecture des PDF fonctionne."""
+    flux = f"BT /F1 18 Tf 72 720 Td ({texte}) Tj ET".encode()
+    objets = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+              b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R "
+              b"/Resources << /Font << /F1 5 0 R >> >> >>",
+              b"<< /Length " + str(len(flux)).encode() + b" >>\nstream\n" + flux + b"\nendstream",
+              b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    sortie, positions = b"%PDF-1.4\n", []
+    for k, o in enumerate(objets, start=1):
+        positions.append(len(sortie))
+        sortie += f"{k} 0 obj\n".encode() + o + b"\nendobj\n"
+    xref = len(sortie)
+    sortie += f"xref\n0 {len(objets) + 1}\n0000000000 65535 f \n".encode()
+    sortie += b"".join(f"{p:010d} 00000 n \n".encode() for p in positions)
+    sortie += f"trailer\n<< /Size {len(objets) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return sortie
+
+
+async def test_imports(pg):
+    """Formulaire ODK converti et PDF lu par le moteur du navigateur (sans serveur)."""
+    sys.path.insert(0, os.path.join(RACINE, "tests"))
+    import xlsform_exemple
+    dossier = tempfile.mkdtemp()
+    formulaire = xlsform_exemple.ecrire(os.path.join(dossier, "formulaire_odk.xlsx"))
+    await pg.evaluate("excel2suso.afficher('accueil')")
+    async with pg.expect_file_chooser(timeout=60000) as fc:
+        await pg.click("text=Convertir un formulaire ODK / KoboToolbox…")
+        await pg.wait_for_timeout(600)
+        if await pg.query_selector("dialog[open] >> text=Enregistrer les modifications"):
+            await pg.click("dialog[open] button:text-is('Ne pas enregistrer')")
+    await (await fc.value).set_files(formulaire)
+    await pg.wait_for_selector("dialog[open] >> text=Enquête ménages ODK", timeout=120000)
+    await pg.click("dialog[open] button:text-is('Fermer')")
+    print("formulaire ODK converti :", await attendre_texte(pg, "#puce", "Prêt à envoyer"), "|",
+          await pg.inner_text("#nom-fichier"))
+    await pg.screenshot(path="web_odk.png")
+    chemin_pdf = os.path.join(dossier, "questionnaire.pdf")
+    with open(chemin_pdf, "wb") as f:
+        f.write(pdf_minimal())
+    await pg.evaluate("excel2suso.afficher('accueil')")
+    async with pg.expect_file_chooser(timeout=60000) as fc:
+        await pg.click("text=Importer un PDF du Designer…")
+        await pg.wait_for_timeout(600)
+        if await pg.query_selector("dialog[open] >> text=Enregistrer les modifications"):
+            await pg.click("dialog[open] button:text-is('Ne pas enregistrer')")
+    await (await fc.value).set_files(chemin_pdf)
+    for _ in range(240):                       # première fois : installation de pdfminer.six et pdfplumber
+        await pg.wait_for_timeout(1000)
+        texte = await pg.inner_text("dialog[open]") if await pg.query_selector("dialog[open]") else ""
+        if ("Import impossible" in texte or "Rapport" in texte or "Fermer" in texte) and "Lecture de" not in texte:
+            break
+    texte = await pg.inner_text("dialog[open]") if await pg.query_selector("dialog[open]") else ""
+    await pg.screenshot(path="web_pdf.png")
+    if "préparée" in texte or "pdfplumber" in texte or "No module" in texte:
+        raise SystemExit("Lecture des PDF indisponible dans le navigateur : " + texte)
+    print("PDF lu dans le navigateur :", " ".join(texte.split())[:160])
+
+
 async def test_moteur(ctx, hors_ligne):
     pg = await ctx.new_page()
     erreurs = []
@@ -59,6 +118,8 @@ async def test_moteur(ctx, hors_ligne):
     await pg.fill("#c-condition", "agex > 3")
     print("erreur introduite :", await attendre_texte(pg, "#puce", "problème"))
     await pg.screenshot(path="web_erreur.png")
+    if not hors_ligne and "--imports" in sys.argv:
+        await test_imports(pg)
     if hors_ligne:
         await pg.wait_for_timeout(2500)                          # brouillon écrit dans IndexedDB
         await ctx.set_offline(True)

@@ -178,6 +178,17 @@ class Document:
         self.rapport_import = rapport
         return rapport
 
+    def importer_xlsform(self, chemin):
+        """Convertit un formulaire ODK / KoboToolbox (XLSForm) ; renvoie le rapport d'import. Le classeur converti
+        n'est pas encore enregistré : un nom est proposé à côté du formulaire (…_suso.xlsx)."""
+        from excel2suso.moteur.xlsform import importer_xlsform
+        projet, rapport = importer_xlsform(chemin)
+        self.charger_projet(projet)
+        self.modifie = True
+        self.chemin_suggere = str(Path(chemin).with_name(Path(chemin).stem + "_suso.xlsx"))
+        self.rapport_import = rapport
+        return rapport
+
     def enregistrer(self, chemin=None):
         chemin = chemin or self.chemin
         if not chemin:

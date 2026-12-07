@@ -246,6 +246,7 @@ class FenetrePrincipale(QMainWindow):
         menu.addAction("Importer depuis le Designer…", self.importer_designer)
         menu.addAction("Récupérer depuis Headquarters…", self.importer_headquarters)
         menu.addAction("Importer un PDF du Designer…", self.importer_pdf)
+        menu.addAction("Convertir un formulaire ODK / KoboToolbox…", self.convertir_odk)
         menu.addAction("Partir de l'exemple", self.exemple)
         menu.addAction("Télécharger le modèle Excel…", self.telecharger_modele)
         menu.addSeparator()
@@ -455,9 +456,47 @@ class FenetrePrincipale(QMainWindow):
         if not chemin:
             dossier = self.document.dossier or str(Path(self.reglages.get("last_file", str(Path.home()))).parent)
             chemin = QFileDialog.getOpenFileName(self, "Ouvrir un classeur", dossier, "Classeurs Excel (*.xlsx)")[0]
+        if chemin and self._est_xlsform(chemin):
+            return self.convertir_odk(chemin, verifie=True)
         if chemin and self._charger(lambda: self.document.ouvrir(chemin), chemin):
             self.afficher("questions")
             self.notifier(f"« {Path(chemin).name} » ouvert.")
+
+    @staticmethod
+    def _est_xlsform(chemin):
+        from excel2suso.moteur.xlsform import est_xlsform
+        return est_xlsform(chemin)
+
+    # --- conversion d'un formulaire ODK / KoboToolbox (XLSForm) ---
+    def convertir_odk(self, chemin=None, verifie=False):
+        if not verifie and not self._peut_abandonner():
+            return
+        if not chemin:
+            dossier = self.document.dossier or str(Path.home())
+            chemin = QFileDialog.getOpenFileName(self, "Convertir un formulaire ODK / KoboToolbox", dossier,
+                                                 "Formulaires XLSForm (*.xlsx *.xls)")[0]
+        if not chemin:
+            return
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QApplication
+        from excel2suso.moteur.xlsform import ErreurXlsform
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        try:
+            rapport = self.document.importer_xlsform(chemin)
+        except ErreurXlsform as e:
+            QApplication.restoreOverrideCursor()
+            return erreur(self, "Conversion impossible", str(e))
+        except Exception as e:  # noqa: BLE001 - classeur illisible
+            QApplication.restoreOverrideCursor()
+            return erreur(self, "Conversion impossible", f"Impossible de lire ce formulaire :\n{e}")
+        QApplication.restoreOverrideCursor()
+        self._apres_chargement()
+        self.afficher("questions")
+        self.notifier("Formulaire ODK / KoboToolbox converti : enregistrez le classeur (Ctrl+S), puis vérifiez les "
+                      "points signalés.", duree=5000)
+        dialogue = DialogueRapportImport(self, rapport)
+        dialogue.aller_macros.connect(lambda: self.afficher("macros"))
+        dialogue.exec()
 
     def enregistrer(self):
         if not self.document.chemin:

@@ -111,7 +111,7 @@ class DialogueRapportImport(QDialog):
         boutons = QHBoxLayout()
         boutons.addWidget(bouton("Copier le rapport", rappel=self.copier))
         boutons.addStretch(1)
-        if rapport.a_completer:
+        if any("macro" in m.lower() for m in rapport.a_completer):
             b = bouton("Compléter les macros", rappel=self._macros)
             boutons.addWidget(b)
         boutons.addWidget(bouton("Fermer", principal=True, rappel=self.accept))

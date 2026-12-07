@@ -31,6 +31,9 @@ class LigneDeCommande:
         ap.add_argument("--depuis-pdf", metavar="PDF",
                         help="convertir l'export PDF d'un questionnaire du Designer dans le fichier Excel indiqué, "
                              "puis quitter")
+        ap.add_argument("--depuis-odk", metavar="FORMULAIRE",
+                        help="convertir un formulaire ODK / KoboToolbox (XLSForm .xlsx) dans le fichier Excel "
+                             "indiqué, puis quitter")
         ap.add_argument("--designer", default=DESIGNER_URL, help=f"URL du Designer (défaut : {DESIGNER_URL})")
         ap.add_argument("--login", help="login ou e-mail du compte Designer")
         ap.add_argument("--titre", help="titre du nouveau questionnaire")
@@ -83,6 +86,8 @@ class LigneDeCommande:
             return self._modele()
         if a.depuis_pdf:
             return self._depuis_pdf()
+        if a.depuis_odk:
+            return self._depuis_odk()
         if a.depuis_designer:
             return self._depuis_designer()
         if a.depuis_headquarters:
@@ -159,6 +164,17 @@ class LigneDeCommande:
             projet, rapport = importer_pdf(self.args.depuis_pdf)
         except ErreurImport as e:
             sys.exit(f"Import impossible : {e}")
+        Classeur.ecrire(self.args.excel, projet)
+        print(f"Classeur écrit : {self.args.excel}\n")
+        print(rapport.texte())
+
+    def _depuis_odk(self):
+        from .xlsform import ErreurXlsform, importer_xlsform
+        print(f"Conversion de {self.args.depuis_odk}…")
+        try:
+            projet, rapport = importer_xlsform(self.args.depuis_odk)
+        except ErreurXlsform as e:
+            sys.exit(f"Conversion impossible : {e}")
         Classeur.ecrire(self.args.excel, projet)
         print(f"Classeur écrit : {self.args.excel}\n")
         print(rapport.texte())

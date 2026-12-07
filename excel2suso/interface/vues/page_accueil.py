@@ -60,6 +60,8 @@ class PageAccueil(QScrollArea):
              "absent de votre compte Designer.", fenetre.importer_headquarters),
             ("⇪", "Importer un PDF du Designer…", "Pour un questionnaire auquel vous n'avez pas accès : "
              "conversion de son export PDF.", fenetre.importer_pdf),
+            ("⇄", "Convertir un formulaire ODK / KoboToolbox…", "Un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO…) "
+             "converti en questionnaire Survey Solutions.", fenetre.convertir_odk),
         ]
         for k, (symbole, titre, texte, action) in enumerate(cartes):
             carte = CarteCliquable(symbole, titre, texte, "carteSurvol")
@@ -68,7 +70,8 @@ class PageAccueil(QScrollArea):
         colonne.addLayout(grille)
 
         astuces = Carte("Astuces")
-        for texte in ("Glissez un fichier .xlsx (ou l'export PDF d'un questionnaire) sur la fenêtre pour l'ouvrir.",
+        for texte in ("Glissez un classeur .xlsx, un formulaire ODK / KoboToolbox ou l'export PDF d'un "
+                      "questionnaire sur la fenêtre pour l'ouvrir.",
                       "Ctrl+Z / Ctrl+Y : annuler et rétablir, sur toutes les pages.",
                       "Dans la liste des questions : glissez-déposez pour réordonner, Ctrl+F pour chercher.",
                       "Dans les tableaux : copiez des cellules dans Excel puis Ctrl+V.",

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "excel2suso — connexion à Survey Solutions",
   "short_name": "excel2suso",
-  "version": "1.9.0",
+  "version": "2.0.0",
   "description": "Permet à l'application web excel2suso d'envoyer vos questionnaires au Designer et de lire Headquarters, directement depuis le navigateur.",
   "icons": {"16": "icone-16.png", "32": "icone-32.png", "48": "icone-48.png", "128": "icone-128.png"},
   "permissions": ["cookies", "webRequest"],
