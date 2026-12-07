@@ -310,7 +310,10 @@
     document.title = e.nom + marque + " — excel2suso";
     $("#b-annuler").disabled = !e.peut_annuler; $("#b-retablir").disabled = !e.peut_retablir;
   }
+  function fermerNav() { document.body.classList.remove("nav-ouverte"); $("#b-menu-nav").setAttribute("aria-expanded", "false"); }
+  function mobile() { return matchMedia("(max-width: 760px)").matches; }
   function afficher(cle) {
+    fermerNav();
     S.page = cle;
     $("#titre-page").textContent = TITRES[cle] || "";
     $("#b-envoyer").hidden = cle === "envoi";
@@ -581,7 +584,7 @@
           if (err[i]) el.appendChild(h("span", { class: "point-err" }));
         }
         el.addEventListener("click", function () { choisir(i); });
-        el.addEventListener("contextmenu", function (e) { e.preventDefault(); choisir(i); menuContextuel(e.clientX, e.clientY); });
+        el.addEventListener("contextmenu", function (e) { e.preventDefault(); choisir(i, false, true); menuContextuel(e.clientX, e.clientY); });
         el.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/x-excel2suso-ligne", String(i)); e.dataTransfer.effectAllowed = "move"; Q.glisse = i; });
         el.addEventListener("dragover", function (e) {
           if (Q.glisse == null) return; e.preventDefault();
@@ -607,15 +610,16 @@
       var i = selection();
       bDup.disabled = bSuppr.disabled = i == null; bMonter.disabled = !i; bDesc.disabled = i == null || i >= lignes().length - 1;
     }
-    function choisir(i, defiler) {
+    function choisir(i, defiler, sansDetail) {
       selections.questions = i; dessinerListe(); dessinerFormulaire();
+      if (mobile() && !sansDetail) { conteneur.classList.add("detail"); droite.scrollTop = 0; }
       if (defiler) { var el = liste.querySelector('[data-i="' + i + '"]'); if (el) el.scrollIntoView({ block: "center" }); }
     }
     liste.addEventListener("keydown", function (e) {
       var i = selection(), n = lignes().length;
       if (e.altKey) return;
-      if (e.key === "ArrowDown" && n) { e.preventDefault(); choisir(Math.min(n - 1, i == null ? 0 : i + 1), true); }
-      else if (e.key === "ArrowUp" && n) { e.preventDefault(); choisir(Math.max(0, i == null ? 0 : i - 1), true); }
+      if (e.key === "ArrowDown" && n) { e.preventDefault(); choisir(Math.min(n - 1, i == null ? 0 : i + 1), true, true); }
+      else if (e.key === "ArrowUp" && n) { e.preventDefault(); choisir(Math.max(0, i == null ? 0 : i - 1), true, true); }
       else if (e.key === "Delete") { e.preventDefault(); supprimer(); }
     });
 
@@ -637,6 +641,7 @@
     }
     function construireFormulaire(i, ligne, propositions) {
       droite.innerHTML = "";
+      droite.appendChild(h("button", { type: "button", class: "btn retour-liste", onclick: function () { conteneur.classList.remove("detail"); var el = liste.querySelector(".choisie"); if (el) el.scrollIntoView({ block: "center" }); } }, "←  Liste"));
       var t = ligne.type || "", info = typeInfo(t);
       formulaireCourant = { i: i, champs: {}, jeton: formulaireCourant.jeton };
       droite.appendChild(h("div", { class: "titre-type", style: { color: couleurType(t) }, texte: info.symbole + "  " + info.libelle }));
@@ -732,7 +737,7 @@
     }
     function deplacer(delta) {
       var i = selection(); if (i == null) return;
-      Doc.modifier("q_deplacer", { i: i, delta: delta, leger: "questions" }).then(function (j) { if (j != null) choisir(j, true); });
+      Doc.modifier("q_deplacer", { i: i, delta: delta, leger: "questions" }).then(function (j) { if (j != null) choisir(j, true, true); });
     }
     function supprimer() {
       var i = selection(); if (i == null) return;
@@ -752,7 +757,7 @@
       if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); deplacer(e.key === "ArrowUp" ? -1 : 1); return true; }
       return false;
     };
-    if (selections.questions == null && lignes().length) selections.questions = 0;
+    if (selections.questions == null && lignes().length && !mobile()) selections.questions = 0;
     dessinerListe(); dessinerFormulaire();
   }
 
@@ -1691,6 +1696,8 @@
       ouvrirMenu(items, 0, 0, b);
     });
   });
+  $("#b-menu-nav").onclick = function () { var o = document.body.classList.toggle("nav-ouverte"); this.setAttribute("aria-expanded", o ? "true" : "false"); };
+  $("#voile-nav").onclick = fermerNav;
   $("#b-annuler").onclick = annuler; $("#b-retablir").onclick = retablir;
   $("#b-enregistrer").onclick = function () { enregistrer(); };
   $("#b-envoyer").onclick = function () { afficher("envoi"); };

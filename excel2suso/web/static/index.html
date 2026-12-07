@@ -26,6 +26,7 @@
 </div>
 
 <div class="fenetre" id="fenetre" hidden>
+  <div class="voile-nav" id="voile-nav"></div>
   <aside class="barre-laterale" aria-label="Navigation">
     <div class="marque"><img src="icone-192.png" alt="" width="30" height="30"><span>excel2suso</span></div>
     <div class="sous-logo">Questionnaires Survey Solutions</div>
@@ -36,6 +37,7 @@
 
   <div class="droite">
     <header class="entete">
+      <button type="button" class="plat grand b-menu-nav" id="b-menu-nav" aria-label="Menu de navigation" aria-expanded="false" title="Navigation">☰</button>
       <div class="textes">
         <div class="titre-page" id="titre-page"></div>
         <div class="nom-fichier" id="nom-fichier"></div>
@@ -46,9 +48,9 @@
       <span class="espace"></span>
       <button type="button" class="plat grand" id="b-annuler" title="Annuler (Ctrl+Z)">↶</button>
       <button type="button" class="plat grand" id="b-retablir" title="Rétablir (Ctrl+Y)">↷</button>
-      <button type="button" class="btn" id="b-enregistrer" title="Ctrl+S">💾  Enregistrer</button>
+      <button type="button" class="btn" id="b-enregistrer" title="Ctrl+S">💾<span class="lib">  Enregistrer</span></button>
       <button type="button" class="btn" id="b-plus" aria-haspopup="menu" title="Menu">⋯</button>
-      <button type="button" class="btn principal" id="b-envoyer" title="Envoyer vers le Designer (Ctrl+E)">Envoyer  →</button>
+      <button type="button" class="btn principal" id="b-envoyer" title="Envoyer vers le Designer (Ctrl+E)"><span class="lib">Envoyer  </span>→</button>
     </header>
     <main class="pile" id="pile"></main>
     <section class="panneau-problemes" id="problemes" hidden>
