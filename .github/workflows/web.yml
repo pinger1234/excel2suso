@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
       - name: Génération du site (avec l'application dans site/app)
         run: |
-          pip install markdown pillow playwright
+          pip install markdown pillow playwright openpyxl
           python -m playwright install --with-deps chromium
           python outils/site/generer.py
       - name: Application seule (Pyodide), puis hors ligne
