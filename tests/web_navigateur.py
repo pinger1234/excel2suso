@@ -125,6 +125,10 @@ async def test_extension(p):
     # Headquarters : liste des questionnaires
     await pg.evaluate("excel2suso.afficher('accueil')")
     await pg.click("text=Récupérer depuis Headquarters…")
+    await pg.wait_for_selector("dialog[open]")
+    if "Enregistrer les modifications" in await pg.inner_text("dialog[open]"):
+        await pg.click("dialog[open] button:text-is('Ne pas enregistrer')")
+        await pg.wait_for_selector("dialog[open] >> text=Afficher les questionnaires")
     d = pg.locator("dialog[open] input")
     await d.nth(0).fill("http://127.0.0.1:8797")
     await d.nth(2).fill(faux_headquarters.LOGIN)
