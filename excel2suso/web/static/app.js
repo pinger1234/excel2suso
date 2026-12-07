@@ -1230,8 +1230,8 @@
 
     // 1. connexion
     var c1 = carte(); c1.appendChild(titreEtape(1, "Connexion au Designer"));
-    var url = h("input", { type: "url", value: R.get("designer", DESIGNER_URL) }), login = h("input", { type: "text", value: R.get("login", ""), placeholder: "Nom d'utilisateur ou e-mail", autocomplete: "username" });
-    var mdp = h("input", { type: "password", placeholder: "Jamais enregistré", autocomplete: "current-password" }); mdp.value = E.mdp;
+    var url = h("input", { type: "url", id: "e-url", value: R.get("designer", DESIGNER_URL) }), login = h("input", { type: "text", id: "e-login", value: R.get("login", ""), placeholder: "Nom d'utilisateur ou e-mail", autocomplete: "username" });
+    var mdp = h("input", { type: "password", id: "e-mdp", placeholder: "Jamais enregistré", autocomplete: "current-password" }); mdp.value = E.mdp;
     c1.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse" }), url, h("label", { texte: "Identifiant" }), login, h("label", { texte: "Mot de passe" }), mdp));
     var bTester = bouton("Tester la connexion", { rappel: tester }), puceConnexion = h("span", { class: "puce neutre", hidden: true });
     c1.appendChild(h("div", { class: "ligne-boutons" }, bTester, puceConnexion));

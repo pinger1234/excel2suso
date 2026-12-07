@@ -82,8 +82,10 @@ async def test_extension(p):
     ctx = await p.chromium.launch_persistent_context(profil, channel="chromium", headless=True, viewport={"width": 1440, "height": 900},
                                                      args=[f"--disable-extensions-except={EXTENSION}", f"--load-extension={EXTENSION}"])
     pg = await ctx.new_page()
+    p._extension_pages = [pg]
     erreurs = []
     pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.on("console", lambda m: print("console:", m.text) if m.type == "error" else None)
     await pg.add_init_script("window.showSaveFilePicker = undefined;")
     await ouvrir(pg, URL + "?brouillon=non")
     await attendre_texte(pg, "body", "Accueil")
@@ -91,10 +93,11 @@ async def test_extension(p):
     await exemple(pg)
     await pg.evaluate("excel2suso.afficher('envoi')")
     print("voie réseau :", await pg.evaluate("Moteur.voieReseau()"))
-    champs = pg.locator(".envoi input")
-    await champs.nth(0).fill("http://127.0.0.1:8766")
-    await champs.nth(1).fill("moi")
-    await champs.nth(2).fill("secret")
+    await pg.wait_for_timeout(500)
+    await pg.screenshot(path="web_envoi_avant.png")
+    await pg.fill("#e-url", "http://127.0.0.1:8766")
+    await pg.fill("#e-login", "moi")
+    await pg.fill("#e-mdp", "secret")
     await pg.click("text=Tester la connexion")
     print("connexion :", await attendre_texte(pg, ".envoi", "Connecté", 60))
     await pg.fill("input[placeholder='Ex. : Enquête ménages 2027']", "Enquête navigateur")
@@ -136,7 +139,12 @@ async def test_extension(p):
 async def main():
     async with async_playwright() as p:
         if "--extension" in sys.argv:
-            await test_extension(p)
+            try:
+                await test_extension(p)
+            except BaseException:
+                for pg in p._extension_pages if hasattr(p, "_extension_pages") else []:
+                    await pg.screenshot(path="web_echec.png")
+                raise
         else:
             options = {"executable_path": "/usr/bin/google-chrome", "args": ["--no-sandbox"]} if "--chrome" in sys.argv else {}
             nav = await p.chromium.launch(**options)
