@@ -53,6 +53,9 @@ def telecharger(url, dossier):
     return chemin
 
 
+ALIAS = {0xFF0B: 0x2B}          # ＋ (plus pleine chasse) : dessiné comme le + de Noto Sans Math
+
+
 def emoji_prioritaire(cp):
     return cp >= 0x1F000 or cp in (0x26D4, 0x2728, 0x2B50, 0x231B, 0x23F3)
 
@@ -73,6 +76,9 @@ def main():
         for cp in voulus:
             ordre = polices if emoji_prioritaire(cp) else polices[1:] + polices[:1]
             source = next((n for n, _, cmap in ordre if cp in cmap), None)
+            alias = ALIAS.get(cp)
+            if not source and alias:
+                source = next((n for n, _, cmap in polices[1:] if alias in cmap), None)
             if source:
                 attribution.setdefault(source, []).append(cp)
             else:
@@ -90,8 +96,15 @@ def main():
             options.notdef_outline = True
             options.drop_tables += ["DSIG"]
             s = subset.Subsetter(options)
-            s.populate(unicodes=cps)
+            cmap_avant = police.getBestCmap()
+            alias = {cp: ALIAS[cp] for cp in cps if cp not in cmap_avant and ALIAS.get(cp) in cmap_avant}
+            s.populate(unicodes=cps + list(alias.values()))
             s.subset(police)
+            for table in police["cmap"].tables:          # l'alias prend le dessin, l'original est retiré
+                if table.isUnicode():
+                    for cp, source in alias.items():
+                        if source in table.cmap:
+                            table.cmap[cp] = table.cmap.pop(source)
             for rec in police["name"].names:
                 if rec.nameID in (1, 4, 16):
                     rec.string = famille
