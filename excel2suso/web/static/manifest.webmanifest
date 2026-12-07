@@ -1,0 +1,17 @@
+{
+  "name": "excel2suso",
+  "short_name": "excel2suso",
+  "description": "Questionnaires Survey Solutions conçus dans Excel : édition, vérification et envoi au Designer, même hors ligne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#1e1b4b",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icone-masquable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "file_handlers": [{"action": "./", "accept": {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"]}}]
+}

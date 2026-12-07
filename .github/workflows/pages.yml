@@ -5,7 +5,7 @@ name: Page de téléchargement
 on:
   push:
     branches: [main]
-    paths: ["site/**", "outils/site/**", "docs/captures/**", "excel2suso/__init__.py", ".github/workflows/pages.yml"]
+    paths: ["site/**", "outils/site/**", "excel2suso/**", "docs/captures/**", "excel2suso/__init__.py", ".github/workflows/pages.yml"]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,40 @@
+# Application web : moteur Python dans le navigateur (Pyodide) et fonctionnement hors ligne, dans Chromium.
+name: Application web
+on:
+  push:
+    branches: [main]
+    paths: ["excel2suso/**", "outils/site/**", "tests/web_navigateur.py", ".github/workflows/web.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  navigateur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Génération du site (avec l'application dans site/app)
+        run: |
+          pip install markdown pillow playwright
+          python -m playwright install --with-deps chromium
+          python outils/site/generer.py
+      - name: Application seule (Pyodide), puis hors ligne
+        run: |
+          (cd site && python -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2
+          python tests/web_navigateur.py http://localhost:8000/app/ --hors-ligne
+      - name: Avec le serveur excel2suso-web
+        run: |
+          pip install -e .
+          (excel2suso-web --port 8765 --sans-navigateur &)
+          sleep 3
+          curl -sf http://localhost:8765/api/etat
+          python tests/web_navigateur.py http://localhost:8765/
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-web
+          path: "*.png"
+          if-no-files-found: ignore

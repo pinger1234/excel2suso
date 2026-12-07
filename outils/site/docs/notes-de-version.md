@@ -3,6 +3,12 @@ titre: Notes de version
 resume: Les évolutions d'excel2suso, version par version.
 ---
 
+## 1.8.0
+
+- **Application web** : l'éditeur d'excel2suso dans le navigateur, installable. Après un premier chargement, l'édition, la vérification continue et l'enregistrement fonctionnent sans connexion : le moteur Python s'exécute dans le navigateur (Pyodide).
+- **Serveur `excel2suso-web`** : sert l'application et assure l'envoi au Designer, la compilation, les imports (Designer, Headquarters, PDF) et la traduction automatique. Le mot de passe n'est jamais enregistré.
+- Brouillon sauvegardé en continu dans le navigateur, projet complet `.zip` (classeur et images).
+
 ## 1.7.0
 
 - **Titres des sections et sous-sections traduisibles** : les groupes et textes statiques sans variable reçoivent une clé tirée de leur titre au préremplissage et lors des imports.

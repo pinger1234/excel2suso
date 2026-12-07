@@ -6,3 +6,6 @@ dist/
 commandes.json
 ~$*.xlsx
 *.egg-info/
+
+# application web : générée par outils/site/generer.py (CI)
+site/app/

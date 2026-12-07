@@ -6,6 +6,7 @@ excel2suso crée et met à jour un questionnaire dans le **Designer de Survey So
 |---|---|
 | `excel2suso/moteur/` | Le cœur d'excel2suso, sans interface : lecture du classeur, vérification, construction des commandes, dialogue avec le Designer |
 | `excel2suso/interface/` | Application de bureau d'excel2suso (PySide6 / Qt) |
+| `excel2suso/web/` | Application web (hors ligne via Pyodide) et serveur `excel2suso-web` |
 | `pyproject.toml` | Description du paquet Python, pour l'installer avec pip |
 | `excel2suso.py`, `excel2suso_gui.py` | Lanceurs pour utiliser excel2suso sans l'installer, depuis ce dossier |
 | `modele_questionnaire.xlsx` + dossier `images/` | Le modèle avec un exemple complet, une feuille d'aide et les images de l'exemple |
@@ -380,6 +381,21 @@ Sont repris : sections, sous-sections, rosters (taille ou liste fixe), toutes le
 Ne sont pas dans le PDF, donc pas repris : étiquettes de variables, masques de saisie, nombre de décimales, titre des lignes et affichage des rosters, mise en forme des textes statiques, images, traductions, règles critiques et tables de correspondance.
 
 Le modèle se remplit dans Excel, LibreOffice ou Google Sheets (en le téléchargeant ensuite en `.xlsx`), ou directement dans l'éditeur d'excel2suso. Il contient des listes déroulantes pour `type`, `portee`, `affichage`, `combobox`, `type_variable` et `exporter`.
+
+---
+
+## Application web
+
+L'application web s'ouvre sur https://pinger1234.github.io/excel2suso/app/. Après un premier chargement, l'édition, la vérification et l'enregistrement fonctionnent sans connexion : le moteur Python d'excel2suso s'exécute dans le navigateur (Pyodide).
+
+Le Designer et Headquarters refusent les appels venus d'un autre site (CORS). L'envoi, la compilation, les imports et la traduction automatique passent donc par le serveur `excel2suso-web` :
+
+```bash
+pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"
+excel2suso-web                 # ouvre http://localhost:8765 ; --port, --hote, --nom, --sans-navigateur
+```
+
+Le mot de passe est transmis à chaque demande et jamais enregistré ; le serveur écoute sur 127.0.0.1 par défaut et ne journalise pas les requêtes.
 
 ---
 

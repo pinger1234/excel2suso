@@ -39,7 +39,7 @@ NAVIGATION = [
     ("Démarrer", ["index", "installation", "prise-en-main"]),
     ("Concevoir le questionnaire", ["classeur", "questions", "choix-et-listes", "rosters", "expressions",
                                     "medias-et-tables", "parametres"]),
-    ("Utiliser l'application", ["interface", "envoi"]),
+    ("Utiliser l'application", ["application-web", "interface", "envoi"]),
     ("Traduire", ["traductions", "traduction-automatique"]),
     ("Reprendre un questionnaire", ["import-designer", "import-headquarters", "import-pdf"]),
     ("Référence", ["ligne-de-commande", "depannage", "securite", "notes-de-version"]),
@@ -82,7 +82,7 @@ def captures(texte, prefixe):
 
 def entete(racine, actif=""):
     liens = [("Fonctionnalités", f"{racine}index.html#fonctionnalites"), ("Comment ça marche", f"{racine}index.html#fonctionnement"),
-             ("Documentation", f"{racine}docs/index.html"), ("Télécharger", f"{racine}index.html#telecharger"),
+             ("Application web", f"{racine}app/"), ("Documentation", f"{racine}docs/index.html"), ("Télécharger", f"{racine}index.html#telecharger"),
              ("Assistance", f"{racine}assistance.html")]
     actifs = {n: ' class="actif"' if n == actif else "" for n, _ in liens}
     nav = "".join(f'<a href="{u}"{actifs[n]}>{n}</a>' for n, u in liens)
@@ -254,12 +254,27 @@ def images():
         im.convert("RGB").save(dest / f.name, optimize=True)
 
 
+def application_web():
+    """Copie l'application web (PWA) dans site/app, avec le moteur Python zippé pour Pyodide."""
+    dest = SORTIE / "app"
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(RACINE / "excel2suso" / "web" / "static", dest)
+    sw = dest / "sw.js"
+    sw.write_text(sw.read_text(encoding="utf-8").replace("__VERSION__", __version__), encoding="utf-8")
+    sys.path.insert(0, str(RACINE))
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_zip_moteur", RACINE / "excel2suso" / "web" / "empaquetage.py")
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    (dest / "moteur.zip").write_bytes(module.zip_moteur(RACINE / "excel2suso"))
+
+
 def main():
     SORTIE.mkdir(exist_ok=True)
     for ancien in ("docs", "assets"):
         shutil.rmtree(SORTIE / ancien, ignore_errors=True)
     shutil.copytree(SOURCES / "assets", SORTIE / "assets")
     images()
+    application_web()
     index_recherche = documentation()
     pages_simples(index_recherche)
     (SORTIE / "docs" / "recherche.json").write_text(json.dumps(index_recherche, ensure_ascii=False), encoding="utf-8")
