@@ -31,10 +31,10 @@ tout = ["PySide6>=6.5", "pdfplumber>=0.10", "Pillow>=9", "keyring>=23", "ctransl
 
 [project.scripts]
 excel2suso = "excel2suso.moteur.cli:main"
+excel2suso-web = "excel2suso.web.serveur:main"   # console : le serveur s'arrête avec Ctrl+C
 
 [project.gui-scripts]
 excel2suso-gui = "excel2suso.interface:main"
-excel2suso-web = "excel2suso.web.serveur:main"
 
 [project.urls]
 "Page d'accueil" = "https://pinger1234.github.io/excel2suso/"
