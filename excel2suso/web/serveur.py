@@ -11,28 +11,21 @@ Les mots de passe ne servent qu'à la requête en cours : ils ne sont ni enregis
 Par défaut le serveur n'écoute que sur cet ordinateur (127.0.0.1)."""
 
 import argparse
-import base64
-import io
 import json
 import mimetypes
-import os
-import re
-import shutil
 import sys
-import tempfile
 import threading
 import traceback
 import uuid
 import webbrowser
-import zipfile
-from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 from . import pont
+from . import taches
 from .empaquetage import zip_moteur
-from .operations import Espace, moteur as _moteur, rapport_import_json
+from .operations import moteur as _moteur
 
 STATIQUE = Path(__file__).resolve().parent / "static"
 TAILLE_MAX = 200 * 1024 * 1024
@@ -74,129 +67,6 @@ class Tache:
         return {"id": self.id, "messages": self.messages[depuis:], "total": len(self.messages), "max": self.max,
                 "progres": self.progres, "fini": self.fini, "ok": self.ok, "erreur": self.erreur,
                 "resultat": self.resultat if self.fini else None}
-
-
-# ------------------------------------------------------------------ opérations longues
-def _projet_valide(d, esp):
-    from excel2suso.moteur.validation import Validateur
-    return Validateur(pont.projet_depuis_etat(d["etat"], esp.dossier)).valider()
-
-
-def tache_envoi(d):
-    from excel2suso.interface.modeles.envoi import ProcessusEnvoi
-
-    def travail(t):
-        with Espace(d.get("images")) as esp:
-            valide = _projet_valide(d, esp)
-            infos = {}
-
-            def poster(genre, *v):
-                if genre == "log":
-                    t.journal(v[0], v[1] if len(v) > 1 else None)
-                elif genre == "max":
-                    t.max = v[0]
-                elif genre == "progress":
-                    t.progres = v[0]
-                elif genre in ("qid", "link"):
-                    infos[genre] = v[0]
-                elif genre == "compilation":
-                    infos["compilation"] = pont.compilation_json(v[0], d["etat"], esp.dossier)
-                elif genre == "done":
-                    t.ok = bool(v[0])
-            cible = {"mode": d.get("mode", "nouveau"), "title": d.get("titre", ""), "variable": d.get("variable", ""),
-                     "public": bool(d.get("public")), "qid": d.get("qid", "")}
-            ProcessusEnvoi(d["url"], d["login"], d["mdp"], cible, valide, poster, annule=t.arret.is_set,
-                           compiler=d.get("compiler", True)).executer()
-            return infos
-    return Tache(travail)
-
-
-def tache_compiler(d):
-    from excel2suso.interface.modeles.envoi import compiler_seul
-
-    def travail(t):
-        with Espace(d.get("images")) as esp:
-            try:
-                valide = _projet_valide(d, esp)
-            except Exception:  # noqa: BLE001 - sans classeur valide, les erreurs ne sont pas rattachées
-                valide = None
-            t.journal("Compilation par le Designer…")
-            resultat = compiler_seul(d["url"], d["login"], d["mdp"], d["qid"], valide)
-            t.journal(resultat.resume(), "ok" if resultat.ok else "err")
-            return {"compilation": pont.compilation_json(resultat, d["etat"], esp.dossier)}
-    return Tache(travail)
-
-
-def _progression(t):
-    def p(*valeurs):
-        if len(valeurs) >= 2 and isinstance(valeurs[0], int):
-            t.progres, t.max = valeurs[0], valeurs[1]
-            if len(valeurs) > 2:
-                t.journal(valeurs[2])
-        elif valeurs:
-            t.journal(valeurs[-1])
-    return p
-
-
-def tache_import_designer(d):
-    from excel2suso.interface.modeles.envoi import importer_depuis_designer
-    def travail(t):
-        with Espace() as esp:
-            m = re.search(r"([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12})", d["lien"])
-            if not m:
-                raise ValueError("Lien ou identifiant de questionnaire non reconnu.")
-            qid = m.group(1).replace("-", "")
-            t.journal("Lecture du questionnaire dans le Designer…")
-            projet, rapport = importer_depuis_designer(d["url"], d["login"], d["mdp"], qid, esp.dossier, _progression(t))
-            t.journal("Questionnaire lu.", "ok")
-            return {"etat": pont.etat_depuis_projet(projet), "images": esp.images(), "qid": qid,
-                    "rapport": rapport_import_json(rapport)}
-    return Tache(travail)
-
-
-def tache_import_hq(d):
-    from excel2suso.interface.modeles.envoi import importer_depuis_headquarters
-
-    def travail(t):
-        with Espace() as esp:
-            designer = (d["designer_url"], d["designer_login"], d["designer_mdp"]) if d.get("designer_mdp") else None
-            t.journal("Récupération du questionnaire depuis Headquarters…")
-            projet, rapport = importer_depuis_headquarters(d["url"], d.get("espace") or "primary", d["login"], d["mdp"],
-                                                           d["qid"], d.get("version"), esp.dossier, _progression(t),
-                                                           designer=designer)
-            t.journal("Questionnaire récupéré.", "ok")
-            return {"etat": pont.etat_depuis_projet(projet), "images": esp.images(),
-                    "rapport": rapport_import_json(rapport)}
-    return Tache(travail)
-
-
-def tache_import_pdf(d):
-    def travail(t):
-        from excel2suso.moteur.pdf import importer_pdf
-        with Espace() as esp:
-            chemin = os.path.join(esp.dossier, "export.pdf")
-            Path(chemin).write_bytes(base64.b64decode(d["fichier"]))
-            t.journal("Lecture du PDF…")
-            projet, rapport = importer_pdf(chemin, _progression(t))
-            t.journal("PDF converti.", "ok")
-            return {"etat": pont.etat_depuis_projet(projet), "images": {}, "rapport": rapport_import_json(rapport)}
-    return Tache(travail)
-
-
-def tache_traduire(d):
-    from excel2suso.moteur import traduction as T
-
-    def travail(t):
-        lignes = [dict(r) for r in d["etat"]["traductions"]["lignes"]]
-        bilans = {}
-        for colonne, code in d["cibles"]:
-            t.journal(f"{colonne} : chargement du modèle…")
-            b = T.remplir(lignes, colonne, d["source"], code, ecraser=bool(d.get("ecraser")),
-                          progression=lambda f, n: (setattr(t, "progres", f), setattr(t, "max", n)), arret=t.arret)
-            bilans[colonne] = {"traduites": b.traduites, "a_verifier": [i for i, _ in b.a_verifier]}
-            t.journal(f"{colonne} : {b.traduites} ligne(s) traduite(s).", "ok")
-        return {"lignes": lignes, "bilans": bilans}
-    return Tache(travail)
 
 
 def etat_serveur():
@@ -295,18 +165,13 @@ class Gestionnaire(BaseHTTPRequestHandler):
             if chemin.startswith("/api/moteur/"):
                 return self._json(_moteur(chemin.rsplit("/", 1)[-1], d))
             if chemin == "/api/connexion":
-                from excel2suso.interface.modeles.envoi import tester_connexion
-                ok, message = tester_connexion(d["url"], d["login"], d["mdp"])
-                return self._json({"ok": ok, "message": message})
+                return self._json(taches.connexion(d))
             if chemin == "/api/hq/lister":
-                from excel2suso.interface.modeles.envoi import lister_headquarters
-                return self._json({"questionnaires": lister_headquarters(d["url"], d.get("espace") or "primary",
-                                                                         d["login"], d["mdp"])})
-            taches = {"/api/envoi": tache_envoi, "/api/compiler": tache_compiler,
-                      "/api/import/designer": tache_import_designer, "/api/import/hq": tache_import_hq,
-                      "/api/import/pdf": tache_import_pdf, "/api/traduire": tache_traduire}
-            if chemin in taches:
-                return self._json({"tache": taches[chemin](d).id})
+                return self._json(taches.lister_hq(d))
+            nom = chemin[len("/api/"):]
+            if nom in taches.TACHES:
+                fonction = taches.TACHES[nom]
+                return self._json({"tache": Tache(lambda t: fonction(d, t)).id})
             if chemin.startswith("/api/taches/") and chemin.endswith("/arreter"):
                 t = Tache.taches.get(chemin.split("/")[3])
                 if t:

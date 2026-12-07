@@ -39,13 +39,27 @@ def schema():
                   for t in TYPES_CANONIQUES],
         "familles": [{"nom": n, "couleur": c, "types": ts} for n, c, ts in FAMILLES_TYPES],
         "colonnes": COLONNES,
-        "champs": [{"cle": c, "libelle": l.replace("\n", " "), "genre": g, "case": CASES.get(g)} for c, l, g in CHAMPS],
+        "champs": [{"cle": c, "libelle": l.split("\n")[0], "aide": " ".join(l.split("\n")[1:]), "genre": g,
+                    "case": CASES.get(g)} for c, l, g in CHAMPS],
         "visibles": {t: sorted(v) for t, v in CHAMPS_VISIBLES.items()},
         "sections": [{"titre": t, "champs": cs} for t, cs in SECTIONS_FORMULAIRE],
         "valeurs_fixes": VALEURS_FIXES,
         "feuilles": {"categories": COL_CATEGORIES, "macros": COL_MACROS, "images": COL_IMAGES, "regles": COL_REGLES},
         "parametres": [{"cle": k, "aide": v} for k, v in PARAMETRES.items()],
+        "langues": _langues(),
     }
+
+
+def _langues():
+    """Langues proposées (mêmes listes que l'application de bureau) : code, nom natif, nom en français."""
+    from excel2suso.interface.vues_communes import NATIFS
+    from excel2suso.moteur import traduction as T
+    return [{"code": c, "natif": NATIFS[c], "nom": T.nom_langue(c)} for c in T.PROPOSEES]
+
+
+def code_langue(nom):
+    from excel2suso.moteur import traduction as T
+    return T.code_langue(nom)
 
 
 # ------------------------------------------------------------------ état <-> projet
@@ -156,7 +170,8 @@ def commandes(etat, dossier=""):
 def compilation_json(resultat, etat, dossier=""):
     """Résultat de compilation du Designer -> problèmes rattachés aux lignes."""
     document = document_depuis_etat(etat, dossier)
-    return {"ok": resultat.ok, "resume": resultat.resume(),
+    return {"ok": resultat.ok, "resume": resultat.resume(), "nb_erreurs": len(resultat.erreurs),
+            "nb_avertissements": len(resultat.avertissements),
             "problemes": [{"message": p.message, "court": p.message_court, "page": p.page, "index": p.index,
                            "table": p.table} for p in problemes_compilation(resultat, document)]}
 

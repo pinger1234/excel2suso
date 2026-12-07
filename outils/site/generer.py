@@ -226,6 +226,9 @@ def pages_simples(index_recherche):
                   "lance la compilation et les traduit hors ligne.", ""),
         "confidentialite": ("Confidentialité — excel2suso", "Politique de confidentialité d'excel2suso.", ""),
         "assistance": ("Assistance — excel2suso", "Obtenir de l'aide sur excel2suso.", "Assistance"),
+        "extension": ("Extension excel2suso — envoyer depuis le navigateur",
+                      "L'extension qui permet à l'application web d'excel2suso d'envoyer au Designer et de lire Headquarters.",
+                      "Application web"),
         "404": ("Page introuvable — excel2suso", "Cette page n'existe pas.", ""),
     }
     for nom, (titre, description, actif) in infos.items():
@@ -233,7 +236,7 @@ def pages_simples(index_recherche):
         corps = corps.replace("{{version}}", __version__).replace("{{depot}}", DEPOT).replace("{{versions}}", VERSIONS)
         racine = "/excel2suso/" if nom == "404" else ""          # la page 404 est servie à n'importe quelle adresse
         (SORTIE / f"{nom}.html").write_text(page(titre, description, corps, racine=racine, actif=actif), encoding="utf-8")
-        if nom in ("confidentialite", "assistance"):
+        if nom in ("confidentialite", "assistance", "extension"):
             index_recherche.append({"titre": titre.split(" — ")[0], "page": "Site", "url": f"{nom}.html",
                                     "texte": nettoyer(re.sub(r"<[^>]+>", " ", corps))[:600]})
 
@@ -266,6 +269,15 @@ def application_web():
     spec = importlib.util.spec_from_file_location("_zip_moteur", RACINE / "excel2suso" / "web" / "empaquetage.py")
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
     (dest / "moteur.zip").write_bytes(module.zip_moteur(RACINE / "excel2suso"))
+    # extension du navigateur, téléchargeable
+    import zipfile
+    ext = SORTIE / "extension"
+    shutil.rmtree(ext, ignore_errors=True)
+    ext.mkdir(parents=True)
+    with zipfile.ZipFile(ext / f"excel2suso-extension-{__version__}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted((RACINE / "extension").iterdir()):
+            if f.is_file():
+                z.write(f, f"excel2suso-extension/{f.name}")
 
 
 def main():

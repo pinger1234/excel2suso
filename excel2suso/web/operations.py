@@ -54,10 +54,16 @@ def rapport_import_json(rapport):
     return {"titre": getattr(rapport, "titre", ""), "texte": rapport.texte() if hasattr(rapport, "texte") else "",
             "a_completer": list(getattr(rapport, "a_completer", [])),
             "hypotheses": list(getattr(rapport, "hypotheses", [])), "a_revoir": list(getattr(rapport, "a_revoir", [])),
-            "comptes": {k: list(v) for k, v in (getattr(rapport, "comptes", {}) or {}).items()}}
+            "comptes": {k: list(v) for k, v in (getattr(rapport, "comptes", {}) or {}).items()},
+            "comptes_ok": bool(getattr(rapport, "comptes_ok", True)), "non_repris": getattr(rapport, "non_repris", ""),
+            "titre_questionnaire": getattr(rapport, "titre_questionnaire", ""),
+            "variable_questionnaire": getattr(rapport, "variable_questionnaire", "")}
 
 
 def moteur(nom, d):
+    if nom == "session":                       # édition : le Document de l'application de bureau
+        from . import session
+        return session.executer(d)
     images = d.get("images") or {}
     with Espace(images) as esp:
         if nom == "schema":

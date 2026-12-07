@@ -9,3 +9,4 @@ commandes.json
 
 # application web : générée par outils/site/generer.py (CI)
 site/app/
+site/extension/

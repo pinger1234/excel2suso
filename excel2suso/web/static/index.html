@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>excel2suso — application web</title>
-<meta name="description" content="Concevez, vérifiez et envoyez vos questionnaires Survey Solutions depuis le navigateur, même hors ligne.">
+<title>excel2suso</title>
+<meta name="description" content="excel2suso : rédigez vos questionnaires Survey Solutions, vérifiez-les en direct et envoyez-les au Designer, depuis le navigateur.">
 <meta name="theme-color" content="#1e1b4b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -12,46 +12,54 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="app" class="app">
-  <aside class="barre" aria-label="Pages">
-    <div class="marque"><img src="icone-192.png" alt="" width="30" height="30"><div><b>excel2suso</b><small>Application web</small></div></div>
-    <nav id="nav"></nav>
-    <div class="bas-barre">
-      <div id="etat-moteur" class="etat-moteur" title="Moteur de vérification"></div>
-      <button id="installer" class="lien-barre" type="button" hidden>⤓ Installer l'application</button>
-    </div>
+<!-- écran de démarrage (comme l'application de bureau) -->
+<div id="demarrage" class="demarrage" role="status" aria-live="polite">
+  <div class="boite">
+    <img src="icone-192.png" alt="" width="84" height="84">
+    <div class="nom">excel2suso</div>
+    <div class="sous">Questionnaires Survey Solutions<br>rédigés dans Excel</div>
+    <div class="barre-dem"><i id="dem-jauge"></i></div>
+    <div class="etape" id="dem-etape">Démarrage…</div>
+    <div class="version" id="dem-version"></div>
+  </div>
+</div>
+
+<div class="fenetre" id="fenetre" hidden>
+  <aside class="barre-laterale" aria-label="Navigation">
+    <div class="marque"><img src="icone-192.png" alt="" width="30" height="30"><span>excel2suso</span></div>
+    <div class="sous-logo">Questionnaires Survey Solutions</div>
+    <nav id="navigation" class="navigation"></nav>
+    <button type="button" id="b-installer" class="b-theme" hidden>⤓   Installer l'application</button>
+    <button type="button" id="b-theme" class="b-theme"></button>
   </aside>
-  <div class="principal">
+
+  <div class="droite">
     <header class="entete">
-      <div class="fichier"><span id="nom-fichier">Nouveau questionnaire</span><span id="pastille" class="pastille"></span></div>
-      <div class="outils">
-        <span id="reseau" class="reseau" hidden>Hors ligne</span>
-        <button class="icone" id="b-annuler" type="button" title="Annuler (Ctrl+Z)" aria-label="Annuler">↶</button>
-        <button class="icone" id="b-retablir" type="button" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">↷</button>
-        <button class="btn" id="b-ouvrir" type="button" title="Ouvrir un classeur (Ctrl+O)">Ouvrir</button>
-        <div class="menu-groupe">
-          <button class="btn" id="b-enregistrer" type="button" title="Enregistrer (Ctrl+S)">Enregistrer</button>
-          <button class="btn fleche" id="b-plus" type="button" aria-label="Autres formats" aria-haspopup="true">▾</button>
-          <div class="menu" id="menu-enregistrer" hidden>
-            <button type="button" data-action="enregistrer">Classeur Excel (.xlsx)</button>
-            <button type="button" data-action="archive">Projet complet avec images (.zip)</button>
-            <hr>
-            <button type="button" data-action="modele-exemple">Modèle Excel avec l'exemple</button>
-            <button type="button" data-action="modele-vierge">Modèle Excel vierge</button>
-          </div>
-        </div>
-        <button class="btn primaire" id="b-envoyer" type="button">Envoyer →</button>
+      <div class="textes">
+        <div class="titre-page" id="titre-page"></div>
+        <div class="nom-fichier" id="nom-fichier"></div>
       </div>
+      <button type="button" class="puce neutre" id="puce" hidden></button>
+      <button type="button" class="activite" id="activite" hidden title=""><img src="icone-192.png" alt=""></button>
+      <span class="reseau" id="reseau" hidden title="Hors ligne : l'édition et la vérification continuent ; l'envoi attend le retour de la connexion.">● Hors ligne</span>
+      <span class="espace"></span>
+      <button type="button" class="plat grand" id="b-annuler" title="Annuler (Ctrl+Z)">↶</button>
+      <button type="button" class="plat grand" id="b-retablir" title="Rétablir (Ctrl+Y)">↷</button>
+      <button type="button" class="btn" id="b-enregistrer" title="Ctrl+S">💾  Enregistrer</button>
+      <button type="button" class="btn" id="b-plus" aria-haspopup="menu" title="Menu">⋯</button>
+      <button type="button" class="btn principal" id="b-envoyer" title="Envoyer vers le Designer (Ctrl+E)">Envoyer  →</button>
     </header>
-    <main id="page" class="page" tabindex="-1"></main>
-    <section id="problemes" class="problemes" hidden aria-label="Problèmes">
-      <header><b id="titre-problemes">Problèmes</b><span class="aide">Cliquez pour aller à la ligne · F8 : suivant</span><button class="icone" type="button" id="fermer-problemes" aria-label="Fermer">✕</button></header>
-      <ul id="liste-problemes"></ul>
+    <main class="pile" id="pile"></main>
+    <section class="panneau-problemes" id="problemes" hidden>
+      <div class="haut"><span class="titre-carte" id="titre-problemes">Problèmes</span><span class="espace"></span>
+        <span class="aide-champ">F8 : problème suivant</span>
+        <button type="button" class="plat" id="fermer-problemes" title="Masquer">✕</button></div>
+      <ul class="liste-problemes" id="liste-problemes"></ul>
     </section>
   </div>
 </div>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<input id="fichier" type="file" accept=".xlsx,.zip" hidden>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="fichier" accept=".xlsx,.zip" hidden>
 <script src="moteur.js"></script>
 <script src="app.js"></script>
 </body>

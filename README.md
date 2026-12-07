@@ -7,6 +7,7 @@ excel2suso crée et met à jour un questionnaire dans le **Designer de Survey So
 | `excel2suso/moteur/` | Le cœur d'excel2suso, sans interface : lecture du classeur, vérification, construction des commandes, dialogue avec le Designer |
 | `excel2suso/interface/` | Application de bureau d'excel2suso (PySide6 / Qt) |
 | `excel2suso/web/` | Application web (hors ligne via Pyodide) et serveur `excel2suso-web` |
+| `extension/` | Extension du navigateur : transmet les requêtes de l'application web au Designer et à Headquarters |
 | `pyproject.toml` | Description du paquet Python, pour l'installer avec pip |
 | `excel2suso.py`, `excel2suso_gui.py` | Lanceurs pour utiliser excel2suso sans l'installer, depuis ce dossier |
 | `modele_questionnaire.xlsx` + dossier `images/` | Le modèle avec un exemple complet, une feuille d'aide et les images de l'exemple |
@@ -386,9 +387,9 @@ Le modèle se remplit dans Excel, LibreOffice ou Google Sheets (en le téléchar
 
 ## Application web
 
-L'application web s'ouvre sur https://pinger1234.github.io/excel2suso/app/. Après un premier chargement, l'édition, la vérification et l'enregistrement fonctionnent sans connexion : le moteur Python d'excel2suso s'exécute dans le navigateur (Pyodide).
+L'application web s'ouvre sur https://pinger1234.github.io/excel2suso/app/. Elle a la même interface que l'application de bureau et utilise le même modèle de document. Après un premier chargement, l'édition, la vérification et l'enregistrement fonctionnent sans connexion : le moteur Python d'excel2suso s'exécute dans le navigateur (Pyodide).
 
-Le Designer et Headquarters refusent les appels venus d'un autre site (CORS). L'envoi, la compilation, les imports et la traduction automatique passent donc par le serveur `excel2suso-web` :
+Le Designer et Headquarters refusent les appels venus d'un autre site (CORS). Avec l'extension `extension/` (Chrome, Edge 137+, voir https://pinger1234.github.io/excel2suso/extension.html), le navigateur envoie, compile et importe lui-même, sans serveur. Le serveur `excel2suso-web`, facultatif, ajoute l'import de PDF et la traduction automatique :
 
 ```bash
 pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"

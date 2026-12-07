@@ -1,0 +1,30 @@
+<div class="simple doc">
+  <div class="fil"><a href="index.html">Accueil</a><span>/</span><span>Extension</span></div>
+  <h1>Extension excel2suso</h1>
+  <p class="resume">L'extension relie l'application web au Designer et à Headquarters. Avec elle, le navigateur envoie, compile et importe vos questionnaires lui-même, sans application de bureau ni serveur.</p>
+
+  <p><a class="btn primaire" href="extension/excel2suso-extension-{{version}}.zip">Télécharger l'extension ({{version}})</a></p>
+
+  <h2>Pourquoi une extension ?</h2>
+  <p>Par sécurité, un navigateur interdit à un site d'appeler un autre site sans son accord. Le Designer et Headquarters ne donnent pas cet accord : ils ne renvoient aucune autorisation d'origine croisée (CORS), et le jeton anti-falsification du Designer est réservé à son propre site. Une extension, elle, peut joindre les adresses que vous lui avez autorisées. Elle transmet les requêtes de l'application et lui rend les réponses.</p>
+
+  <h2>Installation (Chrome, Edge)</h2>
+  <ol>
+    <li>Téléchargez le fichier ci-dessus, puis décompressez-le dans un dossier que vous conserverez.</li>
+    <li>Ouvrez <code>chrome://extensions</code> (ou <code>edge://extensions</code>) et activez le <b>mode développeur</b>.</li>
+    <li>Cliquez sur <b>Charger l'extension non empaquetée</b> et choisissez le dossier décompressé.</li>
+    <li>Rouvrez <a href="app/">l'application web</a> : la page <b>Envoyer</b> indique « Extension excel2suso » en vert.</li>
+  </ol>
+  <p>L'envoi direct demande Chrome ou Edge à jour (version 137 ou plus). Le moteur Python de l'application doit en effet pouvoir attendre les réponses du réseau (JSPI).</p>
+
+  <h2>Ce que fait l'extension, et rien d'autre</h2>
+  <ul>
+    <li>Elle n'agit que pour les pages de l'application excel2suso (ce site, ou <code>localhost</code>).</li>
+    <li>Elle joint <code>designer.mysurvey.solutions</code>. Toute autre adresse, comme votre serveur Headquarters ou un Designer privé, vous est soumise une fois dans une fenêtre d'autorisation. Vous pouvez retirer cet accès à tout moment dans les réglages de l'extension.</li>
+    <li>Elle n'enregistre rien : ni identifiant, ni mot de passe, ni questionnaire. Le mot de passe saisi dans l'application ne sert qu'à la requête en cours.</li>
+    <li>Son code est court et lisible dans le <a href="{{depot}}/tree/main/extension">dépôt</a>.</li>
+  </ul>
+
+  <h2>Sans extension</h2>
+  <p>L'édition, la vérification, l'enregistrement et le préremplissage des traductions fonctionnent sans extension, même hors ligne. Pour l'envoi, vous pouvez aussi lancer le serveur <code>excel2suso-web</code> sur votre poste (voir <a href="docs/application-web.html">L'application web</a>).</p>
+</div>

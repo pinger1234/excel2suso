@@ -4,7 +4,44 @@
 "use strict";
 var Moteur = (function () {
   var travailleur = null, attente = {}, compteur = 0, auditeurs = [];
-  var etat = { local: "arret", localTexte: "", localPourcent: 0, serveur: null, version: "" };
+  var etat = { local: "arret", localTexte: "", localPourcent: 0, serveur: null, version: "", extension: null, envoiDirect: false };
+  var suivis = {};
+
+  /* ---- extension excel2suso : seule voie, dans un navigateur, vers le Designer et Headquarters (CORS) ---- */
+  var Extension = (function () {
+    var n = 0, attentes = {};
+    window.addEventListener("message", function (ev) {
+      if (ev.source !== window || !ev.data || ev.data.source !== "excel2suso-extension") return;
+      var m = ev.data;
+      if (m.type === "presente") { if (etat.extension !== m.version) { etat.extension = m.version; notifier(); } return; }
+      var f = attentes[m.id]; delete attentes[m.id]; if (f) f(m.reponse);
+    });
+    function envoyer(type, donnees) {
+      return new Promise(function (resoudre) {
+        var id = "x" + (++n); attentes[id] = resoudre;
+        window.postMessage({ source: "excel2suso-page", id: id, type: type, donnees: donnees }, location.origin);
+      });
+    }
+    window.postMessage({ source: "excel2suso-page", type: "ping" }, location.origin);
+    return { envoyer: envoyer };
+  })();
+
+  function relayerHttp(id, requete) {
+    var essai = function () {
+      return Extension.envoyer("http", requete).then(function (r) {
+        if (r && r.permission) {
+          // première connexion à cette adresse : l'utilisateur l'autorise dans une fenêtre de l'extension
+          if (etat.surAutorisation) etat.surAutorisation(r.permission);
+          return Extension.envoyer("autoriser", { origine: r.permission }).then(function (a) {
+            return a && a.ok ? essai() : { erreur: "Accès à " + r.permission + " refusé dans l'extension excel2suso." };
+          });
+        }
+        return r;
+      });
+    };
+    if (!etat.extension) { travailleur.postMessage({ httpReponse: id, reponse: { erreur: "Extension excel2suso absente : installez-la pour joindre le Designer et Headquarters." } }); return; }
+    essai().then(function (r) { travailleur.postMessage({ httpReponse: id, reponse: r }); });
+  }
 
   function notifier() { auditeurs.forEach(function (f) { f(etat); }); }
 
@@ -24,7 +61,9 @@ var Moteur = (function () {
     travailleur.onmessage = function (ev) {
       var m = ev.data;
       if (m.etat === "chargement") { etat.localTexte = m.texte; etat.localPourcent = m.pourcentage; notifier(); return; }
-      if (m.etat === "pret") { etat.local = "pret"; etat.version = m.version; notifier(); return; }
+      if (m.etat === "pret") { etat.local = "pret"; etat.version = m.version; etat.envoiDirect = !!m.envoiDirect; notifier(); return; }
+      if (m.http) { relayerHttp(m.http, m.requete); return; }
+      if (m.suivi) { var s = suivis[m.id]; if (s) s(m.suivi); return; }
       if (m.etat === "echec") { etat.local = "echec"; etat.localTexte = m.erreur; notifier(); return; }
       var p = attente[m.id]; if (!p) return;
       delete attente[m.id];
@@ -87,8 +126,45 @@ var Moteur = (function () {
     });
   }
 
-  /* Tâche longue sur le serveur (envoi, import, traduction) : suivi jusqu'à la fin. */
+  /* Où joindre le Designer et Headquarters : "serveur", "navigateur" (moteur + extension) ou null. */
+  function voieReseau() {
+    if (etat.serveur && navigator.onLine !== false) return "serveur";
+    if (etat.local === "pret" && etat.extension && etat.envoiDirect) return "navigateur";
+    return null;
+  }
+
+  /* Tâche dans le moteur du navigateur, les requêtes passant par l'extension. Même forme de suivi que le serveur. */
+  function tacheLocale(nom, donnees, suivi) {
+    return new Promise(function (resoudre, rejeter) {
+      var id = ++compteur, messages = [], max = 0, progres = 0;
+      if (suivi) suivi({ id: id, debut: true });
+      suivis[id] = function (x) {
+        if (x.message) messages.push(x.message);
+        if (x.max != null) { max = x.max; progres = x.progres; }
+        if (suivi) suivi({ messages: x.message ? [x.message] : [], max: max, progres: progres, fini: false });
+      };
+      attente[id] = {
+        resoudre: function (t) {
+          delete suivis[id];
+          t.messages = []; t.max = max; t.progres = progres;
+          if (suivi) suivi(t);
+          if (t.ok === false && !t.resultat) { var e = new Error(t.erreur || "Échec"); e.messages = t.messages_erreur; rejeter(e); } else resoudre(t);
+        },
+        rejeter: function (e) { delete suivis[id]; rejeter(e); }
+      };
+      travailleur.postMessage({ id: id, tache: nom, donnees: donnees });
+    });
+  }
+
+  /* Appel réseau court (test de connexion, liste Headquarters). */
+  function reseau(nom, donnees) {
+    if (voieReseau() === "navigateur") return tacheLocale(nom, donnees).then(function (t) { return t.resultat; });
+    return api(nom, donnees);
+  }
+
+  /* Tâche longue (envoi, import, traduction) : sur le serveur s'il est là, sinon dans le navigateur. */
   function tache(chemin, donnees, suivi) {
+    if (voieReseau() === "navigateur" && chemin !== "traduire" && chemin !== "import/pdf") return tacheLocale(chemin, donnees, suivi);
     return api(chemin, donnees).then(function (r) {
       var id = r.tache, vus = 0, arret = false;
       if (suivi) suivi({ id: id, debut: true });
@@ -105,8 +181,17 @@ var Moteur = (function () {
     });
   }
 
+  /* Le moteur d'édition est prêt : celui du navigateur, ou à défaut le serveur. */
+  function pret() {
+    if (etat.local === "pret") return Promise.resolve();
+    return attendreLocal().catch(function (e) { if (etat.serveur) return; throw e; });
+  }
+
   return {
+    pret: pret,
     etat: etat, demarrerLocal: demarrerLocal, sonderServeur: sonderServeur, appeler: appeler, api: api, tache: tache,
+    reseau: reseau, voieReseau: voieReseau,
+    arreter: function (id) { if (travailleur) travailleur.postMessage({ arreter: id }); },
     ecouter: function (f) { auditeurs.push(f); f(etat); }
   };
 })();

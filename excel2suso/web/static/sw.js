@@ -5,7 +5,7 @@ var VERSION = "excel2suso-web-__VERSION__";
 var COQUILLE = ["./", "index.html", "app.css", "app.js", "moteur.js", "travailleur.js", "moteur.zip",
                 "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-masquable.png", "favicon.png"];
 var PYODIDE = "https://cdn.jsdelivr.net/pyodide/";
-var CACHE_PYODIDE = "excel2suso-pyodide-v0.27.2";   // indépendant des versions de l'application
+var CACHE_PYODIDE = "excel2suso-pyodide-v0.27.7";   // indépendant des versions de l'application
 
 self.addEventListener("install", function (ev) {
   ev.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(COQUILLE); }).then(function () { return self.skipWaiting(); }));

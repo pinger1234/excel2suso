@@ -1,771 +1,1777 @@
-/* excel2suso — application web. Édition, vérification et enregistrement fonctionnent hors ligne (moteur Python
-   dans le navigateur) ; l'envoi au Designer et les imports passent par le serveur excel2suso-web. */
+/* excel2suso — application web. Reprise fidèle de l'application de bureau (excel2suso/interface/vues) :
+   mêmes pages, mêmes boutons, mêmes textes, mêmes raccourcis. Le document est le Document de l'application de
+   bureau, exécuté par le moteur Python du navigateur (session.py) : même comportement, hors ligne. */
 "use strict";
 (function () {
-  // ------------------------------------------------------------------ état
-  var S = {
-    schema: null, etat: null, images: {}, nom: "Nouveau questionnaire", modifie: false,
-    page: "accueil", choix: { questions: 0 }, table: null, recherche: "",
-    historique: [], futur: [], groupe: null, instant: 0,
-    rapport: null, compilation: [], verification: 0,
-    envoi: { mode: "nouveau", qid: "", titre: "", variable: "", journal: [], progres: 0, max: 0, encours: false, lien: "" },
-    poignee: null
-  };
-  var PAGES = [
-    ["accueil", "Accueil", "⌂"], ["-", "Rédaction"], ["questions", "Questions", "☰"], ["categories", "Catégories", "◉"],
-    ["macros", "Macros", "$"], ["tables", "Tables", "▦"], ["images", "Images", "▣"], ["regles", "Règles critiques", "!"],
-    ["traductions", "Traductions", "文"], ["parametres", "Paramètres", "⚙"], ["-", "Publication"], ["envoi", "Envoyer", "➤"]
+  // =================================================================== état
+  var NAVIGATION = [
+    ["accueil", "⌂", "Accueil"], [null, null, "RÉDACTION"], ["questions", "☰", "Questions"],
+    ["categories", "≡", "Catégories"], ["macros", "$", "Macros"], ["tables", "⊞", "Tables"], ["images", "🖼", "Images"],
+    ["regles", "⛔", "Règles critiques"], ["traductions", "🌐", "Traductions"], [null, null, "PUBLICATION"],
+    ["envoi", "🚀", "Envoyer"]
   ];
-  var LANGUES = ["English", "Español", "Português", "العربية", "Kiswahili", "Français", "Русский", "فارسی", "اردو", "हिन्दी",
-                 "বাংলা", "Türkçe", "Українська", "Tiếng Việt", "中文", "Deutsch", "Italiano"];
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var page = $("#page");
+  var TITRES = {}; NAVIGATION.forEach(function (n) { if (n[0]) TITRES[n[0]] = n[2]; }); TITRES.envoi = "Envoyer vers le Designer";
+  var PAGES_DOCUMENT = ["questions", "categories", "macros", "tables", "images", "regles", "traductions"];
+  var DESIGNER_URL = "https://designer.mysurvey.solutions";
 
+  var S = {
+    schema: null, vue: null, rapport: null, compilation: [], page: "accueil", session: null, docId: null,
+    pages: {}, poignee: null
+  };
+  var R = (function () {          // réglages (comme Reglages de l'application de bureau)
+    var cle = "excel2suso-reglages", d = {};
+    try { d = JSON.parse(localStorage.getItem(cle) || "{}"); } catch (e) { d = {}; }
+    return { get: function (k, v) { return d[k] != null ? d[k] : v; },
+             set: function (k, v) { d[k] = v; try { localStorage.setItem(cle, JSON.stringify(d)); } catch (e) {} } };
+  })();
+  try { S.session = sessionStorage.getItem("excel2suso-session"); } catch (e) {}
+  if (!S.session) { S.session = Math.random().toString(36).slice(2); try { sessionStorage.setItem("excel2suso-session", S.session); } catch (e) {} }
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  // =================================================================== éléments (composants.py)
   function h(balise, attrs) {
     var el = document.createElement(balise);
     for (var k in attrs || {}) {
       var v = attrs[k];
       if (v == null || v === false) continue;
       if (k === "class") el.className = v; else if (k === "texte") el.textContent = v; else if (k === "html") el.innerHTML = v;
+      else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
       else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v); else if (v === true) el.setAttribute(k, ""); else el.setAttribute(k, v);
     }
-    for (var i = 2; i < arguments.length; i++) {
-      var e = arguments[i];
-      if (e == null || e === false) continue;
-      (Array.isArray(e) ? e : [e]).forEach(function (x) { if (x != null && x !== false) el.appendChild(typeof x === "string" ? document.createTextNode(x) : x); });
-    }
+    for (var i = 2; i < arguments.length; i++) ajouter(el, arguments[i]);
     return el;
   }
-  function toast(texte, erreur, duree) {
-    var t = $("#toast"); t.textContent = texte; t.className = "toast" + (erreur ? " err" : ""); t.hidden = false;
-    clearTimeout(toast.minuteur); toast.minuteur = setTimeout(function () { t.hidden = true; }, duree || 3500);
+  function ajouter(el, e) {
+    if (e == null || e === false) return;
+    if (Array.isArray(e)) { e.forEach(function (x) { ajouter(el, x); }); return; }
+    el.appendChild(typeof e === "string" ? document.createTextNode(e) : e);
   }
-  function b64(octets) { var s = ""; var u = new Uint8Array(octets); for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  function bouton(texte, opts) {
+    opts = opts || {};
+    return h("button", { type: "button", class: "btn" + (opts.principal ? " principal" : "") + (opts.nom ? " " + opts.nom : ""),
+                         title: opts.info, onclick: opts.rappel, disabled: opts.desactive }, texte);
+  }
+  function boutonPlat(texte, info, rappel) { return h("button", { type: "button", class: "plat", title: info, onclick: rappel }, texte); }
+  function etiquette(texte, classe) { return h("div", { class: classe || "" }, texte); }
+  function carte(titre, aide) {
+    var c = h("div", { class: "carte" });
+    if (titre) c.appendChild(etiquette(titre, "titre-carte"));
+    if (aide) c.appendChild(etiquette(aide, "aide"));
+    return c;
+  }
+  function carteCliquable(symbole, titre, description, classe, rappel) {
+    var c = h("button", { type: "button", class: (classe || "carte carte-survol") + " carte-cliquable", onclick: rappel },
+      h("span", { class: "ico", texte: symbole }),
+      h("span", { class: "textes" }, h("span", { class: "titre-carte", texte: titre }), h("span", { class: "aide description", texte: description })));
+    return c;
+  }
+  function etatVide(symbole, titre, texte, boutonTexte, rappel) {
+    return h("div", { class: "etat-vide" }, h("img", { src: "icone-192.png", alt: "" }),
+      etiquette(symbole + "   " + titre, "titre-carte"), etiquette(texte, "aide"),
+      boutonTexte ? bouton(boutonTexte, { principal: true, rappel: rappel }) : null);
+  }
+  function puce(el, texte, etat) { el.textContent = texte; el.className = "puce " + ({ ok: "ok", err: "err" }[etat] || "neutre"); el.hidden = false; }
+
+  var notifier = (function () {
+    var t;
+    return function (texte, erreur, duree) {
+      var el = $("#toast");
+      el.textContent = texte; el.className = "toast" + (erreur ? " err" : ""); el.hidden = false;
+      clearTimeout(t);
+      t = setTimeout(function () { el.classList.add("sortie"); t = setTimeout(function () { el.hidden = true; }, 400); }, duree || 3200);
+    };
+  })();
+
+  // --- menus (QMenu)
+  var menuOuvert = null;
+  function fermerMenu() { if (menuOuvert) { menuOuvert.remove(); menuOuvert = null; } }
+  function ouvrirMenu(elements, x, y, ancre) {
+    fermerMenu();
+    var m = construireMenu(elements);
+    document.body.appendChild(m);
+    var r = ancre ? ancre.getBoundingClientRect() : null;
+    var gx = r ? r.right - m.offsetWidth : x, gy = r ? r.bottom + 4 : y;
+    m.style.left = Math.max(6, Math.min(gx, innerWidth - m.offsetWidth - 6)) + "px";
+    m.style.top = Math.max(6, Math.min(gy, innerHeight - m.offsetHeight - 6)) + "px";
+    menuOuvert = m;
+    var premier = m.querySelector("button:not(:disabled)"); if (premier) premier.focus();
+    return m;
+  }
+  function construireMenu(elements) {
+    var m = h("div", { class: "menu", role: "menu" });
+    elements.forEach(function (e) {
+      if (e === "-") { m.appendChild(h("hr")); return; }
+      if (e.section) { m.appendChild(h("div", { class: "menu-section", texte: e.section })); return; }
+      var b = h("button", { type: "button", role: "menuitem", title: e.info, disabled: e.desactive },
+        h("span", { texte: e.texte }), e.raccourci ? h("span", { class: "raccourci", texte: e.raccourci }) : (e.sous ? h("span", { class: "raccourci", texte: "›" }) : null));
+      b.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (e.sous) { var r = b.getBoundingClientRect(); var sm = construireMenu(e.sous); sm.style.left = (r.right + 2) + "px"; sm.style.top = r.top + "px"; document.body.appendChild(sm); var ancien = menuOuvert; menuOuvert = sm; sm._parent = ancien; return; }
+        var parent = menuOuvert && menuOuvert._parent; if (parent) parent.remove();
+        fermerMenu(); e.action && e.action();
+      });
+      m.appendChild(b);
+    });
+    m.addEventListener("keydown", function (ev) {
+      var bs = Array.prototype.slice.call(m.querySelectorAll("button:not(:disabled)")), i = bs.indexOf(document.activeElement);
+      if (ev.key === "ArrowDown") { ev.preventDefault(); (bs[i + 1] || bs[0]).focus(); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); (bs[i - 1] || bs[bs.length - 1]).focus(); }
+      else if (ev.key === "Escape") { ev.preventDefault(); fermerMenu(); }
+    });
+    return m;
+  }
+  document.addEventListener("mousedown", function (e) {
+    if (menuOuvert && !e.target.closest(".menu")) { var p = menuOuvert._parent; if (p) p.remove(); fermerMenu(); }
+  });
+
+  // --- boîtes de dialogue (QDialog / QMessageBox)
+  function dialogue(titreFenetre, construire, largeur) {
+    return new Promise(function (resoudre) {
+      var d = h("dialog", { "aria-label": titreFenetre, style: { width: (largeur || 520) + "px" } });
+      var corps = h("div", { class: "corps-dialogue" });
+      d.appendChild(corps);
+      var fini = false;
+      var api = { fermer: function (valeur) { if (fini) return; fini = true; d.close(); d.remove(); resoudre(valeur); }, dialogue: d };
+      construire(corps, api);
+      d.addEventListener("cancel", function (e) { e.preventDefault(); if (!d._bloque) api.fermer(null); });
+      document.body.appendChild(d);
+      d.showModal();
+      var f = corps.querySelector("input:not([type=checkbox]),select,textarea,.btn.principal"); if (f) f.focus();
+    });
+  }
+  function boutonsBas(gauche, droite) {
+    return h("div", { class: "boutons" }, gauche || null, h("span", { class: "espace" }), droite);
+  }
+  function demanderTexte(titre, question, valeur) {
+    return dialogue(titre, function (c, api) {
+      var entree = h("input", { type: "text", value: valeur || "" });
+      c.appendChild(etiquette(question, "")); c.appendChild(entree);
+      var ok = function () { api.fermer(entree.value.trim() || null); };
+      entree.addEventListener("keydown", function (e) { if (e.key === "Enter") ok(); });
+      c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("OK", { principal: true, rappel: ok })]));
+      setTimeout(function () { entree.select(); }, 0);
+    }, 420);
+  }
+  function confirmer(titre, question, oui, danger) {
+    return dialogue(titre, function (c, api) {
+      c.appendChild(h("div", { class: "titre-carte", texte: (danger ? "⚠  " : "") + titre }));
+      c.appendChild(h("div", { style: { whiteSpace: "pre-wrap" }, texte: question }));
+      c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(false); } }),
+        bouton(oui || "Continuer", { principal: true, rappel: function () { api.fermer(true); } })]));
+    }, 460);
+  }
+  function erreur(titre, texte) {
+    return dialogue(titre, function (c, api) {
+      c.appendChild(h("div", { class: "titre-carte", style: { color: "var(--err)" }, texte: "✕  " + titre }));
+      c.appendChild(h("div", { style: { whiteSpace: "pre-wrap" }, texte: texte }));
+      c.appendChild(boutonsBas(null, bouton("OK", { principal: true, rappel: function () { api.fermer(); } })));
+    }, 460);
+  }
+  function demanderEnregistrement(nom) {
+    return dialogue("Modifications non enregistrées", function (c, api) {
+      c.appendChild(h("div", { class: "titre-carte", texte: "Enregistrer les modifications de « " + nom + " » ?" }));
+      c.appendChild(etiquette("Sinon, elles seront perdues.", "aide"));
+      c.appendChild(boutonsBas(null, [bouton("Ne pas enregistrer", { rappel: function () { api.fermer("abandonner"); } }),
+        bouton("Annuler", { rappel: function () { api.fermer(null); } }),
+        bouton("Enregistrer", { principal: true, rappel: function () { api.fermer("enregistrer"); } })]));
+    }, 460);
+  }
+
+  // =================================================================== fichiers
+  function b64(octets) { var s = "", u = new Uint8Array(octets); for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
   function deB64(t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  var XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
   function telecharger(nom, base64, type) {
     var url = URL.createObjectURL(new Blob([deB64(base64)], { type: type || "application/octet-stream" }));
     var a = h("a", { href: url, download: nom }); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
-  function serveur() { return Moteur.etat.serveur; }
+  function choisirFichiers(accept, plusieurs) {
+    return new Promise(function (resoudre) {
+      var i = h("input", { type: "file", accept: accept, multiple: plusieurs, hidden: true });
+      i.addEventListener("change", function () { resoudre(Array.prototype.slice.call(i.files)); i.remove(); });
+      document.body.appendChild(i); i.click();
+    });
+  }
 
-  // ------------------------------------------------------------------ brouillon (IndexedDB)
-  var Brouillon = {
-    ouvrir: function () {
+  // --- brouillons et fichiers récents (IndexedDB) : le navigateur garde les derniers questionnaires
+  var Recents = {
+    db: function () {
       return new Promise(function (ok, ko) {
-        var r = indexedDB.open("excel2suso", 1);
-        r.onupgradeneeded = function () { r.result.createObjectStore("brouillons"); };
+        var r = indexedDB.open("excel2suso", 2);
+        r.onupgradeneeded = function () { var db = r.result; if (!db.objectStoreNames.contains("recents")) db.createObjectStore("recents", { keyPath: "id" }); };
         r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); };
       });
     },
-    ecrire: function () {
-      var donnees = { etat: S.etat, images: S.images, nom: S.nom, date: Date.now(), envoi: { mode: S.envoi.mode, qid: S.envoi.qid, titre: S.envoi.titre, variable: S.envoi.variable } };
-      return this.ouvrir().then(function (db) { db.transaction("brouillons", "readwrite").objectStore("brouillons").put(donnees, "courant"); }).catch(function () {});
+    ecrire: function (donnees) {
+      return this.db().then(function (db) {
+        return new Promise(function (ok) { var t = db.transaction("recents", "readwrite"); t.objectStore("recents").put(donnees); t.oncomplete = ok; t.onerror = ok; });
+      }).then(function () { return Recents.elaguer(); }).catch(function () {});
     },
-    lire: function () {
-      return this.ouvrir().then(function (db) {
-        return new Promise(function (ok) { var r = db.transaction("brouillons").objectStore("brouillons").get("courant"); r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(null); }; });
+    liste: function () {
+      return this.db().then(function (db) {
+        return new Promise(function (ok) { var r = db.transaction("recents").objectStore("recents").getAll(); r.onsuccess = function () { ok((r.result || []).sort(function (a, b) { return b.date - a.date; })); }; r.onerror = function () { ok([]); }; });
+      }).catch(function () { return []; });
+    },
+    lire: function (id) {
+      return this.db().then(function (db) {
+        return new Promise(function (ok) { var r = db.transaction("recents").objectStore("recents").get(id); r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ok(null); }; });
       }).catch(function () { return null; });
+    },
+    elaguer: function () {
+      return this.liste().then(function (l) {
+        if (l.length <= 8) return;
+        return Recents.db().then(function (db) { var s = db.transaction("recents", "readwrite").objectStore("recents"); l.slice(8).forEach(function (x) { s.delete(x.id); }); });
+      });
     }
   };
-  var sauverPlusTard = (function () { var t; return function () { clearTimeout(t); t = setTimeout(function () { Brouillon.ecrire(); }, 700); }; })();
+  var sauverBrouillon = (function () {
+    var t;
+    return function (immediat) {
+      clearTimeout(t);
+      var faire = function () {
+        if (!S.docId) return;
+        var id = S.docId;
+        Doc.instantane().then(function (i) {
+          if (!i || id !== S.docId) return;
+          if (!i.modifie && !i.enregistre && i.nom === "Nouveau questionnaire") return;   // page blanche intacte
+          Recents.ecrire({ id: id, nom: i.nom, date: Date.now(), etat: i.etat, images: i.images, enregistre: i.enregistre,
+                           modifie: i.modifie, qid: R.get("last_questionnaire", "") });
+          R.set("dernier", id);
+        });
+      };
+      if (immediat) faire(); else t = setTimeout(faire, 1200);
+    };
+  })();
+  function dateRelative(t) {
+    var d = new Date(t), m = new Date(), hh = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    var jours = Math.round((new Date(m.toDateString()) - new Date(d.toDateString())) / 864e5);
+    if (jours === 0) return "modifié aujourd'hui à " + hh;
+    if (jours === 1) return "modifié hier à " + hh;
+    return "modifié le " + d.toLocaleDateString("fr-FR");
+  }
 
-  // ------------------------------------------------------------------ modifications et historique
-  function modifier(fonction, groupe) {
-    var maintenant = Date.now();
-    if (!(groupe && groupe === S.groupe && maintenant - S.instant < 1500)) {
-      S.historique.push(JSON.stringify({ etat: S.etat, images: Object.keys(S.images) }));
-      if (S.historique.length > 100) S.historique.shift();
+  // =================================================================== document (session Python)
+  var Doc = {
+    op: function (op, args) {
+      var d = Object.assign({ session: S.session, op: op }, args || {});
+      return Moteur.appeler("session", d).then(function (r) {
+        if (r.erreur_saisie) { notifier(r.erreur_saisie, true); return Promise.reject(Object.assign(new Error(r.erreur_saisie), { saisie: true })); }
+        if (r.vue) appliquerVue(r.vue);
+        return r.resultat !== undefined ? r.resultat : r;
+      });
+    },
+    /* modification : historique, vérification, brouillon (comme document.appliquer + signal modifie) */
+    modifier: function (op, args) {
+      return Doc.op(op, args).then(function (r) { documentModifie(); return r; });
+    },
+    instantane: function () { return Moteur.appeler("session", { session: S.session, op: "instantane" }).catch(function () { return null; }); }
+  };
+  function appliquerVue(v) {
+    if (!S.vue) S.vue = { tableaux: {} };
+    S.vue.entete = v.entete;
+    if (v.questions) S.vue.questions = v.questions;
+    if (v.parametres) S.vue.parametres = v.parametres;
+    for (var p in v.tableaux || {}) S.vue.tableaux[p] = v.tableaux[p];
+    majTitre();
+  }
+  var minuterieVerif = null;
+  function documentModifie() {
+    majTitre();
+    clearTimeout(minuterieVerif); minuterieVerif = setTimeout(verifier, 350);
+    sauverBrouillon();
+  }
+  function apresChargement(page, message) {
+    S.compilation = []; S.pages = {};
+    S.poignee = null;
+    Object.keys(selections).forEach(function (k) { delete selections[k]; });
+    verifier();
+    afficher(page || "questions");
+    if (message) notifier(message);
+    sauverBrouillon(true);
+  }
+
+  // =================================================================== fenêtre principale
+  function construireNavigation() {
+    var nav = $("#navigation"); nav.innerHTML = "";
+    var nombres = (S.rapport && S.rapport.par_page) || {};
+    NAVIGATION.forEach(function (n) {
+      if (!n[0]) { nav.appendChild(h("div", { class: "titre-nav", texte: n[2] })); return; }
+      var compte = PAGES_DOCUMENT.indexOf(n[0]) >= 0 ? (nombres[n[0]] || 0) : 0;
+      nav.appendChild(h("button", { type: "button", class: S.page === n[0] ? "actif" : "", title: n[2], onclick: function () { afficher(n[0]); } },
+        h("span", { class: "sym", texte: n[1] }), h("span", { class: "lib", texte: "  " + n[2] + (compte ? "   ⚠ " + compte : "") })));
+    });
+  }
+  function majTitre() {
+    var e = S.vue && S.vue.entete; if (!e) return;
+    var marque = e.modifie ? " •" : "";
+    $("#nom-fichier").textContent = e.nom + marque + (e.enregistre ? "" : "   (non enregistré)");
+    document.title = e.nom + marque + " — excel2suso";
+    $("#b-annuler").disabled = !e.peut_annuler; $("#b-retablir").disabled = !e.peut_retablir;
+  }
+  function afficher(cle) {
+    S.page = cle;
+    $("#titre-page").textContent = TITRES[cle] || "";
+    $("#b-envoyer").hidden = cle === "envoi";
+    construireNavigation();
+    var pile = $("#pile"); pile.innerHTML = "";
+    var page = h("div", { class: "page" }); pile.appendChild(page);
+    ({ accueil: pageAccueil, questions: pageQuestions, envoi: pageEnvoi }[cle] || pageTableau)(page, cle);
+    marquerErreurs();
+  }
+  function montrerProblemes() {
+    if (S.rapport && (S.rapport.problemes.length || S.compilation.length)) {
+      $("#problemes").hidden = false;
+      if (panneau.courant < 0) panneau.suivant();
+    } else if (S.rapport && S.rapport.ok) notifier("Aucun problème : le questionnaire est prêt à être envoyé.");
+  }
+  function allerAuProbleme(p) {
+    if (!p || !p.page) return;
+    var aller = function () { afficher(p.page); var f = S.pages[p.page]; if (f && f.allerA) f.allerA(p.index); };
+    if (p.page === "tables" && p.table && S.vue.tableaux.tables.courante !== p.table) Doc.op("table_choisir", { nom: p.table }).then(aller);
+    else aller();
+  }
+
+  // --- panneau des problèmes
+  var panneau = {
+    courant: -1, liste: [],
+    remplir: function () {
+      var r = S.rapport, comp = S.compilation, probs = ((r && r.problemes) || []).concat(comp);
+      this.liste = probs; this.courant = -1;
+      $("#titre-problemes").textContent = "Problèmes (" + probs.length + ")" + (comp.length ? " — dont " + comp.length + " de la compilation du Designer" : "");
+      var ul = $("#liste-problemes"); ul.innerHTML = "";
+      probs.forEach(function (p, i) {
+        ul.appendChild(h("li", { onclick: function () { panneau.choisir(i); } }, (TITRES[p.page] || "Général") + "  ·  " + p.message));
+      });
+      if (!probs.length) $("#problemes").hidden = true;
+    },
+    choisir: function (i) {
+      this.courant = i;
+      Array.prototype.forEach.call($("#liste-problemes").children, function (li, k) { li.classList.toggle("choisi", k === i); if (k === i) li.scrollIntoView({ block: "nearest" }); });
+      allerAuProbleme(this.liste[i]);
+    },
+    suivant: function () {
+      var n = this.liste.length; if (!n) return;
+      $("#problemes").hidden = false;
+      this.choisir((this.courant + 1) % n);
     }
-    S.futur = []; S.groupe = groupe; S.instant = maintenant;
-    fonction();
-    S.modifie = true; S.compilation = [];
-    apresModification();
-  }
-  function apresModification() { majEntete(); planifierVerification(); sauverPlusTard(); }
-  function annuler() {
-    if (!S.historique.length) return;
-    S.futur.push(JSON.stringify({ etat: S.etat })); S.etat = JSON.parse(S.historique.pop()).etat; S.groupe = null;
-    S.modifie = true; afficher(); apresModification(); toast("Modification annulée.");
-  }
-  function retablir() {
-    if (!S.futur.length) return;
-    S.historique.push(JSON.stringify({ etat: S.etat })); S.etat = JSON.parse(S.futur.pop()).etat; S.groupe = null;
-    S.modifie = true; afficher(); apresModification();
-  }
-  function charger(etat, images, nom, envoi) {
-    S.etat = etat; S.images = images || {}; S.nom = nom || "Nouveau questionnaire"; S.modifie = false;
-    S.historique = []; S.futur = []; S.choix = { questions: 0 }; S.compilation = []; S.poignee = null;
-    S.table = Object.keys(etat.tables || {})[0] || null;
-    S.envoi.mode = envoi && envoi.qid ? "mettre_a_jour" : "nouveau"; S.envoi.qid = (envoi && envoi.qid) || ""; S.envoi.titre = (envoi && envoi.titre) || ""; S.envoi.variable = (envoi && envoi.variable) || "";
-    S.envoi.journal = []; S.envoi.lien = "";
-    Brouillon.ecrire(); aller("questions"); verifier();
-  }
+  };
 
-  // ------------------------------------------------------------------ vérification
-  var planifierVerification = (function () { var t; return function () { clearTimeout(t); t = setTimeout(verifier, 600); }; })();
+  // --- vérification (350 ms après chaque modification, comme l'application de bureau)
   function verifier() {
-    if (!S.etat) return;
-    var n = ++S.verification;
-    S.rapport = S.rapport || null; majPastille(true);
-    Moteur.appeler("verifier", { etat: S.etat, images: S.images }).then(function (r) {
-      if (n !== S.verification) return;
-      S.rapport = r; majPastille(); majProblemes(); majNav();
-      if (S.page === "questions") { dessinerListeQuestions(); majBandeau(); }
-      else if (["categories", "macros", "images", "regles", "traductions", "tables"].indexOf(S.page) >= 0) marquerLignesGrille();
-    }).catch(function (e) { if (n === S.verification) { S.rapport = null; majPastille(); toast("Vérification impossible : " + e.message, true, 6000); } });
+    return Doc.op("verifier").then(function (r) {
+      S.rapport = r;
+      var p = $("#puce");
+      if (r.vide) puce(p, "Vide", "neutre");
+      else if (r.ok) puce(p, "✓ Prêt à envoyer", "ok");
+      else puce(p, "⚠ " + r.problemes.length + " problème(s)", "err");
+      p.title = r.resume;
+      panneau.remplir();
+      construireNavigation();
+      marquerErreurs();
+      if (S.page === "envoi" && S.pages.envoi) S.pages.envoi.actualiser();
+    }).catch(function (e) { if (!e.saisie) notifier("Vérification impossible : " + e.message, true, 6000); });
   }
-  function problemes() { return ((S.rapport && S.rapport.problemes) || []).concat(S.compilation); }
-  function problemesPage(p, table) {
+  function problemesDe(page, table) {
     var sortie = {};
-    problemes().forEach(function (x) { if (x.page === p && x.index != null && (!table || !x.table || x.table === table)) (sortie[x.index] = sortie[x.index] || []).push(x); });
+    ((S.rapport && S.rapport.problemes) || []).concat(S.compilation).forEach(function (p) {
+      if (p.page === page && p.index != null && (!table || !p.table || p.table === table)) (sortie[p.index] = sortie[p.index] || []).push(p);
+    });
     return sortie;
   }
-  function majPastille(enCours) {
-    var p = $("#pastille");
-    if (!S.etat) { p.hidden = true; return; }
-    p.hidden = false;
-    var n = problemes().length;
-    if (enCours && !S.rapport) { p.className = "pastille attente"; p.textContent = "Vérification…"; return; }
-    if (!S.rapport) { p.className = "pastille attente"; p.textContent = "Non vérifié"; return; }
-    if (S.rapport.vide) { p.className = "pastille attente"; p.textContent = "Questionnaire vide"; return; }
-    p.className = "pastille " + (n ? "err" : "ok"); p.textContent = n ? "⚠ " + n + " problème(s)" : "✓ Prêt à envoyer";
-  }
-  function majProblemes() {
-    var liste = problemes(), ul = $("#liste-problemes");
-    $("#titre-problemes").textContent = "Problèmes (" + liste.length + ")";
-    ul.innerHTML = "";
-    liste.forEach(function (p, i) {
-      var nomPage = (PAGES.filter(function (x) { return x[0] === p.page; })[0] || [0, p.page || "Questionnaire"])[1];
-      var ou = nomPage + (p.index != null ? " · ligne " + (p.index + 2) : "") + (p.table ? " · " + p.table : "");
-      ul.appendChild(h("li", { class: p.compilation ? "compil" : "", onclick: function () { allerAuProbleme(i); } },
-        h("span", { class: "ou", texte: (p.compilation ? "Compilation · " : "") + ou }), h("span", { texte: p.court || p.message })));
-    });
-    if (!liste.length) $("#problemes").hidden = true;
-  }
-  function allerAuProbleme(i) {
-    var p = problemes()[i]; if (!p) return;
-    S.dernierProbleme = i;
-    if (p.page === "tables" && p.table) S.table = p.table;
-    if (p.page) { if (p.page === "questions" && p.index != null) S.choix.questions = p.index; aller(p.page); }
-    if (p.index != null && p.page !== "questions") setTimeout(function () { var tr = page.querySelector('tr[data-i="' + p.index + '"]'); if (tr) { tr.scrollIntoView({ block: "center" }); var inp = tr.querySelector("input"); if (inp) inp.focus(); } }, 50);
-    Array.prototype.forEach.call($("#liste-problemes").children, function (li, k) { li.classList.toggle("choisi", k === i); });
-  }
+  function marquerErreurs() { var f = S.pages[S.page]; if (f && f.marquer) f.marquer(); }
 
-  // ------------------------------------------------------------------ navigation et en-tête
-  function majNav() {
-    var nav = $("#nav"); nav.innerHTML = "";
-    var parPage = {};
-    problemes().forEach(function (p) { if (p.page) parPage[p.page] = (parPage[p.page] || 0) + 1; });
-    PAGES.forEach(function (p) {
-      if (p[0] === "-") { nav.appendChild(h("div", { class: "titre-nav", texte: p[1] })); return; }
-      nav.appendChild(h("button", { type: "button", class: S.page === p[0] ? "actif" : "", onclick: function () { aller(p[0]); } },
-        h("span", { class: "ico", texte: p[2] }), p[1], parPage[p[0]] ? h("span", { class: "badge", texte: String(parPage[p[0]]) }) : null));
+  // =================================================================== fichiers (fenetre.py)
+  function peutAbandonner() {
+    var e = S.vue && S.vue.entete;
+    if (!e || !e.modifie) return Promise.resolve(true);
+    return demanderEnregistrement(e.nom).then(function (c) {
+      if (c === "enregistrer") return enregistrer();
+      return c === "abandonner";
     });
   }
-  function majEntete() {
-    $("#nom-fichier").textContent = S.etat ? S.nom + (S.modifie ? " •" : "") : "excel2suso";
-    $("#b-annuler").disabled = !S.historique.length; $("#b-retablir").disabled = !S.futur.length;
-    ["#b-enregistrer", "#b-plus", "#b-envoyer"].forEach(function (s) { $(s).disabled = !S.etat; });
-    document.title = (S.etat ? S.nom + (S.modifie ? " •" : "") + " — " : "") + "excel2suso";
+  function nouveauDoc() { S.docId = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function nouveau() {
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      Doc.op("nouveau").then(function () { nouveauDoc(); apresChargement("questions", "Nouveau questionnaire : ajoutez des questions avec « ＋ Ajouter »."); });
+    });
   }
-  function majEtatMoteur(e) {
-    var d = $("#etat-moteur");
-    var serv = e.serveur ? "Serveur excel2suso connecté" : "Sans serveur : envoi indisponible";
-    if (e.local === "pret") d.innerHTML = "✓ Moteur hors ligne prêt<br><span style='opacity:.75'>" + serv + "</span>";
-    else if (e.local === "echec") d.innerHTML = "⚠ Moteur hors ligne indisponible<br><span style='opacity:.75'>" + (e.serveur ? "Le serveur prend le relais" : e.localTexte) + "</span>";
-    else d.innerHTML = (e.localTexte || "Préparation du moteur hors ligne…") + "<div class='jauge'><i style='width:" + (e.localPourcent || 5) + "%'></i></div>";
-    if (S.page === "accueil" || S.page === "envoi") { if (!majEtatMoteur.dessine || majEtatMoteur.serveur !== !!e.serveur) { majEtatMoteur.serveur = !!e.serveur; majEtatMoteur.dessine = true; afficher(); } }
+  function exemple() {
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      Doc.op("exemple").then(function () { nouveauDoc(); apresChargement("questions", "Exemple chargé : parcourez les lignes pour voir chaque possibilité."); });
+    });
   }
-  function aller(p) {
-    if (!S.etat && p !== "accueil") p = "accueil";
-    S.page = p; majNav(); afficher(); page.scrollTop = 0;
+  function ouvrir(fichier) {
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      (fichier ? Promise.resolve([fichier]) : choisirFichiers(".xlsx,.zip", false)).then(function (fs) {
+        var f = fs[0]; if (!f) return;
+        f.arrayBuffer().then(function (b) { return Doc.op("ouvrir", { fichier: b64(b), nom: f.name }); })
+          .then(function () { nouveauDoc(); apresChargement("questions", "« " + f.name + " » ouvert."); })
+          .catch(function (e) { if (!e.saisie) erreur("Ouverture impossible", "Impossible de lire ce fichier :\n" + e.message); });
+      });
+    });
   }
-  function afficher() {
-    page.innerHTML = "";
-    ({ accueil: pageAccueil, questions: pageQuestions, categories: pageGrille, macros: pageGrille, images: pageImages, regles: pageGrille,
-       traductions: pageTraductions, tables: pageTables, parametres: pageParametres, envoi: pageEnvoi }[S.page] || pageAccueil)();
-    majEntete(); majPastille();
+  function reprendre(id) {
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      Recents.lire(id).then(function (b) {
+        if (!b) return notifier("Ce questionnaire n'est plus dans le navigateur.", true);
+        Doc.op("charger", { etat: b.etat, images: b.images, nom: b.nom, enregistre: b.enregistre, modifie: b.modifie }).then(function () {
+          S.docId = b.id; if (b.qid) R.set("last_questionnaire", b.qid);
+          apresChargement("questions", "« " + b.nom + " » ouvert.");
+        });
+      });
+    });
+  }
+  function enregistrer() {
+    if (!S.vue.entete.enregistre) return enregistrerSous();
+    return ecrire(S.vue.entete.nom, S.poignee);
+  }
+  function enregistrerSous() {
+    var propose = S.vue.entete.nom.replace(/\.xlsx$/i, "") + ".xlsx";
+    if (propose === "Nouveau questionnaire.xlsx") propose = "questionnaire.xlsx";
+    if (window.showSaveFilePicker) {
+      return window.showSaveFilePicker({ suggestedName: propose, types: [{ description: "Classeurs Excel", accept: { [XLSX]: [".xlsx"] } }] })
+        .then(function (p) { return ecrire(p.name, p); }, function () { return false; });
+    }
+    return demanderTexte("Enregistrer le classeur", "Nom du fichier :", propose).then(function (nom) {
+      if (!nom) return false;
+      if (!/\.xlsx$/i.test(nom)) nom += ".xlsx";
+      return ecrire(nom, null);
+    });
+  }
+  function ecrire(nom, poignee) {
+    return Doc.op("enregistrer", { nom: nom }).then(function (r) {
+      var fin = function () {
+        S.poignee = poignee; majTitre(); sauverBrouillon(true);
+        notifier("Enregistré dans « " + r.nom + " »." + (S.vue.tableaux.images.lignes.length ? "  Les images se gardent avec « Enregistrer le projet complet (.zip) »." : ""), false, 2600);
+        return true;
+      };
+      if (poignee) return poignee.createWritable().then(function (w) { return w.write(new Blob([deB64(r.fichier)], { type: XLSX })).then(function () { return w.close(); }); }).then(fin);
+      telecharger(r.nom, r.fichier, XLSX); return fin();
+    }).catch(function (e) { if (!e.saisie && e.name !== "AbortError") erreur("Enregistrement impossible", e.message); return false; });
+  }
+  function enregistrerProjet() {
+    return Doc.op("archive", {}).then(function (r) { telecharger(r.nom, r.fichier, "application/zip"); majTitre(); sauverBrouillon(true); notifier("Projet enregistré : « " + r.nom + " » (classeur et images)."); })
+      .catch(function (e) { if (!e.saisie) erreur("Enregistrement impossible", e.message); });
+  }
+  function telechargerModele() {
+    dialogue("Modèle Excel", function (c, api) {
+      c.appendChild(etiquette("Quel modèle voulez-vous ?", "titre-carte"));
+      c.appendChild(etiquette("Le modèle contient toutes les feuilles, les listes déroulantes et une notice.", "aide"));
+      c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("Vierge", { rappel: function () { api.fermer("vierge"); } }),
+        bouton("Avec un exemple rempli", { principal: true, rappel: function () { api.fermer("exemple"); } })]));
+    }, 480).then(function (choix) {
+      if (!choix) return;
+      Moteur.appeler("session", { session: S.session, op: "modele", exemple: choix === "exemple" }).then(function (r) {
+        var nom = choix === "exemple" ? "modele_questionnaire_exemple.xlsx" : "modele_questionnaire.xlsx";
+        telecharger(nom, r.fichier, XLSX);
+        notifier("Le modèle « " + nom + " » a été téléchargé : remplissez-le dans Excel, puis ouvrez-le ici.", false, 5000);
+      }).catch(function (e) { erreur("Modèle", e.message); });
+    });
   }
 
-  // ------------------------------------------------------------------ accueil
-  function pageAccueil() {
-    var srv = serveur();
-    page.appendChild(h("div", { class: "heros-accueil" }, h("img", { src: "icone-192.png", alt: "" }),
-      h("div", {}, h("h1", { texte: "Bienvenue dans excel2suso" }),
-        h("p", { class: "sous-titre", texte: "Concevez votre questionnaire Survey Solutions, vérifiez-le en direct et envoyez-le au Designer. L'édition et la vérification fonctionnent aussi sans connexion, une fois l'application chargée." }))));
-    Brouillon.lire().then(function (b) {
-      if (!b || !b.etat || S.etat) return;
-      var date = new Date(b.date);
-      page.insertBefore(h("div", { class: "carte", style: "margin-bottom:16px;display:flex;align-items:center;gap:14px" },
-        h("div", { style: "flex:1" }, h("h3", { texte: "Reprendre « " + b.nom + " »" }),
-          h("p", { class: "aide", texte: "Brouillon enregistré dans ce navigateur le " + date.toLocaleDateString("fr-FR") + " à " + date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "." })),
-        h("button", { class: "btn primaire", type: "button", texte: "Reprendre", onclick: function () { charger(b.etat, b.images, b.nom, b.envoi); S.modifie = true; majEntete(); } })), page.children[1]);
+  // =================================================================== page Accueil (page_accueil.py)
+  function pageAccueil(page) {
+    var col = h("div", { class: "accueil" });
+    page.appendChild(col);
+    var salut = etiquette("Bienvenue dans excel2suso", "grand-titre");
+    col.appendChild(h("div", { class: "tete" }, h("img", { src: "icone-192.png", alt: "" }),
+      h("div", { style: { display: "flex", flexDirection: "column", gap: "4px" } }, salut,
+        etiquette("Rédigez votre questionnaire ici ou dans Excel, vérifiez-le en direct, puis envoyez-le au Designer de Survey Solutions en un clic.", "sous-titre"))));
+    var recents = carte("Reprendre"); recents.hidden = true; col.appendChild(recents);
+    Recents.liste().then(function (l) {
+      if (!l.length) return;
+      recents.hidden = false;
+      var heure = new Date().getHours();
+      salut.textContent = (heure >= 5 && heure < 18 ? "Bonjour" : "Bonsoir") + " — on reprend ?";
+      l.slice(0, 5).forEach(function (b) {
+        recents.appendChild(h("button", { type: "button", class: "recent", title: b.nom, onclick: function () { reprendre(b.id); } },
+          "📄   " + b.nom + "      " + dateRelative(b.date) + "   ·   " + (b.enregistre ? "enregistré" : "brouillon") + " dans ce navigateur"));
+      });
     });
     var cartes = [
-      ["＋", "Nouveau questionnaire", "Partir d'un questionnaire vierge.", function () { Moteur.appeler("vierge", {}).then(function (r) { charger(r.etat, {}, "Nouveau questionnaire.xlsx"); }).catch(erreur); }],
-      ["📂", "Ouvrir un classeur", "Un fichier .xlsx, ou un projet .zip avec ses images.", ouvrir],
-      ["★", "Partir de l'exemple", "Un questionnaire ménage complet, pour découvrir toutes les possibilités.", function () { Moteur.appeler("exemple", {}).then(function (r) { charger(r.etat, r.images, "Exemple.xlsx"); }).catch(erreur); }],
-      ["⤓", "Télécharger le modèle Excel", "Avec l'exemple, ou vierge, pour travailler dans Excel.", function () { telechargerModele(true); }],
-      ["⇩", "Importer depuis le Designer", srv ? "Un questionnaire de votre compte Designer." : "Nécessite le serveur excel2suso.", dialogueImportDesigner, true],
-      ["⛁", "Récupérer depuis Headquarters", srv ? "Une version déployée sur votre serveur." : "Nécessite le serveur excel2suso.", dialogueImportHQ, true],
-      ["▤", "Importer un PDF du Designer", srv && srv.pdf ? "Convertir l'export PDF d'un questionnaire." : "Nécessite le serveur excel2suso avec l'option PDF.", importPdf, true]
+      ["✚", "Nouveau questionnaire", "Une page blanche avec une première section.", nouveau],
+      ["📂", "Ouvrir un classeur…", "Un fichier .xlsx rempli à partir du modèle (Ctrl+O).", function () { ouvrir(); }],
+      ["✨", "Partir de l'exemple", "Un questionnaire complet qui montre toutes les possibilités.", exemple],
+      ["⬇", "Télécharger le modèle Excel", "Pour remplir le questionnaire dans Excel, puis l'ouvrir ici.", telechargerModele],
+      ["⇅", "Importer depuis le Designer…", "Lit tout un questionnaire existant de votre compte et le convertit en classeur, sans rien deviner.", importerDesigner],
+      ["⇩", "Récupérer depuis Headquarters…", "Un questionnaire importé sur votre serveur Headquarters, même absent de votre compte Designer.", importerHeadquarters],
+      ["⇪", "Importer un PDF du Designer…", "Pour un questionnaire auquel vous n'avez pas accès : conversion de son export PDF.", function () { importerPdf(); }]
     ];
-    page.appendChild(h("div", { class: "cartes" }, cartes.map(function (c) {
-      var bloque = c[4] && !(srv && (c[3] !== importPdf || srv.pdf));
-      return h("button", { type: "button", class: "carte carte-action" + (c[4] ? " serveur-requis" : ""), disabled: bloque, onclick: c[3] },
-        h("div", { class: "ico", texte: c[0] }), h("h3", { texte: c[1] }), h("p", { texte: c[2] }));
-    })));
-    if (!srv) page.appendChild(h("div", { class: "info ambre", style: "margin-top:22px" },
-      h("b", { texte: "Envoi et imports : serveur excel2suso. " }),
-      "Le Designer et Headquarters n'acceptent pas les requêtes envoyées directement par un site web. L'envoi, la compilation et les imports passent donc par le serveur excel2suso : lancez ", h("code", { texte: "excel2suso-web" }),
-      " sur votre poste, ou utilisez le serveur de votre organisation. ", h("a", { href: "https://pinger1234.github.io/excel2suso/docs/application-web.html", target: "_blank", rel: "noopener", texte: "En savoir plus" })));
+    var grille = h("div", { class: "grille" });
+    cartes.forEach(function (c, k) {
+      var el = carteCliquable(c[0], c[1], c[2], "carte carte-survol", c[3]);
+      if (k === cartes.length - 1 && cartes.length % 2) el.classList.add("large");
+      grille.appendChild(el);
+    });
+    col.appendChild(grille);
+    var astuces = carte("Astuces");
+    ["Glissez un fichier .xlsx (ou l'export PDF d'un questionnaire) sur la fenêtre pour l'ouvrir.",
+     "Ctrl+Z / Ctrl+Y : annuler et rétablir, sur toutes les pages.",
+     "Dans la liste des questions : glissez-déposez pour réordonner, Ctrl+F pour chercher.",
+     "Dans les tableaux : copiez des cellules dans Excel puis Ctrl+V.",
+     "Les problèmes s'affichent en bas de la fenêtre : cliquez dessus pour aller à la ligne.",
+     "Une fois l'application chargée, l'édition et la vérification fonctionnent sans connexion."].forEach(function (t) { astuces.appendChild(etiquette("•  " + t, "aide")); });
+    col.appendChild(astuces);
   }
-  function erreur(e) { toast(e.message || String(e), true, 7000); }
-  function ouvrir() { $("#fichier").value = ""; $("#fichier").click(); }
-  $("#fichier").addEventListener("change", function () {
-    var f = this.files[0]; if (!f) return;
-    lireFichier(f);
-  });
-  function lireFichier(f) {
-    if (!/\.(xlsx|zip)$/i.test(f.name)) { if (/\.pdf$/i.test(f.name)) return importPdfFichier(f); return toast("Choisissez un fichier .xlsx ou .zip.", true); }
-    toast("Ouverture de " + f.name + "…");
-    f.arrayBuffer().then(function (buf) { return Moteur.appeler("ouvrir", { fichier: b64(buf), nom: f.name }); })
-      .then(function (r) { charger(r.etat, r.images || {}, f.name.replace(/\.zip$/i, ".xlsx")); toast(f.name + " ouvert."); }).catch(erreur);
-  }
-  document.addEventListener("dragover", function (e) { e.preventDefault(); });
-  document.addEventListener("drop", function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f) lireFichier(f); });
 
-  function telechargerModele(exemple) {
-    Moteur.appeler("modele", { exemple: exemple }).then(function (r) { telecharger(exemple ? "modele_excel2suso_exemple.xlsx" : "modele_excel2suso.xlsx", r.fichier); }).catch(erreur);
-  }
-  function enregistrer(format) {
-    if (!S.etat) return;
-    var nom = /\.xlsx$/i.test(S.nom) ? S.nom : S.nom + ".xlsx";
-    if (format === "archive") {
-      return Moteur.appeler("archive", { etat: S.etat, images: S.images, nom: nom }).then(function (r) { telecharger(nom.replace(/\.xlsx$/i, ".zip"), r.fichier, "application/zip"); S.modifie = false; majEntete(); toast("Projet enregistré (classeur et images)."); }).catch(erreur);
+  // =================================================================== page Questions (page_questions.py)
+  var selections = {};
+  function couleurType(t) { var c = "#9ca3af"; S.schema.familles.forEach(function (f) { if (f.types.indexOf(t) >= 0) c = f.couleur; }); return c; }
+  function typeInfo(t) { return S.schema.types.filter(function (x) { return x.cle === t; })[0] || { libelle: t, symbole: "?", aide: "", description: "" }; }
+  function fondType(t) { var c = couleurType(t); return c + "26"; }
+
+  function pageQuestions(page) {
+    var Q = { recherche: "" };
+    S.pages.questions = Q;
+    var conteneur = h("div", { class: "questions" }); page.appendChild(conteneur); page.style.overflow = "hidden";
+    var gauche = h("div", { class: "gauche" });
+    var recherche = h("input", { type: "search", class: "recherche", placeholder: "🔍  Rechercher (texte, variable, type)…", oninput: function () { Q.recherche = recherche.value.trim(); dessinerListe(); } });
+    var bAjouter = h("button", { type: "button", class: "btn", title: "Ajouter une ligne après la sélection (Ctrl+N)", onclick: function () { ouvrirMenu(menuAjout(), 0, 0, bAjouter); } }, "＋  Ajouter");
+    gauche.appendChild(h("div", { class: "haut" }, recherche, bAjouter));
+    var liste = h("div", { class: "liste-q", tabindex: "0", role: "listbox", "aria-label": "Lignes du questionnaire" });
+    gauche.appendChild(liste);
+    var bDup = boutonPlat("⧉", "Dupliquer (Ctrl+D)", dupliquer), bMonter = boutonPlat("↑", "Monter (Alt+↑)", function () { deplacer(-1); }),
+        bDesc = boutonPlat("↓", "Descendre (Alt+↓)", function () { deplacer(1); }), bSuppr = boutonPlat("🗑", "Supprimer (Suppr)", supprimer);
+    var compteur = etiquette("", "aide-champ");
+    gauche.appendChild(h("div", { class: "outils-q" }, bDup, bMonter, bDesc, bSuppr, h("span", { class: "espace" }), compteur));
+    var separateur = h("div", { class: "separateur", title: "Glisser pour redimensionner" });
+    var droite = h("div", { class: "formulaire", id: "formulaire" });
+    conteneur.appendChild(gauche); conteneur.appendChild(separateur); conteneur.appendChild(droite);
+    var largeur = +R.get("largeur_liste", 430); gauche.style.width = largeur + "px";
+    separateur.addEventListener("mousedown", function (e) {
+      e.preventDefault(); var x0 = e.clientX, l0 = gauche.offsetWidth;
+      var bouger = function (ev) { gauche.style.width = Math.max(300, l0 + ev.clientX - x0) + "px"; };
+      var fin = function () { removeEventListener("mousemove", bouger); removeEventListener("mouseup", fin); R.set("largeur_liste", gauche.offsetWidth); };
+      addEventListener("mousemove", bouger); addEventListener("mouseup", fin);
+    });
+
+    function lignes() { return (S.vue && S.vue.questions) || []; }
+    function selection() { var i = selections.questions; return i != null && i >= 0 && i < lignes().length ? i : null; }
+    function correspond(r) {
+      if (!Q.recherche) return true;
+      var n = function (t) { return String(t || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\-]+/g, "_"); };
+      var q = n(Q.recherche);
+      return [r.texte, r.variable, r.type].some(function (x) { return n(x).indexOf(q) >= 0; });
     }
-    return Moteur.appeler("enregistrer", { etat: S.etat, images: S.images }).then(function (r) {
-      var type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-      if (window.showSaveFilePicker) {
-        var choix = S.poignee ? Promise.resolve(S.poignee) : window.showSaveFilePicker({ suggestedName: nom, types: [{ description: "Classeur Excel", accept: { [type]: [".xlsx"] } }] });
-        return choix.then(function (p) { S.poignee = p; S.nom = p.name; return p.createWritable(); })
-          .then(function (w) { return w.write(new Blob([deB64(r.fichier)], { type: type })).then(function () { return w.close(); }); })
-          .then(function () { S.modifie = false; majEntete(); toast("Enregistré : " + S.nom + (Object.keys(S.images).length ? " (les images se conservent avec « Projet complet .zip »)" : "")); })
-          .catch(function (e) { if (e.name !== "AbortError") erreur(e); });
+    function dessinerListe() {
+      var err = problemesDe("questions"), sel = selection(), haut = liste.scrollTop;
+      liste.innerHTML = "";
+      var visibles = 0;
+      lignes().forEach(function (r, i) {
+        if (!correspond(r)) return;
+        visibles++;
+        var el = h("div", { class: "ligne-q" + (r.type === "fin" ? " fin" : "") + (i === sel ? " choisie" : "") + (err[i] ? " erreur" : "") +
+                              (r.type === "section" || r.type === "couverture" ? " groupe-1" : r.type === "sous_section" || r.type === "roster" ? " groupe-2" : ""),
+                            "data-i": i, draggable: "true", role: "option", "aria-selected": i === sel ? "true" : "false",
+                            title: err[i] ? err[i].map(function (p) { return p.court; }).join("\n") : "" });
+        var x = 8 + r.profondeur * 20;
+        for (var n = 0; n < r.profondeur; n++) el.appendChild(h("span", { class: "trait", style: { left: (8 + n * 20 + 10) + "px" } }));
+        if (r.type === "fin") {
+          el.appendChild(h("span", { class: "fin-txt", style: { marginLeft: (x + 4) + "px" }, texte: "└  fin du groupe" }));
+        } else {
+          el.appendChild(h("span", { class: "pastille", style: { marginLeft: x + "px", background: fondType(r.type), color: couleurType(r.type) }, texte: typeInfo(r.type).symbole }));
+          el.appendChild(h("span", { class: "txt", texte: r.texte }));
+          if (r.variable) el.appendChild(h("span", { class: "var", texte: r.variable }));
+          if (err[i]) el.appendChild(h("span", { class: "point-err" }));
+        }
+        el.addEventListener("click", function () { choisir(i); });
+        el.addEventListener("contextmenu", function (e) { e.preventDefault(); choisir(i); menuContextuel(e.clientX, e.clientY); });
+        el.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/x-excel2suso-ligne", String(i)); e.dataTransfer.effectAllowed = "move"; Q.glisse = i; });
+        el.addEventListener("dragover", function (e) {
+          if (Q.glisse == null) return; e.preventDefault();
+          var r2 = el.getBoundingClientRect(), apres = e.clientY > r2.top + r2.height / 2;
+          liste.querySelectorAll(".depot-avant,.depot-apres").forEach(function (x) { x.classList.remove("depot-avant", "depot-apres"); });
+          el.classList.add(apres ? "depot-apres" : "depot-avant"); el._apres = apres;
+        });
+        el.addEventListener("drop", function (e) {
+          if (Q.glisse == null) return; e.preventDefault(); e.stopPropagation();
+          var source = Q.glisse, destination = i + (el._apres ? 1 : 0); Q.glisse = null;
+          if (destination === source || destination === source + 1) return dessinerListe();
+          Doc.modifier("q_deplacer_vers", { source: source, destination: destination, leger: "questions" }).then(function (j) { selections.questions = j; dessinerListe(); dessinerFormulaire(); });
+        });
+        el.addEventListener("dragend", function () { Q.glisse = null; liste.querySelectorAll(".depot-avant,.depot-apres").forEach(function (x) { x.classList.remove("depot-avant", "depot-apres"); }); });
+        liste.appendChild(el);
+      });
+      liste.scrollTop = haut;
+      var nq = lignes().filter(function (r) { return ["section", "couverture", "sous_section", "roster", "fin"].indexOf(r.type) < 0; }).length;
+      compteur.textContent = Q.recherche ? visibles + " résultat(s) sur " + lignes().length : nq + " question(s)";
+      majBoutons();
+    }
+    function majBoutons() {
+      var i = selection();
+      bDup.disabled = bSuppr.disabled = i == null; bMonter.disabled = !i; bDesc.disabled = i == null || i >= lignes().length - 1;
+    }
+    function choisir(i, defiler) {
+      selections.questions = i; dessinerListe(); dessinerFormulaire();
+      if (defiler) { var el = liste.querySelector('[data-i="' + i + '"]'); if (el) el.scrollIntoView({ block: "center" }); }
+    }
+    liste.addEventListener("keydown", function (e) {
+      var i = selection(), n = lignes().length;
+      if (e.altKey) return;
+      if (e.key === "ArrowDown" && n) { e.preventDefault(); choisir(Math.min(n - 1, i == null ? 0 : i + 1), true); }
+      else if (e.key === "ArrowUp" && n) { e.preventDefault(); choisir(Math.max(0, i == null ? 0 : i - 1), true); }
+      else if (e.key === "Delete") { e.preventDefault(); supprimer(); }
+    });
+
+    // --- formulaire (FormulaireLigne)
+    var formulaireCourant = { i: null, champs: {} };
+    function dessinerFormulaire() {
+      var i = selection();
+      droite.innerHTML = "";
+      if (i == null) {
+        droite.appendChild(etatVide("☰", "Aucune ligne sélectionnée", "Choisissez une ligne dans la liste, ou ajoutez-en une avec « ＋ Ajouter »."));
+        formulaireCourant = { i: null, champs: {} };
+        return;
       }
-      telecharger(nom, r.fichier, type); S.modifie = false; majEntete(); toast("Classeur téléchargé : " + nom);
-    }).catch(erreur);
+      var jeton = formulaireCourant.jeton = {};
+      Doc.op("ligne", { i: i }).then(function (r) {
+        if (jeton !== formulaireCourant.jeton || !r.ligne) return;
+        construireFormulaire(i, r.ligne, r.propositions || {});
+      });
+    }
+    function construireFormulaire(i, ligne, propositions) {
+      droite.innerHTML = "";
+      var t = ligne.type || "", info = typeInfo(t);
+      formulaireCourant = { i: i, champs: {}, jeton: formulaireCourant.jeton };
+      droite.appendChild(h("div", { class: "titre-type", style: { color: couleurType(t) }, texte: info.symbole + "  " + info.libelle }));
+      droite.appendChild(etiquette(info.aide, "aide"));
+      var bandeau = h("div", { class: "bandeau-ligne", id: "bandeau-ligne", hidden: true }); droite.appendChild(bandeau);
+      var visibles = S.schema.visibles[t] || S.schema.champs.map(function (c) { return c.cle; });
+      var defs = {}; S.schema.champs.forEach(function (c) { defs[c.cle] = c; });
+      S.schema.sections.forEach(function (sec) {
+        var presents = sec.champs.filter(function (c) { return visibles.indexOf(c) >= 0 && defs[c]; });
+        if (!presents.length) return;
+        var c = carte(); c.appendChild(etiquette(sec.titre.toUpperCase(), "titre-section"));
+        var grille = h("div", { class: "grille-champs" });
+        presents.forEach(function (cle) {
+          var def = defs[cle], w = widget(def, ligne[cle] || "", propositions[cle], i);
+          formulaireCourant.champs[cle] = w;
+          grille.appendChild(h("label", { for: "c-" + cle, texte: def.libelle }));
+          grille.appendChild(w);
+          if (def.aide) grille.appendChild(etiquette(def.aide, "aide-champ"));
+          grille.appendChild(h("div", { class: "ecart" }));
+        });
+        c.appendChild(grille); droite.appendChild(c);
+      });
+      majBandeau();
+    }
+    function majBandeau() {
+      var b = $("#bandeau-ligne"); if (!b) return;
+      var p = problemesDe("questions")[formulaireCourant.i];
+      b.hidden = !p; b.innerHTML = "";
+      if (p) { b.appendChild(h("b", { texte: "À corriger" })); p.forEach(function (x) { b.appendChild(h("div", { texte: "• " + x.court })); }); }
+    }
+    function widget(def, valeur, propositions, i) {
+      var g = def.genre, id = "c-" + def.cle, el;
+      var signaler = function (v) {
+        Doc.modifier("q_modifier", { i: i, champ: def.cle, valeur: v, leger: "questions" }).then(function (change) {
+          if (!change) return;
+          if (def.cle === "type") { dessinerListe(); dessinerFormulaire(); } else dessinerListe();
+        });
+      };
+      if (g === "liste_type") {
+        el = h("select", { id: id, onchange: function () { signaler(el.value); } });
+        S.schema.familles.forEach(function (f) { f.types.forEach(function (t) { el.appendChild(h("option", { value: t, selected: t === valeur, texte: typeInfo(t).symbole + "   " + typeInfo(t).libelle })); }); });
+      } else if (S.schema.valeurs_fixes[g]) {
+        el = h("select", { id: id, onchange: function () { signaler(el.value); } }, h("option", { value: "", texte: "(par défaut)" }));
+        var norm = String(valeur).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\-]+/g, "_");
+        var trouve = false;
+        S.schema.valeurs_fixes[g].forEach(function (v) { var s = v === norm; trouve = trouve || s; el.appendChild(h("option", { value: v, selected: s, texte: v.replace(/_/g, " ") })); });
+        if (valeur && !trouve) el.appendChild(h("option", { value: valeur, selected: true, texte: valeur }));
+      } else if (g.indexOf("liste_") === 0) {
+        el = h("input", { type: "text", id: id, list: id + "-l", placeholder: "Choisir ou saisir…", oninput: function () { signaler(el.value.trim()); } });
+        el.value = valeur;
+        el = h("div", {}, el, h("datalist", { id: id + "-l" }, (propositions || []).filter(Boolean).map(function (p) { return h("option", { value: p }); })));
+      } else if (g.indexOf("case") === 0) {
+        var coche = g === "case_export" ? ["non", "no", "n", "0", "faux", "false"].indexOf(String(valeur).trim().toLowerCase()) < 0 : /^(oui|o|yes|y|1|vrai|true|x)$/i.test(String(valeur).trim());
+        var c = h("input", { type: "checkbox", id: id, checked: coche, onchange: function () { signaler(g === "case_export" ? (c.checked ? "" : "non") : (c.checked ? "oui" : "")); } });
+        el = h("label", { class: "case" }, c, def.case || "");
+      } else if (g.indexOf("texte") === 0) {
+        var hauteur = +(g.slice(5) || 3);
+        el = h("textarea", { id: id, style: { height: (18 * hauteur + 18) + "px" }, oninput: function () { signaler(el.value); } });
+        el.value = valeur;
+        el.addEventListener("keydown", function (e) { if (e.key === "Tab") return; });
+      } else {
+        var mono = ["variable", "expression", "condition", "validation", "filtre", "masque", "date_defaut"].indexOf(def.cle) >= 0;
+        el = h("input", { type: "text", id: id, class: mono ? "mono" : "", spellcheck: mono ? "false" : "true", oninput: function () { signaler(el.value); } });
+        el.value = valeur;
+      }
+      return el;
+    }
+
+    // --- menus et opérations
+    function menuAjout() {
+      var items = [];
+      S.schema.familles.forEach(function (f) {
+        items.push({ section: f.nom });
+        f.types.forEach(function (t) { if (t === "fin") return; var x = typeInfo(t); items.push({ texte: x.symbole + "   " + x.libelle, info: x.description, action: function () { ajouterLigne(t); } }); });
+      });
+      return items;
+    }
+    function menuContextuel(x, y) {
+      if (selection() == null) return ouvrirMenu(menuAjout(), x, y);
+      ouvrirMenu([{ texte: "＋  Ajouter après", sous: menuAjout() }, { texte: "⧉  Dupliquer", action: dupliquer },
+        { texte: "↑  Monter", action: function () { deplacer(-1); } }, { texte: "↓  Descendre", action: function () { deplacer(1); } }, "-",
+        { texte: "🗑  Supprimer", action: supprimer }], x, y);
+    }
+    function ajouterLigne(t) {
+      Doc.modifier("q_ajouter", { type: t, apres: selection(), leger: "questions" }).then(function (i) {
+        recherche.value = ""; Q.recherche = ""; choisir(i, true);
+        setTimeout(function () { var w = $(t === "variable" ? "#c-expression" : "#c-texte"); if (w) w.focus(); }, 80);
+      });
+    }
+    function dupliquer() {
+      var i = selection(); if (i == null) return;
+      Doc.modifier("q_dupliquer", { i: i, leger: "questions" }).then(function (j) { choisir(j, true); notifier("Ligne dupliquée."); });
+    }
+    function deplacer(delta) {
+      var i = selection(); if (i == null) return;
+      Doc.modifier("q_deplacer", { i: i, delta: delta, leger: "questions" }).then(function (j) { if (j != null) choisir(j, true); });
+    }
+    function supprimer() {
+      var i = selection(); if (i == null) return;
+      Doc.modifier("q_supprimer", { i: i, leger: "questions" }).then(function (r) {
+        selections.questions = r.suivante; dessinerListe(); dessinerFormulaire();
+        notifier((r.type === "sous_section" || r.type === "roster" ? "Groupe supprimé : pensez à supprimer aussi sa ligne « fin »." : "Ligne supprimée.") + "  (Ctrl+Z pour annuler)");
+      });
+    }
+    Q.marquer = function () { dessinerListe(); majBandeau(); };
+    Q.allerA = function (i) { if (i == null) return; recherche.value = ""; Q.recherche = ""; choisir(i, true); };
+    Q.rafraichir = function () { dessinerListe(); dessinerFormulaire(); };
+    Q.raccourci = function (e) {
+      var ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      if (ctrl && k === "d") { e.preventDefault(); dupliquer(); return true; }
+      if (ctrl && k === "n" && !e.shiftKey) { e.preventDefault(); ouvrirMenu(menuAjout(), 0, 0, bAjouter); return true; }
+      if (ctrl && k === "f") { e.preventDefault(); recherche.focus(); return true; }
+      if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); deplacer(e.key === "ArrowUp" ? -1 : 1); return true; }
+      return false;
+    };
+    if (selections.questions == null && lignes().length) selections.questions = 0;
+    dessinerListe(); dessinerFormulaire();
   }
 
-  // ------------------------------------------------------------------ page Questions
-  function types() { var t = {}; (S.schema.types || []).forEach(function (x) { t[x.cle] = x; }); return t; }
-  function couleur(type) { var c = "#9ca3af"; S.schema.familles.forEach(function (f) { if (f.types.indexOf(type) >= 0) c = f.couleur; }); return c; }
-  function profondeurs() {
-    var d = 0, sortie = [];
-    S.etat.questions.forEach(function (r) {
-      var t = r.type;
-      if (t === "section" || t === "couverture") { d = 0; sortie.push(0); d = 1; return; }
-      if (t === "fin") { d = Math.max(1, d - 1); sortie.push(d); return; }
-      sortie.push(d);
-      if (t === "sous_section" || t === "roster") d++;
-    });
-    return sortie;
-  }
-  function pageQuestions() {
-    var T = types();
-    page.appendChild(h("div", { class: "barre-outils" },
-      h("select", { class: "btn", id: "ajouter-type", "aria-label": "Ajouter une ligne", onchange: function () { if (this.value) ajouterLigne(this.value); this.value = ""; } },
-        h("option", { value: "", texte: "＋ Ajouter…" }),
-        S.schema.familles.map(function (f) { return h("optgroup", { label: f.nom }, f.types.map(function (t) { return h("option", { value: t, texte: T[t].symbole + "  " + T[t].libelle }); })); })),
-      h("button", { class: "btn", type: "button", texte: "⧉ Dupliquer", onclick: dupliquer }),
-      h("button", { class: "btn", type: "button", texte: "↑", title: "Monter (Alt+↑)", onclick: function () { deplacer(-1); } }),
-      h("button", { class: "btn", type: "button", texte: "↓", title: "Descendre (Alt+↓)", onclick: function () { deplacer(1); } }),
-      h("button", { class: "btn danger", type: "button", texte: "Supprimer", onclick: supprimerLigne }),
-      h("span", { class: "espace" }),
-      h("input", { type: "search", placeholder: "Rechercher (texte, variable, type…)", value: S.recherche, style: "padding:7px 10px;border:1px solid var(--line-2);border-radius:10px;min-width:260px;background:var(--surface)",
-                   oninput: function () { S.recherche = this.value; dessinerListeQuestions(); } })));
-    page.appendChild(h("div", { class: "editeur" }, h("div", { class: "arbre", id: "arbre" }), h("div", { class: "formulaire", id: "formulaire" })));
-    if (!S.etat.questions.length) {
-      $("#arbre").appendChild(h("div", { class: "vide" }, h("img", { src: "icone-192.png", alt: "" }), h("p", { texte: "Aucune ligne. Commencez par « ＋ Ajouter… » une section, puis des questions." })));
-      return;
-    }
-    dessinerListeQuestions(); dessinerFormulaire();
-  }
-  function dessinerListeQuestions() {
-    var arbre = $("#arbre"); if (!arbre) return;
-    var T = types(), prof = profondeurs(), err = problemesPage("questions"), q = S.recherche.toLowerCase();
-    arbre.innerHTML = "";
-    S.etat.questions.forEach(function (r, i) {
-      var texte = r.texte || r.expression || (T[r.type] ? T[r.type].libelle : r.type);
-      if (q && [r.texte, r.variable, r.type, r.condition, r.expression, r.modalites].join(" ").toLowerCase().indexOf(q) < 0) return;
-      arbre.appendChild(h("div", { class: "ligne-q" + (i === S.choix.questions ? " choisie" : "") + (err[i] ? " erreur" : "") + (/section|roster|couverture/.test(r.type) ? " groupe" : ""),
-                                   style: "padding-left:" + (10 + prof[i] * 18) + "px", "data-i": i, onclick: function () { S.choix.questions = i; dessinerListeQuestions(); dessinerFormulaire(); } },
-        h("span", { class: "sym", style: "background:" + couleur(r.type), texte: T[r.type] ? T[r.type].symbole : "?" }),
-        h("span", { class: "txt", texte: texte }), r.variable ? h("span", { class: "var", texte: r.variable }) : null,
-        err[i] ? h("span", { class: "marque-err", texte: "⚠", title: err[i].map(function (p) { return p.court; }).join("\n") }) : null));
-    });
-    var choisie = arbre.querySelector(".choisie"); if (choisie && !dessinerListeQuestions.sansDefilement) choisie.scrollIntoView({ block: "nearest" });
-  }
-  function valeursListe(genre) {
-    var Q = S.etat.questions;
-    var vars = function (f) { return Q.filter(f).map(function (r) { return r.variable; }).filter(Boolean); };
-    if (genre === "liste_categories") return Array.from(new Set(S.etat.categories.map(function (r) { return r.categorie; }).filter(Boolean)));
-    if (genre === "liste_cascade") return vars(function (r) { return r.type === "choix_unique"; });
-    if (genre === "liste_liee") return vars(function (r) { return r.type !== "fin" && r.type !== "section" && r.type !== "couverture"; });
-    if (genre === "liste_taille") return vars(function (r) { return ["entier", "choix_multiple", "oui_non", "liste"].indexOf(r.type) >= 0; });
-    if (genre === "liste_titre") return vars(function (r) { return ["texte", "entier", "choix_unique"].indexOf(r.type) >= 0; });
-    if (genre === "liste_image") return S.etat.images.map(function (r) { return r.nom; }).filter(Boolean);
-    return null;
-  }
-  function dessinerFormulaire() {
-    var f = $("#formulaire"); if (!f) return;
-    f.innerHTML = "";
-    var r = S.etat.questions[S.choix.questions]; if (!r) return;
-    var T = types(), visibles = S.schema.visibles[r.type] || S.schema.colonnes, champs = {};
-    S.schema.champs.forEach(function (c) { champs[c.cle] = c; });
-    f.appendChild(h("div", { id: "bandeau" }));
-    if (T[r.type]) f.appendChild(h("div", { class: "info", texte: T[r.type].aide }));
-    S.schema.sections.forEach(function (sec) {
-      var presents = sec.champs.filter(function (c) { return visibles.indexOf(c) >= 0 && champs[c]; });
-      if (!presents.length) return;
-      f.appendChild(h("div", { class: "carte" }, h("h3", { texte: sec.titre }), presents.map(function (c) { return champ(champs[c], r); })));
-    });
-    majBandeau();
-  }
-  function champ(c, r) {
-    var id = "c-" + c.cle, valeur = r[c.cle] || "", el;
-    var maj = function (v) { modifier(function () { r[c.cle] = v; }, c.cle + S.choix.questions); dessinerListeQuestions.sansDefilement = true; dessinerListeQuestions(); dessinerListeQuestions.sansDefilement = false; };
-    if (c.cle === "type") {
-      el = h("select", { id: id, onchange: function () { maj(this.value); dessinerFormulaire(); } }, S.schema.types.map(function (t) { return h("option", { value: t.cle, selected: t.cle === valeur, texte: t.libelle }); }));
-    } else if (c.case) {
-      var coche = c.cle === "exporter" ? valeur.toLowerCase() !== "non" : /^(oui|1|vrai|true|x)$/i.test(valeur);
-      el = h("label", { class: "case" }, h("input", { type: "checkbox", id: id, checked: coche, onchange: function () { maj(c.cle === "exporter" ? (this.checked ? "" : "non") : (this.checked ? "oui" : "")); } }), c.case);
-    } else if (/^texte\d/.test(c.genre)) {
-      el = h("textarea", { id: id, rows: c.genre.slice(5) || 3, oninput: function () { maj(this.value); } }); el.value = valeur;
-    } else if (S.schema.valeurs_fixes[c.genre] && c.cle !== "type") {
-      el = h("select", { id: id, onchange: function () { maj(this.value); } }, h("option", { value: "", texte: "—" }),
-        S.schema.valeurs_fixes[c.genre].map(function (v) { return h("option", { value: v, selected: v === valeur, texte: v }); }));
-    } else {
-      var liste = valeursListe(c.genre), dl = null;
-      if (liste) { dl = h("datalist", { id: id + "-l" }, liste.map(function (v) { return h("option", { value: v }); })); }
-      el = h("input", { type: "text", id: id, list: liste ? id + "-l" : null, spellcheck: c.cle === "texte" || c.cle === "instruction" ? "true" : "false", oninput: function () { maj(this.value); } });
-      el.value = valeur;
-      if (dl) el = h("div", {}, el, dl);
-    }
-    return h("div", { class: "champ" }, h("label", { for: id, texte: c.libelle }), el);
-  }
-  function majBandeau() {
-    var b = $("#bandeau"); if (!b) return;
-    var err = problemesPage("questions")[S.choix.questions];
-    b.innerHTML = ""; if (err) b.appendChild(h("div", { class: "bandeau-erreur" }, err.map(function (p) { return h("div", { texte: "⚠ " + p.court }); })));
-  }
-  function ajouterLigne(type) {
-    var Q = S.etat.questions, i = Math.min(Q.length, S.choix.questions + 1);
-    var vide = {}; S.schema.colonnes.forEach(function (c) { vide[c] = ""; }); vide.type = type;
-    if (["section", "sous_section", "texte_statique", "fin", "couverture"].indexOf(type) < 0) vide.variable = nouvelleVariable(type === "variable" ? "var" : type === "roster" ? "roster" : "q");
-    modifier(function () {
-      Q.splice(i, 0, vide);
-      if (type === "roster" || type === "sous_section") { var fin = {}; S.schema.colonnes.forEach(function (c) { fin[c] = ""; }); fin.type = "fin"; Q.splice(i + 1, 0, fin); }
-    });
-    S.choix.questions = i; afficher(); var t = $("#c-texte") || $("#c-variable"); if (t) t.focus();
-  }
-  function nouvelleVariable(base) {
-    var prises = {}; S.etat.questions.forEach(function (r) { prises[(r.variable || "").toLowerCase()] = 1; });
-    for (var k = 1; ; k++) { var v = base + "_" + k; if (!prises[v]) return v; }
-  }
-  function dupliquer() {
-    var Q = S.etat.questions, r = Q[S.choix.questions]; if (!r) return;
-    var copie = JSON.parse(JSON.stringify(r));
-    if (copie.variable) { var b = copie.variable.replace(/_\d+$/, ""), prises = {}; Q.forEach(function (x) { prises[(x.variable || "").toLowerCase()] = 1; }); for (var k = 2; prises[(b + "_" + k).toLowerCase()]; k++); copie.variable = b + "_" + k; }
-    modifier(function () { Q.splice(S.choix.questions + 1, 0, copie); }); S.choix.questions++; afficher();
-  }
-  function supprimerLigne() {
-    var Q = S.etat.questions; if (!Q[S.choix.questions]) return;
-    modifier(function () { Q.splice(S.choix.questions, 1); }); S.choix.questions = Math.max(0, Math.min(S.choix.questions, Q.length - 1)); afficher();
-  }
-  function deplacer(sens) {
-    var Q = S.etat.questions, i = S.choix.questions, j = i + sens; if (j < 0 || j >= Q.length) return;
-    modifier(function () { var x = Q[i]; Q[i] = Q[j]; Q[j] = x; }); S.choix.questions = j; dessinerListeQuestions();
-  }
-
-  // ------------------------------------------------------------------ grilles (catégories, macros, règles, images, traductions, tables)
-  var TITRES = {
-    categories: ["Catégories", "Listes de réponses réutilisables. Colonne parent : cascades ; colonne image : réponse illustrée. Collez directement depuis Excel (Ctrl+V)."],
-    macros: ["Macros", "Fragments d'expression réutilisables, appelés par $nom dans les conditions, validations et variables."],
-    regles: ["Règles critiques", "Vérifiées sur tout l'entretien : si l'expression est fausse, le message s'affiche et l'entretien ne peut pas être envoyé."]
+  // =================================================================== pages en tableau (page_tableau.py)
+  var TABLEAUX = {
+    categories: { aide: "Listes de réponses réutilisables. Chaque ligne : nom de la liste, valeur, libellé, et pour une cascade la valeur parente. Indiquez le nom de la liste dans la colonne « Liste de catégories » des questions.",
+                  vide: ["≡", "Aucune liste de catégories", "Collez « valeur, libellé » depuis Excel : le nom de la liste vous sera demandé."] },
+    macros: { aide: "Macros : un nom et une expression C#. Utilisez-les dans les conditions et validations avec $nom.",
+              vide: ["$", "Aucune macro", "Une macro évite de répéter une même expression dans plusieurs conditions."] },
+    regles: { aide: "Règles critiques : vérifiées sur l'entretien entier. Si l'expression est vraie, le message s'affiche et l'envoi peut être bloqué selon le réglage de l'enquête.",
+              vide: ["⛔", "Aucune règle critique", "Ajoutez une règle : nom, message et expression C#."] },
+    images: { aide: "Images utilisables dans les textes statiques et les catégories. Le chemin peut être relatif au dossier du classeur.",
+              vide: ["🖼", "Aucune image", "Ajoutez des images depuis votre ordinateur (PNG, JPG, GIF…)."], videBouton: "🖼  Ajouter des images…" },
+    tables: { aide: "Tables de correspondance (lookup tables), utilisables dans les expressions. La première colonne « rowcode » contient l'identifiant numérique de chaque ligne.",
+              vide: ["⊞", "Aucune table", "Créez une table, ou collez un tableau copié depuis Excel avec sa ligne d'en-têtes (rowcode…)."], videBouton: "＋  Nouvelle table…" },
+    traductions: { aide: "Une colonne par langue. « Préremplir » ajoute une ligne pour chaque texte traduisible du questionnaire (questions, modalités, catégories, messages…) ; « Traduire » remplit chaque ligne par traduction automatique. Laissez vide ce qui ne change pas.",
+                   vide: ["🌐", "Aucune traduction", "Ajoutez une langue, puis cliquez sur « Préremplir »."], videBouton: "🌐  Ajouter une langue…" }
   };
-  function pageGrille() {
-    var p = S.page, colonnes = S.schema.feuilles[p];
-    page.appendChild(h("h1", { texte: TITRES[p][0] })); page.appendChild(h("p", { class: "sous-titre", texte: TITRES[p][1] }));
-    page.appendChild(grille(S.etat[p], colonnes, p));
-  }
-  function grille(lignes, colonnes, nomPage, options) {
-    options = options || {};
-    var estTableau = options.tableau, cadre = h("div", {});
-    var barre = h("div", { class: "barre-outils" },
-      h("button", { class: "btn", type: "button", texte: "＋ Ligne", onclick: function () { modifier(function () { lignes.push(estTableau ? colonnes.map(function () { return ""; }) : vide()); }); afficher(); setTimeout(function () { var ins = page.querySelectorAll("tbody tr:last-child input"); if (ins[0]) ins[0].focus(); }, 30); } }),
-      h("button", { class: "btn danger", type: "button", texte: "Supprimer la ligne", onclick: function () { var i = cadre.ligneChoisie; if (i == null || !lignes[i]) return toast("Sélectionnez une ligne (clic sur son numéro)."); modifier(function () { lignes.splice(i, 1); }); afficher(); } }),
-      options.outils || null, h("span", { class: "espace" }), h("span", { class: "aide", texte: lignes.length + " ligne(s) · Ctrl+V colle des cellules copiées dans Excel" }));
-    function vide() { var r = {}; colonnes.forEach(function (c) { r[c] = ""; }); return r; }
-    var table = h("table", { class: "grille" },
-      h("thead", {}, h("tr", {}, h("th", { texte: "#" }), colonnes.map(function (c) { return h("th", { texte: c }); }), options.apercu ? h("th", { texte: "Aperçu" }) : null)));
-    var corps = h("tbody", {});
-    lignes.forEach(function (r, i) {
-      corps.appendChild(h("tr", { "data-i": i },
-        h("td", { class: "num", texte: String(i + 2), onclick: function () { cadre.ligneChoisie = i; Array.prototype.forEach.call(corps.children, function (tr, k) { tr.classList.toggle("choisie", k === i); }); } }),
-        colonnes.map(function (c, j) {
-          var v = estTableau ? r[j] : r[c];
-          var inp = h("input", { type: "text", "data-c": j, oninput: function () { var val = this.value; modifier(function () { if (estTableau) r[j] = val; else r[c] = val; }, nomPage + i + "-" + j); },
-                                 onfocus: function () { cadre.ligneChoisie = i; cadre.colonne = j; } });
-          inp.value = v == null ? "" : v;
-          return h("td", {}, inp);
-        }), options.apercu ? h("td", {}, options.apercu(r)) : null));
-    });
-    table.appendChild(corps);
-    cadre.appendChild(barre);
-    cadre.appendChild(h("div", { class: "grille-cadre" }, table));
+
+  function pageTableau(page, cle) {
+    var cfg = TABLEAUX[cle], P = { page: cle };
+    S.pages[cle] = P;
+    var cont = h("div", { class: "page-tableau" }); page.appendChild(cont); page.style.overflow = "hidden";
+    cont.appendChild(etiquette(cfg.aide, "aide"));
+    var barre = h("div", { class: "barre-outils" });
+    var specifiques = [];
+    var bMonter = boutonPlat("↑", "Monter la ligne", function () { deplacerLigne(-1); }),
+        bDesc = boutonPlat("↓", "Descendre la ligne", function () { deplacerLigne(1); }),
+        bSuppr = boutonPlat("🗑", "Supprimer les lignes sélectionnées", supprimerLignes);
+    var bandeau = h("div", { class: "bandeau-err", hidden: true });
+    var corps = h("div", { class: "corps-tableau" });
+    var cadre = h("div", { class: "cadre-grille", tabindex: "-1" });
+    corps.appendChild(cadre);
+    var apercu = null;
+    var sel = selections[cle] = selections[cle] || { i: null, j: 0, lignes: [] };
+
+    function t() { return S.vue.tableaux[cle]; }
+    // --- outils propres à chaque page
+    if (cle === "tables") {
+      var choix = h("select", { style: { width: "auto", minWidth: "160px" }, onchange: function () { Doc.op("table_choisir", { nom: choix.value }).then(function () { sel.i = 0; sel.j = 0; dessiner(); P.marquer(); }); } });
+      var bGerer = bouton("Gérer ▾", { rappel: function () {
+        ouvrirMenu([{ texte: "Nouvelle table…", action: nouvelleTable }, { texte: "Renommer…", action: renommerTable }, "-",
+          { texte: "Ajouter une colonne…", action: ajouterColonne }, { texte: "Supprimer une colonne…", action: supprimerColonne }, "-",
+          { texte: "Supprimer la table", action: supprimerTable }], 0, 0, bGerer);
+      } });
+      specifiques = [etiquette("Table :", ""), choix, bGerer];
+    }
+    barre.appendChild(h("span", { style: { display: "contents" } }, specifiques));
+    barre.appendChild(bouton("＋  Ligne", { rappel: ajouterLigne, info: "Ajouter une ligne après la sélection" }));
+    barre.appendChild(bouton("📋  Coller depuis Excel", { rappel: collerBouton, info: "Colle les cellules copiées dans Excel à partir de la cellule sélectionnée (Ctrl+V)" }));
+    if (cle === "images") {
+      barre.appendChild(bouton("🖼  Ajouter des images…", { rappel: ajouterImages }));
+      var bChanger = bouton("Changer le fichier…", { rappel: changerFichier }); barre.appendChild(bChanger);
+      apercu = h("div", { class: "apercu", texte: "Aperçu" }); corps.appendChild(apercu);
+    }
+    if (cle === "traductions") {
+      barre.appendChild(bouton("🌐  Ajouter une langue…", { rappel: ajouterLangue }));
+      barre.appendChild(bouton("⚙  Langues…", { rappel: gestionnaireLangues, info: "Gestionnaire de langues : langues du questionnaire et modules de traduction" }));
+      barre.appendChild(bouton("✨  Préremplir", { rappel: preremplir, info: "Ajoute les textes traduisibles du questionnaire" }));
+      barre.appendChild(bouton("🌍  Traduire", { principal: true, rappel: traduire, info: "Traduction automatique de chaque ligne" }));
+    }
+    barre.appendChild(h("span", { class: "espace" }));
+    barre.appendChild(bMonter); barre.appendChild(bDesc); barre.appendChild(bSuppr);
+    cont.appendChild(barre); cont.appendChild(bandeau); cont.appendChild(corps);
+
+    function toujoursTableau() { return cle === "tables" ? !!t().courante : cle === "traductions" ? t().langues.length > 0 : false; }
+    function dessiner() {
+      var T = t();
+      if (cle === "tables") { choix.innerHTML = ""; T.noms.forEach(function (n) { choix.appendChild(h("option", { value: n, selected: n === T.courante, texte: n })); }); }
+      cadre.innerHTML = "";
+      if (!T.lignes.length && !toujoursTableau()) {
+        cadre.appendChild(etatVide(cfg.vide[0], cfg.vide[1], cfg.vide[2], cfg.videBouton || "＋  Ajouter une ligne",
+          { images: ajouterImages, tables: nouvelleTable, traductions: ajouterLangue }[cle] || ajouterLigne));
+        majApercu(); return;
+      }
+      var n = T.colonnes.length;
+      var largeurs = T.colonnes.map(function (_, j) { return j === n - 1 ? null : (n > 4 ? 120 : 180); });
+      var table = h("table", { class: "grille" });
+      var cols = h("colgroup", {}, h("col", { style: { width: "48px" } }), largeurs.map(function (l) { return h("col", { style: l ? { width: l + "px" } : { minWidth: "200px" } }); }));
+      table.appendChild(cols);
+      table.appendChild(h("thead", {}, h("tr", {}, h("th", { class: "coin" }), T.colonnes.map(function (c, j) { return h("th", { title: T.cles[j], texte: c }); }))));
+      var tb = h("tbody");
+      T.lignes.forEach(function (ligne, i) {
+        var tr = h("tr", { "data-i": i });
+        tr.appendChild(h("td", { class: "num", texte: String(i + 1), onmousedown: function (e) { e.preventDefault(); choisirLigne(i, e.shiftKey); } }));
+        ligne.forEach(function (v, j) {
+          var ro = T.lecture_seule[j];
+          var inp = h("input", { type: "text", class: "cellule", readonly: ro, "data-i": i, "data-j": j, spellcheck: "false" });
+          inp.value = v;
+          inp.addEventListener("focus", function () { courante(i, j, false); });
+          inp.addEventListener("input", function () {
+            var val = inp.value;
+            Doc.modifier("t_modifier", { page: cle, i: i, j: j, valeur: val, leger: cle }).then(function () { if (cle === "images" && j === 1) majApercu(); });
+          });
+          inp.addEventListener("keydown", function (e) { cleCellule(e, i, j); });
+          tr.appendChild(h("td", { class: ro ? "ro" : "" }, inp));
+        });
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb);
+      cadre.appendChild(table);
+      P.marquer(); majSelection(); majApercu();
+    }
+    function cellule(i, j) { return cadre.querySelector('input[data-i="' + i + '"][data-j="' + j + '"]'); }
+    function courante(i, j, focaliser) {
+      sel.i = i; sel.j = j; if (!sel.ajout) sel.lignes = [i]; sel.ajout = false;
+      majSelection(); majApercu();
+      if (focaliser) { var c = cellule(i, j); if (c) { c.focus(); c.select(); c.scrollIntoView({ block: "nearest", inline: "nearest" }); } }
+    }
+    function choisirLigne(i, etendre) {
+      if (etendre && sel.i != null) { var a = Math.min(sel.i, i), b = Math.max(sel.i, i); sel.lignes = []; for (var k = a; k <= b; k++) sel.lignes.push(k); sel.ajout = true; }
+      else { sel.lignes = [i]; }
+      sel.ajout = true; courante(i, sel.j || 0, true); sel.ajout = false;
+      majSelection();
+    }
+    function majSelection() {
+      cadre.querySelectorAll("td.sel,td.courante").forEach(function (x) { x.classList.remove("sel", "courante"); });
+      (sel.lignes || []).forEach(function (i) { var tr = cadre.querySelector('tr[data-i="' + i + '"]'); if (tr && sel.lignes.length > 1) tr.querySelectorAll("td:not(.num)").forEach(function (td) { td.classList.add("sel"); }); });
+      var c = sel.i != null ? cellule(sel.i, sel.j) : null; if (c) c.parentNode.classList.add("courante");
+      var n = t().lignes.length;
+      bMonter.disabled = !(sel.i > 0); bDesc.disabled = !(sel.i != null && sel.i < n - 1); bSuppr.disabled = sel.i == null || !n;
+      if (cle === "images") bChanger.disabled = sel.i == null || !n;
+    }
+    function cleCellule(e, i, j) {
+      var n = t().lignes.length, m = t().colonnes.length, ctrl = e.ctrlKey || e.metaKey;
+      if (ctrl && e.key === "Enter") { e.preventDefault(); ajouterLigne(); }
+      else if (e.key === "Enter" || (e.key === "ArrowDown" && !e.altKey)) { e.preventDefault(); if (i < n - 1) courante(i + 1, j, true); }
+      else if (e.key === "ArrowUp" && !e.altKey) { e.preventDefault(); if (i > 0) courante(i - 1, j, true); }
+      else if (e.key === "Tab") { e.preventDefault(); var jj = j + (e.shiftKey ? -1 : 1); if (jj >= 0 && jj < m) courante(i, jj, true); else if (!e.shiftKey && i < n - 1) courante(i + 1, 0, true); }
+      else if (ctrl && e.key.toLowerCase() === "c" && (sel.lignes.length > 1 || e.target.selectionStart === e.target.selectionEnd)) { e.preventDefault(); copier(); }
+      else if (e.key === "Delete" && sel.lignes.length > 1) { e.preventDefault(); effacer(); }
+    }
     cadre.addEventListener("paste", function (e) {
       var texte = (e.clipboardData || window.clipboardData).getData("text");
-      if (!texte || (texte.indexOf("\t") < 0 && texte.indexOf("\n") < 0)) return;
-      e.preventDefault();
-      var lignesColle = texte.replace(/\r/g, "").replace(/\n$/, "").split("\n").map(function (l) { return l.split("\t"); });
-      var i0 = cadre.ligneChoisie || 0, j0 = cadre.colonne || 0;
-      modifier(function () {
-        lignesColle.forEach(function (cells, k) {
-          while (lignes.length <= i0 + k) lignes.push(estTableau ? colonnes.map(function () { return ""; }) : vide());
-          cells.forEach(function (v, m) { var j = j0 + m; if (j >= colonnes.length) return; if (estTableau) lignes[i0 + k][j] = v; else lignes[i0 + k][colonnes[j]] = v; });
+      if (!texte || (texte.indexOf("\t") < 0 && texte.indexOf("\n") < 0)) return;     // une seule valeur : collage normal
+      e.preventDefault(); coller(texte);
+    });
+    function lirePressePapiers(texte) {
+      return (texte || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(function (l) { return l.trim(); })
+        .map(function (l) { return l.split("\t").map(function (c) { return c.trim(); }); });
+    }
+    function collerBouton() {
+      if (!navigator.clipboard || !navigator.clipboard.readText) return notifier("Sélectionnez une cellule puis Ctrl+V pour coller depuis Excel.", true);
+      navigator.clipboard.readText().then(coller, function () { notifier("Sélectionnez une cellule puis Ctrl+V pour coller depuis Excel.", true); });
+    }
+    function coller(texte, nom, confirme) {
+      var lignes = lirePressePapiers(texte);
+      if (!lignes.length) return notifier("Le presse-papiers est vide : copiez d'abord des cellules dans Excel.", true);
+      var i = sel.i, j = sel.j || 0;
+      Doc.modifier("t_coller", { page: cle, lignes: lignes, i: i, j: j, nom: nom, confirme: confirme }).then(function (r) {
+        if (r && r.demande === "nom_liste") return demanderTexte("Nom de la liste", "Ces lignes n'ont pas de nom de liste.\nNom de la liste de catégories :").then(function (n) { if (n) coller(texte, n); });
+        if (r && r.demande === "nom_table") return demanderTexte("Nouvelle table", "Nom de la table collée :").then(function (n) { if (n) coller(texte, n); });
+        if (r && r.demande === "remplacer_table") return confirmer("Remplacer la table", "Remplacer tout le contenu de « " + r.table + " » par le tableau collé ?", "Remplacer").then(function (ok) { if (ok) coller(texte, null, true); });
+        dessiner(); if (r) notifier(r + " ligne(s) collée(s).");
+      }).catch(function () {});
+    }
+    function copier() {
+      var lignes = sel.lignes.length ? sel.lignes : (sel.i != null ? [sel.i] : []);
+      if (!lignes.length) return;
+      var T = t(), cols = sel.lignes.length > 1 ? T.colonnes.map(function (_, j) { return j; }) : [sel.j];
+      var texte = lignes.map(function (i) { return cols.map(function (j) { return T.lignes[i][j]; }).join("\t"); }).join("\n");
+      (navigator.clipboard ? navigator.clipboard.writeText(texte) : Promise.reject()).then(function () { notifier(lignes.length + " ligne(s) copiée(s)."); }, function () {});
+    }
+    function effacer() {
+      var T = t(), cellules = [];
+      sel.lignes.forEach(function (i) { T.colonnes.forEach(function (_, j) { if (!T.lecture_seule[j]) cellules.push([i, j]); }); });
+      if (cellules.length) Doc.modifier("t_effacer", { page: cle, cellules: cellules }).then(dessiner);
+    }
+    function lignesSelectionnees() { return (sel.lignes && sel.lignes.length ? sel.lignes : (sel.i != null ? [sel.i] : [])).slice().sort(function (a, b) { return a - b; }); }
+    function ajouterLigne() {
+      var faire = function () {
+        Doc.modifier("t_ajouter_ligne", { page: cle, apres: sel.i }).then(function (i) { dessiner(); courante(i, 0, true); }).catch(function () {});
+      };
+      if (cle === "tables" && !t().courante) return nouvelleTable().then(function () { if (t().courante) faire(); });
+      faire();
+    }
+    function supprimerLignes() {
+      var l = lignesSelectionnees(); if (!l.length) return;
+      Doc.modifier("t_supprimer_lignes", { page: cle, lignes: l }).then(function () {
+        sel.lignes = []; sel.i = Math.min(l[0], t().lignes.length - 1); if (sel.i < 0) sel.i = null; dessiner();
+        notifier(l.length + " ligne(s) supprimée(s).  (Ctrl+Z pour annuler)");
+      });
+    }
+    function deplacerLigne(delta) {
+      if (sel.i == null) return;
+      Doc.modifier("t_deplacer", { page: cle, i: sel.i, delta: delta }).then(function (j) { if (j != null) { dessiner(); courante(j, sel.j, true); } });
+    }
+    // --- tables
+    function nouvelleTable() {
+      return demanderTexte("Nouvelle table", "Nom de la table (lettres, chiffres, _) :").then(function (nom) {
+        if (nom) return Doc.modifier("table", { action: "nouvelle", nom: nom }).then(function () { sel.i = 0; dessiner(); notifier("Table « " + nom + " » créée."); }).catch(function () {});
+      });
+    }
+    function renommerTable() {
+      if (!t().courante) return;
+      demanderTexte("Renommer la table", "Nouveau nom :", t().courante).then(function (nom) { if (nom) Doc.modifier("table", { action: "renommer", nom: nom }).then(dessiner).catch(function () {}); });
+    }
+    function supprimerTable() {
+      var nom = t().courante; if (!nom) return;
+      confirmer("Supprimer la table", "Supprimer la table « " + nom + " » et son contenu ?", "Supprimer", true).then(function (ok) {
+        if (ok) Doc.modifier("table", { action: "supprimer" }).then(function () { dessiner(); notifier("Table « " + nom + " » supprimée.  (Ctrl+Z pour annuler)"); });
+      });
+    }
+    function ajouterColonne() { demanderTexte("Nouvelle colonne", "Nom de la colonne :").then(function (nom) { if (nom) Doc.modifier("table", { action: "ajouter_colonne", nom: nom }).then(dessiner).catch(function () {}); }); }
+    function supprimerColonne() {
+      var T = t(), propose = sel.j > 0 ? T.colonnes[sel.j] : "";
+      demanderTexte("Supprimer une colonne", "Nom de la colonne à supprimer :", propose).then(function (nom) { if (nom) Doc.modifier("table", { action: "supprimer_colonne", nom: nom }).then(dessiner).catch(function () {}); });
+    }
+    // --- images
+    function lireFichiers(fs) { return Promise.all(fs.map(function (f) { return f.arrayBuffer().then(function (b) { return { nom: f.name, fichier: b64(b) }; }); })); }
+    function ajouterImages() {
+      choisirFichiers(".png,.jpg,.jpeg,.gif,.bmp,.svg", true).then(function (fs) {
+        if (!fs.length) return;
+        lireFichiers(fs).then(function (l) { return Doc.modifier("images_ajouter", { fichiers: l }); }).then(function (i) { dessiner(); courante(i, 0, false); notifier(fs.length + " image(s) ajoutée(s)."); });
+      });
+    }
+    function changerFichier() {
+      var i = sel.i; if (i == null) return;
+      choisirFichiers(".png,.jpg,.jpeg,.gif,.bmp,.svg", false).then(function (fs) {
+        if (!fs.length) return;
+        lireFichiers(fs).then(function (l) { return Doc.modifier("images_ajouter", { fichiers: l, ligne: i }); }).then(function () { dessiner(); courante(i, 1, false); });
+      });
+    }
+    function majApercu() {
+      if (!apercu) return;
+      var i = sel.i;
+      if (i == null || !t().lignes.length) { apercu.textContent = "Aperçu"; return; }
+      Doc.op("image_apercu", { i: i }).then(function (r) {
+        apercu.innerHTML = "";
+        if (r.etat === "ok") {
+          var type = r.extension === "svg" ? "image/svg+xml" : "image/" + (r.extension === "jpg" ? "jpeg" : r.extension);
+          apercu.appendChild(h("img", { alt: "", src: "data:" + type + ";base64," + r.fichier }));
+        } else apercu.textContent = r.etat === "introuvable" ? "Fichier introuvable" : "Aperçu";
+      });
+    }
+    // --- traductions
+    function ajouterLangue() { return dialogueLangue().then(function (nom) { if (nom) return Doc.modifier("langue", { action: "ajouter", nom: nom }).then(function () { dessiner(); notifier("Langue « " + nom + " » ajoutée."); }).catch(function () {}); }); }
+    function preremplir() {
+      var suite = t().langues.length ? Promise.resolve() : ajouterLangue();
+      return suite.then(function () {
+        if (!t().langues.length) return false;
+        return Doc.modifier("preremplir").then(function (r) {
+          dessiner(); courante(0, 3, false);
+          var cles = r.cles ? " " + r.cles + " section(s), sous-section(s) ou texte(s) statique(s) ont reçu une variable pour être traduits." : "";
+          notifier((r.ajoutees ? r.ajoutees + " texte(s) ajouté(s) à traduire." : "Tous les textes sont déjà présents.") + cles, false, cles ? 7000 : 4000);
+          return true;
+        }, function () { return false; });
+      });
+    }
+    function traduire() {
+      var suite = t().langues.length ? Promise.resolve(true) : ajouterLangue().then(function () { return t().langues.length > 0; });
+      suite.then(function (ok) {
+        if (!ok) return;
+        return (t().lignes.length <= 1 ? preremplir() : Promise.resolve(true)).then(function (ok2) {
+          if (ok2) dialogueTraduction().then(function (lignes) { if (lignes) { dessiner(); courante(0, 3, false); } });
         });
       });
-      afficher(); toast(lignesColle.length + " ligne(s) collée(s).");
-    });
-    cadre.dataset.page = nomPage; cadre.className = "grille-page";
-    setTimeout(marquerLignesGrille, 0);
-    return cadre;
+    }
+    P.dessiner = dessiner;
+    P.gestionnaire = gestionnaireLangues;
+    P.marquer = function () {
+      var err = problemesDe(cle, cle === "tables" ? t().courante : null), tous = [];
+      ((S.rapport && S.rapport.problemes) || []).concat(S.compilation).forEach(function (p) {
+        if (p.page === cle && (cle !== "tables" || !p.table || p.table === t().courante)) tous.push(p);
+      });
+      cadre.querySelectorAll("tbody tr").forEach(function (tr) {
+        var i = +tr.getAttribute("data-i"), e = err[i];
+        tr.classList.toggle("erreur", !!e);
+        var num = tr.firstChild; num.textContent = (e ? "⚠ " : "") + (i + 1); num.classList.toggle("erreur", !!e);
+        num.title = e ? e.map(function (p) { return p.court; }).join("\n") : "";
+      });
+      bandeau.hidden = !tous.length; bandeau.innerHTML = "";
+      tous.slice(0, 6).forEach(function (p) { bandeau.appendChild(h("div", { texte: "• " + p.message })); });
+      if (tous.length > 6) bandeau.appendChild(h("div", { texte: "… et " + (tous.length - 6) + " autre(s)" }));
+    };
+    P.allerA = function (i) { if (i != null && i < t().lignes.length) courante(i, 0, true); };
+    P.rafraichir = dessiner;
+    dessiner();
   }
-  function marquerLignesGrille() {
-    var err = problemesPage(S.page, S.page === "tables" ? S.table : null);
-    page.querySelectorAll(".grille tbody tr").forEach(function (tr) {
-      var e = err[+tr.getAttribute("data-i")];
-      tr.classList.toggle("erreur", !!e); tr.title = e ? e.map(function (p) { return p.court; }).join("\n") : "";
-    });
+
+  // =================================================================== traduction (traduction.py)
+  function langueSource() {
+    var d = ((S.vue.parametres || {}).langue_par_defaut || "").trim().toLowerCase();
+    var l = S.schema.langues.filter(function (x) { return x.natif.toLowerCase() === d || x.nom.toLowerCase() === d || x.code === d; })[0];
+    return l ? l.code : "fr";
   }
-  function pageImages() {
-    page.appendChild(h("h1", { texte: "Images" }));
-    page.appendChild(h("p", { class: "sous-titre", texte: "Images, sons, vidéos et PDF joints au questionnaire : formats jpg, png, gif, bmp, svg, mp3, wav, mp4, pdf. Ils sont gardés dans ce navigateur et joints au « Projet complet (.zip) »." }));
-    var entree = h("input", { type: "file", multiple: true, hidden: true, accept: ".jpg,.jpeg,.png,.gif,.bmp,.svg,.mp3,.wav,.mp4,.pdf", onchange: function () {
-      var fichiers = Array.prototype.slice.call(this.files);
-      Promise.all(fichiers.map(function (f) { return f.arrayBuffer().then(function (b) { return [f.name, b64(b)]; }); })).then(function (lus) {
-        modifier(function () {
-          lus.forEach(function (x) {
-            var rel = "images/" + x[0], nom = x[0].replace(/\.[^.]+$/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9_]/g, "_").replace(/^([^A-Za-z])/, "i_$1").slice(0, 32);
-            S.images[rel] = x[1];
-            var existant = S.etat.images.filter(function (r) { return r.fichier === rel; })[0];
-            if (!existant) S.etat.images.push({ nom: nom, fichier: rel });
+  function codeLangue(nom) {
+    var n = String(nom || "").trim().toLowerCase();
+    var l = S.schema.langues.filter(function (x) { return x.natif.toLowerCase() === n || x.nom.toLowerCase() === n || x.code === n; })[0];
+    return l ? l.code : null;
+  }
+  function nomLangue(code) { var l = S.schema.langues.filter(function (x) { return x.code === code; })[0]; return l ? l.nom : code; }
+  function natif(code) { var l = S.schema.langues.filter(function (x) { return x.code === code; })[0]; return l ? l.natif : code; }
+  function etatPaire(source, cible) {
+    var srv = Moteur.etat.serveur, trad = srv && srv.traduction;
+    if (!trad || !trad.moteur) return [false, "avec le serveur excel2suso-web"];
+    var m = trad.modeles || [], a = function (s, c) { return m.indexOf(s + "_" + c) >= 0; };
+    if (a(source, cible)) return [true, "✓ prêt, hors ligne"];
+    if (a(source, "en") && a("en", cible)) return [true, "✓ prêt, hors ligne (par l'anglais)"];
+    var manque = [];
+    if (source !== "en" && !a(source, "en")) manque.push(nomLangue(source) + " → Anglais");
+    if (cible !== "en" && !a("en", cible)) manque.push("Anglais → " + nomLangue(cible));
+    return [false, "pack à installer : " + (manque.join(", ") || nomLangue(source) + " → " + nomLangue(cible))];
+  }
+  function dialogueLangue() {
+    var source = langueSource(), deja = S.vue.tableaux.traductions.langues.map(codeLangue);
+    return dialogue("Ajouter une langue", function (c, api) {
+      c.appendChild(etiquette("Ajouter une langue", "titre-carte"));
+      c.appendChild(etiquette("Langues proposées pour vos enquêtes. Celles marquées ✓ se traduisent automatiquement, sans connexion. Le nom choisi est celui que verront les enquêteurs : vous pouvez le modifier.", "aide"));
+      var liste = h("div", { class: "liste-choix" }), nom = h("input", { type: "text", placeholder: "ex. English, Español, Baoulé…" }), info = etiquette("", "aide");
+      S.schema.langues.forEach(function (l) {
+        if (l.code === source || deja.indexOf(l.code) >= 0) return;
+        var e = etatPaire(source, l.code);
+        var it = h("div", { texte: (e[0] ? "✓" : "○") + "   " + l.natif + "   —   " + l.nom + "      (" + e[1] + ")" });
+        it.addEventListener("click", function () { liste.querySelectorAll(".choisi").forEach(function (x) { x.classList.remove("choisi"); }); it.classList.add("choisi"); nom.value = l.natif; });
+        it.addEventListener("dblclick", valider);
+        liste.appendChild(it);
+      });
+      function valider() { if (nom.value.trim()) api.fermer(nom.value.trim()); else info.textContent = "Choisissez une langue dans la liste ou tapez son nom."; }
+      nom.addEventListener("keydown", function (e) { if (e.key === "Enter") valider(); });
+      c.appendChild(liste);
+      c.appendChild(h("div", { class: "boutons" }, etiquette("Nom de la langue", "aide"), nom));
+      c.appendChild(info);
+      c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("Ajouter", { principal: true, rappel: valider })]));
+    }, 560);
+  }
+  function dialogueTraduction() {
+    var T = S.vue.tableaux.traductions, langues = T.langues.slice();
+    return dialogue("Traduire automatiquement", function (c, api) {
+      c.appendChild(etiquette("Traduire automatiquement, hors ligne", "titre-carte"));
+      c.appendChild(etiquette("Chaque ligne de la feuille des traductions est remplie par la traduction automatique de son texte original. Les %variables%, balises et $macros sont conservées. Relisez le résultat : une traduction automatique est un premier jet.", "aide"));
+      var source = h("select", {}, S.schema.langues.map(function (l) { return h("option", { value: l.code, selected: l.code === langueSource(), texte: l.natif === l.nom ? l.nom : l.nom + " (" + l.natif + ")" }); }));
+      c.appendChild(h("div", { class: "boutons" }, etiquette("Langue du questionnaire", "aide"), source));
+      var grille = h("div", { style: { display: "grid", gridTemplateColumns: "auto 1fr auto", gap: "6px 12px", alignItems: "center" } }), lignes = {};
+      langues.forEach(function (nom) {
+        var cas = h("input", { type: "checkbox", checked: true }), code = h("select", {}, h("option", { value: "", texte: "(choisir la langue)" }),
+          S.schema.langues.map(function (l) { return h("option", { value: l.code, selected: l.code === codeLangue(nom), texte: l.nom }); }));
+        var etat = etiquette("", "aide");
+        code.addEventListener("change", etats);
+        grille.appendChild(h("label", { class: "case" }, cas, nom)); grille.appendChild(code); grille.appendChild(etat);
+        lignes[nom] = { cas: cas, code: code, etat: etat };
+      });
+      source.addEventListener("change", etats);
+      c.appendChild(grille);
+      var ecraser = h("input", { type: "checkbox" });
+      c.appendChild(h("label", { class: "case" }, ecraser, "Remplacer aussi les traductions déjà saisies"));
+      var srv = Moteur.etat.serveur;
+      var info = etiquette(srv && srv.traduction && srv.traduction.moteur ? "" :
+        "La traduction automatique s'exécute avec le serveur excel2suso-web et ses modules de langue (installés une fois, utilisés sans connexion). Dans le navigateur seul, saisissez les traductions ou collez-les depuis Excel.", "aide");
+      c.appendChild(info);
+      var bOk = bouton("Traduire", { principal: true, rappel: lancer });
+      var avancement = h("div", { class: "progression indeterminee", hidden: true }, h("i"));
+      c.appendChild(avancement);
+      var bArret = bouton("Arrêter", { rappel: function () { if (tacheId) { Moteur.api("taches/" + tacheId + "/arreter", {}); bArret.disabled = true; info.textContent = "Arrêt demandé : le lot en cours se termine…"; } } }); bArret.hidden = true;
+      var bAnnuler = bouton("Annuler", { rappel: function () { api.fermer(null); } });
+      c.appendChild(boutonsBas(null, [bArret, bAnnuler, bOk]));
+      var prets = {}, tacheId = null;
+      function etats() {
+        prets = {};
+        langues.forEach(function (nom) {
+          var l = lignes[nom], cible = l.code.value, e;
+          if (!cible) e = [false, "langue à préciser"]; else if (cible === source.value) e = [false, "même langue que le questionnaire"]; else e = etatPaire(source.value, cible);
+          l.etat.textContent = e[1]; l.cas.disabled = !e[0]; if (!e[0]) l.cas.checked = false; else prets[nom] = true;
+        });
+        bOk.disabled = !Object.keys(prets).length;
+      }
+      function lancer() {
+        var cibles = langues.filter(function (n) { return prets[n] && lignes[n].cas.checked; }).map(function (n) { return [n, lignes[n].code.value]; });
+        if (!cibles.length) return notifier("Aucune langue prête : installez le pack de langues correspondant.", true);
+        bOk.disabled = true; avancement.hidden = false; bArret.hidden = false; bAnnuler.disabled = true; api.dialogue._bloque = true;
+        activite("actif", "Traduction en cours…");
+        Doc.instantane().then(function (inst) {
+          return Moteur.tache("traduire", { etat: inst.etat, source: source.value, cibles: cibles, ecraser: ecraser.checked }, function (t) {
+            if (t.id) tacheId = t.id;
+            if (t.max) { avancement.classList.remove("indeterminee"); avancement.firstChild.style.width = Math.round(100 * t.progres / t.max) + "%"; info.textContent = t.progres + "/" + t.max + " ligne(s)"; }
+            else if (t.messages && t.messages.length) info.textContent = t.messages[t.messages.length - 1].texte;
           });
+        }).then(function (t) {
+          var r = t.resultat;
+          return Doc.modifier("traductions_remplacer", { lignes: r.lignes }).then(function () {
+            var total = 0, resume = [], aVerifier = {};
+            Object.keys(r.bilans).forEach(function (col) { total += r.bilans[col].traduites; resume.push(col + " : " + r.bilans[col].traduites); r.bilans[col].a_verifier.forEach(function (i) { aVerifier[i] = 1; }); });
+            var av = Object.keys(aVerifier).map(Number).sort(function (a, b) { return a - b; });
+            var message = total + " ligne(s) traduite(s) (" + resume.join(", ") + "). Relisez-les avant l'envoi." +
+              (av.length ? " À vérifier en priorité : ligne(s) " + av.slice(0, 12).map(function (i) { return i + 1; }).join(", ") + (av.length > 12 ? "…" : "") + " (variables ou balises replacées)." : "");
+            activite("ok", message); notifierSysteme("Traduction terminée", message);
+            notifier(message, false, 9000);
+            api.dialogue._bloque = false; api.fermer(r.lignes);
+          });
+        }).catch(function (e) {
+          activite("err", e.message); api.dialogue._bloque = false; api.fermer(null); erreur("Traduction impossible", e.message);
         });
-        afficher(); toast(lus.length + " fichier(s) ajouté(s).");
-      });
-    } });
-    page.appendChild(entree);
-    page.appendChild(grille(S.etat.images, S.schema.feuilles.images, "images", {
-      outils: h("button", { class: "btn primaire", type: "button", texte: "Ajouter des fichiers…", onclick: function () { entree.click(); } }),
-      apercu: function (r) {
-        var d = S.images[(r.fichier || "").replace(/\\/g, "/")];
-        if (!d) return h("span", { class: "aide", texte: "fichier absent" });
-        return /\.(png|jpe?g|gif|bmp|svg)$/i.test(r.fichier) ? h("img", { class: "apercu", alt: "", src: "data:image/" + (/svg$/i.test(r.fichier) ? "svg+xml" : r.fichier.split(".").pop().replace("jpg", "jpeg")) + ";base64," + d }) : h("span", { class: "aide", texte: "✓ présent" });
       }
-    }));
+      etats();
+    }, 660);
   }
-  function pageTables() {
-    var T = S.etat.tables, noms = Object.keys(T);
-    if (!S.table || !T[S.table]) S.table = noms[0] || null;
-    page.appendChild(h("h1", { texte: "Tables de correspondance" }));
-    page.appendChild(h("p", { class: "sous-titre", texte: "Une table associe à un code (rowcode) des valeurs numériques, utilisables dans les expressions : prix[region.Value].max." }));
-    page.appendChild(h("div", { class: "barre-outils" },
-      noms.length ? h("select", { class: "btn", onchange: function () { S.table = this.value; afficher(); } }, noms.map(function (n) { return h("option", { value: n, selected: n === S.table, texte: n }); })) : null,
-      h("button", { class: "btn", type: "button", texte: "＋ Nouvelle table", onclick: function () {
-        dialogue("Nouvelle table", [["nom", "Nom de la table", ""], ["colonnes", "Colonnes (séparées par des virgules)", "min, max"]], function (v) {
-          var nom = v.nom.trim(); if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(nom)) return "Nom invalide (lettres, chiffres, _).";
-          if (T[nom]) return "Cette table existe déjà.";
-          var cols = ["rowcode"].concat(v.colonnes.split(",").map(function (c) { return c.trim(); }).filter(Boolean));
-          modifier(function () { T[nom] = { colonnes: cols, lignes: [] }; }); S.table = nom; afficher();
+  function gestionnaireLangues() {
+    return dialogue("Gestionnaire de langues", function (c, api) {
+      c.appendChild(etiquette("Gestionnaire de langues", "titre-carte"));
+      var onglets = h("div", { class: "onglets" }), zone = h("div", { style: { minHeight: "380px", display: "flex", flexDirection: "column", gap: "10px" } });
+      var info = etiquette("", "aide");
+      var tabs = [["Langues du questionnaire", ongletLangues], ["Modules de traduction (hors ligne)", ongletModules]];
+      tabs.forEach(function (o, k) { onglets.appendChild(h("button", { type: "button", class: k === 0 ? "actif" : "", onclick: function (e) { onglets.querySelectorAll("button").forEach(function (b) { b.classList.remove("actif"); }); e.target.classList.add("actif"); o[1](); } }, o[0])); });
+      c.appendChild(onglets); c.appendChild(zone); c.appendChild(info);
+      c.appendChild(boutonsBas(null, bouton("Fermer", { rappel: function () { api.fermer(); } })));
+      var choisie = null;
+      function ongletLangues() {
+        zone.innerHTML = ""; choisie = null;
+        var T = S.vue.tableaux.traductions, source = langueSource();
+        var origine = h("select", { onchange: function () {
+          Doc.modifier("langue_origine", { nom: natif(origine.value) }).then(function () { info.textContent = "Langue d'origine : " + natif(origine.value) + " (paramètre langue_par_defaut)."; ongletLangues(); });
+        } }, S.schema.langues.map(function (l) { return h("option", { value: l.code, selected: l.code === source, texte: l.natif === l.nom ? l.nom : l.natif + "  —  " + l.nom }); }));
+        zone.appendChild(h("div", { class: "boutons" }, etiquette("Langue d'origine du questionnaire", "aide"), origine));
+        var tableau = h("div", { class: "arbre", style: { flex: "1" } }), table = h("table", {}, h("thead", {}, h("tr", {}, ["Langue (nom vu par les enquêteurs)", "Code", "Lignes traduites", "Traduction automatique"].map(function (x) { return h("th", { texte: x }); }))));
+        var tb = h("tbody");
+        T.langues.forEach(function (nom) {
+          var code = codeLangue(nom), e = code ? etatPaire(source, code) : [false, "langue à préciser"], r = T.remplies[nom] || [0, 0];
+          var tr = h("tr", { style: { cursor: "pointer" }, onclick: function () { tb.querySelectorAll("tr").forEach(function (x) { x.style.background = ""; }); tr.style.background = "var(--selection)"; choisie = nom; } },
+            h("td", { texte: nom }), h("td", { texte: code || "?" }), h("td", { texte: r[0] + " / " + r[1] }), h("td", { texte: e[1] }));
+          tb.appendChild(tr);
         });
-      } }),
-      S.table ? h("button", { class: "btn", type: "button", texte: "＋ Colonne", onclick: function () {
-        dialogue("Ajouter une colonne", [["nom", "Nom de la colonne", ""]], function (v) {
-          var c = v.nom.trim(); if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(c)) return "Nom invalide.";
-          modifier(function () { T[S.table].colonnes.push(c); T[S.table].lignes.forEach(function (l) { l.push(""); }); }); afficher();
-        });
-      } }) : null,
-      S.table ? h("button", { class: "btn danger", type: "button", texte: "Supprimer la table", onclick: function () { if (confirm("Supprimer la table « " + S.table + " » ?")) { modifier(function () { delete T[S.table]; }); S.table = null; afficher(); } } }) : null));
-    if (!S.table) { page.appendChild(h("div", { class: "vide" }, h("img", { src: "icone-192.png", alt: "" }), h("p", { texte: "Aucune table. Créez-en une avec « ＋ Nouvelle table »." }))); return; }
-    page.appendChild(grille(T[S.table].lignes, T[S.table].colonnes, "tables", { tableau: true }));
-  }
-  function pageTraductions() {
-    var tr = S.etat.traductions, srv = serveur();
-    page.appendChild(h("h1", { texte: "Traductions" }));
-    page.appendChild(h("p", { class: "sous-titre", texte: "Une colonne par langue. « Préremplir » ajoute chaque texte traduisible du questionnaire ; une cellule vide affiche le texte d'origine." }));
-    var outils = [
-      h("button", { class: "btn", type: "button", texte: "🌐 Ajouter une langue…", onclick: function () {
-        dialogue("Ajouter une langue", [["nom", "Nom de la langue (vu par les enquêteurs)", "", LANGUES]], function (v) {
-          var n = v.nom.trim(); if (!n) return "Indiquez un nom."; if (tr.langues.indexOf(n) >= 0) return "Cette langue existe déjà.";
-          modifier(function () { tr.langues.push(n); }); afficher();
-        });
-      } }),
-      tr.langues.length ? h("button", { class: "btn", type: "button", texte: "Retirer une langue…", onclick: function () {
-        dialogue("Retirer une langue", [["nom", "Langue", tr.langues[0], tr.langues, true]], function (v) {
-          modifier(function () { tr.langues = tr.langues.filter(function (l) { return l !== v.nom; }); tr.lignes.forEach(function (r) { delete r[v.nom]; }); }); afficher();
-        });
-      } }) : null,
-      h("button", { class: "btn", type: "button", texte: "✨ Préremplir", onclick: function () {
-        Moteur.appeler("preremplir", { etat: S.etat, images: S.images }).then(function (r) {
-          modifier(function () { S.etat = r.etat; }); afficher();
-          toast(r.ajoutees + " texte(s) ajouté(s)." + (r.cles ? " " + r.cles + " section(s) ont reçu une variable pour être traduites." : ""), false, 5000);
-        }).catch(function (e) { erreur(new Error("Corrigez d'abord les erreurs du questionnaire : " + e.message)); });
-      } }),
-      h("button", { class: "btn primaire", type: "button", texte: "🌍 Traduire", disabled: !(srv && srv.traduction && srv.traduction.moteur), title: srv ? "" : "La traduction automatique passe par le serveur excel2suso et ses modules de langue", onclick: dialogueTraduire })
-    ];
-    page.appendChild(h("div", { class: "barre-outils" }, outils));
-    if (!(srv && srv.traduction && srv.traduction.moteur)) page.appendChild(h("div", { class: "info ambre", texte: "Traduction automatique : disponible avec le serveur excel2suso et ses modules de langue (installés une fois, utilisés sans connexion par le serveur)." }));
-    page.appendChild(grille(tr.lignes, ["variable", "element", "original"].concat(tr.langues), "traductions"));
-  }
-  function pageParametres() {
-    var P = S.etat.parametres;
-    page.appendChild(h("h1", { texte: "Paramètres et métadonnées" }));
-    page.appendChild(h("p", { class: "sous-titre", texte: "Réglages généraux du questionnaire et métadonnées du Designer. Les champs vides ne modifient rien dans le Designer." }));
-    var carte = h("div", { class: "carte" });
-    S.schema.parametres.forEach(function (p) {
-      var id = "p-" + p.cle, inp = h("input", { type: "text", id: id, oninput: function () { var v = this.value; modifier(function () { if (v) P[p.cle] = v; else delete P[p.cle]; }, id); } });
-      inp.value = P[p.cle] || "";
-      carte.appendChild(h("div", { class: "champ" }, h("label", { for: id, texte: p.cle }), h("div", {}, inp, h("div", { class: "aide", texte: p.aide }))));
-    });
-    page.appendChild(carte);
+        if (!T.langues.length) tb.appendChild(h("tr", {}, h("td", { colspan: "4", texte: "(aucune langue : cliquez sur « Ajouter… »)" })));
+        table.appendChild(tb); tableau.appendChild(table); zone.appendChild(tableau);
+        var page = function () { return S.pages.traductions; };
+        zone.appendChild(h("div", { class: "boutons" },
+          bouton("🌐  Ajouter…", { rappel: function () { dialogueLangue().then(function (n) { if (n) Doc.modifier("langue", { action: "ajouter", nom: n }).then(function () { ongletLangues(); if (page()) page().dessiner(); }).catch(function () {}); }); } }),
+          bouton("Renommer…", { rappel: function () {
+            if (!choisie) return (info.textContent = "Sélectionnez une langue dans la liste.");
+            var ancien = choisie;
+            demanderTexte("Renommer la langue", "Nouveau nom (vu par les enquêteurs) :", ancien).then(function (n) { if (n && n !== ancien) Doc.modifier("langue", { action: "renommer", nom: ancien, nouveau: n }).then(function () { notifier("« " + ancien + " » renommée « " + n + " »."); ongletLangues(); if (page()) page().dessiner(); }).catch(function () {}); });
+          } }),
+          bouton("Retirer…", { rappel: function () {
+            if (!choisie) return (info.textContent = "Sélectionnez une langue dans la liste.");
+            var nom = choisie;
+            confirmer("Retirer une langue", "Retirer la langue « " + nom + " » et ses traductions ?", "Retirer", true).then(function (ok) { if (ok) Doc.modifier("langue", { action: "supprimer", nom: nom }).then(function () { notifier("« " + nom + " » retirée."); ongletLangues(); if (page()) page().dessiner(); }); });
+          } }),
+          h("span", { class: "espace" }),
+          bouton("🌍  Traduire…", { principal: true, rappel: function () { api.fermer(); dialogueTraduction().then(function () { if (page()) page().dessiner(); }); } })));
+      }
+      function ongletModules() {
+        zone.innerHTML = "";
+        var srv = Moteur.etat.serveur, trad = srv && srv.traduction;
+        zone.appendChild(etiquette(trad && trad.moteur ? "Moteur de traduction : prêt (serveur excel2suso-web)  ·  " + (trad.modeles || []).length + " module(s). Le français et les autres langues passent par l'anglais : français → anglais est toujours nécessaire."
+          : "Moteur de traduction : absent. La traduction automatique s'exécute avec le serveur excel2suso-web ; ses modules s'installent une fois (excel2suso --installer-langues) puis servent sans connexion.", "aide"));
+        var tableau = h("div", { class: "arbre", style: { flex: "1" } }), table = h("table", {}, h("thead", {}, h("tr", {}, ["Module", "Origine"].map(function (x) { return h("th", { texte: x }); }))));
+        var tb = h("tbody");
+        ((trad && trad.modeles) || []).forEach(function (p) { var x = p.split("_"); tb.appendChild(h("tr", {}, h("td", { texte: nomLangue(x[0]) + " → " + nomLangue(x[1]) + "   (" + p + ")" }), h("td", { texte: "serveur" }))); });
+        if (!tb.children.length) tb.appendChild(h("tr", {}, h("td", { colspan: "2", texte: "(aucun module installé)" })));
+        table.appendChild(tb); tableau.appendChild(table); zone.appendChild(tableau);
+      }
+      ongletLangues();
+    }, 820);
   }
 
-  // ------------------------------------------------------------------ envoi (serveur)
-  function pageEnvoi() {
-    var srv = serveur(), E = S.envoi;
-    page.appendChild(h("h1", { texte: "Envoyer vers le Designer" }));
-    page.appendChild(h("p", { class: "sous-titre", texte: "Crée ou met à jour le questionnaire dans votre compte Designer, puis lance la compilation. Les erreurs sont rattachées aux lignes." }));
-    if (!srv) {
-      page.appendChild(h("div", { class: "carte" }, h("h3", { texte: "Serveur excel2suso nécessaire" }),
-        h("p", { texte: "Le Designer de Survey Solutions n'accepte pas les requêtes envoyées directement par une page web (sécurité du navigateur). L'envoi passe donc par le serveur excel2suso, qui s'exécute sur votre poste ou dans votre organisation et ne transmet vos données qu'au Designer." }),
-        h("pre", { class: "journal", texte: "pip install \"excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso\"\nexcel2suso-web" }),
-        h("p", { class: "aide", texte: "L'application s'ouvre alors à l'adresse http://localhost:8765, avec l'envoi, la compilation, les imports et la traduction automatique. Votre travail actuel reste disponible : enregistrez-le (.xlsx) et rouvrez-le là-bas." })));
-      return;
-    }
-    var memo = JSON.parse(localStorage.getItem("excel2suso-connexion") || "{}");
-    var f = h("div", { class: "formulaire-envoi" });
-    var url = h("input", { type: "url", value: memo.url || "https://designer.mysurvey.solutions" });
-    var login = h("input", { type: "text", value: memo.login || "", autocomplete: "username" });
-    var mdp = h("input", { type: "password", autocomplete: "current-password", placeholder: "Jamais enregistré" });
-    f.appendChild(h("div", { class: "carte" }, h("h3", { texte: "1. Connexion" }),
-      h("div", { class: "rangee" }, h("label", {}, "Adresse du Designer", url), h("label", {}, "Identifiant", login)),
-      h("label", {}, "Mot de passe", mdp),
-      h("div", { class: "barre-outils", style: "margin:12px 0 0" }, h("button", { class: "btn", type: "button", texte: "Tester la connexion", onclick: function () {
-        connexion().then(function (c) { return Moteur.api("connexion", c); }).then(function (r) { toast(r.message, !r.ok); }).catch(erreur);
-      } }))));
-    var modes = [["nouveau", "Nouveau questionnaire"], ["mettre_a_jour", "Mettre à jour"], ["ajouter", "Ajouter à la fin"]];
-    var titre = h("input", { type: "text", value: E.titre, oninput: function () { E.titre = this.value; if (!E.varTouchee) { E.variable = varDepuisTitre(this.value); variable.value = E.variable; } } });
-    var variable = h("input", { type: "text", value: E.variable, oninput: function () { E.variable = this.value; E.varTouchee = true; } });
-    var qid = h("input", { type: "text", value: E.qid, placeholder: "Lien du questionnaire (…/q/details/…) ou identifiant", oninput: function () { E.qid = this.value; } });
-    var zoneCible = h("div", {});
-    function dessinerCible() {
-      zoneCible.innerHTML = "";
-      if (E.mode === "nouveau") zoneCible.appendChild(h("div", { class: "rangee" }, h("label", {}, "Titre", titre), h("label", {}, "Variable", variable)));
-      else zoneCible.appendChild(h("label", {}, "Questionnaire", qid));
-      if (E.mode === "mettre_a_jour") zoneCible.appendChild(h("p", { class: "aide", texte: "Le contenu du questionnaire est recréé à l'identique du classeur, sans doublon ; les identifiants des questions restent les mêmes." }));
-    }
-    dessinerCible();
-    var compiler = h("input", { type: "checkbox", checked: true });
-    f.appendChild(h("div", { class: "carte" }, h("h3", { texte: "2. Destination" }),
-      h("div", { class: "modes" }, modes.map(function (m) { return h("label", {}, h("input", { type: "radio", name: "mode", value: m[0], checked: E.mode === m[0], onchange: function () { E.mode = this.value; dessinerCible(); } }), m[1]); })),
-      h("div", { style: "margin-top:12px" }, zoneCible),
-      h("label", { class: "case", style: "display:flex;gap:8px;align-items:center;margin-top:10px" }, compiler, "Compiler après l'envoi")));
-    var jauge = h("div", { class: "jauge-envoi" }, h("i", { style: "width:" + (E.max ? Math.round(100 * E.progres / E.max) : 0) + "%" }));
-    var journal = h("div", { class: "journal", "aria-live": "polite" });
+  // =================================================================== page Envoyer (page_envoi.py)
+  var MODES = [
+    ["nouveau", "✚", "Nouveau questionnaire", "Crée un questionnaire dans votre compte."],
+    ["remplacer", "⟳", "Mettre à jour", "Remplace tout le contenu d'un questionnaire existant. Les scénarios de test sont conservés ; les identifiants restent les mêmes."],
+    ["ajouter", "⤓", "Ajouter à la fin", "Ajoute les sections à un questionnaire existant ; les annexes de même nom sont mises à jour."]
+  ];
+  var ENVOI = { mode: null, titre: "", variable: "", variableAuto: true, mdp: "", lien: null, encours: false, compilation: false, journal: [], progres: 0, max: 0, etat: null, puceCompil: null, connexion: null };
+  function suggererVariable(titre) {
+    var v = String(titre).normalize("NFKD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/[\s\-]+/g, "_").replace(/[^a-z0-9_]/g, "").replace(/^_+|_+$/g, "");
+    if (!v || !/^[a-z]/.test(v)) v = "q_" + v;
+    return v.slice(0, 32);
+  }
+  function extraireId(texte) { var m = /([0-9a-fA-F]{32}|[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})/.exec(texte || ""); return m ? m[1].replace(/-/g, "") : null; }
+
+  function pageEnvoi(page) {
+    var E = ENVOI, P = {};
+    S.pages.envoi = P;
+    if (!E.mode) E.mode = R.get("last_questionnaire", "") ? "remplacer" : "nouveau";
+    var col = h("div", { class: "envoi" }); page.appendChild(col);
+    function titreEtape(n, t) { return h("div", { class: "titre-etape" }, h("span", { class: "etape-num", texte: String(n) }), etiquette(t, "titre-carte")); }
+
+    // 1. connexion
+    var c1 = carte(); c1.appendChild(titreEtape(1, "Connexion au Designer"));
+    var url = h("input", { type: "url", value: R.get("designer", DESIGNER_URL) }), login = h("input", { type: "text", value: R.get("login", ""), placeholder: "Nom d'utilisateur ou e-mail", autocomplete: "username" });
+    var mdp = h("input", { type: "password", placeholder: "Jamais enregistré", autocomplete: "current-password" }); mdp.value = E.mdp;
+    c1.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse" }), url, h("label", { texte: "Identifiant" }), login, h("label", { texte: "Mot de passe" }), mdp));
+    var bTester = bouton("Tester la connexion", { rappel: tester }), puceConnexion = h("span", { class: "puce neutre", hidden: true });
+    c1.appendChild(h("div", { class: "ligne-boutons" }, bTester, puceConnexion));
+    var avisReseau = h("div", { class: "avis", hidden: true }); c1.appendChild(avisReseau);
+    col.appendChild(c1);
+
+    // 2. destination
+    var c2 = carte(); c2.appendChild(titreEtape(2, "Destination"));
+    var modes = h("div", { class: "modes" }), cartesModes = {};
+    MODES.forEach(function (m) { var c = carteCliquable(m[1], m[2], m[3], "carte-mode", function () { choisirMode(m[0]); }); cartesModes[m[0]] = c; modes.appendChild(c); });
+    c2.appendChild(modes);
+    var titreQ = h("input", { type: "text", placeholder: "Ex. : Enquête ménages 2027", value: E.titre }), variableQ = h("input", { type: "text", placeholder: "proposée à partir du titre", value: E.variable });
+    var publicQ = h("input", { type: "checkbox" });
+    var zoneNouveau = h("div", { class: "formulaire-2col", style: { marginTop: "8px" } }, h("label", { texte: "Titre" }), titreQ, h("label", { texte: "Variable" }), variableQ, h("span"), h("label", { class: "case" }, publicQ, "Rendre le questionnaire public"));
+    var qid = h("input", { type: "text", placeholder: "Collez le lien du questionnaire (…/q/details/…) ou son identifiant", value: R.get("last_questionnaire", "") });
+    var puceQid = h("span", { class: "puce neutre", hidden: true });
+    var zoneExistant = h("div", { class: "formulaire-2col", style: { marginTop: "8px" } }, h("label", { texte: "Questionnaire" }), h("div", { class: "ligne-boutons", style: { flexWrap: "nowrap" } }, qid, puceQid));
+    c2.appendChild(zoneNouveau); c2.appendChild(zoneExistant);
+    col.appendChild(c2);
+
+    // 3. contenu
+    var c3 = carte(); c3.appendChild(titreEtape(3, "Contenu envoyé"));
+    var puceContenu = h("span", { class: "puce neutre" }), bProblemes = bouton("Voir les problèmes", { rappel: montrerProblemes });
+    c3.appendChild(h("div", { class: "ligne-boutons" }, puceContenu, h("span", { class: "espace" }), bProblemes));
+    var resume = etiquette("", "aide"); c3.appendChild(resume);
+    var arbre = h("div", { class: "arbre" }); c3.appendChild(arbre);
+    col.appendChild(c3);
+
+    // 4. envoi
+    var c4 = carte(); c4.appendChild(titreEtape(4, "Envoi"));
+    var bEnvoyer = bouton("🚀  Envoyer vers le Designer", { principal: true, rappel: envoyer }); bEnvoyer.style.minHeight = "40px";
+    var bArreter = bouton("Arrêter", { nom: "danger", rappel: arreter }); bArreter.hidden = true;
+    var bCompiler = bouton("⚙  Compiler", { rappel: compiler, info: "Demande au Designer de compiler le questionnaire (comme le bouton COMPILE) et affiche les erreurs sur les lignes du classeur" });
+    var bOuvrir = bouton("↗  Ouvrir dans le Designer", { rappel: function () { if (E.lien) open(E.lien, "_blank", "noopener"); } }); bOuvrir.hidden = !E.lien || E.encours;
+    c4.appendChild(h("div", { class: "ligne-boutons" }, bEnvoyer, bArreter, bCompiler, bOuvrir));
+    var progression = h("div", { class: "progression", hidden: !E.encours }, h("i", { style: { width: "0%" } }));
+    var etatEnvoi = etiquette("", "aide");
+    var puceCompil = h("button", { type: "button", class: "puce neutre", hidden: true, onclick: montrerProblemes });
+    var journal = h("div", { class: "journal", hidden: !E.journal.length });
     E.journal.forEach(function (m) { journal.appendChild(h("div", { class: m.style || "", texte: m.texte })); });
-    var bEnvoyer = h("button", { class: "btn primaire", type: "button", texte: E.encours ? "Envoi en cours…" : "🚀 Envoyer vers le Designer", disabled: E.encours, onclick: function () {
-      if (problemes().length && !S.compilation.length) return toast("Corrigez d'abord les problèmes du questionnaire (pastille rouge).", true, 5000);
-      connexion().then(function (c) {
-        var d = Object.assign({ etat: S.etat, images: S.images, mode: E.mode, titre: E.titre, variable: E.variable, qid: idDepuisLien(E.qid), compiler: compiler.checked }, c);
-        if (E.mode === "nouveau" && !(E.titre && E.variable)) throw new Error("Indiquez le titre et la variable du nouveau questionnaire.");
-        if (E.mode !== "nouveau" && !d.qid) throw new Error("Indiquez le questionnaire à mettre à jour (lien ou identifiant).");
-        E.encours = true; E.journal = []; E.progres = 0; E.max = 0; afficher();
-        return Moteur.tache("envoi", d, suiviEnvoi);
-      }).then(function (t) {
-        E.encours = false;
-        var r = t.resultat || {};
-        if (r.qid) { E.qid = r.qid; E.mode = "mettre_a_jour"; }
-        if (r.link) E.lien = r.link;
-        if (r.compilation) { S.compilation = r.compilation.problemes.map(function (p) { p.compilation = true; return p; }); majProblemes(); majNav(); majPastille(); if (S.compilation.length) $("#problemes").hidden = false; }
-        Brouillon.ecrire(); afficher();
-        toast(t.ok ? (r.compilation ? r.compilation.resume : "Envoi terminé.") : "L'envoi a échoué : voir le journal.", !t.ok || (r.compilation && !r.compilation.ok), 7000);
-        notifierFin(t.ok ? "Questionnaire envoyé" : "Envoi échoué", r.compilation ? r.compilation.resume : "");
-      }).catch(function (e) { E.encours = false; afficher(); erreur(e); });
-    } });
-    var bCompiler = h("button", { class: "btn", type: "button", texte: "⚙ Compiler", disabled: E.encours, onclick: function () {
-      connexion().then(function (c) {
-        var q = idDepuisLien(E.qid); if (!q) throw new Error("Indiquez le questionnaire (lien ou identifiant).");
-        return Moteur.tache("compiler", Object.assign({ etat: S.etat, images: S.images, qid: q }, c), suiviEnvoi);
-      }).then(function (t) {
-        var r = t.resultat || {};
-        if (r.compilation) { S.compilation = r.compilation.problemes.map(function (p) { p.compilation = true; return p; }); majProblemes(); majNav(); majPastille(); toast(r.compilation.resume, !r.compilation.ok, 6000); if (S.compilation.length) $("#problemes").hidden = false; }
-      }).catch(erreur);
-    } });
-    f.appendChild(h("div", { class: "carte" }, h("h3", { texte: "3. Envoi" }),
-      h("div", { class: "barre-outils" }, bEnvoyer, bCompiler, E.lien ? h("a", { class: "btn", href: E.lien, target: "_blank", rel: "noopener", texte: "↗ Ouvrir dans le Designer" }) : null),
-      jauge, h("div", { style: "height:10px" }), journal));
-    page.appendChild(f);
-    function connexion() {
-      if (!login.value || !mdp.value) return Promise.reject(new Error("Indiquez votre identifiant et votre mot de passe du Designer."));
-      localStorage.setItem("excel2suso-connexion", JSON.stringify({ url: url.value, login: login.value }));
-      return Promise.resolve({ url: url.value, login: login.value, mdp: mdp.value });
-    }
-    function suiviEnvoi(t) {
-      if (t.debut) return;
-      (t.messages || []).forEach(function (m) { E.journal.push(m); journal.appendChild(h("div", { class: m.style || "", texte: m.texte })); });
-      journal.scrollTop = journal.scrollHeight;
-      E.max = t.max; E.progres = t.progres;
-      jauge.firstChild.style.width = (t.max ? Math.round(100 * t.progres / t.max) : (t.fini ? 100 : 5)) + "%";
-    }
-  }
-  function varDepuisTitre(t) { var v = t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 32); return /^[a-z]/.test(v) ? v : (v ? "q_" + v : ""); }
-  function idDepuisLien(t) { var m = /([0-9a-fA-F]{8}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{4}-?[0-9a-fA-F]{12})/.exec(t || ""); return m ? m[1].replace(/-/g, "") : ""; }
-  function notifierFin(titre, texte) {
-    if (document.visibilityState === "visible" || !("Notification" in window)) return;
-    if (Notification.permission === "granted") new Notification(titre, { body: texte, icon: "icone-192.png" });
-  }
+    c4.appendChild(progression); c4.appendChild(etatEnvoi); c4.appendChild(puceCompil); c4.appendChild(journal);
+    col.appendChild(c4);
+    if (E.puceCompil) puce(puceCompil, E.puceCompil[0], E.puceCompil[1]);
 
-  // ------------------------------------------------------------------ imports et traduction (serveur)
-  function dialogue(titre, champs, valider, texteOk) {
-    var d = h("dialog", {}), f = h("form", { method: "dialog" });
-    var entrees = {};
-    f.appendChild(h("h2", { texte: titre }));
-    champs.forEach(function (c) {
-      var el;
-      if (c[4]) el = h("select", {}, c[3].map(function (v) { return h("option", { value: v, texte: v }); }));
-      else { el = h("input", { type: c[0] === "mdp" ? "password" : "text", value: c[2] || "", list: c[3] ? "dl-" + c[0] : null }); }
-      entrees[c[0]] = el;
-      f.appendChild(h("label", {}, c[1], el, c[3] && !c[4] ? h("datalist", { id: "dl-" + c[0] }, c[3].map(function (v) { return h("option", { value: v }); })) : null));
-    });
-    var msg = h("div", { class: "aide" });
-    f.appendChild(msg);
-    f.appendChild(h("div", { class: "actions" }, h("button", { class: "btn", value: "annuler", formnovalidate: true, texte: "Annuler" }), h("button", { class: "btn primaire", value: "ok", texte: texteOk || "Valider" })));
-    f.addEventListener("submit", function (e) {
-      if (e.submitter && e.submitter.value === "annuler") return;
-      e.preventDefault();
-      var v = {}; for (var k in entrees) v[k] = entrees[k].value;
-      var r = valider(v, msg);
-      if (r && r.then) { r.then(function (x) { if (typeof x === "string") msg.textContent = x; else d.close(); }); return; }
-      if (typeof r === "string") msg.textContent = r; else d.close();
-    });
-    d.appendChild(f); document.body.appendChild(d); d.addEventListener("close", function () { d.remove(); }); d.showModal();
-    var premier = f.querySelector("input,select"); if (premier) premier.focus();
-    return d;
-  }
-  function suiviSimple(t) { if (t.messages && t.messages.length) toast(t.messages[t.messages.length - 1].texte, false, 6000); }
-  function finImport(t, nom) {
-    var r = t.resultat; if (!r) return;
-    charger(r.etat, r.images, nom, r.qid ? { qid: r.qid } : null);
-    if (r.rapport) { var p = (r.rapport.a_completer || []).concat(r.rapport.hypotheses || []).concat(r.rapport.a_revoir || []); toast("Import terminé." + (p.length ? " " + p.length + " point(s) à vérifier : " + p[0] : ""), false, 9000); }
-  }
-  function dialogueImportDesigner() {
-    var memo = JSON.parse(localStorage.getItem("excel2suso-connexion") || "{}");
-    dialogue("Importer depuis le Designer", [["url", "Adresse du Designer", memo.url || "https://designer.mysurvey.solutions"], ["login", "Identifiant", memo.login || ""], ["mdp", "Mot de passe", ""], ["lien", "Lien du questionnaire (…/q/details/…)", ""]], function (v, msg) {
-      if (!v.login || !v.mdp || !v.lien) return "Tous les champs sont nécessaires.";
-      msg.textContent = "Lecture du questionnaire…";
-      return Moteur.tache("import/designer", v, function (t) { if (t.max) msg.textContent = "Lecture : " + t.progres + " / " + t.max; })
-        .then(function (t) { finImport(t, "Import Designer.xlsx"); return true; }).catch(function (e) { return e.message; });
-    }, "Importer");
-  }
-  function dialogueImportHQ() {
-    var d = dialogue("Récupérer depuis Headquarters", [["url", "Adresse du serveur Headquarters", ""], ["espace", "Espace de travail", "primary"], ["login", "Compte (administrateur ou utilisateur API)", ""], ["mdp", "Mot de passe", ""], ["qid", "Questionnaire (identifiant$version) — laissez vide pour lister", ""]], function (v, msg) {
-      if (!v.url || !v.login || !v.mdp) return "Adresse, compte et mot de passe sont nécessaires.";
-      if (!v.qid) {
-        msg.textContent = "Recherche des questionnaires…";
-        return Moteur.api("hq/lister", v).then(function (r) {
-          var liste = r.questionnaires || [];
-          var champ = d.querySelector("input:last-of-type");
-          var dl = h("datalist", { id: "dl-hq" }, liste.map(function (q) { return h("option", { value: q.id + "$" + q.version, texte: q.titre + " — version " + q.version }); }));
-          d.querySelector("form").appendChild(dl); d.querySelectorAll("input")[4].setAttribute("list", "dl-hq");
-          return liste.length + " questionnaire(s) trouvés : choisissez-en un dans le dernier champ.";
-        }).catch(function (e) { return e.message; });
+    // --- état
+    function choisirMode(mode) {
+      E.mode = mode;
+      Object.keys(cartesModes).forEach(function (k) { cartesModes[k].classList.toggle("actif", k === mode); });
+      zoneNouveau.hidden = mode !== "nouveau"; zoneExistant.hidden = mode === "nouveau";
+      majEtat();
+    }
+    titreQ.addEventListener("input", function () { E.titre = titreQ.value; if (E.variableAuto) { variableQ.value = E.titre.trim() ? suggererVariable(E.titre) : ""; E.variable = variableQ.value; } majEtat(); });
+    variableQ.addEventListener("input", function () { E.variable = variableQ.value; E.variableAuto = false; majEtat(); });
+    [url, login].forEach(function (x) { x.addEventListener("input", majEtat); });
+    mdp.addEventListener("input", function () { E.mdp = mdp.value; majEtat(); });
+    mdp.addEventListener("keydown", function (e) { if (e.key === "Enter") envoyer(); });
+    qid.addEventListener("input", majEtat);
+    function identifiants() { return !!(url.value.trim() && login.value.trim() && mdp.value); }
+    function manque() {
+      var r = S.rapport;
+      if (!r || !r.ok) return "Le questionnaire contient des problèmes à corriger.";
+      if (!identifiants()) return "Renseignez l'adresse, l'identifiant et le mot de passe.";
+      if (E.mode === "nouveau" && (!titreQ.value.trim() || !variableQ.value.trim())) return "Indiquez le titre et la variable du nouveau questionnaire.";
+      if (E.mode !== "nouveau" && !extraireId(qid.value)) return "Indiquez le questionnaire à mettre à jour.";
+      if (!Moteur.voieReseau()) return "Installez l'extension excel2suso pour joindre le Designer depuis le navigateur (voir ci-dessus).";
+      return null;
+    }
+    function majEtat() {
+      if (E.mode !== "nouveau") {
+        if (!qid.value.trim()) puceQid.hidden = true;
+        else { var ok = !!extraireId(qid.value); puce(puceQid, ok ? "✓ identifiant reconnu" : "✗ lien non reconnu", ok ? "ok" : "err"); }
       }
-      var p = v.qid.split("$"); v.qid = p[0]; v.version = p[1] ? +p[1] : null;
-      msg.textContent = "Récupération…";
-      return Moteur.tache("import/hq", v, function (t) { if (t.max) msg.textContent = "Lecture : " + t.progres + " / " + t.max; })
-        .then(function (t) { finImport(t, "Import Headquarters.xlsx"); return true; }).catch(function (e) { return e.message; });
-    }, "Continuer");
-  }
-  function importPdf() { var i = h("input", { type: "file", accept: ".pdf" }); i.onchange = function () { if (i.files[0]) importPdfFichier(i.files[0]); }; i.click(); }
-  function importPdfFichier(f) {
-    if (!(serveur() && serveur().pdf)) return toast("L'import PDF nécessite le serveur excel2suso avec l'option PDF.", true);
-    toast("Conversion du PDF…", false, 20000);
-    f.arrayBuffer().then(function (b) { return Moteur.tache("import/pdf", { fichier: b64(b) }, suiviSimple); })
-      .then(function (t) { finImport(t, f.name.replace(/\.pdf$/i, ".xlsx")); }).catch(erreur);
-  }
-  function dialogueTraduire() {
-    var tr = S.etat.traductions, srv = serveur();
-    if (!tr.langues.length) return toast("Ajoutez d'abord une langue.", true);
-    var codes = { english: "en", "español": "es", "português": "pt", "العربية": "ar", kiswahili: "sw", "français": "fr", "русский": "ru", "فارسی": "fa", "اردو": "ur", "हिन्दी": "hi", "বাংলা": "bn", "türkçe": "tr", "українська": "uk", "tiếng việt": "vi", "中文": "zh", deutsch: "de", italiano: "it" };
-    var source = ((S.etat.parametres.langue_par_defaut || "Français").toLowerCase());
-    dialogue("Traduire automatiquement", [["source", "Langue du questionnaire (code : fr, en…)", codes[source] || "fr"], ["cibles", "Colonnes à remplir (séparées par des virgules)", tr.langues.join(", ")], ["ecraser", "Remplacer les traductions déjà saisies ? (oui / non)", "non"]], function (v, msg) {
-      var cibles = v.cibles.split(",").map(function (c) { return c.trim(); }).filter(function (c) { return tr.langues.indexOf(c) >= 0; }).map(function (c) { return [c, codes[c.toLowerCase()] || c.slice(0, 2).toLowerCase()]; });
-      if (!cibles.length) return "Aucune colonne reconnue.";
-      var prep = tr.lignes.length > 1 ? Promise.resolve() : Moteur.appeler("preremplir", { etat: S.etat, images: S.images }).then(function (r) { S.etat = r.etat; });
-      msg.textContent = "Traduction en cours, sur le serveur, sans service en ligne…";
-      return prep.then(function () { return Moteur.tache("traduire", { etat: S.etat, source: v.source, cibles: cibles, ecraser: /^o/i.test(v.ecraser) }, function (t) { if (t.max) msg.textContent = "Traduction : " + t.progres + " / " + t.max; }); })
-        .then(function (t) { modifier(function () { S.etat.traductions.lignes = t.resultat.lignes; }); afficher(); toast("Traduction terminée : relisez les lignes avant l'envoi.", false, 6000); return true; })
-        .catch(function (e) { return e.message; });
-    }, "Traduire");
+      var m = manque();
+      bEnvoyer.disabled = E.encours || m != null; bEnvoyer.title = m || "";
+      bCompiler.disabled = E.encours || E.compilation || !identifiants() || E.mode === "nouveau" || !extraireId(qid.value) || !Moteur.voieReseau();
+      bTester.disabled = !!E.connexion || !Moteur.voieReseau();
+      if (!E.encours) etatEnvoi.textContent = m || E.etat || "Tout est prêt.";
+      majAvis();
+    }
+    function majAvis() {
+      var v = Moteur.voieReseau(), et = Moteur.etat;
+      avisReseau.className = "avis"; avisReseau.innerHTML = "";
+      if (v === "serveur") { avisReseau.hidden = true; return; }
+      avisReseau.hidden = false;
+      if (v === "navigateur") { avisReseau.classList.add("ok"); ajouter(avisReseau, "✓ Extension excel2suso " + et.extension + " : le navigateur joint directement le Designer et Headquarters. À la première connexion à une adresse, l'extension vous demande de l'autoriser."); return; }
+      if (et.extension && !et.envoiDirect && et.local === "pret") { ajouter(avisReseau, "Extension présente, mais ce navigateur ne permet pas encore l'envoi direct : utilisez Chrome ou Edge à jour (version 137 ou plus)."); return; }
+      if (et.local !== "pret" && et.extension) { ajouter(avisReseau, "Préparation du moteur…"); return; }
+      ajouter(avisReseau, [h("b", { texte: "Une étape avant le premier envoi : l'extension excel2suso. " }),
+        "Le Designer et Headquarters n'acceptent pas les requêtes envoyées par un autre site ; l'extension (Chrome, Edge) les transmet pour l'application, sans serveur. ",
+        h("a", { href: "https://pinger1234.github.io/excel2suso/extension.html", target: "_blank", rel: "noopener", texte: "Installer l'extension" }), " · ",
+        h("a", { href: "https://pinger1234.github.io/excel2suso/docs/application-web.html", target: "_blank", rel: "noopener", texte: "En savoir plus" })]);
+    }
+    P.actualiser = function () {
+      var r = S.rapport; if (!r) return;
+      if (r.ok) { puce(puceContenu, "✓ Prêt", "ok"); bProblemes.hidden = true; }
+      else if (r.vide) { puce(puceContenu, "Vide", "neutre"); bProblemes.hidden = true; }
+      else { puce(puceContenu, "✗ " + r.problemes.length + " problème(s)", "err"); bProblemes.hidden = false; }
+      resume.textContent = r.resume;
+      if (!titreQ.value && S.vue.entete.titre_propose) { titreQ.value = E.titre = S.vue.entete.titre_propose; if (E.variableAuto) variableQ.value = E.variable = suggererVariable(E.titre); }
+      remplirArbre(r);
+      majEtat();
+    };
+    P.majEtat = majEtat;
+    function remplirArbre(r) {
+      arbre.innerHTML = "";
+      var table = h("table", {}, h("thead", {}, h("tr", {}, h("th", { texte: "Élément" }), h("th", { texte: "Variable" }))));
+      var tb = h("tbody");
+      if (r.ok) {
+        var niveau = 0;
+        S.vue.questions.forEach(function (q) {
+          var t = q.type;
+          if (t === "fin") { if (niveau > 1) niveau--; return; }
+          if (t === "section" || t === "couverture") niveau = 0;
+          tb.appendChild(h("tr", {}, h("td", { style: { paddingLeft: (8 + niveau * 20) + "px" }, texte: (t === "section" || t === "couverture" ? "▾ " : "") + typeInfo(t).symbole + "  " + q.texte }), h("td", { class: "var", texte: q.variable })));
+          if (t === "section" || t === "couverture") niveau = 1;
+          else if (t === "sous_section" || t === "roster") niveau++;
+        });
+      }
+      table.appendChild(tb); arbre.appendChild(table);
+    }
+
+    // --- actions
+    function memoriser() { R.set("designer", url.value.trim()); R.set("login", login.value.trim()); }
+    function connexion() { return { url: url.value.trim(), login: login.value.trim(), mdp: mdp.value }; }
+    function tester() {
+      if (E.connexion) return;
+      E.connexion = true; bTester.disabled = true; puce(puceConnexion, "Connexion…", "neutre");
+      Moteur.reseau("connexion", connexion()).then(function (r) {
+        puce(puceConnexion, (r.ok ? "✓ " : "✗ ") + (r.ok ? "Connecté" : "Échec"), r.ok ? "ok" : "err"); puceConnexion.title = r.message;
+        if (!r.ok) notifier(r.message, true, 6000); else memoriser();
+      }).catch(function (e) { puce(puceConnexion, "✗ Échec", "err"); notifier(e.message, true, 6000); })
+        .then(function () { E.connexion = null; majEtat(); });
+    }
+    function journaliser(m) {
+      E.journal.push(m); journal.hidden = false;
+      journal.appendChild(h("div", { class: m.style || "", texte: m.texte })); journal.scrollTop = journal.scrollHeight;
+      if (m.style === "err") etatEnvoi.textContent = m.texte;
+    }
+    function envoyer() {
+      var m = manque();
+      if (m || E.encours) { if (m) notifier(m, true); return; }
+      var suite = E.mode === "remplacer" ? confirmer("Mettre à jour le questionnaire", "Tout le contenu actuel du questionnaire sera supprimé puis recréé à partir de ce classeur.\nLes scénarios de test sont conservés.", "Mettre à jour", true) : Promise.resolve(true);
+      suite.then(function (ok) {
+        if (!ok) return;
+        memoriser();
+        E.encours = true; E.journal = []; E.etat = null; E.lien = null; journal.innerHTML = ""; journal.hidden = false;
+        progression.hidden = false; progression.classList.add("indeterminee"); bOuvrir.hidden = true; bArreter.hidden = false;
+        etatEnvoi.textContent = "Envoi en cours…"; activite("actif", "Envoi en cours…"); majEtat();
+        var cible = { mode: E.mode, compiler: true };
+        if (E.mode === "nouveau") Object.assign(cible, { titre: titreQ.value.trim(), variable: variableQ.value.trim(), public: publicQ.checked });
+        else cible.qid = extraireId(qid.value);
+        Doc.instantane().then(function (inst) {
+          return Moteur.tache("envoi", Object.assign({ etat: inst.etat, images: inst.images }, connexion(), cible), function (t) {
+            if (t.id) E.tache = t.id;
+            (t.messages || []).forEach(journaliser);
+            if (t.max) { E.max = t.max; E.progres = t.progres; progression.classList.remove("indeterminee"); progression.firstChild.style.width = Math.round(100 * t.progres / t.max) + "%"; etatEnvoi.textContent = "Envoi en cours… " + t.progres + "/" + t.max; }
+          });
+        }).then(function (t) { fin(t); }, function (e) { fin({ ok: false, erreur: e.message, resultat: null }); });
+      });
+    }
+    function fin(t) {
+      var r = t.resultat || {}, annule = E.arret;
+      E.encours = false; E.arret = false; E.tache = null; bArreter.hidden = true; progression.hidden = true;
+      if (r.link) E.lien = r.link;
+      bOuvrir.hidden = !E.lien;
+      if (r.qid) { qid.value = r.qid; R.set("last_questionnaire", r.qid); }
+      if (t.erreur && !(t.messages && t.messages.length)) journaliser({ texte: "Erreur : " + t.erreur, style: "err" });
+      var comp = r.compilation;
+      if (comp) afficherCompilation(comp);
+      if (t.ok) {
+        E.etat = "✓ Envoi terminé."; notifier("Questionnaire envoyé au Designer 🎉");
+        if (E.mode === "nouveau") choisirMode("remplacer");
+        else if (E.mode === "remplacer") R.set("last_questionnaire", extraireId(qid.value));
+        var suite = !comp ? "" : comp.ok ? " Compilation réussie." : " " + comp.nb_erreurs + " erreur(s) de compilation à corriger.";
+        activite(!comp || comp.ok ? "ok" : "err", "Le questionnaire est dans le Designer." + suite);
+        notifierSysteme("Questionnaire envoyé", "Le questionnaire est dans le Designer." + suite);
+      } else if (annule) {
+        E.etat = "Envoi arrêté. Le questionnaire est incomplet : relancez en mode « Mettre à jour ».";
+        activite("err", E.etat); notifierSysteme("Envoi arrêté", E.etat);
+      } else {
+        E.etat = "✗ L'envoi a échoué : voir le journal ci-dessous."; notifier("L'envoi a échoué : voir le journal.", true);
+        activite("err", "L'envoi a échoué : voir le journal ci-dessous."); notifierSysteme("Envoi échoué", "L'envoi a échoué : voir le journal.");
+      }
+      sauverBrouillon(true); majEtat();
+    }
+    function arreter() {
+      if (!E.encours) return;
+      E.arret = true;
+      if (Moteur.voieReseau() === "navigateur") Moteur.arreter(E.tache); else if (E.tache) Moteur.api("taches/" + E.tache + "/arreter", {});
+      etatEnvoi.textContent = "Arrêt demandé : la commande en cours se termine…";
+    }
+    function compiler() {
+      var id = extraireId(qid.value); if (E.compilation || !id) return;
+      E.compilation = true; puce(puceCompil, "Compilation…", "neutre"); activite("actif", "Compilation en cours…"); majEtat();
+      Doc.instantane().then(function (inst) {
+        return Moteur.tache("compiler", Object.assign({ etat: inst.etat, images: inst.images, qid: id }, connexion()));
+      }).then(function (t) {
+        var comp = (t.resultat || {}).compilation;
+        if (!comp) throw new Error(t.erreur || "Compilation impossible");
+        afficherCompilation(comp);
+        activite(comp.ok ? "ok" : "err", comp.ok ? "Compilation réussie." : comp.nb_erreurs + " erreur(s) de compilation à corriger.");
+        notifierSysteme("Compilation terminée", comp.ok ? "Compilation réussie." : comp.nb_erreurs + " erreur(s) de compilation à corriger.");
+      }).catch(function (e) {
+        puce(puceCompil, "✗ Compilation impossible", "err"); E.puceCompil = ["✗ Compilation impossible", "err"];
+        activite("err", e.message); notifier(e.message, true, 6000);
+      }).then(function () { E.compilation = false; majEtat(); });
+    }
+    function afficherCompilation(comp) {
+      var texte = comp.ok ? "✓ Compilation réussie" + (comp.nb_avertissements ? " — " + comp.nb_avertissements + " avertissement(s)" : "")
+                          : "✗ " + comp.nb_erreurs + " erreur(s) de compilation — voir les problèmes";
+      E.puceCompil = [texte, comp.ok ? "ok" : "err"]; puce(puceCompil, texte, comp.ok ? "ok" : "err");
+      S.compilation = (comp.problemes || []).map(function (p) { return Object.assign({ compilation: true }, p); });
+      panneau.remplir(); construireNavigation();
+      if (S.compilation.length && !comp.ok) { $("#problemes").hidden = false; notifier(comp.resume + " Cliquez sur une erreur pour aller à la ligne.", true, 6000); }
+      else if (comp.ok) notifier(comp.resume + " Le questionnaire est prêt à être testé.", false, 5000);
+    }
+    choisirMode(E.mode);
+    P.actualiser();
+    P.qid = function (v) { qid.value = v; };
+    P.choisirMode = choisirMode;
   }
 
-  // ------------------------------------------------------------------ démarrage
-  $("#b-annuler").onclick = annuler; $("#b-retablir").onclick = retablir; $("#b-ouvrir").onclick = ouvrir;
-  $("#b-enregistrer").onclick = function () { enregistrer("xlsx"); };
-  $("#b-envoyer").onclick = function () { aller("envoi"); };
-  $("#b-plus").onclick = function (e) { e.stopPropagation(); $("#menu-enregistrer").hidden = !$("#menu-enregistrer").hidden; };
-  document.addEventListener("click", function () { $("#menu-enregistrer").hidden = true; });
-  $("#menu-enregistrer").addEventListener("click", function (e) {
-    var a = e.target.getAttribute("data-action"); if (!a) return;
-    if (a === "enregistrer") enregistrer("xlsx"); else if (a === "archive") enregistrer("archive");
-    else if (a === "modele-exemple") telechargerModele(true); else if (a === "modele-vierge") telechargerModele(false);
-  });
-  $("#pastille").onclick = function () { if (problemes().length) $("#problemes").hidden = !$("#problemes").hidden; };
-  $("#fermer-problemes").onclick = function () { $("#problemes").hidden = true; };
-  document.addEventListener("keydown", function (e) {
-    var ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
-    if (ctrl && k === "s") { e.preventDefault(); enregistrer("xlsx"); }
-    else if (ctrl && k === "o") { e.preventDefault(); ouvrir(); }
-    else if (ctrl && k === "z" && !e.shiftKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); annuler(); }
-    else if (ctrl && (k === "y" || (k === "z" && e.shiftKey)) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); retablir(); }
-    else if (ctrl && k === "z" && e.altKey) { e.preventDefault(); annuler(); }
-    else if (e.key === "F8") { e.preventDefault(); var n = problemes().length; if (n) { $("#problemes").hidden = false; allerAuProbleme(((S.dernierProbleme == null ? -1 : S.dernierProbleme) + 1) % n); } }
-    else if (e.altKey && S.page === "questions" && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); deplacer(e.key === "ArrowUp" ? -1 : 1); }
-  });
-  window.addEventListener("beforeunload", function () { Brouillon.ecrire(); });
-  function majReseau() { $("#reseau").hidden = navigator.onLine !== false; }
-  window.addEventListener("online", function () { majReseau(); Moteur.sonderServeur(); }); window.addEventListener("offline", majReseau); majReseau();
-
-  var installation = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installation = e; $("#installer").hidden = false; });
-  $("#installer").onclick = function () { if (installation) { installation.prompt(); installation = null; $("#installer").hidden = true; } };
-  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function () {});
-  if ("Notification" in window && Notification.permission === "default") document.addEventListener("click", function demander() { Notification.requestPermission(); document.removeEventListener("click", demander); }, { once: true });
-
-  Moteur.ecouter(majEtatMoteur);
-  Moteur.demarrerLocal();
-  majNav(); majEntete();
-  page.appendChild(h("div", { class: "vide" }, h("img", { src: "icone-192.png", alt: "" }), h("p", { texte: "Préparation d'excel2suso…" })));
-  Moteur.sonderServeur().then(function () { return Moteur.appeler("schema", {}); }).then(function (schema) {
-    S.schema = schema;
-    var params = new URLSearchParams(location.search);
-    return Brouillon.lire().then(function (b) {
-      if (b && b.etat && params.get("brouillon") !== "non") { S.etat = b.etat; S.images = b.images || {}; S.nom = b.nom; S.modifie = true; S.envoi.mode = b.envoi && b.envoi.qid ? "mettre_a_jour" : "nouveau"; Object.assign(S.envoi, b.envoi || {}); S.table = Object.keys(S.etat.tables || {})[0] || null; aller("questions"); verifier(); }
-      else aller("accueil");
+  // =================================================================== imports (import_pdf.py)
+  function dialogueProgression(titre, etape) {
+    var api2 = {};
+    dialogue("Import", function (c, api) {
+      api.dialogue._bloque = true;
+      c.appendChild(etiquette("Lecture de « " + titre + " »…", "titre-carte"));
+      var etat = etiquette(etape || "Connexion…", "aide"), barre = h("div", { class: "progression indeterminee" }, h("i"));
+      c.appendChild(etat); c.appendChild(barre);
+      api2.avancer = function (k, n, texte) { if (n) { barre.classList.remove("indeterminee"); barre.firstChild.style.width = Math.round(100 * k / n) + "%"; etat.textContent = (texte || "Lecture des éléments…") + " " + k + "/" + n; } };
+      api2.fermer = function () { api.dialogue._bloque = false; api.fermer(); };
+    }, 440);
+    return api2;
+  }
+  function dialogueRapport(r) {
+    if (!r) return Promise.resolve();
+    return dialogue("Rapport d'import", function (c, api) {
+      c.appendChild(etiquette(r.titre || "Questionnaire importé", "titre-page"));
+      var comptes = Object.keys(r.comptes || {}).map(function (k) { var x = r.comptes[k]; return k.replace(/_/g, "-") + " : " + x[0] + (x[1] == null ? "" : (x[0] === x[1] ? " ✓" : " ✗ (" + x[1] + " annoncés)")); }).join("   ·   ");
+      var controle = Object.keys(r.comptes || {}).some(function (k) { return r.comptes[k][1] != null; });
+      c.appendChild(etiquette((controle ? (r.comptes_ok ? "✓ Tous les éléments annoncés par le PDF ont été retrouvés.   " : "✗ Des éléments manquent : voir « À revoir ».   ") : "Éléments importés : ") + comptes, "aide"));
+      var liste = h("div", { class: "liste-choix", style: { maxHeight: "360px" } });
+      [["À compléter avant l'envoi", "✎", r.a_completer], ["Hypothèses à vérifier", "?", r.hypotheses], ["À revoir", "⚠", r.a_revoir]].forEach(function (g) {
+        if (!g[2] || !g[2].length) return;
+        liste.appendChild(h("div", { class: "entete-liste", texte: g[0].toUpperCase() }));
+        g[2].forEach(function (m) { liste.appendChild(h("div", { style: { whiteSpace: "normal" }, texte: g[1] + "   " + m })); });
+      });
+      if (!liste.children.length) liste.appendChild(h("div", { texte: "Rien à signaler." }));
+      c.appendChild(liste);
+      if (r.non_repris) c.appendChild(etiquette("Non repris : " + r.non_repris + ".", "aide-champ"));
+      c.appendChild(boutonsBas(bouton("Copier le rapport", { rappel: function () { if (navigator.clipboard) navigator.clipboard.writeText(r.texte || ""); notifier("Rapport copié."); } }),
+        [r.a_completer && r.a_completer.length ? bouton("Compléter les macros", { rappel: function () { api.fermer(); afficher("macros"); } }) : null,
+         bouton("Fermer", { principal: true, rappel: function () { api.fermer(); } })]));
+    }, 760);
+  }
+  function exigerReseau() {
+    if (Moteur.voieReseau()) return true;
+    erreur("Connexion impossible", "Pour joindre le Designer ou Headquarters depuis le navigateur, installez l'extension excel2suso (Chrome, Edge).\nLe Designer et Headquarters n'acceptent pas les requêtes venues d'un autre site : l'extension les transmet pour l'application.");
+    return false;
+  }
+  function chargerImport(t, nom, apres) {
+    var r = t.resultat;
+    return Doc.op("charger", { etat: r.etat, images: r.images, nom: nom, enregistre: false, modifie: true }).then(function () {
+      nouveauDoc(); apresChargement("questions"); if (apres) apres(r); return dialogueRapport(r.rapport);
     });
-  }).catch(function (e) { page.innerHTML = ""; page.appendChild(h("div", { class: "info rouge", texte: "Démarrage impossible : " + e.message })); });
-  window.excel2suso = { S: S, verifier: verifier, aller: aller };
+  }
+  function importerDesigner() {
+    if (!exigerReseau()) return;
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      dialogue("Importer depuis le Designer", function (c, api) {
+        c.appendChild(etiquette("Importer un questionnaire du Designer", "titre-carte"));
+        c.appendChild(etiquette("Tout le paramétrage est lu (macros, cascades, listes complètes, étiquettes, traductions, règles critiques, tables, images) et converti en classeur.", "aide"));
+        var url = h("input", { type: "url", value: R.get("designer", DESIGNER_URL) }), login = h("input", { type: "text", value: R.get("login", "") }),
+            mdp = h("input", { type: "password", placeholder: "Jamais enregistré" }), lien = h("input", { type: "text", value: R.get("last_questionnaire", ""), placeholder: "Lien du questionnaire (…/q/details/…) ou identifiant" });
+        if (ENVOI.mdp) mdp.value = ENVOI.mdp;
+        c.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse" }), url, h("label", { texte: "Identifiant" }), login, h("label", { texte: "Mot de passe" }), mdp, h("label", { texte: "Questionnaire" }), lien));
+        var message = etiquette("", "aide"); c.appendChild(message);
+        c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("Importer", { principal: true, rappel: function () {
+          if (!(url.value.trim() && login.value.trim() && mdp.value)) return (message.textContent = "Renseignez l'adresse, l'identifiant et le mot de passe.");
+          if (!extraireId(lien.value)) return (message.textContent = "Lien ou identifiant du questionnaire non reconnu.");
+          api.fermer({ url: url.value.trim(), login: login.value.trim(), mdp: mdp.value, lien: lien.value.trim() });
+        } })]));
+      }, 540).then(function (d) {
+        if (!d) return;
+        R.set("designer", d.url); R.set("login", d.login);
+        var qid = extraireId(d.lien), prog = dialogueProgression("questionnaire du Designer", "Connexion…");
+        Moteur.tache("import/designer", d, function (t) { if (t.max) prog.avancer(t.progres, t.max, "Lecture des éléments…"); })
+          .then(function (t) {
+            prog.fermer();
+            return chargerImport(t, "questionnaire.xlsx", function () { R.set("last_questionnaire", qid); ENVOI.mode = "remplacer"; });
+          }).catch(function (e) { prog.fermer(); erreur("Import impossible", e.message); });
+      });
+    });
+  }
+  function importerHeadquarters() {
+    if (!exigerReseau()) return;
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      dialogue("Récupérer depuis Headquarters", function (c, api) {
+        c.appendChild(etiquette("Récupérer un questionnaire depuis Headquarters", "titre-carte"));
+        c.appendChild(etiquette("Pour un questionnaire importé sur votre serveur Headquarters, même s'il n'est pas dans votre compte Designer. Avec un compte administrateur, tout est récupéré, traductions et images comprises ; un compte « utilisateur API » donne le questionnaire sans les traductions complètes ni les images. Si le questionnaire est aussi accessible dans votre Designer, les tables et images en pleine qualité en sont reprises automatiquement.", "aide"));
+        var url = h("input", { type: "url", value: R.get("hq_url", ""), placeholder: "https://monserveur.mysurvey.solutions" }), espace = h("input", { type: "text", value: R.get("hq_espace", "primary") }),
+            login = h("input", { type: "text", value: R.get("hq_login", "") }), mdp = h("input", { type: "password", placeholder: "Jamais enregistré" });
+        var choix = h("select", { disabled: true }, h("option", { texte: "Cliquez sur « Afficher les questionnaires »" })), questionnaires = [];
+        var message = etiquette("", "aide");
+        var bLister = bouton("Afficher les questionnaires", { rappel: function () {
+          if (!(url.value.trim() && login.value.trim() && mdp.value)) return (message.textContent = "Renseignez l'adresse du serveur, l'identifiant et le mot de passe.");
+          bLister.disabled = true; message.textContent = "Connexion…";
+          Moteur.reseau("hq/lister", { url: url.value.trim(), espace: espace.value.trim() || "primary", login: login.value.trim(), mdp: mdp.value }).then(function (r) {
+            questionnaires = r.questionnaires || [];
+            message.textContent = questionnaires.length ? "✓ " + questionnaires.length + " questionnaire(s) et version(s) dans l'espace « " + (espace.value.trim() || "primary") + " »." : "Aucun questionnaire dans cet espace.";
+          }, function (e) { questionnaires = []; message.textContent = "✗ " + e.message; }).then(function () {
+            bLister.disabled = false; choix.innerHTML = ""; choix.disabled = !questionnaires.length;
+            questionnaires.forEach(function (q, k) { choix.appendChild(h("option", { value: k, texte: q.titre + " — version " + q.version + " (" + q.variable + ", " + q.date + ")" })); });
+          });
+        } });
+        c.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse du serveur" }), url, h("label", { texte: "Espace de travail" }), espace,
+          h("label", { texte: "Identifiant API" }), login, h("label", { texte: "Mot de passe" }), mdp, h("span"), h("div", {}, bLister), h("label", { texte: "Questionnaire" }), choix));
+        c.appendChild(message);
+        c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("Récupérer", { principal: true, rappel: function () {
+          if (!(url.value.trim() && login.value.trim() && mdp.value)) return (message.textContent = "Renseignez l'adresse du serveur, l'identifiant et le mot de passe.");
+          var q = questionnaires[+choix.value]; if (!q) return (message.textContent = "Affichez les questionnaires puis choisissez-en un.");
+          api.fermer({ url: url.value.trim(), espace: espace.value.trim() || "primary", login: login.value.trim(), mdp: mdp.value, choix: q });
+        } })]));
+      }, 620).then(function (d) {
+        if (!d) return;
+        R.set("hq_url", d.url); R.set("hq_espace", d.espace); R.set("hq_login", d.login);
+        var demande = { url: d.url, espace: d.espace, login: d.login, mdp: d.mdp, qid: d.choix.id, version: d.choix.version };
+        if (ENVOI.mdp && R.get("login", "")) Object.assign(demande, { designer_url: R.get("designer", DESIGNER_URL), designer_login: R.get("login", ""), designer_mdp: ENVOI.mdp });
+        var prog = dialogueProgression("questionnaire de Headquarters", "Connexion…");
+        Moteur.tache("import/hq", demande, function (t) { if (t.max) prog.avancer(t.progres, t.max, "Lecture des éléments…"); })
+          .then(function (t) {
+            prog.fermer();
+            return chargerImport(t, (d.choix.variable || "questionnaire") + "_v" + d.choix.version + ".xlsx", function (r) {
+              ENVOI.mode = "nouveau"; ENVOI.titre = (r.rapport && r.rapport.titre_questionnaire) || d.choix.titre || ""; ENVOI.variable = (r.rapport && r.rapport.variable_questionnaire) || d.choix.variable || ""; ENVOI.variableAuto = false;
+            });
+          }).catch(function (e) { prog.fermer(); erreur("Import impossible", e.message); });
+      });
+    });
+  }
+  function importerPdf(fichier) {
+    var srv = Moteur.etat.serveur;
+    if (!(srv && srv.pdf)) return erreur("Import impossible", "La lecture d'un PDF se fait avec le serveur excel2suso-web (pip install \"excel2suso[pdf]\"), qui ne transmet le fichier à personne.");
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      (fichier ? Promise.resolve([fichier]) : choisirFichiers(".pdf", false)).then(function (fs) {
+        var f = fs[0]; if (!f) return;
+        var prog = dialogueProgression(f.name, "Ouverture du PDF");
+        f.arrayBuffer().then(function (b) { return Moteur.tache("import/pdf", { fichier: b64(b) }, function (t) { if (t.max) prog.avancer(t.progres, t.max, "Lecture des pages…"); }); })
+          .then(function (t) { prog.fermer(); notifier("PDF importé : enregistrez le classeur (Ctrl+S) puis complétez les points signalés.", false, 5000); return chargerImport(t, f.name.replace(/\.pdf$/i, ".xlsx")); })
+          .catch(function (e) { prog.fermer(); erreur("Import impossible", e.message); });
+      });
+    });
+  }
+
+  // =================================================================== activité, notifications, divers (demarrage.py)
+  function activite(etat, texte) {
+    var a = $("#activite"); a.hidden = false; a.className = "activite " + etat; a.title = texte || "";
+  }
+  function notifierSysteme(titre, message) {
+    if (document.visibilityState === "visible" || !("Notification" in window)) return;
+    if (Notification.permission === "granted") { var n = new Notification(titre, { body: message, icon: "icone-192.png" }); n.onclick = function () { focus(); afficher("envoi"); }; }
+  }
+  function basculerTheme() { appliquerTheme(R.get("theme", "clair") === "sombre" ? "clair" : "sombre"); }
+  function appliquerTheme(nom) {
+    R.set("theme", nom);
+    document.documentElement.classList.toggle("sombre", nom === "sombre");
+    $("#b-theme").textContent = nom === "sombre" ? "☀   Thème clair" : "☾   Thème sombre";
+    if (S.page === "questions" && S.pages.questions) S.pages.questions.rafraichir();
+  }
+  function aideRaccourcis() {
+    dialogue("Raccourcis clavier", function (c, api) {
+      c.appendChild(etiquette("Raccourcis clavier", "titre-carte"));
+      c.appendChild(h("div", { style: { whiteSpace: "pre-wrap" }, texte:
+        "Ctrl+O  ouvrir    ·    Ctrl+S  enregistrer    ·    Ctrl+Shift+S  enregistrer sous\n" +
+        "Ctrl+Z / Ctrl+Y  annuler / rétablir\n" +
+        "Ctrl+1 … Ctrl+9  changer de page    ·    Ctrl+E  envoyer\n" +
+        "F8  problème suivant\n\n" +
+        "Page Questions :\n" +
+        "Ctrl+N  ajouter    ·    Ctrl+D  dupliquer    ·    Suppr  supprimer\n" +
+        "Alt+↑ / Alt+↓  déplacer    ·    Ctrl+F  rechercher    ·    glisser-déposer pour réordonner\n\n" +
+        "Tableaux :\n" +
+        "Ctrl+V  coller depuis Excel    ·    Ctrl+C  copier    ·    Suppr  effacer    ·    Ctrl+Entrée  nouvelle ligne" }));
+      c.appendChild(boutonsBas(null, bouton("OK", { principal: true, rappel: function () { api.fermer(); } })));
+    }, 620);
+  }
+  function aPropos() {
+    dialogue("À propos d'excel2suso", function (c, api) {
+      c.appendChild(h("div", { style: { display: "flex", gap: "16px", alignItems: "center" } }, h("img", { src: "icone-192.png", alt: "", width: 64, height: 64, style: { borderRadius: "14px" } }),
+        h("div", {}, etiquette("excel2suso", "grand-titre"), etiquette("Version " + (S.schema.version || ""), "aide"))));
+      c.appendChild(etiquette("Rédigez vos questionnaires Survey Solutions dans Excel ou dans excel2suso, vérifiez-les, puis envoyez-les au Designer. Vos identifiants ne servent qu'à vous connecter au Designer et ne sont jamais enregistrés par excel2suso. Aucune donnée n'est envoyée ailleurs.", "aide"));
+      c.appendChild(h("div", {}, h("a", { href: "https://pinger1234.github.io/excel2suso/", target: "_blank", rel: "noopener", texte: "Site et documentation" }), "   ·   ",
+        h("a", { href: "https://github.com/pinger1234/excel2suso", target: "_blank", rel: "noopener", texte: "Code source" })));
+      c.appendChild(etiquette("Moteur : " + (Moteur.etat.local === "pret" ? "dans le navigateur, hors ligne" : "serveur excel2suso-web") +
+        "   ·   Liaison au Designer : " + ({ serveur: "serveur excel2suso-web", navigateur: "extension excel2suso " + Moteur.etat.extension }[Moteur.voieReseau()] || "extension à installer"), "aide-champ"));
+      c.appendChild(boutonsBas(null, bouton("Fermer", { principal: true, rappel: function () { api.fermer(); } })));
+    }, 520);
+  }
+  var VISITE = [
+    ["1", "Rédigez", "Une ligne par question, ici ou dans Excel : sections, rosters, conditions, validations, catégories, traductions… Le formulaire ne montre que les champs utiles au type choisi."],
+    ["2", "Vérifiez", "Chaque modification est vérifiée en direct. Les problèmes s'affichent en bas de la fenêtre, avec la ligne à corriger et souvent une suggestion. F8 passe au problème suivant."],
+    ["3", "Envoyez", "Un clic sur « Envoyer » crée ou met à jour le questionnaire dans votre compte Designer, puis le compile : les erreurs du Designer reviennent sur vos lignes."]
+  ];
+  function visite() {
+    var pas = 0;
+    dialogue("Bienvenue dans excel2suso", function (c, api) {
+      c.appendChild(etiquette("Bienvenue dans excel2suso", "grand-titre"));
+      var zone = h("div", { style: { minHeight: "150px" } }), points = h("div", { class: "points" });
+      var bPrec = bouton("← Précédent", { rappel: function () { aller(-1); } }), bSuiv = bouton("Suivant →", { principal: true, rappel: function () { aller(1); } });
+      var bVierge = bouton("Questionnaire vierge", { rappel: function () { api.fermer("vierge"); } }), bEx = bouton("Partir de l'exemple", { principal: true, rappel: function () { api.fermer("exemple"); } });
+      c.appendChild(zone); c.appendChild(points);
+      c.appendChild(boutonsBas(bPrec, [bSuiv, bVierge, bEx]));
+      function aller(d) {
+        pas = Math.max(0, Math.min(VISITE.length - 1, pas + d));
+        var v = VISITE[pas]; zone.innerHTML = "";
+        zone.appendChild(h("div", { class: "titre-etape" }, h("span", { class: "etape-num", texte: v[0] }), etiquette(v[1], "titre-carte")));
+        zone.appendChild(h("p", { class: "aide", style: { fontSize: "14.5px" }, texte: v[2] }));
+        points.textContent = VISITE.map(function (_, i) { return i === pas ? "●" : "○"; }).join("   ");
+        bPrec.disabled = pas === 0; bSuiv.hidden = pas === VISITE.length - 1; bVierge.hidden = bEx.hidden = pas !== VISITE.length - 1;
+      }
+      aller(0);
+    }, 560).then(function (choix) { R.set("visite_vue", true); if (choix === "exemple") exemple(); });
+  }
+
+  // =================================================================== menu ⋯ et raccourcis
+  function menuFichier() {
+    return [
+      { texte: "Nouveau questionnaire", raccourci: "Ctrl+Shift+N", action: nouveau },
+      { texte: "Ouvrir…", raccourci: "Ctrl+O", action: function () { ouvrir(); } },
+      { texte: "Fichiers récents", sous: [] , _recents: true },
+      "-",
+      { texte: "Enregistrer", raccourci: "Ctrl+S", action: enregistrer },
+      { texte: "Enregistrer sous…", raccourci: "Ctrl+Shift+S", action: enregistrerSous },
+      { texte: "Enregistrer le projet complet (.zip)…", action: enregistrerProjet, info: "Le classeur et ses images, à rouvrir tel quel" },
+      "-",
+      { texte: "Importer depuis le Designer…", action: importerDesigner },
+      { texte: "Récupérer depuis Headquarters…", action: importerHeadquarters },
+      { texte: "Importer un PDF du Designer…", action: function () { importerPdf(); } },
+      { texte: "Partir de l'exemple", action: exemple },
+      { texte: "Télécharger le modèle Excel…", action: telechargerModele },
+      "-",
+      { texte: "Thème clair / sombre", action: basculerTheme },
+      { texte: "Raccourcis clavier", action: aideRaccourcis },
+      { texte: "Gestionnaire de langues…", action: function () { afficher("traductions"); S.pages.traductions.gestionnaire(); } },
+      { texte: "Visite guidée", action: visite },
+      { texte: "À propos d'excel2suso", action: aPropos }
+    ];
+  }
+  $("#b-plus").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var b = this;
+    Recents.liste().then(function (l) {
+      var items = menuFichier();
+      items[2].sous = l.length ? l.slice(0, 8).map(function (x) { return { texte: x.nom + "   (" + dateRelative(x.date) + ")", action: function () { reprendre(x.id); } }; }) : [{ texte: "(aucun)", desactive: true }];
+      ouvrirMenu(items, 0, 0, b);
+    });
+  });
+  $("#b-annuler").onclick = annuler; $("#b-retablir").onclick = retablir;
+  $("#b-enregistrer").onclick = function () { enregistrer(); };
+  $("#b-envoyer").onclick = function () { afficher("envoi"); };
+  $("#b-theme").onclick = basculerTheme;
+  $("#puce").onclick = montrerProblemes;
+  $("#activite").onclick = function () { afficher("envoi"); };
+  $("#fermer-problemes").onclick = function () { $("#problemes").hidden = true; };
+  function annuler() {
+    Doc.op("annuler").then(function (ok) { if (ok) apresAnnulation("Modification annulée."); });
+  }
+  function retablir() {
+    Doc.op("retablir").then(function (ok) { if (ok) apresAnnulation("Modification rétablie."); });
+  }
+  function apresAnnulation(message) {
+    var p = S.pages[S.page]; if (p && p.rafraichir) p.rafraichir();
+    documentModifie(); verifier(); notifier(message, false, 1500);
+  }
+  document.addEventListener("keydown", function (e) {
+    if (document.querySelector("dialog[open]")) return;
+    var ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), champ = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (S.page === "questions" && S.pages.questions && S.pages.questions.raccourci(e)) return;
+    if (ctrl && e.shiftKey && k === "s") { e.preventDefault(); enregistrerSous(); }
+    else if (ctrl && k === "s") { e.preventDefault(); enregistrer(); }
+    else if (ctrl && k === "o") { e.preventDefault(); ouvrir(); }
+    else if (ctrl && e.shiftKey && k === "n") { e.preventDefault(); nouveau(); }
+    else if (ctrl && k === "e") { e.preventDefault(); afficher("envoi"); }
+    else if (ctrl && !e.shiftKey && k === "z" && !champ) { e.preventDefault(); annuler(); }
+    else if (ctrl && (k === "y" || (e.shiftKey && k === "z")) && !champ) { e.preventDefault(); retablir(); }
+    else if (e.key === "F8") { e.preventDefault(); panneau.suivant(); }
+    else if (e.key === "F1") { e.preventDefault(); aideRaccourcis(); }
+    else if (ctrl && /^[1-9]$/.test(e.key)) {
+      var pages = NAVIGATION.filter(function (n) { return n[0]; }).map(function (n) { return n[0]; });
+      if (pages[+e.key - 1]) { e.preventDefault(); afficher(pages[+e.key - 1]); }
+    }
+  });
+  // glisser un fichier sur la fenêtre
+  document.addEventListener("dragover", function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0) e.preventDefault(); });
+  document.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return;
+    e.preventDefault();
+    if (/\.pdf$/i.test(f.name)) importerPdf(f); else if (/\.(xlsx|zip)$/i.test(f.name)) ouvrir(f);
+  });
+  window.addEventListener("beforeunload", function (e) { sauverBrouillon(true); if (ENVOI.encours) { e.preventDefault(); e.returnValue = ""; } });
+  function majReseau() { $("#reseau").hidden = navigator.onLine !== false; }
+  addEventListener("online", function () { majReseau(); Moteur.sonderServeur(); }); addEventListener("offline", majReseau);
+  var installation = null;
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installation = e; $("#b-installer").hidden = false; });
+  $("#b-installer").onclick = function () { if (installation) { installation.prompt(); installation = null; $("#b-installer").hidden = true; } };
+  if ("Notification" in window && Notification.permission === "default") document.addEventListener("click", function demander() { Notification.requestPermission(); }, { once: true });
+  Moteur.ecouter(function () { if (S.page === "envoi" && S.pages.envoi) S.pages.envoi.majEtat(); });
+  Moteur.etat.surAutorisation = function (origine) { notifier("Autorisez l'accès à " + origine + " dans la fenêtre de l'extension excel2suso.", false, 8000); };
+
+  // =================================================================== démarrage (EcranDemarrage)
+  function etape(texte, pourcent) { $("#dem-etape").textContent = texte; $("#dem-jauge").style.width = pourcent + "%"; }
+  appliquerTheme(R.get("theme", "clair"));
+  majReseau();
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(function () {});
+  Moteur.ecouter(function (e) { if (e.local === "chargement" && $("#demarrage") && !$("#demarrage").classList.contains("fini")) etape(e.localTexte || "Préparation…", Math.max(5, e.localPourcent || 5)); });
+  Moteur.demarrerLocal();
+  etape("Préparation du moteur…", 5);
+  Moteur.sonderServeur().then(function () { return Moteur.pret(); }).then(function () {
+    etape("Chargement de l'interface…", 92);
+    return Moteur.appeler("schema", {});
+  }).then(function (schema) {
+    S.schema = schema;
+    $("#dem-version").textContent = "Version " + schema.version;
+    return Recents.lire(R.get("dernier", ""));
+  }).then(function (b) {
+    var suite;
+    if (b && new URLSearchParams(location.search).get("brouillon") !== "non") {
+      suite = Doc.op("charger", { etat: b.etat, images: b.images, nom: b.nom, enregistre: b.enregistre, modifie: b.modifie }).then(function () { S.docId = b.id; return "questions"; });
+    } else suite = Doc.op("nouveau").then(function () { nouveauDoc(); return "accueil"; });
+    return suite.then(function (page) {
+      $("#fenetre").hidden = false;
+      verifier(); afficher(page);
+      etape("Prêt", 100);
+      setTimeout(function () { $("#demarrage").classList.add("fini"); setTimeout(function () { $("#demarrage").remove(); }, 400); }, 250);
+      if (!R.get("visite_vue", false) && !b) setTimeout(visite, 700);
+    });
+  }).catch(function (e) {
+    etape("Démarrage impossible : " + e.message, 100);
+  });
+  window.excel2suso = { S: S, afficher: afficher, verifier: verifier, Doc: Doc, ENVOI: ENVOI };
 })();

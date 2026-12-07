@@ -3,6 +3,13 @@ titre: Notes de version
 resume: Les évolutions d'excel2suso, version par version.
 ---
 
+## 1.9.0
+
+- **Envoi depuis le navigateur** : avec la nouvelle extension excel2suso (Chrome, Edge), l'application web envoie, compile, teste la connexion, importe depuis le Designer et récupère depuis Headquarters, sans application de bureau ni serveur.
+- **Interface identique à l'application de bureau** : mêmes pages, boutons, menus, dialogues et raccourcis. Le document web est le même modèle que celui de l'application de bureau, avec la même imbrication, les mêmes listes proposées, le même collage depuis Excel et le même annuler/rétablir.
+- Écran de démarrage, fichiers récents gardés dans le navigateur, visite guidée, thème sombre, gestionnaire de langues.
+- Correction : le mode « Mettre à jour » de l'application web 1.8.0 envoyait un mode inconnu du moteur.
+
 ## 1.8.0
 
 - **Application web** : l'éditeur d'excel2suso dans le navigateur, installable. Après un premier chargement, l'édition, la vérification continue et l'enregistrement fonctionnent sans connexion : le moteur Python s'exécute dans le navigateur (Pyodide).

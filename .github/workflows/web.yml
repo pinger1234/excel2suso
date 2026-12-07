@@ -3,7 +3,7 @@ name: Application web
 on:
   push:
     branches: [main]
-    paths: ["excel2suso/**", "outils/site/**", "tests/web_navigateur.py", ".github/workflows/web.yml"]
+    paths: ["excel2suso/**", "extension/**", "outils/site/**", "tests/web_navigateur.py", "tests/web_requetes.py", "tests/faux_*.py", ".github/workflows/web.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,9 +25,14 @@ jobs:
           (cd site && python -m http.server 8000 >/dev/null 2>&1 &)
           sleep 2
           python tests/web_navigateur.py http://localhost:8000/app/ --hors-ligne
-      - name: Avec le serveur excel2suso-web
+      - name: Moteur avec le remplaçant de requests du navigateur (faux Designer et Headquarters)
         run: |
           pip install -e .
+          python tests/web_requetes.py
+      - name: Envoi depuis le navigateur avec l'extension (faux Designer, cookie SameSite=Strict)
+        run: python tests/web_navigateur.py http://localhost:8000/app/ --extension
+      - name: Avec le serveur excel2suso-web
+        run: |
           (excel2suso-web --port 8765 --sans-navigateur &)
           sleep 3
           curl -sf http://localhost:8765/api/etat

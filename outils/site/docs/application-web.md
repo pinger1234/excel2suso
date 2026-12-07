@@ -1,21 +1,23 @@
 ---
 titre: L'application web
-resume: excel2suso s'utilise aussi dans le navigateur. L'application se charge une fois, puis l'édition, la vérification et l'enregistrement fonctionnent sans connexion.
+resume: excel2suso s'utilise aussi dans le navigateur, avec la même interface que l'application de bureau. Une fois chargée, l'application édite et vérifie sans connexion ; avec l'extension excel2suso, elle envoie elle-même au Designer.
 ---
 
 ## En bref
 
-L'application web reprend l'éditeur d'excel2suso dans un navigateur récent (Chrome, Edge, Firefox ou Safari). Rien à installer pour rédiger : ouvrez [l'application](../app/), attendez que l'indicateur en bas de la barre latérale affiche **Moteur hors ligne prêt**, et vous pouvez couper la connexion.
+L'application web est l'application de bureau dans le navigateur : mêmes pages (Accueil, Questions, Catégories, Macros, Tables, Images, Règles critiques, Traductions, Envoyer), mêmes boutons, mêmes raccourcis, même panneau des problèmes. Elle exécute le même moteur et le même modèle de document. Ouvrez [l'application](../app/) : l'écran de démarrage prépare le moteur, puis la connexion peut être coupée.
 
-| Fonction | Hors ligne, dans le navigateur | Avec le serveur excel2suso |
-|---|---|---|
-| Créer, ouvrir et modifier un classeur `.xlsx` ou un projet `.zip` | ✓ | ✓ |
-| Vérification continue, problèmes rattachés aux lignes, **F8** | ✓ | ✓ |
-| Enregistrer le classeur, le projet complet (classeur et images), les modèles | ✓ | ✓ |
-| Préremplir la feuille des traductions | ✓ | ✓ |
-| Envoyer au Designer et compiler | — | ✓ |
-| Importer depuis le Designer, Headquarters ou un PDF | — | ✓ |
-| Traduction automatique | — | ✓ (avec les modules de langue) |
+| Fonction | Navigateur seul | Avec l'extension excel2suso | Avec le serveur `excel2suso-web` |
+|---|---|---|---|
+| Créer, ouvrir, modifier, annuler/rétablir, glisser-déposer | ✓ hors ligne | ✓ | ✓ |
+| Vérification continue, problèmes rattachés aux lignes, **F8** | ✓ hors ligne | ✓ | ✓ |
+| Enregistrer le classeur, le projet complet (classeur et images), les modèles | ✓ hors ligne | ✓ | ✓ |
+| Préremplir les traductions, gestionnaire de langues | ✓ hors ligne | ✓ | ✓ |
+| Envoyer au Designer, compiler, tester la connexion | — | ✓ | ✓ |
+| Importer depuis le Designer, récupérer depuis Headquarters | — | ✓ | ✓ |
+| Importer un PDF, traduction automatique | — | — | ✓ |
+
+Les derniers questionnaires sont gardés dans le navigateur : ils apparaissent dans **Reprendre** sur l'accueil et dans **⋯ → Fichiers récents**. Le dernier est rouvert au démarrage, comme dans l'application de bureau.
 
 ## Comment fonctionne le mode hors ligne
 
@@ -28,11 +30,15 @@ Votre travail est sauvegardé en continu dans le navigateur (brouillon). Il est 
 !!! note "Installer l'application"
     Dans Chrome ou Edge, le bouton **Installer** de la barre latérale ajoute excel2suso à vos applications, avec sa propre fenêtre et son icône. Elle reste utilisable hors ligne.
 
-## Pourquoi l'envoi demande un serveur
+## Envoyer depuis le navigateur : l'extension excel2suso
 
-Le Designer et Headquarters n'autorisent pas un site web tiers à les appeler depuis le navigateur : ils ne renvoient pas l'autorisation d'origine croisée (CORS) et le jeton anti-falsification du Designer est limité au site du Designer lui-même. Aucune page web, quelle qu'elle soit, ne peut donc envoyer un questionnaire directement.
+Le Designer et Headquarters n'autorisent pas un site web tiers à les appeler : ils ne renvoient pas l'autorisation d'origine croisée (CORS), et le jeton anti-falsification du Designer est réservé à son propre site. Une page web seule ne peut donc pas envoyer un questionnaire.
 
-Le **serveur excel2suso** lève cette limite. C'est un petit programme qui sert l'application et transmet les demandes au Designer. Il tourne sur votre poste, ou sur un serveur de votre organisation.
+L'[extension excel2suso](../extension.html) lève cette limite. Une fois installée dans Chrome ou Edge, l'application envoie, compile, teste la connexion et importe depuis le Designer et Headquarters, sans application de bureau ni serveur. Le moteur Python du navigateur fait tout le travail ; l'extension transmet ses requêtes aux seules adresses que vous avez autorisées. La première connexion à un serveur Headquarters ou à un Designer privé ouvre une fenêtre d'autorisation. L'envoi direct demande Chrome ou Edge version 137 ou plus.
+
+## Le serveur excel2suso-web (facultatif)
+
+Le serveur `excel2suso-web` est un petit programme qui sert l'application et transmet lui-même les demandes au Designer. Il ajoute l'import de PDF et la traduction automatique avec les modules de langue. Il tourne sur votre poste, ou sur un serveur de votre organisation.
 
 ```bash
 pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"
@@ -50,7 +56,8 @@ L'application s'ouvre à l'adresse `http://localhost:8765`, avec toutes les fonc
 
 ## Sécurité
 
-- Le mot de passe du Designer est transmis avec chaque demande et n'est **jamais enregistré**, ni par le navigateur ni par le serveur. Seuls l'adresse du Designer et l'identifiant sont mémorisés dans le navigateur.
+- Le mot de passe du Designer est transmis avec chaque demande et n'est **jamais enregistré**, ni par le navigateur, ni par l'extension, ni par le serveur. Seuls l'adresse du Designer et l'identifiant sont mémorisés dans le navigateur.
+- L'extension n'accepte que les demandes des pages de l'application excel2suso, et ne joint que les adresses autorisées.
 - Le serveur n'écrit aucun journal des requêtes, refuse les noms d'hôte inconnus et n'accepte que des requêtes JSON, ce qui bloque les appels venus d'autres sites.
 - Hors ligne, vos classeurs ne quittent pas le navigateur.
 

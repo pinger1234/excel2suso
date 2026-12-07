@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>excel2suso — autorisation</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; padding: 22px; color: #1e1b4b; background: #f6f7fb; }
+  h1 { font-size: 17px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  code { background: #eef; padding: 2px 6px; border-radius: 6px; word-break: break-all; }
+  p { margin: 8px 0; color: #374151; }
+  .actions { display: flex; gap: 10px; margin-top: 18px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 10px; border: 1px solid #c7c9d9; background: #fff; cursor: pointer; }
+  button.ok { background: #4f46e5; color: #fff; border-color: #4f46e5; font-weight: 600; }
+</style></head>
+<body>
+<h1><img src="icone-32.png" alt="" width="24" height="24">Autoriser excel2suso</h1>
+<p>L'application web excel2suso demande à joindre :</p>
+<p><code id="origine"></code></p>
+<p>L'extension y enverra uniquement les requêtes de l'application (envoi du questionnaire, lecture, compilation), avec les identifiants que vous saisissez dans l'application. Vous pourrez retirer cet accès dans les réglages de l'extension.</p>
+<div class="actions"><button class="ok" id="oui">Autoriser</button><button id="non">Refuser</button></div>
+<script src="autoriser.js"></script>
+</body></html>
