@@ -1,38 +1,128 @@
 <div class="simple doc">
   <div class="fil"><a href="index.html">Accueil</a><span>/</span><span>Confidentialité</span></div>
   <h1>Politique de confidentialité</h1>
-  <p class="resume">Dernière mise à jour : 6 décembre 2026. Cette politique s'applique à excel2suso (application de bureau et ligne de commande), quelle que soit la façon dont il a été installé (Microsoft Store, fichier zip, pip).</p>
+  <p class="resume">Dernière mise à jour : 7 décembre 2026. Cette politique couvre tous les composants d'excel2suso : l'application de bureau et la ligne de commande, quelle que soit la façon dont elles ont été installées (Microsoft Store, fichier zip, pip), l'application web, l'extension du navigateur et le serveur <code>excel2suso-web</code>.</p>
 
-  <div class="admonition tip"><p class="admonition-title">En résumé</p>
-  <p>excel2suso fonctionne sur votre ordinateur. Il ne communique qu'avec le Designer et le serveur Headquarters de Survey Solutions dont vous indiquez l'adresse. Aucune donnée n'est envoyée à l'auteur d'excel2suso : ni statistiques d'usage, ni publicité, ni suivi. Votre mot de passe n'est jamais écrit dans un fichier.</p></div>
+  <div class="admonition tip"><p class="admonition-title">L'essentiel</p>
+  <ul>
+    <li><strong>Aucune collecte par l'auteur.</strong> excel2suso n'envoie rien à son auteur : ni compte, ni statistiques d'usage, ni rapport d'erreur, ni publicité, ni pisteur.</li>
+    <li><strong>Vos données restent chez vous.</strong> Questionnaires, réglages et brouillons sont conservés sur votre ordinateur ou dans votre navigateur.</li>
+    <li><strong>Un seul destinataire : votre serveur Survey Solutions.</strong> Le contenu d'un questionnaire ne part que vers le Designer ou le serveur Headquarters dont vous indiquez l'adresse, et seulement quand vous le demandez.</li>
+    <li><strong>Votre mot de passe n'est jamais enregistré</strong>, sauf si vous le confiez vous-même au trousseau sécurisé de votre système (application de bureau).</li>
+  </ul></div>
 
-  <h2 id="donnees-traitees">Données traitées</h2>
+  <h2 id="sommaire">Sommaire</h2>
+  <ol>
+    <li><a href="#responsable">Qui est responsable</a></li>
+    <li><a href="#donnees">Données utilisées, par composant</a></li>
+    <li><a href="#finalites">Pourquoi ces données sont utilisées</a></li>
+    <li><a href="#destinataires">Qui reçoit des données</a></li>
+    <li><a href="#conservation">Où et combien de temps elles sont conservées</a></li>
+    <li><a href="#securite">Sécurité</a></li>
+    <li><a href="#personnes-interrogees">Données des personnes interrogées</a></li>
+    <li><a href="#droits">Vos droits et vos choix</a></li>
+    <li><a href="#modifications">Modifications de cette politique</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ol>
+
+  <h2 id="responsable">1. Qui est responsable</h2>
+  <p>excel2suso est un logiciel libre publié par son auteur sur <a href="{{depot}}">GitHub</a>. L'auteur ne reçoit et ne traite aucune donnée personnelle des utilisateurs : il n'est donc responsable d'aucun traitement les concernant.</p>
+  <p>Lorsque vous envoyez un questionnaire au Designer ou lisez un serveur Headquarters, c'est l'exploitant de ce serveur qui traite les données reçues, selon ses propres conditions : la Banque mondiale pour <code>designer.mysurvey.solutions</code>, votre organisation pour un Designer ou un serveur Headquarters qu'elle exploite.</p>
+
+  <h2 id="donnees">2. Données utilisées, par composant</h2>
+
+  <h3>Application de bureau et ligne de commande</h3>
   <ul>
     <li><strong>Vos classeurs et leurs fichiers joints</strong> (images, sons…) : lus et écrits sur votre ordinateur, aux emplacements que vous choisissez.</li>
-    <li><strong>Vos identifiants</strong> du Designer ou de Headquarters (adresse, identifiant, mot de passe) : utilisés uniquement pour vous connecter au serveur que vous indiquez, par une connexion chiffrée (HTTPS) lorsque l'adresse commence par <code>https://</code>.</li>
-    <li><strong>Le contenu de vos questionnaires</strong> : envoyé à votre compte Designer quand vous le demandez (envoi, compilation), ou lu depuis le Designer ou Headquarters quand vous importez un questionnaire.</li>
-    <li><strong>Les textes à traduire</strong> : traités exclusivement sur votre ordinateur par le moteur de traduction hors ligne ; ils ne sont transmis à aucun service.</li>
+    <li><strong>Vos identifiants</strong> du Designer ou de Headquarters (adresse, identifiant, mot de passe) : utilisés uniquement pour vous connecter au serveur indiqué.</li>
+    <li><strong>Vos réglages</strong> : adresses des serveurs, identifiant, fichiers récents, dernier questionnaire utilisé, thème.</li>
+    <li><strong>Les textes à traduire</strong> : traités sur votre ordinateur par le moteur de traduction hors ligne. Ils ne sont transmis à aucun service de traduction.</li>
   </ul>
 
-  <h2 id="donnees-conservees">Ce qui est conservé sur votre ordinateur</h2>
+  <h3>Application web</h3>
   <ul>
-    <li>Un fichier de réglages, <code>.excel2suso.json</code>, dans votre dossier personnel : adresses des serveurs, identifiant, fichiers récents, dernier questionnaire utilisé et thème. Il ne contient jamais de mot de passe.</li>
-    <li>Votre mot de passe, uniquement si vous cochez « Mémoriser le mot de passe dans le trousseau sécurisé du système » : il est alors confié au Gestionnaire d'identification de Windows ou au Trousseau de macOS. Décocher la case l'en retire.</li>
-    <li>Les modules de traduction que vous installez, dans <code>.excel2suso/langues</code>.</li>
+    <li><strong>Vos questionnaires</strong> sont édités et vérifiés dans votre navigateur, par le moteur d'excel2suso qui s'y exécute. Ils ne sont pas envoyés au site qui héberge l'application.</li>
+    <li><strong>Les fichiers que vous ouvrez ou enregistrez</strong> passent directement de votre ordinateur au navigateur, et inversement.</li>
+    <li><strong>Vos réglages</strong> (adresses des serveurs, identifiant, thème, dernier questionnaire) et <strong>vos questionnaires récents</strong> (au plus huit, avec leurs images) sont gardés dans le stockage de votre navigateur, pour les rouvrir et travailler sans connexion.</li>
+    <li><strong>Votre mot de passe</strong> reste en mémoire le temps de la session. Il n'est jamais écrit dans le stockage du navigateur.</li>
   </ul>
 
-  <h2 id="tiers">Données envoyées à des tiers</h2>
-  <p>Les seules données qui quittent votre ordinateur sont celles envoyées aux serveurs Survey Solutions que vous avez choisis. Leur traitement relève alors des conditions d'utilisation et de la politique de confidentialité de ces services : la Banque mondiale pour <code>designer.mysurvey.solutions</code>, votre organisation pour un Designer ou un serveur Headquarters qu'elle exploite. excel2suso ne transmet rien à son auteur ni à aucun autre tiers.</p>
+  <h3>Extension du navigateur</h3>
+  <ul>
+    <li>L'extension transmet au Designer et à Headquarters les requêtes de l'application web, puis lui rend les réponses. Elle n'agit que pour les pages de l'application excel2suso.</li>
+    <li>Elle ne joint que <code>designer.mysurvey.solutions</code> et les adresses que vous avez autorisées.</li>
+    <li>Pour ces adresses seulement, elle lit les cookies que le serveur a déposés et en utilise le jeton anti-falsification du Designer. Elle observe aussi la destination des redirections de ses propres requêtes.</li>
+    <li>Elle n'enregistre rien : ni identifiant, ni mot de passe, ni contenu, ni historique de navigation. Elle ne lit aucune autre page que celles de l'application.</li>
+  </ul>
 
-  <h2 id="personnes-interrogees">Données des personnes interrogées</h2>
-  <p>excel2suso sert à concevoir des questionnaires ; il ne collecte pas les réponses des enquêtes, recueillies par Survey Solutions sur les tablettes des enquêteurs. Les informations personnelles éventuellement présentes dans vos classeurs restent sous votre responsabilité.</p>
+  <h3>Serveur <code>excel2suso-web</code> (facultatif)</h3>
+  <ul>
+    <li>Il s'exécute sur votre poste, ou sur un serveur de votre organisation, et transmet les demandes de l'application au Designer et à Headquarters.</li>
+    <li>Le mot de passe accompagne chaque demande et n'est ni enregistré ni journalisé. Le serveur ne tient aucun journal des requêtes.</li>
+    <li>Les fichiers d'une session sont gardés dans un dossier temporaire, effacé à la fermeture de la session ou du serveur.</li>
+  </ul>
 
-  <h2 id="enfants">Enfants</h2>
-  <p>excel2suso est un outil professionnel. Il ne s'adresse pas aux enfants et ne collecte aucune donnée les concernant.</p>
+  <h2 id="finalites">3. Pourquoi ces données sont utilisées</h2>
+  <p>Les données ne servent qu'au fonctionnement que vous demandez :</p>
+  <ul>
+    <li>éditer, vérifier et enregistrer vos questionnaires ;</li>
+    <li>vous connecter à votre compte Designer ou à votre serveur Headquarters ;</li>
+    <li>envoyer, compiler ou importer un questionnaire ;</li>
+    <li>retrouver vos réglages et vos fichiers récents.</li>
+  </ul>
+  <p>Aucune donnée ne sert à mesurer l'usage, à établir un profil ou à faire de la publicité.</p>
 
-  <h2 id="droits">Vos droits</h2>
-  <p>L'auteur d'excel2suso ne détient aucune donnée vous concernant. Pour les données envoyées à un serveur Survey Solutions, adressez-vous à son opérateur. Toutes les données conservées par excel2suso se trouvent sur votre ordinateur et disparaissent en désinstallant excel2suso et en supprimant <code>.excel2suso.json</code> et le dossier <code>.excel2suso</code>.</p>
+  <h2 id="destinataires">4. Qui reçoit des données</h2>
+  <table>
+    <thead><tr><th>Destinataire</th><th>Ce qu'il reçoit</th><th>Quand</th></tr></thead>
+    <tbody>
+      <tr><td>Le Designer ou le serveur Headquarters que vous indiquez</td><td>Vos identifiants et le contenu du questionnaire envoyé ou demandé</td><td>Quand vous testez la connexion, envoyez, compilez ou importez</td></tr>
+      <tr><td>GitHub (hébergement du site et de l'application web)</td><td>Les données techniques de toute visite d'un site web, comme l'adresse IP et le navigateur</td><td>Au chargement du site ou de l'application</td></tr>
+      <tr><td>jsDelivr (diffusion de l'environnement Python du navigateur)</td><td>Les mêmes données techniques</td><td>Au premier chargement de l'application web, puis lors d'une mise à jour</td></tr>
+      <tr><td>Les dépôts de paquets (PyPI) et de modules de langue</td><td>Les mêmes données techniques</td><td>Seulement quand vous installez excel2suso ou un module de langue</td></tr>
+    </tbody>
+  </table>
+  <p>GitHub, jsDelivr et PyPI ne reçoivent jamais le contenu de vos questionnaires ni vos identifiants. Leur traitement des données techniques relève de leurs propres politiques de confidentialité. excel2suso ne vend, ne loue et ne partage aucune donnée.</p>
 
-  <h2 id="contact">Contact</h2>
-  <p>Pour toute question sur cette politique, consultez la page <a href="assistance.html">Assistance</a>.</p>
+  <h2 id="conservation">5. Où et combien de temps elles sont conservées</h2>
+  <table>
+    <thead><tr><th>Donnée</th><th>Emplacement</th><th>Durée</th></tr></thead>
+    <tbody>
+      <tr><td>Réglages de l'application de bureau</td><td>Fichier <code>.excel2suso.json</code> dans votre dossier personnel (sans mot de passe)</td><td>Jusqu'à ce que vous le supprimiez</td></tr>
+      <tr><td>Mot de passe (si vous cochez « Mémoriser le mot de passe dans le trousseau sécurisé du système »)</td><td>Gestionnaire d'identification de Windows ou Trousseau de macOS</td><td>Jusqu'à ce que vous décochiez la case</td></tr>
+      <tr><td>Modules de traduction</td><td>Dossier <code>.excel2suso/langues</code></td><td>Jusqu'à leur désinstallation</td></tr>
+      <tr><td>Réglages et questionnaires récents de l'application web</td><td>Stockage du navigateur (localStorage, IndexedDB), propre au site</td><td>Les huit derniers questionnaires, jusqu'à l'effacement des données du site</td></tr>
+      <tr><td>Application web hors ligne</td><td>Cache du navigateur (service worker)</td><td>Jusqu'à la prochaine mise à jour ou à l'effacement des données du site</td></tr>
+      <tr><td>Fichiers d'une session du serveur <code>excel2suso-web</code></td><td>Dossier temporaire du serveur</td><td>Le temps de la session</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="securite">6. Sécurité</h2>
+  <ul>
+    <li>Les échanges avec les serveurs Survey Solutions sont chiffrés (HTTPS) lorsque leur adresse commence par <code>https://</code>. L'extension refuse les adresses non chiffrées, sauf celles de votre propre poste.</li>
+    <li>Le serveur <code>excel2suso-web</code> n'écoute par défaut que sur votre poste (127.0.0.1) et refuse les demandes venues d'autres sites. Pour un usage partagé, placez-le derrière un accès HTTPS.</li>
+    <li>Le code de chaque composant est public et peut être vérifié dans le <a href="{{depot}}">dépôt</a>.</li>
+  </ul>
+
+  <h2 id="personnes-interrogees">7. Données des personnes interrogées</h2>
+  <p>excel2suso sert à concevoir des questionnaires. Il ne collecte pas les réponses des enquêtes : Survey Solutions les recueille sur les tablettes des enquêteurs. Les informations personnelles éventuellement présentes dans vos classeurs, comme des listes préremplies, restent sous votre responsabilité et celle de votre organisation.</p>
+
+  <h2 id="droits">8. Vos droits et vos choix</h2>
+  <ul>
+    <li><strong>Auprès de l'auteur :</strong> il ne détient aucune donnée vous concernant. Il n'a donc rien à vous communiquer, rectifier ou effacer.</li>
+    <li><strong>Auprès d'un serveur Survey Solutions :</strong> pour les données que vous y avez envoyées, adressez-vous à son exploitant. Vous disposez notamment des droits d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité, et pouvez saisir l'autorité de protection des données de votre pays (en France, la CNIL).</li>
+    <li><strong>Sur votre poste :</strong> vous pouvez tout effacer à tout moment.
+      <ul>
+        <li>Application de bureau : désinstallez excel2suso, puis supprimez <code>.excel2suso.json</code> et le dossier <code>.excel2suso</code>.</li>
+        <li>Application web : effacez les données du site dans les réglages du navigateur.</li>
+        <li>Extension : retirez-la, ou retirez une adresse autorisée dans ses réglages.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2 id="modifications">9. Modifications de cette politique</h2>
+  <p>Toute modification est publiée sur cette page, avec une nouvelle date de mise à jour. L'historique complet des versions est consultable dans le <a href="{{depot}}/commits/main/outils/site/pages/confidentialite.html">dépôt</a>.</p>
+
+  <h2 id="contact">10. Contact</h2>
+  <p>Pour toute question sur cette politique, ou pour signaler un problème de confidentialité, consultez la page <a href="assistance.html">Assistance</a>.</p>
 </div>
