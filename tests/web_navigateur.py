@@ -84,7 +84,7 @@ async def test_extension(p):
     pg = await ctx.new_page()
     p._extension_pages = [pg]
     erreurs = []
-    pg.on("pageerror", lambda e: erreurs.append(str(e)))
+    pg.on("pageerror", lambda e: (erreurs.append(str(e)), print("ERREUR JS :", e)))
     pg.on("console", lambda m: print("console:", m.text) if m.type == "error" else None)
     await pg.add_init_script("window.showSaveFilePicker = undefined;")
     await ouvrir(pg, URL + "?brouillon=non")
@@ -144,6 +144,9 @@ async def main():
             except BaseException:
                 for pg in p._extension_pages if hasattr(p, "_extension_pages") else []:
                     await pg.screenshot(path="web_echec.png")
+                    print("ÉTAT :", await pg.evaluate("""() => JSON.stringify({page: excel2suso.S.page,
+                        dialogue: !!document.querySelector('dialog[open]') && document.querySelector('dialog[open]').innerText.slice(0, 300),
+                        pile: document.querySelector('#pile').innerText.slice(0, 400), url: !!document.querySelector('#e-url')})"""))
                 raise
         else:
             options = {"executable_path": "/usr/bin/google-chrome", "args": ["--no-sandbox"]} if "--chrome" in sys.argv else {}
