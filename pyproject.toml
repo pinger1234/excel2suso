@@ -45,6 +45,6 @@ Guide = "https://github.com/pinger1234/excel2suso/tree/main/docs"
 include = ["excel2suso*"]
 
 [tool.setuptools.package-data]
-"excel2suso.interface" = ["ressources/*.png", "ressources/*.ico"]
+"excel2suso.interface" = ["ressources/*.png", "ressources/*.ico", "ressources/polices/*"]
 "excel2suso.moteur" = ["ressources/*.png"]
 "excel2suso.web" = ["static/*"]

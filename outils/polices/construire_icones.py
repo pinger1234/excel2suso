@@ -115,7 +115,7 @@ def main():
             fichier = SORTIE / f"x2s-icones-{numero}.ttf"
             police.save(fichier)
             plages = ",".join(f"U+{cp:X}" for cp in cps)
-            css.append(f'@font-face {{ font-family: "x2s Icones"; src: url("polices/{fichier.name}") format("truetype"); '
+            css.append(f'@font-face {{ font-family: "x2s Icones"; src: url("{fichier.name}") format("truetype"); '
                        f'unicode-range: {plages}; font-display: block; }}')
             print(f"{fichier.name} ({nom}) : {''.join(chr(c) for c in cps)}")
         (SORTIE / "icones.css").write_text("/* généré par outils/polices/construire_icones.py */\n" + "\n".join(css) + "\n", encoding="utf-8")

@@ -3,7 +3,9 @@
 "use strict";
 var VERSION = "excel2suso-web-__VERSION__";
 var COQUILLE = ["./", "index.html", "app.css", "app.js", "moteur.js", "travailleur.js", "moteur.zip",
-                "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-masquable.png", "favicon.png"];
+                "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-masquable.png", "favicon.png",
+                "polices/icones.css", "polices/x2s-icones-1.ttf", "polices/x2s-icones-2.ttf", "polices/x2s-icones-3.ttf",
+                "polices/x2s-icones-4.ttf", "polices/x2s-icones-5.ttf"];
 var PYODIDE = "https://cdn.jsdelivr.net/pyodide/";
 var CACHE_PYODIDE = "excel2suso-pyodide-v0.27.7";   // indépendant des versions de l'application
 

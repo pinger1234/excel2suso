@@ -262,6 +262,7 @@ def application_web():
     dest = SORTIE / "app"
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(RACINE / "excel2suso" / "web" / "static", dest)
+    shutil.copytree(RACINE / "excel2suso" / "interface" / "ressources" / "polices", dest / "polices")
     sw = dest / "sw.js"
     sw.write_text(sw.read_text(encoding="utf-8").replace("__VERSION__", __version__), encoding="utf-8")
     sys.path.insert(0, str(RACINE))

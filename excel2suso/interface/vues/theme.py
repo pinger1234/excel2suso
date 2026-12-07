@@ -20,12 +20,32 @@ PALETTES = {
 }
 
 
+FAMILLES_ICONES = []        # polices d'icônes chargées (communes avec l'application web)
+
+
+def charger_polices_icones():
+    """Charge les polices d'icônes embarquées (ressources/polices) et renvoie leurs familles, dans l'ordre.
+    Elles ne contiennent que les symboles de l'interface : placées en tête, elles les dessinent à l'identique
+    sur tous les systèmes et dans l'application web ; le texte garde la police du système."""
+    if FAMILLES_ICONES:
+        return list(FAMILLES_ICONES)
+    from pathlib import Path
+    from PySide6.QtGui import QFontDatabase
+    dossier = Path(__file__).resolve().parents[1] / "ressources" / "polices"
+    for f in sorted(dossier.glob("x2s-icones-*.ttf"), key=lambda p: int(p.stem.rsplit("-", 1)[1])):
+        ident = QFontDatabase.addApplicationFont(str(f))
+        if ident >= 0:
+            FAMILLES_ICONES.extend(QFontDatabase.applicationFontFamilies(ident))
+    return list(FAMILLES_ICONES)
+
+
 def palette(nom):
     return PALETTES.get(nom, PALETTES["clair"])
 
 
 def feuille_de_style(nom):
     c = palette(nom)
+    POLICES_ICONES_QSS = "".join(f'"{f}",' for f in FAMILLES_ICONES)
     return f"""
 * {{ font-size: 10pt; }}
 QWidget {{ color: {c['texte']}; }}
@@ -126,7 +146,7 @@ QMenu::section {{ color: {c['texte3']}; font-size: 8pt; font-weight: 700; paddin
 #toast {{ background: {c['texte']}; color: {c['surface']}; border-radius: 10px; padding: 10px 16px; }}
 #toastErr {{ background: {c['err']}; color: white; border-radius: 10px; padding: 10px 16px; }}
 #panneauProblemes {{ background: {c['surface']}; border-top: 1px solid {c['bord']}; }}
-#journal {{ background: {c['surface2']}; border: none; border-radius: 10px; font-family: "Consolas","Menlo","DejaVu Sans Mono",monospace; font-size: 9pt; }}
+#journal {{ background: {c['surface2']}; border: none; border-radius: 10px; font-family: {POLICES_ICONES_QSS}"Consolas","Menlo","DejaVu Sans Mono",monospace; font-size: 9pt; }}
 #carteMode {{ background: {c['surface']}; border: 2px solid {c['bord']}; border-radius: 12px; }}
 #carteMode[actif="true"] {{ border-color: {c['accent']}; background: {c['accent_doux']}; }}
 #etapeNum {{ background: {c['accent']}; color: white; border-radius: 13px; font-weight: 700; }}

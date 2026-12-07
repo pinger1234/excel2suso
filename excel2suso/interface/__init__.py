@@ -47,6 +47,9 @@ def main():
     police = QFont("Segoe UI" if sys.platform.startswith("win") else "Inter")
     police.setStyleHint(QFont.SansSerif)
     police.setPointSize(10)
+    # symboles de l'interface : polices embarquées, les mêmes que l'application web (aspect identique partout)
+    from .vues.theme import charger_polices_icones
+    police.setFamilies(charger_polices_icones() + police.families())
     app.setFont(police)
 
     # écran de démarrage pendant le chargement (EXCEL2SUSO_SANS_DEMARRAGE=1 pour s'en passer)

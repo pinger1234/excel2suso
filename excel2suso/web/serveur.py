@@ -28,6 +28,7 @@ from .empaquetage import zip_moteur
 from .operations import moteur as _moteur
 
 STATIQUE = Path(__file__).resolve().parent / "static"
+POLICES = Path(__file__).resolve().parents[1] / "interface" / "ressources" / "polices"   # partagées avec le bureau
 TAILLE_MAX = 200 * 1024 * 1024
 
 
@@ -131,8 +132,11 @@ class Gestionnaire(BaseHTTPRequestHandler):
         chemin = url.path.lstrip("/") or "index.html"
         if chemin.startswith("app/"):
             chemin = chemin[4:] or "index.html"
-        fichier = (STATIQUE / chemin).resolve()
-        if not str(fichier).startswith(str(STATIQUE)) or not fichier.is_file():
+        base = STATIQUE
+        if chemin.startswith("polices/"):
+            base, chemin = POLICES, chemin[len("polices/"):]
+        fichier = (base / chemin).resolve()
+        if not str(fichier).startswith(str(base.resolve())) or not fichier.is_file():
             fichier = STATIQUE / "index.html"
         corps = fichier.read_bytes()
         if fichier.name == "sw.js":

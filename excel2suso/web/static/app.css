@@ -6,7 +6,7 @@
   --ok: #059669; --ok-doux: #e7f8f1; --err: #dc2626; --err-doux: #fdecec;
   --avert: #d97706; --avert-doux: #fff6e5; --barre: #1e1b4b; --barre-texte: #c7c9f5;
   --barre-actif: #312e81; --selection: #e0e3ff;
-  --mono: "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
+  --mono: "x2s Icones", "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
   color-scheme: light;
 }
 :root.sombre {
@@ -20,7 +20,8 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { font: 13.5px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+/* "x2s Icones" : les symboles de l'interface, dessinés par les mêmes polices que dans l'application de bureau */
+body { font: 13.5px/1.45 "x2s Icones", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--texte); background: var(--fond); overflow: hidden; }
 [hidden] { display: none !important; }
 button, input, select, textarea { font: inherit; color: inherit; }
