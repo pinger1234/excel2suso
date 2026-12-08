@@ -36,8 +36,29 @@ La conversion se fait sur votre poste, et dans le navigateur pour l'application 
 | `note` | Texte statique |
 | `calculate` | Variable calculée, avec un type déduit de l'expression |
 | `acknowledge` | Choix unique « OK / Pas encore » |
+| `percentage` | Nombre entier, avec une validation entre 0 et 100 |
+| `hidden` | Variable constante, égale à la valeur de la colonne `default` |
 
-Les métadonnées (`start`, `end`, `today`, `deviceid`, `username`…) ne sont pas reprises : Survey Solutions enregistre de lui-même les dates, l'enquêteur et l'appareil. Les types sans équivalent (`video`, `file`…) sont signalés dans le rapport.
+Les métadonnées (`start`, `end`, `today`, `deviceid`, `username`…) ne sont pas reprises : Survey Solutions enregistre de lui-même les dates, l'enquêteur et l'appareil. Les types sans équivalent dans Survey Solutions (`video`, `file`, `background-audio`, `xml-external`) sont signalés dans le rapport.
+
+## Types propres à KoboToolbox
+
+Le Formbuilder de KoboToolbox ajoute trois types qui n'existent pas dans l'XLSForm standard. On les retrouve dans le formulaire téléchargé depuis KoboToolbox (page **Formulaire**, menu ••• → **Télécharger XLS**). excel2suso les convertit ainsi :
+
+| KoboToolbox | Colonnes | Survey Solutions (excel2suso) |
+|---|---|---|
+| Matrice de questions : `begin_kobomatrix` … `end_kobomatrix` | `kobo--matrix_list` (liste des lignes) | Roster fixe : une ligne par élément de la liste, les questions de la matrice dans le roster |
+| Notation (Rating) : `begin_score`, `score__row`, `end_score` | `kobo--score-choices` (échelle) | Sous-section ; chaque ligne devient une question à choix unique sur l'échelle |
+| Classement (Ranking) : `begin_rank`, `rank__level`, `end_rank` | `kobo--rank-items` (éléments à classer) | Une question à choix multiples ordonnés, limitée au nombre de rangs |
+
+Les données exportées changent de forme :
+
+- **Matrice** : KoboToolbox exporte une colonne par élément et par question (`M1_car/M1_car_Q1`…). Survey Solutions exporte un fichier pour le roster, avec une ligne par élément.
+- **Classement** : KoboToolbox exporte une colonne par rang. Survey Solutions enregistre l'ordre dans lequel les éléments sont cochés : le premier coché est le 1er rang.
+
+Une matrice construite dans le Formbuilder et téléchargée en XLSForm est déjà un ensemble de groupes : chaque groupe devient une sous-section. Le rapport de conversion signale chacune de ces transformations.
+
+Les exports de **données** de KoboToolbox (XLS, CSV, GeoJSON, SPSS Labels, KML, pièces jointes ZIP) contiennent les réponses collectées, pas le formulaire. excel2suso convertit le formulaire lui-même. Ces exports ne s'ouvrent donc pas dans excel2suso.
 
 ## Colonnes reprises
 
@@ -92,4 +113,4 @@ Une expression sans équivalent automatique (par exemple `pulldata()`, `indexed-
 
 ## Non repris
 
-Les fichiers joints (`media::image`, `select_one_from_file`), les valeurs par défaut (`default`) et les apparences de mise en page (`field-list`, `likert`…) n'ont pas d'équivalent direct et ne sont pas repris.
+Les fichiers joints (`media::image`, `select_one_from_file`), les valeurs par défaut (`default`, sauf pour `hidden`) et les apparences de mise en page (`field-list`, `likert`…) n'ont pas d'équivalent direct et ne sont pas repris.

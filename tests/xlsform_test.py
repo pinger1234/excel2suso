@@ -88,6 +88,55 @@ assert vars2["Age_du_repondant"]["condition"] == "consent == 1", vars2["Age_du_r
 assert vars2["v_1commentaire"]["condition"] == "Age_du_repondant > 17"
 print("forme KoboToolbox : OK")
 
+# --- extensions propres à KoboToolbox : matrice, notation, classement, pourcentage, valeur cachée
+wb = openpyxl.Workbook()
+ws = wb.active
+ws.title = "survey"
+for ligne in (["type", "name", "label", "required", "relevant", "constraint", "default", "kobo--matrix_list",
+               "kobo--score-choices", "kobo--rank-items", "kobo--rank-constraint-message"],
+              ["begin_kobomatrix", "M1", "Biens du ménage", "", "", "", "", "assets", "", "", ""],
+              ["select_one yn", "Q1", "Possédé ?", "true", "", "", "", "", "", "", ""],
+              ["integer", "Q2", "Combien ?", "", "${Q1} = 'yes'", ". > 0", "", "", "", "", ""],
+              ["end_kobomatrix", "", "", "", "", "", "", "", "", "", ""],
+              ["begin_score", "services", "Notez les services", "true", "", "", "", "", "note5", "", ""],
+              ["score__row", "eau", "Eau", "", "", "", "", "", "", "", ""],
+              ["score__row", "sante", "Santé", "", "", "", "", "", "", "", ""],
+              ["end_score", "", "", "", "", "", "", "", "", "", ""],
+              ["begin_rank", "besoins", "Classez vos 2 premiers besoins", "", "", "", "", "", "", "needs",
+               "Chaque besoin une seule fois"],
+              ["rank__level", "besoin_1", "1er besoin", "", "", "", "", "", "", "", ""],
+              ["rank__level", "besoin_2", "2e besoin", "", "", "", "", "", "", "", ""],
+              ["end_rank", "", "", "", "", "", "", "", "", "", ""],
+              ["percentage", "part", "Part des revenus agricoles (%)", "", "", "", "", "", "", "", ""],
+              ["hidden", "projet", "", "", "", "", "LOCAGRI", "", "", "", ""],
+              ["hidden", "vague", "", "", "", "", "2", "", "", "", ""]):
+    ws.append(ligne)
+ch = wb.create_sheet("choices")
+for ligne in (["list_name", "name", "label"], ["assets", "car", "Voiture"], ["assets", "bike", "Vélo"],
+              ["assets", "tv", "Télévision"], ["yn", "yes", "Oui"], ["yn", "no", "Non"],
+              ["note5", "1", "Très mauvais"], ["note5", "2", "Mauvais"], ["note5", "3", "Moyen"],
+              ["note5", "4", "Bon"], ["note5", "5", "Très bon"],
+              ["needs", "h2o", "Eau"], ["needs", "food", "Nourriture"], ["needs", "sh", "Abri"]):
+    ch.append(ligne)
+kobo3 = os.path.join(dossier, "kobo_extensions.xlsx")
+wb.save(kobo3)
+p3, r3 = importer_xlsform(kobo3)
+v3 = moteur("verifier", {"etat": pont.etat_depuis_projet(p3), "images": {}})
+assert v3["ok"], v3["problemes"]
+q3 = {l.get("variable"): l for l in p3.questions if l.get("variable")}
+assert q3["M1"]["type"] == "roster" and q3["M1"]["liste_fixe"] == "1=Voiture; 2=Vélo; 3=Télévision", q3["M1"]
+assert q3["Q2"]["condition"] == "Q1 == 1" and q3["Q2"]["validation"] == "self > 0", q3["Q2"]
+assert q3["eau"]["type"] == "choix_unique" and q3["eau"].get("critique") == "oui", q3["eau"]
+assert q3["sante"].get("modalites", "").startswith("1=Très mauvais") or q3["sante"].get("categories"), q3["sante"]
+assert q3["besoins"]["type"] == "choix_multiple" and q3["besoins"]["ordonne"] == "oui" \
+    and q3["besoins"]["max_reponses"] == "2", q3["besoins"]
+assert "besoin_1" not in q3
+assert q3["part"]["type"] == "entier" and q3["part"]["validation"] == "self >= 0 && self <= 100", q3["part"]
+assert q3["projet"]["type"] == "variable" and q3["projet"]["expression"] == '"LOCAGRI"', q3["projet"]
+assert q3["vague"]["expression"] == "2" and q3["vague"]["type_variable"] == "entier", q3["vague"]
+assert not [m for m in r3.a_revoir if "sans équivalent" in m], r3.a_revoir
+print("extensions KoboToolbox (matrice, notation, classement, pourcentage, valeur cachée) : OK")
+
 # --- envoi au faux Designer
 import faux_designer  # noqa: E402
 from excel2suso.web import taches  # noqa: E402

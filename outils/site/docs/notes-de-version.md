@@ -6,6 +6,7 @@ resume: Les évolutions d'excel2suso, version par version.
 ## 2.0.0
 
 - **Formulaires ODK et KoboToolbox** : conversion d'un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO, Ona…) en questionnaire Survey Solutions, dans l'application de bureau, l'application web et la ligne de commande (`--depuis-odk`). La conversion reprend les groupes, répétitions, listes de choix et cascades, ainsi que les conditions, contrôles et calculs, traduits de XPath en C#. Elle reprend aussi les questions obligatoires et les langues. Un rapport détaille ce qui reste à vérifier. Un formulaire ouvert ou glissé sur la fenêtre est reconnu automatiquement.
+- **Types propres à KoboToolbox** : la matrice de questions (`begin_kobomatrix`) devient un roster fixe, la notation (`begin_score`) une série de choix uniques, le classement (`begin_rank`) un choix multiple ordonné. `percentage` et `hidden` sont aussi convertis.
 - **Import d'un PDF dans l'application web**, sans serveur : le navigateur lit lui-même le PDF.
 - **Icônes identiques** dans l'application de bureau et l'application web, sur tous les systèmes : polices de symboles embarquées.
 - **Application web sur téléphone et tablette** : menu en tiroir, page Questions en deux temps, formulaires sur une colonne.

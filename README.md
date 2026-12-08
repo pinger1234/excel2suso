@@ -388,6 +388,7 @@ excel2suso convertit un formulaire **XLSForm** (ODK, KoboToolbox, SurveyCTO, Ona
 La conversion reprend :
 - les groupes (sections, sous-sections) et les répétitions (rosters, avec `repeat_count`) ;
 - tous les types de questions ayant un équivalent ;
+- les types propres à KoboToolbox : matrice (`begin_kobomatrix`) → roster fixe, notation (`begin_score`) → choix uniques, classement (`begin_rank`) → choix multiple ordonné, `percentage`, `hidden` ;
 - les listes de choix (codes texte numérotés 1, 2, 3…) et les cascades (`choice_filter`) ;
 - `relevant`, `constraint` et `calculation`, traduits de XPath en C# (`${x} = 'oui'` → `x == 1`, `selected()` → `.Contains()`, `count-selected()` → `.Length`…) ;
 - les questions obligatoires (devenues critiques), les substitutions `${x}` → `%x%` et les langues (feuille `traductions`).

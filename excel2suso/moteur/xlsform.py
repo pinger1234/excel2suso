@@ -20,7 +20,7 @@ from .pdf.assemblage import RapportImport
 from .projet import Projet
 
 NON_REPRIS = ("métadonnées automatiques (start, end, today, deviceid…, enregistrées d'office par Survey Solutions), "
-              "fichiers joints (media::image, select_one_from_file), valeurs par défaut, apparences de mise en page")
+              "fichiers joints (media::image, select_one_from_file), valeurs par défaut (sauf hidden), apparences de mise en page")
 
 METADONNEES = {"start", "end", "today", "deviceid", "imei", "subscriberid", "simserial", "phonenumber", "username",
                "email", "audit", "start-geopoint", "start_geopoint", "instanceid", "uuid", "_id", "_uuid",
@@ -31,9 +31,9 @@ TYPES_SIMPLES = {
     "geopoint": "gps", "geotrace": "geographie", "geoshape": "geographie",
     "image": "photo", "photo": "photo", "audio": "audio", "barcode": "code_barres",
     "note": "texte_statique", "calculate": "variable", "acknowledge": "choix_unique", "trigger": "choix_unique",
-    "range": "entier",
+    "range": "entier", "percentage": "entier", "hidden": "variable",
 }
-NON_PRIS_EN_CHARGE = {"video", "file", "background-audio", "background_audio", "hidden", "xml-external",
+NON_PRIS_EN_CHARGE = {"video", "file", "background-audio", "background_audio", "xml-external",
                       "csv-external", "osm", "rank_external"}
 APPARENCES_COMBOBOX = ("minimal", "autocomplete", "search", "quick")
 
@@ -452,6 +452,7 @@ class ConversionXlsform:
                          if k != "_ligne"}
         self._langues(langues_s + langues_c, survey)
         self._listes(choices)
+        survey = self._kobo(survey)
         projet = self._convertir(survey)
         return projet, self.rapport
 
@@ -504,6 +505,80 @@ class ConversionXlsform:
                 self.rapport.hypothese(f"liste « {liste} » : codes texte remplacés par des numéros ({exemples}"
                                        f"{'…' if len(noms) > 4 else ''}) ; les données exportées utiliseront ces "
                                        "numéros")
+
+    # --- extensions KoboToolbox (matrice, notation, classement)
+    def _kobo(self, survey):
+        """Réécrit les structures propres à KoboToolbox en XLSForm standard, comme le fait KoboToolbox lui-même :
+        begin_kobomatrix (kobo--matrix_list) -> répétition sur les éléments de la liste (roster fixe) ;
+        begin_score / score__row (kobo--score-choices) -> groupe de choix uniques sur la même échelle ;
+        begin_rank / rank__level (kobo--rank-items) -> choix multiple ordonné, limité au nombre de rangs."""
+        def genre(r):
+            return re.sub(r"[\s_]+", " ", self._txt(r.get("type") or {}).strip().lower())
+
+        def val(texte):
+            return {"": texte}
+
+        sortie, i = [], 0
+        while i < len(survey):
+            r, g = survey[i], genre(survey[i])
+            nom = self._txt(r.get("name") or {})
+            ou = f"ligne {r['_ligne']} ({nom or g})"
+            if g == "begin kobomatrix":
+                liste = self._txt(r.get("kobo--matrix_list") or {})
+                d = {k: v for k, v in r.items() if k not in ("type", "kobo--matrix_list")}
+                d["type"] = val("begin_repeat")
+                d["_kobo_liste"] = liste
+                sortie.append(d)
+                if liste not in self.listes:
+                    self.rapport.completer(f"{ou} : matrice sur la liste « {liste} » introuvable dans la feuille "
+                                           "choices : complétez « liste_fixe » du roster")
+                self.rapport.hypothese(f"{ou} : matrice KoboToolbox → roster fixe sur les éléments de « {liste} » "
+                                       "(une ligne par élément ; KoboToolbox exportait une colonne par élément et "
+                                       "par question, Survey Solutions exporte un fichier du roster)")
+            elif g == "end kobomatrix":
+                sortie.append({"_ligne": r["_ligne"], "type": val("end_repeat")})
+            elif g == "begin score":
+                liste = self._txt(r.get("kobo--score-choices") or {})
+                requis = r.get("required")
+                d = {k: v for k, v in r.items() if k not in ("type", "kobo--score-choices", "required")}
+                d["type"] = val("begin_group")
+                sortie.append(d)
+                i += 1
+                lignes = 0
+                while i < len(survey) and genre(survey[i]) != "end score":
+                    q = dict(survey[i])
+                    if genre(q) == "score row":
+                        q["type"] = val(f"select_one {liste}")
+                        if requis and "required" not in q:
+                            q["required"] = requis
+                        lignes += 1
+                    sortie.append(q)
+                    i += 1
+                sortie.append({"_ligne": survey[i]["_ligne"] if i < len(survey) else r["_ligne"],
+                               "type": val("end_group")})
+                self.rapport.hypothese(f"{ou} : notation KoboToolbox (rating) → {lignes} question(s) à choix unique "
+                                       f"sur l'échelle « {liste} », regroupées dans une sous-section")
+            elif g == "begin rank":
+                liste = self._txt(r.get("kobo--rank-items") or {})
+                niveaux = []
+                i += 1
+                while i < len(survey) and genre(survey[i]) != "end rank":
+                    if genre(survey[i]) == "rank level":
+                        niveaux.append(self._libelle(survey[i]) or self._txt(survey[i].get("name") or {}))
+                    i += 1
+                d = {k: v for k, v in r.items() if k not in ("type", "kobo--rank-items",
+                                                              "kobo--rank-constraint-message")}
+                d["type"] = val(f"rank {liste}")
+                if niveaux:
+                    d["_max_reponses"] = len(niveaux)
+                sortie.append(d)
+                self.rapport.hypothese(f"{ou} : classement KoboToolbox ({len(niveaux)} rang(s)) → choix multiple "
+                                       "ordonné : l'ordre des réponses cochées donne le rang (KoboToolbox exportait "
+                                       "une colonne par rang)")
+            else:
+                sortie.append(r)
+            i += 1
+        return sortie
 
     # --- noms
     def _variable(self, nom, prises, noter=True):
@@ -735,6 +810,14 @@ class ConversionXlsform:
         return cs
 
     def _taille_roster(self, r, ligne, ou, prises):
+        liste_kobo = r.get("_kobo_liste")
+        if liste_kobo in self.listes:
+            codes = self.codes[liste_kobo]
+            ligne["liste_fixe"] = "; ".join(f"{codes[n]}={(self._txt(lib) or n).replace(';', ',')}"
+                                            for n, lib, _ in self.listes[liste_kobo])
+            return
+        if liste_kobo is not None:
+            return
         brut = self._txt(r.get("repeat_count") or r.get("jr:count") or {})
         if not brut:
             liste = self._variable((ligne["variable"] or "roster")[:26] + "_liste", prises, False)
@@ -758,6 +841,16 @@ class ConversionXlsform:
 
     def _details(self, r, brut, t, liste, ou_autre, ligne, ou, nom):
         apparence = self._txt(r.get("appearance") or {}).lower()
+        if t == "variable" and brut.split()[0].lower() == "hidden":
+            defaut = self._txt(r.get("default") or {})
+            if re.fullmatch(r"-?\d+", defaut):
+                ligne["expression"], ligne["type_variable"] = defaut, "entier"
+            elif re.fullmatch(r"-?\d*\.\d+", defaut):
+                ligne["expression"], ligne["type_variable"] = defaut, "decimal"
+            else:
+                ligne["expression"], ligne["type_variable"] = '"' + defaut.replace('"', '\\"') + '"', "texte"
+            self.rapport.hypothese(f"{ou} : valeur cachée (hidden) → variable constante {ligne['expression']}")
+            return
         if t == "variable":
             ligne["expression"] = self._expr(r, "calculation", ou, nom)
             ligne["type_variable"] = self._type_variable(ligne["expression"])
@@ -772,6 +865,11 @@ class ConversionXlsform:
         if brut.split()[0] == "time":
             ligne["masque"] = "##:##"
             self.rapport.hypothese(f"{ou} : heure → texte au format ##:##")
+            return
+        if brut.split()[0].lower() == "percentage":
+            ligne["validation"] = " && ".join(([f"({ligne['validation']})"] if ligne.get("validation") else [])
+                                              + ["self >= 0", "self <= 100"])
+            ligne.setdefault("message_validation", "Pourcentage attendu entre 0 et 100")
             return
         if brut.split()[0] == "range":
             p = self._txt(r.get("parameters") or {})
@@ -804,6 +902,8 @@ class ConversionXlsform:
                 return
             if brut.split()[0] == "rank":
                 ligne["ordonne"] = "oui"
+                if r.get("_max_reponses"):
+                    ligne["max_reponses"] = str(r["_max_reponses"])
             if liste not in self.listes:
                 self.rapport.completer(f"{ou} : liste de choix « {liste} » introuvable dans la feuille choices")
                 return
