@@ -3,6 +3,11 @@ titre: Notes de version
 resume: Les évolutions d'excel2suso, version par version.
 ---
 
+## 2.0.1
+
+- **Sécurité de l'extension et du serveur web.** L'extension ne pré-autorise plus aucun serveur : chaque adresse, Designer compris, doit être approuvée une première fois dans une fenêtre qui en affiche l'adresse, ce qui empêche une autre page du navigateur de joindre le Designer ou Headquarters à votre insu. Les cookies de session (`httpOnly`) ne sont plus exposés au JavaScript de la page. Des tests d'intrusion automatiques (extension et serveur) accompagnent ces protections.
+- Après mise à jour, rechargez l'extension : la première connexion au Designer demandera une autorisation, une seule fois.
+
 ## 2.0.0
 
 - **Formulaires ODK et KoboToolbox** : conversion d'un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO, Ona…) en questionnaire Survey Solutions, dans l'application de bureau, l'application web et la ligne de commande (`--depuis-odk`). La conversion reprend les groupes, répétitions, listes de choix et cascades, ainsi que les conditions, contrôles et calculs, traduits de XPath en C#. Elle reprend aussi les questions obligatoires et les langues. Un rapport détaille ce qui reste à vérifier. Un formulaire ouvert ou glissé sur la fenêtre est reconnu automatiquement.
