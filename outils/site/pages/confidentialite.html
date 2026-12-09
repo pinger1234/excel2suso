@@ -1,7 +1,7 @@
 <div class="simple doc">
   <div class="fil"><a href="index.html">Accueil</a><span>/</span><span>Confidentialité</span></div>
   <h1>Politique de confidentialité</h1>
-  <p class="resume">Dernière mise à jour : 7 décembre 2026. Cette politique couvre tous les composants d'excel2suso : l'application de bureau et la ligne de commande, quelle que soit la façon dont elles ont été installées (Microsoft Store, fichier zip, pip), l'application web, l'extension du navigateur et le serveur <code>excel2suso-web</code>.</p>
+  <p class="resume">Dernière mise à jour : 9 décembre 2026. Cette politique couvre tous les composants d'excel2suso : l'application de bureau et la ligne de commande, quelle que soit la façon dont elles ont été installées (Microsoft Store, fichier zip, pip), l'application web, l'extension du navigateur et le serveur <code>excel2suso-web</code>.</p>
 
   <div class="admonition tip"><p class="admonition-title">L'essentiel</p>
   <ul>
@@ -50,8 +50,8 @@
   <h3>Extension du navigateur</h3>
   <ul>
     <li>L'extension transmet au Designer et à Headquarters les requêtes de l'application web, puis lui rend les réponses. Elle n'agit que pour les pages de l'application excel2suso.</li>
-    <li>Elle ne joint que <code>designer.mysurvey.solutions</code> et les adresses que vous avez autorisées.</li>
-    <li>Pour ces adresses seulement, elle lit les cookies que le serveur a déposés et en utilise le jeton anti-falsification du Designer. Elle observe aussi la destination des redirections de ses propres requêtes.</li>
+    <li>Elle ne joint aucune adresse par défaut : chaque serveur (Designer comme Headquarters) doit être autorisé une première fois, dans une fenêtre de l'extension où son adresse est affichée. Elle ne joint ensuite que les adresses que vous avez autorisées, et refuse les adresses non chiffrées sauf celles de votre poste.</li>
+    <li>Pour ces adresses seulement, elle lit les cookies lisibles par un script (comme le jeton anti-falsification du Designer) et les rend à l'application. Les cookies de session ou d'authentification (<code>httpOnly</code>) ne sont jamais transmis à la page : le navigateur les renvoie lui-même aux requêtes suivantes. Elle observe aussi la destination des redirections de ses propres requêtes.</li>
     <li>Elle n'enregistre rien : ni identifiant, ni mot de passe, ni contenu, ni historique de navigation. Elle ne lit aucune autre page que celles de l'application.</li>
   </ul>
 
@@ -100,8 +100,9 @@
   <h2 id="securite">6. Sécurité</h2>
   <ul>
     <li>Les échanges avec les serveurs Survey Solutions sont chiffrés (HTTPS) lorsque leur adresse commence par <code>https://</code>. L'extension refuse les adresses non chiffrées, sauf celles de votre propre poste.</li>
-    <li>Le serveur <code>excel2suso-web</code> n'écoute par défaut que sur votre poste (127.0.0.1) et refuse les demandes venues d'autres sites. Pour un usage partagé, placez-le derrière un accès HTTPS.</li>
-    <li>Le code de chaque composant est public et peut être vérifié dans le <a href="{{depot}}">dépôt</a>.</li>
+    <li>Le serveur <code>excel2suso-web</code> n'écoute par défaut que sur votre poste (127.0.0.1), vérifie l'en-tête <code>Host</code> (défense contre le rebind DNS), n'accepte que des requêtes <code>application/json</code> (ce qu'un autre site ne peut pas imposer sans autorisation) et ne journalise jamais les requêtes, qui contiennent vos identifiants. Pour un usage partagé, placez-le derrière un accès HTTPS.</li>
+    <li>Aucun composant n'expose à une page web les cookies de session des serveurs Survey Solutions, ni ne pré-autorise un serveur : une page tierce ne peut donc pas se servir de l'extension pour lire le Designer ou Headquarters à votre insu.</li>
+    <li>Le code de chaque composant est public et peut être vérifié dans le <a href="{{depot}}">dépôt</a>. Des tests d'intrusion automatiques (dossier <code>tests/</code>) vérifient ces protections à chaque modification.</li>
   </ul>
 
   <h2 id="personnes-interrogees">7. Données des personnes interrogées</h2>

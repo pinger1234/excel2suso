@@ -57,8 +57,11 @@ async function requete(r) {
     } else {
       corps = enB64(await rep.arrayBuffer());
     }
+    // On ne rend à la page que les cookies lisibles par un script (non httpOnly), comme le jeton anti-CSRF.
+    // Les cookies de session / d'authentification (httpOnly) ne sont jamais exposés : le navigateur les
+    // renvoie lui-même aux requêtes suivantes, la page n'a pas à les connaître.
     var cookies = {};
-    (await api.cookies.getAll({ url: rep.url || r.url })).forEach(function (c) { cookies[c.name] = c.value; });
+    (await api.cookies.getAll({ url: rep.url || r.url })).forEach(function (c) { if (!c.httpOnly) cookies[c.name] = c.value; });
     return { statut: statut, raison: rep.statusText, url: rep.url || r.url, entetes: entetes, corps: corps, cookies: cookies };
   } catch (e) {
     if (e.name === "AbortError") return { erreur: "Délai dépassé (" + url.origin + ")", delai_depasse: true };

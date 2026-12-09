@@ -3,7 +3,7 @@ name: Application web
 on:
   push:
     branches: [main]
-    paths: ["excel2suso/**", "extension/**", "outils/site/**", "tests/web_navigateur.py", "tests/web_requetes.py", "tests/faux_*.py", "tests/xlsform_*.py", ".github/workflows/web.yml"]
+    paths: ["excel2suso/**", "extension/**", "outils/site/**", "tests/web_navigateur.py", "tests/web_requetes.py", "tests/faux_*.py", "tests/xlsform_*.py", "tests/extension_securite.mjs", "tests/serveur_securite.py", ".github/workflows/web.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +32,10 @@ jobs:
           pip install -e .
           python tests/web_requetes.py
           python tests/xlsform_test.py
+      - name: Tests d'intrusion (extension et serveur)
+        run: |
+          node tests/extension_securite.mjs
+          python tests/serveur_securite.py
       - name: Envoi depuis le navigateur avec l'extension (faux Designer, cookie SameSite=Strict)
         run: python tests/web_navigateur.py http://localhost:8000/app/ --extension
       - name: Avec le serveur excel2suso-web

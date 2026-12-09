@@ -6,8 +6,8 @@
   "description": "Permet à l'application web excel2suso d'envoyer vos questionnaires au Designer et de lire Headquarters, directement depuis le navigateur.",
   "icons": {"16": "icone-16.png", "32": "icone-32.png", "48": "icone-48.png", "128": "icone-128.png"},
   "permissions": ["cookies", "webRequest"],
-  "host_permissions": ["https://designer.mysurvey.solutions/*", "http://localhost/*", "http://127.0.0.1/*"],
-  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*"],
+  "optional_host_permissions": ["https://*/*"],
   "background": {"service_worker": "arriere-plan.js", "scripts": ["arriere-plan.js"]},
   "content_scripts": [{
     "matches": ["https://pinger1234.github.io/excel2suso/*", "http://localhost/*", "http://127.0.0.1/*"],

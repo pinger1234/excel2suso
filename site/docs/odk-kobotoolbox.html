@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulaires ODK et KoboToolbox — Documentation excel2suso</title>
+<meta name="description" content="excel2suso convertit un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO, Ona…) en questionnaire Survey Solutions, avec ses groupes, répétitions, listes, conditions, contrôles et langues.">
+<meta property="og:title" content="Formulaires ODK et KoboToolbox — Documentation excel2suso">
+<meta property="og:description" content="excel2suso convertit un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO, Ona…) en questionnaire Survey Solutions, avec ses groupes, répétitions, listes, conditions, contrôles et langues.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=ed1f5fd72b">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../app/">Application web</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="icone-lien" href="https://github.com/pinger1234/excel2suso" aria-label="Code source sur GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+<a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html" class="actif" aria-current="page">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Reprendre un questionnaire</span></div>
+<h1>Formulaires ODK et KoboToolbox</h1>
+<p class="resume">excel2suso convertit un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO, Ona…) en questionnaire Survey Solutions, avec ses groupes, répétitions, listes, conditions, contrôles et langues.</p>
+<h2 id="lancer-la-conversion">Lancer la conversion<a class="ancre" href="#lancer-la-conversion" title="Lien vers cette section">#</a></h2>
+<p>Un formulaire ODK ou KoboToolbox est un classeur <strong>XLSForm</strong>, avec les feuilles <code>survey</code>, <code>choices</code> et <code>settings</code>. Dans KoboToolbox, téléchargez-le depuis la page du formulaire : <strong>⋯ → Télécharger → XLS</strong>.</p>
+<ul>
+<li><strong>Application de bureau et application web</strong> : carte <strong>Convertir un formulaire ODK / KoboToolbox</strong> de l'accueil, ou menu <strong>⋯</strong>. Vous pouvez aussi ouvrir le formulaire (Ctrl+O) ou le glisser sur la fenêtre : excel2suso reconnaît un XLSForm et le convertit.</li>
+<li><strong>Ligne de commande</strong> : <code>excel2suso questionnaire.xlsx --depuis-odk formulaire.xlsx</code>.</li>
+</ul>
+<p>La conversion se fait sur votre poste, et dans le navigateur pour l'application web : le formulaire n'est envoyé nulle part. Le résultat est un classeur excel2suso ordinaire, non encore enregistré. Il est vérifié aussitôt : enregistrez-le (Ctrl+S), corrigez les points signalés, puis envoyez-le au Designer. Le titre et la variable du questionnaire sont repris de la feuille <code>settings</code> (<code>form_title</code>, <code>form_id</code>).</p>
+<div class="admonition note">
+<p class="admonition-title">Format .xls</p>
+<p>Un formulaire au format Excel 97 (<code>.xls</code>) doit d'abord être enregistré au format <code>.xlsx</code> depuis Excel.</p>
+</div>
+<h2 id="correspondance-des-types">Correspondance des types<a class="ancre" href="#correspondance-des-types" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>XLSForm</th>
+<th>Survey Solutions (excel2suso)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>begin_group</code> au premier niveau</td>
+<td>Section</td>
+</tr>
+<tr>
+<td><code>begin_group</code> imbriqué</td>
+<td>Sous-section</td>
+</tr>
+<tr>
+<td><code>begin_repeat</code></td>
+<td>Roster</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>Texte</td>
+</tr>
+<tr>
+<td><code>integer</code>, <code>decimal</code></td>
+<td>Nombre entier, nombre décimal</td>
+</tr>
+<tr>
+<td><code>range</code></td>
+<td>Nombre, avec une validation sur les bornes <code>start</code> et <code>end</code></td>
+</tr>
+<tr>
+<td><code>select_one</code>, <code>select_multiple</code></td>
+<td>Choix unique, choix multiples</td>
+</tr>
+<tr>
+<td><code>rank</code></td>
+<td>Choix multiples ordonnés</td>
+</tr>
+<tr>
+<td><code>date</code>, <code>datetime</code></td>
+<td>Date</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>Texte au masque <code>##:##</code></td>
+</tr>
+<tr>
+<td><code>geopoint</code></td>
+<td>GPS</td>
+</tr>
+<tr>
+<td><code>geotrace</code>, <code>geoshape</code></td>
+<td>Géographie (ligne, polygone)</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>Photo ; avec l'apparence <code>signature</code>, signature</td>
+</tr>
+<tr>
+<td><code>audio</code>, <code>barcode</code></td>
+<td>Audio, code-barres</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>Texte statique</td>
+</tr>
+<tr>
+<td><code>calculate</code></td>
+<td>Variable calculée, avec un type déduit de l'expression</td>
+</tr>
+<tr>
+<td><code>acknowledge</code></td>
+<td>Choix unique « OK / Pas encore »</td>
+</tr>
+<tr>
+<td><code>percentage</code></td>
+<td>Nombre entier, avec une validation entre 0 et 100</td>
+</tr>
+<tr>
+<td><code>hidden</code></td>
+<td>Variable constante, égale à la valeur de la colonne <code>default</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Les métadonnées (<code>start</code>, <code>end</code>, <code>today</code>, <code>deviceid</code>, <code>username</code>…) ne sont pas reprises : Survey Solutions enregistre de lui-même les dates, l'enquêteur et l'appareil. Les types sans équivalent dans Survey Solutions (<code>video</code>, <code>file</code>, <code>background-audio</code>, <code>xml-external</code>) sont signalés dans le rapport.</p>
+<h2 id="types-propres-a-kobotoolbox">Types propres à KoboToolbox<a class="ancre" href="#types-propres-a-kobotoolbox" title="Lien vers cette section">#</a></h2>
+<p>Le Formbuilder de KoboToolbox ajoute trois types qui n'existent pas dans l'XLSForm standard. On les retrouve dans le formulaire téléchargé depuis KoboToolbox (page <strong>Formulaire</strong>, menu ••• → <strong>Télécharger XLS</strong>). excel2suso les convertit ainsi :</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>KoboToolbox</th>
+<th>Colonnes</th>
+<th>Survey Solutions (excel2suso)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matrice de questions : <code>begin_kobomatrix</code> … <code>end_kobomatrix</code></td>
+<td><code>kobo--matrix_list</code> (liste des lignes)</td>
+<td>Roster fixe : une ligne par élément de la liste, les questions de la matrice dans le roster</td>
+</tr>
+<tr>
+<td>Notation (Rating) : <code>begin_score</code>, <code>score__row</code>, <code>end_score</code></td>
+<td><code>kobo--score-choices</code> (échelle)</td>
+<td>Sous-section ; chaque ligne devient une question à choix unique sur l'échelle</td>
+</tr>
+<tr>
+<td>Classement (Ranking) : <code>begin_rank</code>, <code>rank__level</code>, <code>end_rank</code></td>
+<td><code>kobo--rank-items</code> (éléments à classer)</td>
+<td>Une question à choix multiples ordonnés, limitée au nombre de rangs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Les données exportées changent de forme :</p>
+<ul>
+<li><strong>Matrice</strong> : KoboToolbox exporte une colonne par élément et par question (<code>M1_car/M1_car_Q1</code>…). Survey Solutions exporte un fichier pour le roster, avec une ligne par élément.</li>
+<li><strong>Classement</strong> : KoboToolbox exporte une colonne par rang. Survey Solutions enregistre l'ordre dans lequel les éléments sont cochés : le premier coché est le 1er rang.</li>
+</ul>
+<p>Une matrice construite dans le Formbuilder et téléchargée en XLSForm est déjà un ensemble de groupes : chaque groupe devient une sous-section. Le rapport de conversion signale chacune de ces transformations.</p>
+<p>Les exports de <strong>données</strong> de KoboToolbox (XLS, CSV, GeoJSON, SPSS Labels, KML, pièces jointes ZIP) contiennent les réponses collectées, pas le formulaire. excel2suso convertit le formulaire lui-même. Ces exports ne s'ouvrent donc pas dans excel2suso.</p>
+<h2 id="colonnes-reprises">Colonnes reprises<a class="ancre" href="#colonnes-reprises" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>XLSForm</th>
+<th>excel2suso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>variable</code>, adaptée aux règles de Survey Solutions (lettres, chiffres et <code>_</code>, 32 caractères au plus)</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td><code>texte</code> ; les références <code>${question}</code> deviennent des substitutions <code>%question%</code></td>
+</tr>
+<tr>
+<td><code>hint</code></td>
+<td><code>instruction</code></td>
+</tr>
+<tr>
+<td><code>relevant</code></td>
+<td><code>condition</code></td>
+</tr>
+<tr>
+<td><code>constraint</code>, <code>constraint_message</code></td>
+<td><code>validation</code>, <code>message_validation</code></td>
+</tr>
+<tr>
+<td><code>required</code></td>
+<td><code>critique</code> : la question doit être répondue pour terminer l'entretien</td>
+</tr>
+<tr>
+<td><code>calculation</code></td>
+<td><code>expression</code></td>
+</tr>
+<tr>
+<td><code>choice_filter</code> de la forme <code>colonne = ${question}</code></td>
+<td>Cascade (<code>cascade_de</code>)</td>
+</tr>
+<tr>
+<td><code>repeat_count</code></td>
+<td><code>taille_roster</code> (question), ou liste fixe pour un nombre constant</td>
+</tr>
+<tr>
+<td><code>appearance</code> <code>minimal</code>, <code>autocomplete</code>, <code>search</code></td>
+<td><code>combobox</code></td>
+</tr>
+<tr>
+<td><code>label::Langue</code>, <code>hint::Langue</code>…</td>
+<td>Feuille <code>traductions</code>, une colonne par langue</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Listes de choix.</strong> Survey Solutions code les réponses par des nombres. Les listes aux codes numériques gardent leurs codes. Les codes texte d'ODK (<code>yes</code>, <code>no</code>…) deviennent 1, 2, 3… dans l'ordre de la liste, et les expressions sont converties en conséquence : <code>${eau} = 'yes'</code> devient <code>eau == 1</code>. Une liste utilisée par plusieurs questions, ou très longue, va dans la feuille <code>categories</code>.</p>
+<p><strong>Répétitions sans nombre fixe.</strong> Une répétition sans <code>repeat_count</code> reçoit une question « liste » placée juste avant : l'enquêteur y énumère les éléments, qui forment les lignes du roster.</p>
+<p><strong>Langues.</strong> La langue par défaut (<code>default_language</code> de <code>settings</code>, sinon les colonnes sans langue, sinon la première) donne les textes du questionnaire. Les autres langues remplissent la feuille <code>traductions</code>.</p>
+<h2 id="expressions">Expressions<a class="ancre" href="#expressions" title="Lien vers cette section">#</a></h2>
+<p>Les expressions XPath d'ODK sont traduites en C#, le langage des expressions de Survey Solutions :</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>ODK (XPath)</th>
+<th>Survey Solutions (C#)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>${age} &gt;= 15 and ${sexe} = 'f'</code></td>
+<td><code>age &gt;= 15 &amp;&amp; sexe == 2</code></td>
+</tr>
+<tr>
+<td><code>selected(${biens}, 'tv')</code></td>
+<td><code>biens.Contains(2)</code></td>
+</tr>
+<tr>
+<td><code>count-selected(${biens})</code></td>
+<td><code>biens.Length</code></td>
+</tr>
+<tr>
+<td><code>not(...)</code>, <code>or</code></td>
+<td><code>!(...)</code>, <code>\|\|</code></td>
+</tr>
+<tr>
+<td><code>${nom} != ''</code></td>
+<td><code>IsAnswered(nom)</code></td>
+</tr>
+<tr>
+<td><code>.</code> (la question elle-même)</td>
+<td><code>self</code></td>
+</tr>
+<tr>
+<td><code>string-length(.)</code></td>
+<td><code>(self ?? "").Length</code></td>
+</tr>
+<tr>
+<td><code>if(c, a, b)</code></td>
+<td><code>(c ? a : b)</code></td>
+</tr>
+<tr>
+<td><code>div</code>, <code>mod</code></td>
+<td><code>/</code>, <code>%</code></td>
+</tr>
+<tr>
+<td><code>today()</code>, <code>now()</code></td>
+<td><code>DateTime.Today</code>, <code>DateTime.Now</code></td>
+</tr>
+<tr>
+<td><code>sum(${x})</code> sur une répétition</td>
+<td><code>roster.Sum(x =&gt; x.x ?? 0)</code></td>
+</tr>
+<tr>
+<td><code>concat()</code>, <code>coalesce()</code>, <code>round()</code>, <code>regex()</code>…</td>
+<td>Équivalents C#</td>
+</tr>
+</tbody>
+</table></div>
+<p>Une expression sans équivalent automatique (par exemple <code>pulldata()</code>, <code>indexed-repeat()</code> ou <code>jr:choice-name()</code>) est convertie au plus près. Elle est alors signalée dans le rapport, avec l'original et le résultat. La vérification d'excel2suso, puis la compilation du Designer, confirment ensuite que chaque expression est valide.</p>
+<h2 id="le-rapport">Le rapport<a class="ancre" href="#le-rapport" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Rubrique</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>À compléter</strong></td>
+<td>Ce que la conversion n'a pas pu écrire : expression illisible, répétition au nombre calculé, choix lus dans un fichier externe</td>
+</tr>
+<tr>
+<td><strong>Hypothèses</strong></td>
+<td>Codes texte remplacés par des numéros, questions obligatoires devenues critiques, noms adaptés, langue d'origine, métadonnées non reprises</td>
+</tr>
+<tr>
+<td><strong>À revoir</strong></td>
+<td>Expressions converties au plus près, filtres de choix à réécrire, types sans équivalent</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="non-repris">Non repris<a class="ancre" href="#non-repris" title="Lien vers cette section">#</a></h2>
+<p>Les fichiers joints (<code>media::image</code>, <code>select_one_from_file</code>), les valeurs par défaut (<code>default</code>, sauf pour <code>hidden</code>) et les apparences de mise en page (<code>field-list</code>, <code>likert</code>…) n'ont pas d'équivalent direct et ne sont pas repris.</p>
+<nav class="suite" aria-label="Pages voisines"><a href="import-pdf.html"><small>← Précédent</small>Import d'un PDF</a><a class="apres" href="ligne-de-commande.html"><small>Suivant →</small>Ligne de commande</a></nav>
+<p class="meta">Documentation d'excel2suso 2.0.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/odk-kobotoolbox.md">Proposer une correction</a></p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#lancer-la-conversion">Lancer la conversion</a></li><li><a href="#correspondance-des-types">Correspondance des types</a></li><li><a href="#types-propres-a-kobotoolbox">Types propres à KoboToolbox</a></li><li><a href="#colonnes-reprises">Colonnes reprises</a></li><li><a href="#expressions">Expressions</a></li><li><a href="#le-rapport">Le rapport</a></li><li><a href="#non-repris">Non repris</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.0.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=ed1f5fd72b" defer></script>
+</body>
+</html>
