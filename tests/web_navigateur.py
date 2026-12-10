@@ -130,7 +130,7 @@ async def test_completion(pg):
     await pg.wait_for_timeout(900)                      # vérification automatique : bandeau d'erreur en haut
     champ = await pg.eval_on_selector("#c-condition", "e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }")
     boite = await pg.eval_on_selector("#completion-liste", "e => { const r = e.getBoundingClientRect(); return e.hidden ? null : [r.top, r.bottom]; }")
-    assert champ[1] <= 900, ("champ sorti de l'écran", champ)
+    assert champ[1] <= 901, ("champ sorti de l'écran", champ)          # au pixel près (bord arrondi)
     assert boite is not None and (champ[1] - 1 <= boite[0] <= champ[1] + 12 or champ[0] - 12 <= boite[1] <= champ[0] + 1), \
         ("liste décalée du champ", champ, boite)            # dessous, ou dessus faute de place
     await pg.keyboard.press("ArrowDown")

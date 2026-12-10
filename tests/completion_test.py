@@ -13,6 +13,9 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
+for flux in (sys.stdout, sys.stderr):                   # console Windows (cp1252) : ↑ ↓ et accents
+    if hasattr(flux, "reconfigure"):
+        flux.reconfigure(encoding="utf-8", errors="replace")
 
 from excel2suso.interface.modeles import completion as C  # noqa: E402
 
