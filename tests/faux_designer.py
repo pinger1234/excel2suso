@@ -231,7 +231,17 @@ def _item(q, e):
     if k == "static":
         return dict(commun, itemType="StaticText", text=d.get("text", ""), hasValidation=False)
     vd = d.get("variableData", {})
-    return dict(commun, itemType="Variable", variableData={"name": vd.get("name", "")})
+    return dict(commun, itemType="Variable", variable=vd.get("name", ""), variableData=_donnees_variable(vd))
+
+
+def _type_variable(t):
+    """VariableType du Designer, sérialisé en texte (StringEnumConverter)."""
+    return {1: "LongInteger", 2: "Double", 3: "Boolean", 4: "DateTime", 5: "String"}.get(t, t) if isinstance(t, int) else t
+
+
+def _donnees_variable(vd):
+    return {"type": _type_variable(vd.get("type")), "name": vd.get("name", ""), "expression": vd.get("expression", ""),
+            "label": vd.get("label"), "doNotExport": bool(vd.get("doNotExport"))}
 
 def _type_question(q, gid):
     return TYPES_Q.get(q["detail"].get(gid, {}).get("_type"), "Text") if gid else None
@@ -335,7 +345,10 @@ def lectures(h, u):
             return json_({"id": e, "text": d.get("text", ""), "attachmentName": d.get("attachmentName"),
                           "enablementCondition": d.get("enablementCondition"), "validationConditions": d.get("validationConditions", []),
                           "hideIfDisabled": d.get("hideIfDisabled", False)})
-        return json_({"id": e, "itemId": _n(e), "variableData": d.get("variableData", {})})
+        # EditVariable du Designer réel : champs à plat, sans variableData
+        vd = _donnees_variable(d.get("variableData", {}))
+        return json_({"id": e, "expression": vd["expression"], "variable": vd["name"], "typeOptions": [],
+                      "type": vd["type"], "breadcrumbs": [], "label": vd["label"], "doNotExport": vd["doNotExport"]})
     m = re.match(r"/api/questionnaire/chapter/([\w-]+)", u.path)
     if m:
         q = S["qs"][_n(m.group(1))]; cid = qs["chapterId"][0]

@@ -52,7 +52,13 @@ t = Suivi()
 imp = taches.import_designer({"url": URL, "login": "moi", "mdp": "secret", "lien": URL + "/q/details/" + r["qid"]}, t)
 v = operations.moteur("verifier", {"etat": imp["etat"], "images": imp["images"]})
 assert v["ok"], v["problemes"][:3]
-print("réimport :", len(imp["etat"]["questions"]), "lignes, images :", sorted(imp["images"]))
+# variables calculées : nom, expression, type et libellé repris tels qu'envoyés
+CHAMPS_VAR = ("variable", "expression", "type_variable", "etiquette")
+avant = [tuple(q.get(k, "") for k in CHAMPS_VAR) for q in ex["etat"]["questions"] if q.get("type") == "variable"]
+apres = [tuple(q.get(k, "") for k in CHAMPS_VAR) for q in imp["etat"]["questions"] if q.get("type") == "variable"]
+assert avant and apres == avant, (avant, apres)
+print("réimport :", len(imp["etat"]["questions"]), "lignes, images :", sorted(imp["images"]),
+      "; variables calculées :", ", ".join(f"{n} = {e}" for n, e, *_ in apres))
 print("OK")
 
 import faux_headquarters  # noqa: E402

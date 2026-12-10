@@ -13,9 +13,10 @@ from .projet import Projet
 
 LIMITE_CELLULE = 30000     # au-delà, une liste de réponses va dans la feuille categories (limite d'Excel)
 TYPES_VARIABLE = {"LongInteger": "entier", "Double": "decimal", "Boolean": "booleen", "DateTime": "date",
-                  "String": "texte"}
+                  "String": "texte", "1": "entier", "2": "decimal", "3": "booleen", "4": "date", "5": "texte"}
 PORTEES = {"Interviewer": "", "Supervisor": "superviseur", "Hidden": "cachee", "Headquarter": "cachee"}
-AFFICHAGES = {"SubSection": "", "Flat": "plat", "Table": "tableau", "Matrix": "matrice"}
+AFFICHAGES = {"SubSection": "", "Flat": "plat", "Table": "tableau", "Matrix": "matrice",
+              "0": "", "1": "plat", "2": "tableau", "3": "matrice"}
 GEOMETRIES = {"Polygon": "polygone", "Polyline": "ligne", "Point": "point", "Multipoint": "multipoint"}
 MODES = {"Manual": "manuel", "Automatic": "automatique", "Semiautomatic": "semi_automatique"}
 TYPES_TRADUCTION = {"Title": "texte", "Instruction": "instruction", "ValidationMessage": "validation",
@@ -198,7 +199,7 @@ class ImportDesigner:
             elif genre == "statique":
                 self.lignes.append(self._statique(d, eid))
             elif genre == "variable":
-                self.lignes.append(self._variable(d))
+                self.lignes.append(self._variable(d, it))
             else:
                 self.lignes.append(self._question(d, eid))
             if genre != "variable":
@@ -247,11 +248,21 @@ class ImportDesigner:
         return ligne
 
     @staticmethod
-    def _variable(d):
-        v = _cle(d, "variableData", defaut={})
-        return {"type": "variable", "variable": _cle(v, "name", defaut=""), "expression": _cle(v, "expression", defaut=""),
-                "type_variable": TYPES_VARIABLE.get(str(_cle(v, "type", defaut="")), "booleen"),
-                "etiquette": _cle(v, "label", defaut="") or "", "exporter": "non" if _cle(v, "doNotExport") else ""}
+    def _variable(d, it=None):
+        """Variable calculée. EditVariable donne ses champs à plat (variable, expression, type, label, doNotExport) ;
+        l'arborescence de la section les donne dans variableData (name, expression…), qui sert de repli."""
+        sources = [d, _cle(d, "variableData", defaut={}) or {}, _cle(it, "variableData", defaut={}) or {}, it or {}]
+
+        def lire(*noms):
+            for s in sources:
+                v = _cle(s, *noms)
+                if v is not None and v != "":
+                    return v
+            return None
+
+        return {"type": "variable", "variable": lire("variable", "name") or "", "expression": lire("expression") or "",
+                "type_variable": TYPES_VARIABLE.get(str(lire("type") or ""), "booleen"),
+                "etiquette": lire("label") or "", "exporter": "non" if lire("doNotExport") else ""}
 
     def _question(self, d, eid):
         t = str(_cle(d, "type", defaut=""))
