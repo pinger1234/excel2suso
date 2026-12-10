@@ -27,7 +27,7 @@
 <aside class="barre-doc" aria-label="Documentation">
 <div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
 <div id="resultats" class="resultats" role="listbox"></div></div>
-<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html" class="actif" aria-current="page">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html" class="actif" aria-current="page">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
 </aside>
 <article class="doc">
 <button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
@@ -76,6 +76,64 @@
 </tr>
 </tbody>
 </table></div>
+<h2 id="autocompletion-des-noms">Autocomplétion des noms<a class="ancre" href="#autocompletion-des-noms" title="Lien vers cette section">#</a></h2>
+<p>Pendant la saisie, excel2suso propose les noms qui existent déjà dans le questionnaire, dans l'application de bureau comme dans l'application web :</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Où</th>
+<th>Ce qui est proposé</th>
+<th>Déclencheur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Condition, validation, expression d'une variable calculée, filtre ; contenu d'une macro ; expression d'une règle critique</td>
+<td>Questions, rosters, variables calculées et tables de correspondance</td>
+<td>Dès la première lettre d'un nom</td>
+</tr>
+<tr>
+<td>Les mêmes champs</td>
+<td>Macros</td>
+<td>Après <code>$</code></td>
+</tr>
+<tr>
+<td>Texte, instruction et message de validation d'une question ; message d'une règle critique</td>
+<td>Questions et variables calculées, et <code>rostertitle</code></td>
+<td>Après <code>%</code> : la substitution est refermée d'office (<code>%nom_membre%</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chaque nom est suivi de son type et du texte de sa question, ou du contenu de la macro. Les noms qui commencent par ce que vous avez tapé viennent en premier, puis ceux qui le contiennent (<code>mois</code> propose <code>age_mois</code>).</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Touche</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>↑ / ↓</td>
+<td>Choisir un nom</td>
+</tr>
+<tr>
+<td>Entrée ou Tab</td>
+<td>Insérer le nom choisi (un clic l'insère aussi)</td>
+</tr>
+<tr>
+<td>Échap</td>
+<td>Fermer la liste</td>
+</tr>
+<tr>
+<td>Ctrl+Espace</td>
+<td>Ouvrir la liste à tout endroit ; dans un texte, insère la substitution complète <code>%nom%</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>La liste ne s'ouvre pas dans une chaîne <code>"…"</code>, après un point (<code>membres.Count</code>), après <code>@</code> (<code>@optioncode</code>) ni après un pourcentage (<code>50 %</code>). Sections, sous-sections et textes statiques ne sont pas proposés : une expression ne peut pas les citer.</p>
+<figure markdown="0"><img src="../images/completion.png" alt="La condition d&#x27;activation propose les noms qui commencent par « ag », avec leur type et le texte de la question." loading="lazy"><figcaption>La condition d&#x27;activation propose les noms qui commencent par « ag », avec leur type et le texte de la question.</figcaption></figure>
+
 <h2 id="validations-et-messages">Validations et messages<a class="ancre" href="#validations-et-messages" title="Lien vers cette section">#</a></h2>
 <p>Une question peut porter plusieurs validations : écrivez <strong>une condition par ligne</strong> dans la cellule <code>validation</code>, et le message correspondant à la même position dans <code>message_validation</code>. Un message préfixé par <code>avertissement:</code> produit un avertissement, que l'enquêteur peut ignorer, au lieu d'une erreur.</p>
 <div class="tableau"><table>
@@ -144,9 +202,9 @@
 <p>excel2suso n'est pas un compilateur C#. La compilation du Designer, lancée automatiquement après chaque envoi, reste la vérification de référence ; ses erreurs sont rattachées aux lignes du classeur.</p>
 </div>
 <nav class="suite" aria-label="Pages voisines"><a href="rosters.html"><small>← Précédent</small>Rosters</a><a class="apres" href="medias-et-tables.html"><small>Suivant →</small>Images et tables de correspondance</a></nav>
-<p class="meta">Documentation d'excel2suso 1.9.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/expressions.md">Proposer une correction</a></p>
+<p class="meta">Documentation d'excel2suso 2.1.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/expressions.md">Proposer une correction</a></p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#ou-s-ecrivent-les-expressions">Où s'écrivent les expressions</a></li><li><a href="#validations-et-messages">Validations et messages</a></li><li><a href="#substitutions">Substitutions</a></li><li><a href="#macros">Macros</a></li><li><a href="#regles-critiques">Règles critiques</a></li><li><a href="#controles-effectues-par-excel2suso">Contrôles effectués par excel2suso</a></li></ul></aside>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#ou-s-ecrivent-les-expressions">Où s'écrivent les expressions</a></li><li><a href="#autocompletion-des-noms">Autocomplétion des noms</a></li><li><a href="#validations-et-messages">Validations et messages</a></li><li><a href="#substitutions">Substitutions</a></li><li><a href="#macros">Macros</a></li><li><a href="#regles-critiques">Règles critiques</a></li><li><a href="#controles-effectues-par-excel2suso">Contrôles effectués par excel2suso</a></li></ul></aside>
 </div>
 </main>
 <footer class="pied"><div class="wrap">
@@ -157,7 +215,7 @@
 <div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
 <div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
 </div>
-<div class="bas"><span>excel2suso 1.9.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+<div class="bas"><span>excel2suso 2.1.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>
 <script src="../assets/site.js?v=ed1f5fd72b" defer></script>
 </body>

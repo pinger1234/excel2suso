@@ -34,6 +34,7 @@ L'accueil propose de **reprendre** les cinq derniers classeurs et huit points de
 | Supprimer | **🗑** ou Suppr |
 | Déplacer | Glisser-déposer, ou Alt+↑ / Alt+↓ |
 | Rechercher | Ctrl+F : texte, variable, type, expression ou modalité |
+| Insérer un nom existant | Tapez le début du nom, `$` (macro) ou `%` (substitution), ou Ctrl+Espace ; voir [Expressions](expressions.html#autocompletion-des-noms) |
 
 ## Les pages en tableau
 
@@ -68,5 +69,6 @@ Pendant un envoi, une compilation ou une traduction, le logo de l'en-tête s'ani
 | F1 | Aide et raccourcis |
 | Ctrl+N, Ctrl+D, Suppr, Alt+↑/↓, Ctrl+F | Questions : ajouter, dupliquer, supprimer, déplacer, rechercher |
 | Ctrl+V, Ctrl+C, Suppr, Ctrl+Entrée | Tableaux : coller, copier, effacer, nouvelle ligne |
+| Ctrl+Espace, ↑/↓, Entrée ou Tab, Échap | Saisie : noms existants, choisir, insérer, fermer |
 
 Les réglages (adresse du Designer, identifiant, fichiers récents, thème) sont enregistrés dans `.excel2suso.json`, dans votre dossier personnel.

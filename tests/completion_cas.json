@@ -1,0 +1,1007 @@
+{
+ "libelles": {
+  "entier": "Entier",
+  "texte": "Texte",
+  "choix_unique": "Choix unique",
+  "roster": "Roster",
+  "variable": "Variable calculée",
+  "date": "Date"
+ },
+ "questions": [
+  {
+   "type": "section",
+   "variable": "menage",
+   "texte": "Ménage"
+  },
+  {
+   "type": "texte",
+   "variable": "nom_chef",
+   "texte": "Nom du chef de ménage"
+  },
+  {
+   "type": "entier",
+   "variable": "age",
+   "texte": "Âge   du\n répondant"
+  },
+  {
+   "type": "entier",
+   "variable": "age_mois",
+   "texte": "(sans texte)"
+  },
+  {
+   "type": "roster",
+   "variable": "membres",
+   "texte": "Membres du ménage"
+  },
+  {
+   "type": "texte",
+   "variable": "Prenom",
+   "texte": "Prénom"
+  },
+  {
+   "type": "choix_unique",
+   "variable": "sexe",
+   "texte": "Sexe"
+  },
+  {
+   "type": "variable",
+   "variable": "est_adulte",
+   "texte": "= age >= 18"
+  },
+  {
+   "type": "texte_statique",
+   "variable": "note_fin",
+   "texte": "Merci"
+  },
+  {
+   "type": "fin",
+   "variable": "",
+   "texte": "fin du groupe"
+  },
+  {
+   "type": "date",
+   "variable": "date_visite",
+   "texte": "Date de la visite, avec un texte très long qui dépasse largement la limite affichée"
+  },
+  {
+   "type": "entier",
+   "variable": "age",
+   "texte": "doublon ignoré"
+  },
+  {
+   "type": "entier",
+   "variable": "",
+   "texte": "sans nom"
+  }
+ ],
+ "macros": [
+  {
+   "nom": "adulte",
+   "contenu": "age >=  18"
+  },
+  {
+   "nom": "age_valide",
+   "contenu": "age > 0 && age < 120"
+  },
+  {
+   "nom": "",
+   "contenu": "ignoré"
+  }
+ ],
+ "tables": [
+  "prix_moyens",
+  "agences"
+ ],
+ "elements": [
+  {
+   "nom": "nom_chef",
+   "genre": "variable",
+   "type": "texte",
+   "detail": "Texte · Nom du chef de ménage"
+  },
+  {
+   "nom": "age",
+   "genre": "variable",
+   "type": "entier",
+   "detail": "Entier · Âge du répondant"
+  },
+  {
+   "nom": "age_mois",
+   "genre": "variable",
+   "type": "entier",
+   "detail": "Entier"
+  },
+  {
+   "nom": "membres",
+   "genre": "variable",
+   "type": "roster",
+   "detail": "Roster · Membres du ménage"
+  },
+  {
+   "nom": "Prenom",
+   "genre": "variable",
+   "type": "texte",
+   "detail": "Texte · Prénom"
+  },
+  {
+   "nom": "sexe",
+   "genre": "variable",
+   "type": "choix_unique",
+   "detail": "Choix unique · Sexe"
+  },
+  {
+   "nom": "est_adulte",
+   "genre": "variable",
+   "type": "variable",
+   "detail": "Variable calculée · = age >= 18"
+  },
+  {
+   "nom": "date_visite",
+   "genre": "variable",
+   "type": "date",
+   "detail": "Date · Date de la visite, avec un texte très long qui dépasse largeme…"
+  },
+  {
+   "nom": "adulte",
+   "genre": "macro",
+   "type": "",
+   "detail": "age >= 18"
+  },
+  {
+   "nom": "age_valide",
+   "genre": "macro",
+   "type": "",
+   "detail": "age > 0 && age < 120"
+  },
+  {
+   "nom": "prix_moyens",
+   "genre": "table",
+   "type": "",
+   "detail": "Table de correspondance"
+  },
+  {
+   "nom": "agences",
+   "genre": "table",
+   "type": "",
+   "detail": "Table de correspondance"
+  }
+ ],
+ "champs": {
+  "condition": "expression",
+  "validation": "expression",
+  "expression": "expression",
+  "filtre": "expression",
+  "texte": "texte",
+  "instruction": "texte",
+  "message_validation": "texte"
+ },
+ "colonnes": {
+  "macros": {
+   "contenu": "expression"
+  },
+  "regles": {
+   "expression": "expression",
+   "message": "texte"
+  }
+ },
+ "types_referencables": [
+  "texte",
+  "entier",
+  "decimal",
+  "choix_unique",
+  "choix_multiple",
+  "oui_non",
+  "liste",
+  "date",
+  "gps",
+  "geographie",
+  "code_barres",
+  "photo",
+  "audio",
+  "roster",
+  "variable"
+ ],
+ "cas": [
+  {
+   "nom": "expression : première lettre",
+   "texte": "a",
+   "curseur": 1,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 0,
+    "fin": 1,
+    "prefixe": "a",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "age",
+     "age_mois",
+     "agences",
+     "est_adulte",
+     "date_visite"
+    ],
+    "choix": "age",
+    "resultat": {
+     "debut": 0,
+     "fin": 1,
+     "remplacement": "age",
+     "texte": "age",
+     "curseur": 3
+    }
+   }
+  },
+  {
+   "nom": "expression : préfixe exact puis plus long",
+   "texte": "age",
+   "curseur": 3,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 0,
+    "fin": 3,
+    "prefixe": "age",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "age",
+     "age_mois",
+     "agences"
+    ],
+    "choix": "age",
+    "resultat": {
+     "debut": 0,
+     "fin": 3,
+     "remplacement": "age",
+     "texte": "age",
+     "curseur": 3
+    }
+   }
+  },
+  {
+   "nom": "expression : casse ignorée en second",
+   "texte": "pre",
+   "curseur": 3,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 0,
+    "fin": 3,
+    "prefixe": "pre",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "Prenom"
+    ],
+    "choix": "Prenom",
+    "resultat": {
+     "debut": 0,
+     "fin": 3,
+     "remplacement": "Prenom",
+     "texte": "Prenom",
+     "curseur": 6
+    }
+   }
+  },
+  {
+   "nom": "expression : contient",
+   "texte": "mois",
+   "curseur": 4,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 0,
+    "fin": 4,
+    "prefixe": "mois",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "age_mois"
+    ],
+    "choix": "age_mois",
+    "resultat": {
+     "debut": 0,
+     "fin": 4,
+     "remplacement": "age_mois",
+     "texte": "age_mois",
+     "curseur": 8
+    }
+   }
+  },
+  {
+   "nom": "expression : après un opérateur",
+   "texte": "age >= 18 && se",
+   "curseur": 15,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 13,
+    "fin": 15,
+    "prefixe": "se",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "sexe"
+    ],
+    "choix": "sexe",
+    "resultat": {
+     "debut": 13,
+     "fin": 15,
+     "remplacement": "sexe",
+     "texte": "age >= 18 && sexe",
+     "curseur": 17
+    }
+   }
+  },
+  {
+   "nom": "expression : nom complet seul, rien à proposer",
+   "texte": "sexe",
+   "curseur": 4,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "expression : membre (après un point), rien",
+   "texte": "age.Le",
+   "curseur": 6,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "expression : collé à un nombre, rien",
+   "texte": "12ag",
+   "curseur": 4,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "expression : dans une chaîne, rien",
+   "texte": "nom_chef == \"ag",
+   "curseur": 15,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "expression : après une chaîne fermée",
+   "texte": "nom_chef == \"x\" && ag",
+   "curseur": 21,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 19,
+    "fin": 21,
+    "prefixe": "ag",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "age",
+     "age_mois",
+     "agences"
+    ],
+    "choix": "age",
+    "resultat": {
+     "debut": 19,
+     "fin": 21,
+     "remplacement": "age",
+     "texte": "nom_chef == \"x\" && age",
+     "curseur": 22
+    }
+   }
+  },
+  {
+   "nom": "expression : guillemet échappé dans la chaîne",
+   "texte": "nom_chef == \"a\\\"b\" && no",
+   "curseur": 24,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 22,
+    "fin": 24,
+    "prefixe": "no",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "nom_chef",
+     "Prenom"
+    ],
+    "choix": "nom_chef",
+    "resultat": {
+     "debut": 22,
+     "fin": 24,
+     "remplacement": "nom_chef",
+     "texte": "nom_chef == \"a\\\"b\" && nom_chef",
+     "curseur": 30
+    }
+   }
+  },
+  {
+   "nom": "expression : macro après $",
+   "texte": "$ad",
+   "curseur": 3,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 1,
+    "fin": 3,
+    "prefixe": "ad",
+    "genre": "macro",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "adulte"
+    ],
+    "choix": "adulte",
+    "resultat": {
+     "debut": 1,
+     "fin": 3,
+     "remplacement": "adulte",
+     "texte": "$adulte",
+     "curseur": 7
+    }
+   }
+  },
+  {
+   "nom": "expression : toutes les macros après $",
+   "texte": "x && $",
+   "curseur": 6,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 6,
+    "fin": 6,
+    "prefixe": "",
+    "genre": "macro",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "adulte",
+     "age_valide"
+    ],
+    "choix": "adulte",
+    "resultat": {
+     "debut": 6,
+     "fin": 6,
+     "remplacement": "adulte",
+     "texte": "x && $adulte",
+     "curseur": 12
+    }
+   }
+  },
+  {
+   "nom": "expression : après @, rien",
+   "texte": "@optio",
+   "curseur": 6,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "expression : tables de correspondance",
+   "texte": "prix",
+   "curseur": 4,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 0,
+    "fin": 4,
+    "prefixe": "prix",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "prix_moyens"
+    ],
+    "choix": "prix_moyens",
+    "resultat": {
+     "debut": 0,
+     "fin": 4,
+     "remplacement": "prix_moyens",
+     "texte": "prix_moyens",
+     "curseur": 11
+    }
+   }
+  },
+  {
+   "nom": "expression : rien sans Ctrl+Espace",
+   "texte": "age > ",
+   "curseur": 6,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "expression : Ctrl+Espace sans préfixe",
+   "texte": "age > ",
+   "curseur": 6,
+   "mode": "expression",
+   "force": true,
+   "attendu": {
+    "debut": 6,
+    "fin": 6,
+    "prefixe": "",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "nom_chef",
+     "age",
+     "age_mois",
+     "membres",
+     "Prenom",
+     "sexe",
+     "est_adulte",
+     "date_visite",
+     "prix_moyens",
+     "agences"
+    ],
+    "choix": "nom_chef",
+    "resultat": {
+     "debut": 6,
+     "fin": 6,
+     "remplacement": "nom_chef",
+     "texte": "age > nom_chef",
+     "curseur": 14
+    }
+   }
+  },
+  {
+   "nom": "expression : Ctrl+Espace après un point, rien",
+   "texte": "age.",
+   "curseur": 4,
+   "mode": "expression",
+   "force": true,
+   "attendu": null
+  },
+  {
+   "nom": "expression : validation sur plusieurs lignes",
+   "texte": "self > 0\nag",
+   "curseur": 11,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 9,
+    "fin": 11,
+    "prefixe": "ag",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "age",
+     "age_mois",
+     "agences"
+    ],
+    "choix": "age",
+    "resultat": {
+     "debut": 9,
+     "fin": 11,
+     "remplacement": "age",
+     "texte": "self > 0\nage",
+     "curseur": 12
+    }
+   }
+  },
+  {
+   "nom": "expression : curseur au milieu d'un nom",
+   "texte": "x && agXe > 1",
+   "curseur": 7,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 5,
+    "fin": 9,
+    "prefixe": "ag",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "age",
+     "age_mois",
+     "agences"
+    ],
+    "choix": "age",
+    "resultat": {
+     "debut": 5,
+     "fin": 9,
+     "remplacement": "age",
+     "texte": "x && age > 1",
+     "curseur": 8
+    }
+   }
+  },
+  {
+   "nom": "expression : choix d'un autre nom",
+   "texte": "ag",
+   "curseur": 2,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 0,
+    "fin": 2,
+    "prefixe": "ag",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "age",
+     "age_mois",
+     "agences"
+    ],
+    "choix": "agences",
+    "resultat": {
+     "debut": 0,
+     "fin": 2,
+     "remplacement": "agences",
+     "texte": "agences",
+     "curseur": 7
+    }
+   }
+  },
+  {
+   "nom": "expression : nom complet avec Ctrl+Espace",
+   "texte": "sexe",
+   "curseur": 4,
+   "mode": "expression",
+   "force": true,
+   "attendu": {
+    "debut": 0,
+    "fin": 4,
+    "prefixe": "sexe",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "sexe"
+    ],
+    "choix": "sexe",
+    "resultat": {
+     "debut": 0,
+     "fin": 4,
+     "remplacement": "sexe",
+     "texte": "sexe",
+     "curseur": 4
+    }
+   }
+  },
+  {
+   "nom": "expression : Ctrl+Espace dans un champ vide",
+   "texte": "",
+   "curseur": 0,
+   "mode": "expression",
+   "force": true,
+   "attendu": {
+    "debut": 0,
+    "fin": 0,
+    "prefixe": "",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "nom_chef",
+     "age",
+     "age_mois",
+     "membres",
+     "Prenom",
+     "sexe",
+     "est_adulte",
+     "date_visite",
+     "prix_moyens",
+     "agences"
+    ],
+    "choix": "nom_chef",
+    "resultat": {
+     "debut": 0,
+     "fin": 0,
+     "remplacement": "nom_chef",
+     "texte": "nom_chef",
+     "curseur": 8
+    }
+   }
+  },
+  {
+   "nom": "expression : rosters et variables calculées",
+   "texte": "est",
+   "curseur": 3,
+   "mode": "expression",
+   "force": false,
+   "attendu": {
+    "debut": 0,
+    "fin": 3,
+    "prefixe": "est",
+    "genre": "variable",
+    "avant": "",
+    "apres": "",
+    "noms": [
+     "est_adulte"
+    ],
+    "choix": "est_adulte",
+    "resultat": {
+     "debut": 0,
+     "fin": 3,
+     "remplacement": "est_adulte",
+     "texte": "est_adulte",
+     "curseur": 10
+    }
+   }
+  },
+  {
+   "nom": "expression : pas de section ni de texte statique",
+   "texte": "note",
+   "curseur": 4,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : % ouvre la liste",
+   "texte": "Quel âge a %",
+   "curseur": 12,
+   "mode": "texte",
+   "force": false,
+   "attendu": {
+    "debut": 12,
+    "fin": 12,
+    "prefixe": "",
+    "genre": "substitution",
+    "avant": "",
+    "apres": "%",
+    "noms": [
+     "nom_chef",
+     "age",
+     "age_mois",
+     "Prenom",
+     "sexe",
+     "est_adulte",
+     "date_visite",
+     "rostertitle"
+    ],
+    "choix": "nom_chef",
+    "resultat": {
+     "debut": 12,
+     "fin": 12,
+     "remplacement": "nom_chef%",
+     "texte": "Quel âge a %nom_chef%",
+     "curseur": 21
+    }
+   }
+  },
+  {
+   "nom": "texte : % en début de texte",
+   "texte": "%da",
+   "curseur": 3,
+   "mode": "texte",
+   "force": false,
+   "attendu": {
+    "debut": 1,
+    "fin": 3,
+    "prefixe": "da",
+    "genre": "substitution",
+    "avant": "",
+    "apres": "%",
+    "noms": [
+     "date_visite"
+    ],
+    "choix": "date_visite",
+    "resultat": {
+     "debut": 1,
+     "fin": 3,
+     "remplacement": "date_visite%",
+     "texte": "%date_visite%",
+     "curseur": 13
+    }
+   }
+  },
+  {
+   "nom": "texte : préfixe après %",
+   "texte": "Bonjour %pr",
+   "curseur": 11,
+   "mode": "texte",
+   "force": false,
+   "attendu": {
+    "debut": 9,
+    "fin": 11,
+    "prefixe": "pr",
+    "genre": "substitution",
+    "avant": "",
+    "apres": "%",
+    "noms": [
+     "Prenom"
+    ],
+    "choix": "Prenom",
+    "resultat": {
+     "debut": 9,
+     "fin": 11,
+     "remplacement": "Prenom%",
+     "texte": "Bonjour %Prenom%",
+     "curseur": 16
+    }
+   }
+  },
+  {
+   "nom": "texte : pas de roster en substitution",
+   "texte": "%memb",
+   "curseur": 5,
+   "mode": "texte",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : substitution déjà fermée, rien",
+   "texte": "%age% ",
+   "curseur": 5,
+   "mode": "texte",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : % fermant, rien",
+   "texte": "Âge : %age%",
+   "curseur": 11,
+   "mode": "texte",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : pourcentage collé, rien",
+   "texte": "Au moins 50%",
+   "curseur": 12,
+   "mode": "texte",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : pourcentage espacé, rien",
+   "texte": "Au moins 50 %",
+   "curseur": 13,
+   "mode": "texte",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : %% littéral, rien",
+   "texte": "100%%",
+   "curseur": 5,
+   "mode": "texte",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : fermeture déjà présente",
+   "texte": "Âge : %ag%",
+   "curseur": 9,
+   "mode": "texte",
+   "force": false,
+   "attendu": {
+    "debut": 7,
+    "fin": 9,
+    "prefixe": "ag",
+    "genre": "substitution",
+    "avant": "",
+    "apres": "%",
+    "noms": [
+     "age",
+     "age_mois"
+    ],
+    "choix": "age",
+    "resultat": {
+     "debut": 7,
+     "fin": 9,
+     "remplacement": "age",
+     "texte": "Âge : %age%",
+     "curseur": 11
+    }
+   }
+  },
+  {
+   "nom": "texte : Ctrl+Espace hors substitution",
+   "texte": "Bonjour ",
+   "curseur": 8,
+   "mode": "texte",
+   "force": true,
+   "attendu": {
+    "debut": 8,
+    "fin": 8,
+    "prefixe": "",
+    "genre": "substitution",
+    "avant": "%",
+    "apres": "%",
+    "noms": [
+     "nom_chef",
+     "age",
+     "age_mois",
+     "Prenom",
+     "sexe",
+     "est_adulte",
+     "date_visite",
+     "rostertitle"
+    ],
+    "choix": "nom_chef",
+    "resultat": {
+     "debut": 8,
+     "fin": 8,
+     "remplacement": "%nom_chef%",
+     "texte": "Bonjour %nom_chef%",
+     "curseur": 18
+    }
+   }
+  },
+  {
+   "nom": "texte : sans % ni Ctrl+Espace, rien",
+   "texte": "Bonjour ag",
+   "curseur": 10,
+   "mode": "texte",
+   "force": false,
+   "attendu": null
+  },
+  {
+   "nom": "texte : deuxième ligne",
+   "texte": "Ligne 1\n%se",
+   "curseur": 11,
+   "mode": "texte",
+   "force": false,
+   "attendu": {
+    "debut": 9,
+    "fin": 11,
+    "prefixe": "se",
+    "genre": "substitution",
+    "avant": "",
+    "apres": "%",
+    "noms": [
+     "sexe"
+    ],
+    "choix": "sexe",
+    "resultat": {
+     "debut": 9,
+     "fin": 11,
+     "remplacement": "sexe%",
+     "texte": "Ligne 1\n%sexe%",
+     "curseur": 14
+    }
+   }
+  },
+  {
+   "nom": "texte : %rostertitle% toujours proposée",
+   "texte": "Quel âge a %ros",
+   "curseur": 15,
+   "mode": "texte",
+   "force": false,
+   "attendu": {
+    "debut": 12,
+    "fin": 15,
+    "prefixe": "ros",
+    "genre": "substitution",
+    "avant": "",
+    "apres": "%",
+    "noms": [
+     "rostertitle"
+    ],
+    "choix": "rostertitle",
+    "resultat": {
+     "debut": 12,
+     "fin": 15,
+     "remplacement": "rostertitle%",
+     "texte": "Quel âge a %rostertitle%",
+     "curseur": 24
+    }
+   }
+  },
+  {
+   "nom": "expression : rostertitle seulement dans les textes",
+   "texte": "ros",
+   "curseur": 3,
+   "mode": "expression",
+   "force": false,
+   "attendu": null
+  }
+ ]
+}

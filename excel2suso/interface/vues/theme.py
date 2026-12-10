@@ -135,6 +135,9 @@ QCheckBox::indicator:checked {{ background: {c['accent']}; border-color: {c['acc
 QListView, QTableView, QTreeView {{ background: {c['surface']}; border: 1px solid {c['bord']}; border-radius: 10px;
     outline: none; alternate-background-color: {c['surface2']}; }}
 QListView#listeQuestions {{ border: none; border-radius: 0; }}
+QListWidget#completion {{ background: {c['surface']}; border: 1px solid {c['bord']}; border-radius: 0; outline: none; }}
+QListWidget#completion::item {{ border-radius: 6px; margin: 1px 3px; }}
+QListWidget#completion::item:selected {{ background: {c['accent_doux']}; color: {c['texte']}; }}
 QTableView {{ gridline-color: {c['bord']}; selection-background-color: {c['selection']}; selection-color: {c['texte']}; }}
 QHeaderView::section {{ background: {c['surface2']}; color: {c['texte2']}; border: none; border-bottom: 1px solid {c['bord']};
     border-right: 1px solid {c['bord']}; padding: 6px 8px; font-weight: 600; }}

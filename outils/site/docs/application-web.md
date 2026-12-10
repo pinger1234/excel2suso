@@ -11,6 +11,7 @@ L'application web est l'application de bureau dans le navigateur : mêmes pages 
 |---|---|---|---|
 | Créer, ouvrir, modifier, annuler/rétablir, glisser-déposer | ✓ hors ligne | ✓ | ✓ |
 | Vérification continue, problèmes rattachés aux lignes, **F8** | ✓ hors ligne | ✓ | ✓ |
+| Autocomplétion des noms existants (variables, `$macros`, `%substitutions%`) | ✓ hors ligne | ✓ | ✓ |
 | Enregistrer le classeur, le projet complet (classeur et images), les modèles | ✓ hors ligne | ✓ | ✓ |
 | Préremplir les traductions, gestionnaire de langues | ✓ hors ligne | ✓ | ✓ |
 | Convertir un formulaire ODK / KoboToolbox | ✓ hors ligne | ✓ | ✓ |

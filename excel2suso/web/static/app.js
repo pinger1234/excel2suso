@@ -313,6 +313,7 @@
   function fermerNav() { document.body.classList.remove("nav-ouverte"); $("#b-menu-nav").setAttribute("aria-expanded", "false"); }
   function mobile() { return matchMedia("(max-width: 760px)").matches; }
   function afficher(cle) {
+    Completion.fermer();
     fermerNav();
     S.page = cle;
     $("#titre-page").textContent = TITRES[cle] || "";
@@ -552,6 +553,15 @@
   function couleurType(t) { var c = "#9ca3af"; S.schema.familles.forEach(function (f) { if (f.types.indexOf(t) >= 0) c = f.couleur; }); return c; }
   function typeInfo(t) { return S.schema.types.filter(function (x) { return x.cle === t; })[0] || { libelle: t, symbole: "?", aide: "", description: "" }; }
   function fondType(t) { var c = couleurType(t); return c + "26"; }
+  // autocomplétion : questions, rosters, variables calculées, macros et tables du document (completion.js)
+  function elementsCompletion() {
+    var libelles = {}, T = (S.vue && S.vue.tableaux) || {};
+    S.schema.types.forEach(function (x) { libelles[x.cle] = x.libelle; });
+    var m = T.macros, macros = [];
+    if (m) { var iNom = m.cles.indexOf("nom"), iContenu = m.cles.indexOf("contenu");
+             macros = m.lignes.map(function (l) { return { nom: l[iNom], contenu: l[iContenu] }; }); }
+    return Completion.elements((S.vue && S.vue.questions) || [], macros, (T.tables && T.tables.noms) || [], libelles);
+  }
 
   function pageQuestions(page) {
     var Q = { recherche: "" };
@@ -651,6 +661,7 @@
     var formulaireCourant = { i: null, champs: {} };
     function dessinerFormulaire() {
       var i = selection();
+      Completion.fermer();
       droite.innerHTML = "";
       if (i == null) {
         droite.appendChild(etatVide("☰", "Aucune ligne sélectionnée", "Choisissez une ligne dans la liste, ou ajoutez-en une avec « ＋ Ajouter »."));
@@ -695,6 +706,9 @@
       var p = problemesDe("questions")[formulaireCourant.i];
       b.hidden = !p; b.innerHTML = "";
       if (p) { b.appendChild(h("b", { texte: "À corriger" })); p.forEach(function (x) { b.appendChild(h("div", { texte: "• " + x.court })); }); }
+      // le bandeau décale le formulaire : le champ en cours de saisie reste visible
+      var focus = document.activeElement;
+      if (focus && focus !== document.body && droite.contains(focus) && focus.scrollIntoView) focus.scrollIntoView({ block: "nearest" });
     }
     function widget(def, valeur, propositions, i) {
       var g = def.genre, id = "c-" + def.cle, el;
@@ -725,11 +739,13 @@
         var hauteur = +(g.slice(5) || 3);
         el = h("textarea", { id: id, style: { height: (18 * hauteur + 18) + "px" }, oninput: function () { signaler(el.value); } });
         el.value = valeur;
+        if (Completion.CHAMPS[def.cle]) Completion.attacher(el, Completion.CHAMPS[def.cle], elementsCompletion);
         el.addEventListener("keydown", function (e) { if (e.key === "Tab") return; });
       } else {
         var mono = ["variable", "expression", "condition", "validation", "filtre", "masque", "date_defaut"].indexOf(def.cle) >= 0;
         el = h("input", { type: "text", id: id, class: mono ? "mono" : "", spellcheck: mono ? "false" : "true", oninput: function () { signaler(el.value); } });
         el.value = valeur;
+        if (Completion.CHAMPS[def.cle]) Completion.attacher(el, Completion.CHAMPS[def.cle], elementsCompletion);
       }
       return el;
     }
@@ -851,6 +867,7 @@
     function dessiner() {
       var T = t();
       if (cle === "tables") { choix.innerHTML = ""; T.noms.forEach(function (n) { choix.appendChild(h("option", { value: n, selected: n === T.courante, texte: n })); }); }
+      Completion.fermer();
       cadre.innerHTML = "";
       if (!T.lignes.length && !toujoursTableau()) {
         cadre.appendChild(etatVide(cfg.vide[0], cfg.vide[1], cfg.vide[2], cfg.videBouton || "＋  Ajouter une ligne",
@@ -876,6 +893,8 @@
             var val = inp.value;
             Doc.modifier("t_modifier", { page: cle, i: i, j: j, valeur: val, leger: cle }).then(function () { if (cle === "images" && j === 1) majApercu(); });
           });
+          var modeCompletion = !ro && (Completion.COLONNES[cle] || {})[T.cles[j]];
+          if (modeCompletion) Completion.attacher(inp, modeCompletion, elementsCompletion);
           inp.addEventListener("keydown", function (e) { cleCellule(e, i, j); });
           tr.appendChild(h("td", { class: ro ? "ro" : "" }, inp));
         });
@@ -1644,6 +1663,8 @@
         "Page Questions :\n" +
         "Ctrl+N  ajouter    ·    Ctrl+D  dupliquer    ·    Suppr  supprimer\n" +
         "Alt+↑ / Alt+↓  déplacer    ·    Ctrl+F  rechercher    ·    glisser-déposer pour réordonner\n\n" +
+        "Saisie des expressions et des textes :\n" +
+        "Ctrl+Espace  noms existants    ·    ↑ / ↓  choisir    ·    Entrée ou Tab  insérer    ·    Échap  fermer\n\n" +
         "Tableaux :\n" +
         "Ctrl+V  coller depuis Excel    ·    Ctrl+C  copier    ·    Suppr  effacer    ·    Ctrl+Entrée  nouvelle ligne" }));
       c.appendChild(boutonsBas(null, bouton("OK", { principal: true, rappel: function () { api.fermer(); } })));

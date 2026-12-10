@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["excel2suso/interface/**", "excel2suso/moteur/traduction.py", "tests/captures_guide.py", ".github/workflows/captures_guide.yml"]
+    paths: ["excel2suso/interface/**", "excel2suso/moteur/traduction.py", "tests/captures_guide.py", "tests/completion_*", ".github/workflows/captures_guide.yml"]
 permissions:
   contents: write
 concurrency: captures-depot
@@ -25,6 +25,11 @@ jobs:
           for p in translate-fr_en-1_9 translate-en_es-1_0; do
             curl -sSfL -o packs/$p.argosmodel https://argos-net.com/v1/$p.argosmodel
           done
+      - name: Autocomplétion dans l'application de bureau (hors écran)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QPA_FONTDIR: C:\Windows\Fonts
+        run: python tests/completion_test.py --interface
       - name: Captures
         env:
           QT_QPA_PLATFORM: offscreen

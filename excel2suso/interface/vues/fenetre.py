@@ -804,6 +804,8 @@ class FenetrePrincipale(QMainWindow):
             "Page Questions :\n"
             "Ctrl+N  ajouter    ·    Ctrl+D  dupliquer    ·    Suppr  supprimer\n"
             "Alt+↑ / Alt+↓  déplacer    ·    Ctrl+F  rechercher    ·    glisser-déposer pour réordonner\n\n"
+            "Saisie des expressions et des textes :\n"
+            "Ctrl+Espace  noms existants    ·    ↑ / ↓  choisir    ·    Entrée ou Tab  insérer    ·    Échap  fermer\n\n"
             "Tableaux :\n"
             "Ctrl+V  coller depuis Excel    ·    Ctrl+C  copier    ·    Suppr  effacer    ·    Ctrl+Entrée  nouvelle ligne"))
 

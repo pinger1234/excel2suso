@@ -4,11 +4,13 @@ from pathlib import Path
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QGuiApplication, QKeySequence, QPixmap
-from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QMenu,
-                               QStackedWidget, QTableView, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+                               QMenu, QStackedWidget, QStyledItemDelegate, QTableView, QVBoxLayout, QWidget)
 
+from ..modeles.completion import COLONNES as COLONNES_COMPLETION
 from ..modeles.outils import lire_presse_papiers
 from ..modeles.tableaux import ErreurSaisie, ModeleCategories
+from .completion import Completion
 from .composants import (EtatVide, bouton, bouton_plat, confirmer, demander_texte, etiquette, raccourci)
 
 
@@ -77,6 +79,27 @@ class ModeleQtTableau(QAbstractTableModel):
         self.endResetModel()
 
 
+class DelegueSaisie(QStyledItemDelegate):
+    """Éditeur des cellules, avec la liste des noms existants dans les colonnes d'expressions et de messages."""
+
+    def __init__(self, page):
+        super().__init__(page.vue)
+        self.page = page
+
+    def createEditor(self, parent, option, index):
+        editeur = super().createEditor(parent, option, index)
+        mode = self.page.mode_completion(index.column())
+        if mode and isinstance(editeur, QLineEdit):
+            Completion(editeur, mode, self.page.document.elements_completion, installer=False)
+        return editeur
+
+    def setEditorData(self, editeur, index):
+        super().setEditorData(editeur, index)
+        completion = editeur.findChild(Completion)
+        if completion is not None:
+            completion.installer()      # après le filtre du délégué : ↑ ↓ Entrée Tab Échap vont d'abord à la liste
+
+
 class PageTableau(QWidget):
     """Base : barre d'outils, tableau, collage depuis Excel, mise en évidence des erreurs."""
     modifie = Signal()
@@ -124,6 +147,8 @@ class PageTableau(QWidget):
         self.vue.horizontalHeader().setStretchLastSection(True)
         self.vue.verticalHeader().setDefaultSectionSize(30)
         self.vue.selectionModel().currentChanged.connect(lambda *_: self._selection_changee())
+        if COLONNES_COMPLETION.get(page):
+            self.vue.setItemDelegate(DelegueSaisie(self))
         raccourci(self.vue, QKeySequence.Paste, self.coller, Qt.WidgetShortcut)
         raccourci(self.vue, QKeySequence.Copy, self.copier, Qt.WidgetShortcut)
         raccourci(self.vue, QKeySequence.Delete, self.effacer_cellules, Qt.WidgetShortcut)
@@ -136,6 +161,11 @@ class PageTableau(QWidget):
     # --- points d'extension ---
     def _outils_specifiques(self, barre):
         pass
+
+    def mode_completion(self, j):
+        """« expression », « texte » ou None : autocomplétion des noms dans la colonne j."""
+        colonnes = self.tableau.colonnes()
+        return COLONNES_COMPLETION.get(self.page, {}).get(colonnes[j]) if 0 <= j < len(colonnes) else None
 
     def _construire_corps(self, lay):
         lay.addWidget(self.pile, 1)

@@ -3,6 +3,10 @@ titre: Notes de version
 resume: Les évolutions d'excel2suso, version par version.
 ---
 
+## 2.1.0
+
+- **Autocomplétion des noms existants**, dans l'application de bureau et l'application web. Dans une condition, une validation, une expression ou un filtre, excel2suso propose dès la première lettre les questions, rosters, variables calculées et tables du questionnaire, et les macros après `$`. Dans un texte, une instruction ou un message, il propose les substitutions après `%` et les referme. La liste montre le type et le texte de chaque question ; ↑ ↓ pour choisir, Entrée ou Tab pour insérer, Échap pour fermer, Ctrl+Espace pour l'ouvrir à tout endroit. Elle fonctionne aussi dans les pages Macros et Règles critiques.
+
 ## 2.0.1
 
 - **Sécurité de l'extension et du serveur web.** L'extension ne pré-autorise plus aucun serveur : chaque adresse, Designer compris, doit être approuvée une première fois dans une fenêtre qui en affiche l'adresse, ce qui empêche une autre page du navigateur de joindre le Designer ou Headquarters à votre insu. Les cookies de session (`httpOnly`) ne sont plus exposés au JavaScript de la page. Des tests d'intrusion automatiques (extension et serveur) accompagnent ces protections.

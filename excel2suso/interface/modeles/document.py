@@ -59,6 +59,14 @@ class Document:
     def noms_annexes(self):
         return {"categories": self.categories.noms(), "images": self.images.noms()}
 
+    def elements_completion(self):
+        """Noms proposés pendant la saisie : questions, rosters, variables calculées, macros, tables."""
+        from .champs import LIBELLES_TYPES
+        from .completion import elements
+        q = self.questions
+        return elements([{"type": r.get("type", ""), "variable": r.get("variable", ""), "texte": q.texte_affiche(i)}
+                         for i, r in enumerate(q.lignes)], self.macros.lignes, self.tables.noms(), LIBELLES_TYPES)
+
     # ----------------------------------------------------------- projet
     def projet(self):
         """Assemble le Projet (format du moteur) à partir de toutes les feuilles."""

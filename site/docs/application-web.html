@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L&#x27;application web — Documentation excel2suso</title>
-<meta name="description" content="excel2suso s&#x27;utilise aussi dans le navigateur. L&#x27;application se charge une fois, puis l&#x27;édition, la vérification et l&#x27;enregistrement fonctionnent sans connexion.">
+<meta name="description" content="excel2suso s&#x27;utilise aussi dans le navigateur, avec la même interface que l&#x27;application de bureau. Une fois chargée, l&#x27;application édite et vérifie sans connexion ; avec l&#x27;extension excel2suso, elle envoie elle-même au Designer.">
 <meta property="og:title" content="L&#x27;application web — Documentation excel2suso">
-<meta property="og:description" content="excel2suso s&#x27;utilise aussi dans le navigateur. L&#x27;application se charge une fois, puis l&#x27;édition, la vérification et l&#x27;enregistrement fonctionnent sans connexion.">
+<meta property="og:description" content="excel2suso s&#x27;utilise aussi dans le navigateur, avec la même interface que l&#x27;application de bureau. Une fois chargée, l&#x27;application édite et vérifie sans connexion ; avec l&#x27;extension excel2suso, elle envoie elle-même au Designer.">
 <meta property="og:image" content="../icone-512.png">
 <meta name="theme-color" content="#1e1b4b">
 <link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
@@ -27,61 +27,88 @@
 <aside class="barre-doc" aria-label="Documentation">
 <div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
 <div id="resultats" class="resultats" role="listbox"></div></div>
-<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html" class="actif" aria-current="page">L'application web</a><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html" class="actif" aria-current="page">L'application web</a><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
 </aside>
 <article class="doc">
 <button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
 <div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Utiliser l'application</span></div>
 <h1>L'application web</h1>
-<p class="resume">excel2suso s'utilise aussi dans le navigateur. L'application se charge une fois, puis l'édition, la vérification et l'enregistrement fonctionnent sans connexion.</p>
+<p class="resume">excel2suso s'utilise aussi dans le navigateur, avec la même interface que l'application de bureau. Une fois chargée, l'application édite et vérifie sans connexion ; avec l'extension excel2suso, elle envoie elle-même au Designer.</p>
 <h2 id="en-bref">En bref<a class="ancre" href="#en-bref" title="Lien vers cette section">#</a></h2>
-<p>L'application web reprend l'éditeur d'excel2suso dans un navigateur récent (Chrome, Edge, Firefox ou Safari). Rien à installer pour rédiger : ouvrez <a href="../app/">l'application</a>, attendez que l'indicateur en bas de la barre latérale affiche <strong>Moteur hors ligne prêt</strong>, et vous pouvez couper la connexion.</p>
+<p>L'application web est l'application de bureau dans le navigateur : mêmes pages (Accueil, Questions, Catégories, Macros, Tables, Images, Règles critiques, Traductions, Envoyer), mêmes boutons, mêmes raccourcis, même panneau des problèmes. Elle exécute le même moteur et le même modèle de document. Ouvrez <a href="../app/">l'application</a> : l'écran de démarrage prépare le moteur, puis la connexion peut être coupée.</p>
 <div class="tableau"><table>
 <thead>
 <tr>
 <th>Fonction</th>
-<th>Hors ligne, dans le navigateur</th>
-<th>Avec le serveur excel2suso</th>
+<th>Navigateur seul</th>
+<th>Avec l'extension excel2suso</th>
+<th>Avec le serveur <code>excel2suso-web</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Créer, ouvrir et modifier un classeur <code>.xlsx</code> ou un projet <code>.zip</code></td>
+<td>Créer, ouvrir, modifier, annuler/rétablir, glisser-déposer</td>
+<td>✓ hors ligne</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
 <td>Vérification continue, problèmes rattachés aux lignes, <strong>F8</strong></td>
+<td>✓ hors ligne</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Autocomplétion des noms existants (variables, <code>$macros</code>, <code>%substitutions%</code>)</td>
+<td>✓ hors ligne</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
 <td>Enregistrer le classeur, le projet complet (classeur et images), les modèles</td>
+<td>✓ hors ligne</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>Préremplir la feuille des traductions</td>
+<td>Préremplir les traductions, gestionnaire de langues</td>
+<td>✓ hors ligne</td>
 <td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
-<td>Envoyer au Designer et compiler</td>
+<td>Convertir un formulaire ODK / KoboToolbox</td>
+<td>✓ hors ligne</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Importer un PDF du Designer</td>
+<td>✓ (connexion à la première utilisation)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Envoyer au Designer, compiler, tester la connexion</td>
 <td>—</td>
 <td>✓</td>
+<td>✓</td>
 </tr>
 <tr>
-<td>Importer depuis le Designer, Headquarters ou un PDF</td>
+<td>Importer depuis le Designer, récupérer depuis Headquarters</td>
 <td>—</td>
+<td>✓</td>
 <td>✓</td>
 </tr>
 <tr>
 <td>Traduction automatique</td>
 <td>—</td>
-<td>✓ (avec les modules de langue)</td>
+<td>—</td>
+<td>✓</td>
 </tr>
 </tbody>
 </table></div>
+<p>Les derniers questionnaires sont gardés dans le navigateur : ils apparaissent dans <strong>Reprendre</strong> sur l'accueil et dans <strong>⋯ → Fichiers récents</strong>. Le dernier est rouvert au démarrage, comme dans l'application de bureau.</p>
 <h2 id="comment-fonctionne-le-mode-hors-ligne">Comment fonctionne le mode hors ligne<a class="ancre" href="#comment-fonctionne-le-mode-hors-ligne" title="Lien vers cette section">#</a></h2>
 <p>À la première visite, le navigateur télécharge l'application, l'environnement Python <strong>Pyodide</strong> (environ 15 Mo) et le moteur d'excel2suso, puis les garde en mémoire grâce à un <em>service worker</em>. Aux visites suivantes, tout est lu depuis cette mémoire : l'application s'ouvre et vérifie le questionnaire même en avion ou sur le terrain.</p>
 <p>Le moteur exécuté dans le navigateur est exactement celui de l'application de bureau : les mêmes règles de vérification, les mêmes messages, le même classeur en sortie.</p>
@@ -90,9 +117,11 @@
 <p class="admonition-title">Installer l'application</p>
 <p>Dans Chrome ou Edge, le bouton <strong>Installer</strong> de la barre latérale ajoute excel2suso à vos applications, avec sa propre fenêtre et son icône. Elle reste utilisable hors ligne.</p>
 </div>
-<h2 id="pourquoi-l-envoi-demande-un-serveur">Pourquoi l'envoi demande un serveur<a class="ancre" href="#pourquoi-l-envoi-demande-un-serveur" title="Lien vers cette section">#</a></h2>
-<p>Le Designer et Headquarters n'autorisent pas un site web tiers à les appeler depuis le navigateur : ils ne renvoient pas l'autorisation d'origine croisée (CORS) et le jeton anti-falsification du Designer est limité au site du Designer lui-même. Aucune page web, quelle qu'elle soit, ne peut donc envoyer un questionnaire directement.</p>
-<p>Le <strong>serveur excel2suso</strong> lève cette limite. C'est un petit programme qui sert l'application et transmet les demandes au Designer. Il tourne sur votre poste, ou sur un serveur de votre organisation.</p>
+<h2 id="envoyer-depuis-le-navigateur-l-extension-excel2suso">Envoyer depuis le navigateur : l'extension excel2suso<a class="ancre" href="#envoyer-depuis-le-navigateur-l-extension-excel2suso" title="Lien vers cette section">#</a></h2>
+<p>Le Designer et Headquarters n'autorisent pas un site web tiers à les appeler : ils ne renvoient pas l'autorisation d'origine croisée (CORS), et le jeton anti-falsification du Designer est réservé à son propre site. Une page web seule ne peut donc pas envoyer un questionnaire.</p>
+<p>L'<a href="../extension.html">extension excel2suso</a> lève cette limite. Une fois installée dans Chrome ou Edge, l'application envoie, compile, teste la connexion et importe depuis le Designer et Headquarters, sans application de bureau ni serveur. Le moteur Python du navigateur fait tout le travail ; l'extension transmet ses requêtes aux seules adresses que vous avez autorisées. La première connexion à un serveur Headquarters ou à un Designer privé ouvre une fenêtre d'autorisation. L'envoi direct demande Chrome ou Edge version 137 ou plus.</p>
+<h2 id="le-serveur-excel2suso-web-facultatif">Le serveur excel2suso-web (facultatif)<a class="ancre" href="#le-serveur-excel2suso-web-facultatif" title="Lien vers cette section">#</a></h2>
+<p>Le serveur <code>excel2suso-web</code> est un petit programme qui sert l'application et transmet lui-même les demandes au Designer. Il ajoute la traduction automatique avec les modules de langue. Il tourne sur votre poste, ou sur un serveur de votre organisation.</p>
 <pre><code class="language-bash">pip install &quot;excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso&quot;
 excel2suso-web
 </code></pre>
@@ -125,15 +154,16 @@ excel2suso-web
 </table></div>
 <h2 id="securite">Sécurité<a class="ancre" href="#securite" title="Lien vers cette section">#</a></h2>
 <ul>
-<li>Le mot de passe du Designer est transmis avec chaque demande et n'est <strong>jamais enregistré</strong>, ni par le navigateur ni par le serveur. Seuls l'adresse du Designer et l'identifiant sont mémorisés dans le navigateur.</li>
+<li>Le mot de passe du Designer est transmis avec chaque demande et n'est <strong>jamais enregistré</strong>, ni par le navigateur, ni par l'extension, ni par le serveur. Seuls l'adresse du Designer et l'identifiant sont mémorisés dans le navigateur.</li>
+<li>L'extension n'accepte que les demandes des pages de l'application excel2suso, et ne joint que les adresses autorisées.</li>
 <li>Le serveur n'écrit aucun journal des requêtes, refuse les noms d'hôte inconnus et n'accepte que des requêtes JSON, ce qui bloque les appels venus d'autres sites.</li>
 <li>Hors ligne, vos classeurs ne quittent pas le navigateur.</li>
 </ul>
 <p>Pour un déploiement partagé, placez le serveur derrière un proxy HTTPS : le mot de passe ne doit jamais circuler en clair.</p>
 <nav class="suite" aria-label="Pages voisines"><a href="parametres.html"><small>← Précédent</small>Réglages et métadonnées</a><a class="apres" href="interface.html"><small>Suivant →</small>L'application de bureau</a></nav>
-<p class="meta">Documentation d'excel2suso 1.9.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/application-web.md">Proposer une correction</a></p>
+<p class="meta">Documentation d'excel2suso 2.1.0 · <a href="https://github.com/pinger1234/excel2suso/blob/main/outils/site/docs/application-web.md">Proposer une correction</a></p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#en-bref">En bref</a></li><li><a href="#comment-fonctionne-le-mode-hors-ligne">Comment fonctionne le mode hors ligne</a></li><li><a href="#pourquoi-l-envoi-demande-un-serveur">Pourquoi l'envoi demande un serveur</a></li><li><a href="#securite">Sécurité</a></li></ul></aside>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#en-bref">En bref</a></li><li><a href="#comment-fonctionne-le-mode-hors-ligne">Comment fonctionne le mode hors ligne</a></li><li><a href="#envoyer-depuis-le-navigateur-l-extension-excel2suso">Envoyer depuis le navigateur : l'extension excel2suso</a></li><li><a href="#le-serveur-excel2suso-web-facultatif">Le serveur excel2suso-web (facultatif)</a></li><li><a href="#securite">Sécurité</a></li></ul></aside>
 </div>
 </main>
 <footer class="pied"><div class="wrap">
@@ -144,7 +174,7 @@ excel2suso-web
 <div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
 <div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li><li><a href="https://github.com/pinger1234/excel2suso">Code source</a></li></ul></div>
 </div>
-<div class="bas"><span>excel2suso 1.9.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+<div class="bas"><span>excel2suso 2.1.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>
 <script src="../assets/site.js?v=ed1f5fd72b" defer></script>
 </body>

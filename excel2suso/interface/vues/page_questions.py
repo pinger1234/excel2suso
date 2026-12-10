@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QKeySequence, QPainter, QPen
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout,
                                QLineEdit, QListWidget, QListWidgetItem, QMenu, QPlainTextEdit, QScrollArea,
                                QSplitter, QStyle, QStyledItemDelegate, QToolButton, QVBoxLayout, QWidget)
 
@@ -11,6 +11,8 @@ from excel2suso.moteur.outils import est_oui, norm
 
 from ..modeles.champs import (AIDES_TYPES, CASES, CHAMPS, CHAMPS_VISIBLES, DESCRIPTIONS_COURTES, FAMILLES_TYPES,
                               SECTIONS_FORMULAIRE, SYMBOLES_TYPES, VALEURS_FIXES, couleur_type, libelle_type)
+from ..modeles.completion import CHAMPS as CHAMPS_COMPLETION
+from .completion import Completion
 from .composants import Carte, EtatVide, bouton_plat, etiquette, raccourci
 
 ROLE_INFO = Qt.UserRole + 1
@@ -141,6 +143,7 @@ class ChampFormulaire:
     def __init__(self, nom, libelle, genre, a_modifie):
         self.nom, self.genre, self._a_modifie = nom, genre, a_modifie
         self._silence = False
+        self.completion = None          # liste des noms existants (expressions et textes)
         premiere, *reste = libelle.split("\n")
         self.libelle = etiquette(premiere)
         self.libelle.setStyleSheet("font-weight: 600;")
@@ -180,7 +183,8 @@ class ChampFormulaire:
         else:
             w = QLineEdit()
             if self.nom in ("variable", "expression", "condition", "validation", "filtre", "masque", "date_defaut"):
-                w.setStyleSheet('font-family: "Consolas","Menlo","DejaVu Sans Mono",monospace;')
+                # sélecteur : la police ne passe pas à la liste d'autocomplétion, fenêtre enfant du champ
+                w.setStyleSheet('QLineEdit { font-family: "Consolas","Menlo","DejaVu Sans Mono",monospace; }')
             w.textEdited.connect(lambda _: self._signaler())
         return w
 
@@ -203,6 +207,9 @@ class ChampFormulaire:
         return w.text()
 
     def ecrire(self, valeur, propositions=None):
+        # la vérification réécrit le formulaire après chaque saisie : la liste ne se ferme que si le texte change
+        if self.completion is not None and self.lire() != (valeur or ""):
+            self.completion.fermer()
         self._silence = True
         try:
             w, g = self.widget, self.genre
@@ -291,7 +298,23 @@ class FormulaireLigne(QScrollArea):
             self.cartes.append((carte, noms))
         lay.addStretch(1)
 
+        # autocomplétion : variables et $macros dans les expressions, %substitutions% dans les textes
+        self.fournisseur_completion = None
+        for nom, mode in CHAMPS_COMPLETION.items():
+            champ = self.champs.get(nom)
+            if champ is not None:
+                champ.completion = Completion(champ.widget, mode, self._elements_completion)
+                champ.completion.insere.connect(champ._signaler)
+
+    def _elements_completion(self):
+        return self.fournisseur_completion() if self.fournisseur_completion else []
+
     def afficher(self, ligne, propositions, problemes, couleurs):
+        if ligne is not getattr(self, "_ligne", None):          # autre ligne : listes d'autocomplétion fermées
+            for champ in self.champs.values():
+                if champ.completion is not None:
+                    champ.completion.fermer()
+        self._ligne = ligne
         t = ligne.get("type", "")
         self.titre.setText(f"{SYMBOLES_TYPES.get(t, '')}  {libelle_type(t)}")
         self.titre.setStyleSheet(f"color: {couleur_type(t)};")
@@ -309,6 +332,11 @@ class FormulaireLigne(QScrollArea):
             self.bandeau.show()
         else:
             self.bandeau.hide()
+        # le bandeau décale le formulaire : le champ en cours de saisie reste visible
+        focus = QApplication.focusWidget()
+        if focus is not None and self.isVisible() and self.widget().isAncestorOf(focus):
+            self.widget().layout().activate()
+            self.ensureWidgetVisible(focus, 20, 30)
 
     def focaliser(self, nom="texte"):
         champ = self.champs.get(nom)
@@ -385,6 +413,7 @@ class PageQuestions(QWidget):
         # --- droite ---
         self.formulaire = FormulaireLigne()
         self.formulaire.champ_modifie.connect(self._champ_modifie)
+        self.formulaire.fournisseur_completion = lambda: self.document.elements_completion()
         self.vide = EtatVide("☰", "Aucune ligne sélectionnée",
                              "Choisissez une ligne dans la liste, ou ajoutez-en une avec « ＋ Ajouter ».")
         self.droite = QWidget()

@@ -459,6 +459,8 @@ Sept cartes : **Nouveau questionnaire**, **Ouvrir un classeur…**, **Partir de 
 - les cibles de liaison ;
 - les listes de catégories et les images.
 
+Pendant la saisie d'une condition, d'une validation, d'une expression ou d'un filtre, une liste propose les **noms existants** dès la première lettre : questions, rosters, variables calculées, tables, et les macros après `$`. Dans un texte, une instruction ou un message, `%` propose les substitutions et les referme. ↑ ↓ pour choisir, Entrée ou Tab pour insérer, Échap pour fermer, Ctrl+Espace pour ouvrir la liste à tout endroit. Les pages Macros et Règles critiques en profitent aussi.
+
 Les problèmes de la ligne s'affichent en haut du formulaire, dans un bandeau rouge. La vérification se relance d'elle-même pendant la saisie.
 
 ### Pages en tableau : Catégories, Macros, Tables, Images, Règles critiques, Traductions

@@ -138,6 +138,47 @@ capturer("affichage")
 questions[ligne("scolarise")]["masquer_si_desactive"] = ""
 questions[ligne("profession")]["afficher_en_liste"] = ""
 
+
+# autocomplétion : la liste est une fenêtre flottante, superposée ici à la capture de la fenêtre
+def capturer_avec_liste(nom, completion, cadre, marges=(130, 30, 150)):
+    """Fenêtre et liste superposées, recadrées autour du champ et de la liste (sinon la liste est minuscule)."""
+    from PySide6.QtCore import QPoint, QRect
+    from PySide6.QtGui import QPainter
+    f.toast.hide()
+    attendre(120)                       # pendant la frappe, avant la vérification automatique (350 ms)
+    image = f.grab()
+    position = completion.liste.mapToGlobal(QPoint(0, 0)) - f.mapToGlobal(QPoint(0, 0))
+    peintre = QPainter(image)
+    peintre.drawPixmap(position, completion.liste.grab())
+    peintre.end()
+    champ = completion.editeur
+    zone = QRect(champ.mapTo(f, QPoint(0, 0)), champ.size()).united(QRect(position, completion.liste.size()))
+    haut, droite, bas = marges
+    zone = zone.adjusted(0, -haut, droite, bas)
+    zone.setLeft(cadre.mapTo(f, QPoint(0, 0)).x())         # à partir du bord du formulaire
+    zone = zone.intersected(f.rect())
+    r = image.devicePixelRatio()
+    image.copy(QRect(round(zone.x() * r), round(zone.y() * r), round(zone.width() * r),
+                     round(zone.height() * r))).save(str(SORTIE / f"{nom}.png"))
+    print("capture :", SORTIE / f"{nom}.png")
+
+
+from PySide6.QtCore import Qt  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
+f.pages["questions"].aller_a(ligne("scolarise"))
+attendre(200)
+champ = f.pages["questions"].formulaire.champs["condition"]
+ancienne = champ.widget.text()
+f.pages["questions"].formulaire.ensureWidgetVisible(champ.widget, 50, 260)
+f.activateWindow()
+champ.widget.setFocus()
+champ.widget.setCursorPosition(len(ancienne))
+QTest.keyClicks(champ.widget, " && ag")
+capturer_avec_liste("completion", champ.completion, f.pages["questions"].formulaire)
+QTest.keyClick(champ.widget, Qt.Key_Escape)
+champ.widget.setText(ancienne)
+questions[ligne("scolarise")]["condition"] = ancienne
+
 # pages en tableau
 f.afficher("categories")
 capturer("categories")

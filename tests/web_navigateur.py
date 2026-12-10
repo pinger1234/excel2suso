@@ -108,12 +108,88 @@ async def test_imports(pg):
     print("PDF lu dans le navigateur :", " ".join(texte.split())[:160])
 
 
+async def test_completion(pg):
+    """Autocomplétion des noms existants : formulaire (expression, texte, $macro, Ctrl+Espace) et page Macros."""
+    async def liste():
+        await pg.wait_for_timeout(150)
+        if not await pg.is_visible("#completion-liste"):
+            return []
+        return await pg.eval_on_selector_all("#completion-liste .choix .nom", "els => els.map(e => e.textContent)")
+
+    async def choisi():
+        return await pg.inner_text("#completion-liste .choix[aria-selected='true'] .nom")
+
+    i = await pg.evaluate("excel2suso.S.vue.questions.findIndex(q => q.variable === 'scolarise')")
+    await pg.click(f".ligne-q[data-i='{i}']")
+    await pg.wait_for_selector("#c-condition")
+    await pg.fill("#c-condition", "")
+    await pg.click("#c-condition")
+    await pg.keyboard.type("ag")
+    noms = await liste()
+    assert noms and noms[0] == "age", noms
+    await pg.wait_for_timeout(900)                      # vérification automatique : bandeau d'erreur en haut
+    champ = await pg.eval_on_selector("#c-condition", "e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }")
+    boite = await pg.eval_on_selector("#completion-liste", "e => { const r = e.getBoundingClientRect(); return e.hidden ? null : [r.top, r.bottom]; }")
+    assert champ[1] <= 900, ("champ sorti de l'écran", champ)
+    assert boite is not None and (champ[1] - 1 <= boite[0] <= champ[1] + 12 or champ[0] - 12 <= boite[1] <= champ[0] + 1), \
+        ("liste décalée du champ", champ, boite)            # dessous, ou dessus faute de place
+    await pg.keyboard.press("ArrowDown")
+    second = await choisi()
+    assert second == noms[1], (second, noms)
+    await pg.keyboard.press("Tab")
+    assert not await pg.is_visible("#completion-liste")
+    assert await pg.input_value("#c-condition") == second, await pg.input_value("#c-condition")
+    assert await pg.evaluate("document.activeElement.id") == "c-condition"
+    await pg.keyboard.type(" && $")
+    macros = await liste()
+    assert macros, "aucune macro proposée après $"
+    await pg.keyboard.press("Escape")
+    assert not await pg.is_visible("#completion-liste")
+    await pg.fill("#c-condition", "")
+    await pg.keyboard.press("Control+Space")
+    assert len(await liste()) > 10, "Ctrl+Espace : liste attendue"
+    await pg.keyboard.press("Escape")
+    await pg.fill("#c-condition", "age > 3")
+    # texte : substitution %…% refermée, sans saut de ligne
+    await pg.click("#c-texte")
+    await pg.keyboard.press("Control+End")
+    await pg.keyboard.type(" (%nom_m")
+    assert (await liste())[:1] == ["nom_membre"], await liste()
+    await pg.keyboard.press("Enter")
+    texte = await pg.input_value("#c-texte")
+    assert texte.endswith("(%nom_membre%") and "\n" not in texte, texte
+    await pg.keyboard.type(" 50 %")
+    assert not await liste(), "pas de liste après un pourcentage"
+    # enregistré dans le document : la ligne est relue depuis le moteur
+    await pg.click(f".ligne-q[data-i='{i - 1}']")
+    await pg.click(f".ligne-q[data-i='{i}']")
+    await pg.wait_for_function("document.querySelector('#c-condition') && document.querySelector('#c-condition').value === 'age > 3'")
+    assert (await pg.input_value("#c-texte")).endswith("(%nom_membre% 50 %"), await pg.input_value("#c-texte")
+    # page Macros : la cellule « contenu » propose les variables ; Entrée insère sans quitter la cellule
+    await pg.evaluate("excel2suso.afficher('macros')")
+    j = await pg.evaluate("excel2suso.S.vue.tableaux.macros.cles.indexOf('contenu')")
+    cellule = f"input.cellule[data-i='0'][data-j='{j}']"
+    await pg.click(cellule)
+    origine = await pg.input_value(cellule)
+    await pg.fill(cellule, "")
+    await pg.keyboard.type("nb_a")
+    assert "nb_adultes" in await liste(), await liste()
+    await pg.keyboard.press("Enter")
+    assert await pg.input_value(cellule) == "nb_adultes", await pg.input_value(cellule)
+    assert await pg.evaluate("document.activeElement.dataset.i") == "0"
+    await pg.screenshot(path="web_completion.png")
+    await pg.fill(cellule, origine)                     # l'exemple doit rester valide pour la suite
+    await pg.evaluate("excel2suso.afficher('questions')")
+    print("autocomplétion : formulaire, substitutions, macros et tableaux OK")
+
+
 async def test_moteur(ctx, hors_ligne):
     pg = await ctx.new_page()
     erreurs = []
     pg.on("pageerror", lambda e: erreurs.append(str(e)))
     await ouvrir(pg, URL + "?brouillon=non")
     await exemple(pg)
+    await test_completion(pg)
     await pg.click(".ligne-q[data-i='14']")
     await pg.fill("#c-condition", "agex > 3")
     print("erreur introduite :", await attendre_texte(pg, "#puce", "problème"))

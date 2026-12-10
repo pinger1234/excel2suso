@@ -92,6 +92,16 @@ input:focus, textarea:focus, select:focus { border: 2px solid var(--accent); pad
 input.erreur, textarea.erreur { border: 2px solid var(--err); background: var(--err-doux); }
 textarea { resize: vertical; }
 .mono { font-family: var(--mono); }
+/* autocomplétion des noms existants (completion.js), comme la liste de l'application de bureau */
+.completion { position: fixed; z-index: 1000; min-width: 300px; max-width: min(560px, calc(100vw - 8px));
+  max-height: calc(8 * 31px + 6px); overflow-y: auto; overflow-x: hidden; background: var(--surface);
+  border: 1px solid var(--bord); border-radius: 8px; padding: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, .16); }
+.completion .choix { display: flex; align-items: baseline; gap: 14px; height: 31px; line-height: 31px; padding: 0 8px 0 10px;
+  margin: 0 0 0; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.completion .choix[aria-selected="true"] { background: var(--accent-doux); }
+.completion .nom { font-family: var(--mono); font-weight: 700; color: var(--texte); flex: none; }
+.completion .detail { color: var(--texte3); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (pointer: coarse) { .completion .choix { height: 40px; line-height: 40px; } .completion { max-height: calc(6 * 40px + 6px); } }
 input[type=checkbox] { appearance: none; width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--texte3); background: var(--surface); margin: 0; flex: none; cursor: pointer; display: inline-grid; place-content: center; }
 input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
 input[type=checkbox]:checked::after { content: "✓"; color: white; font-size: 12px; font-weight: 700; line-height: 1; }

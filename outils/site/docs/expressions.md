@@ -14,6 +14,29 @@ resume: Conditions d'activation, validations, variables calculées, filtres, mac
 | feuille `macros` | Fragment réutilisable | `age >= 18` |
 | feuille `regles_critiques` | Bloque l'envoi de l'entretien | `nb_adultes >= 1` |
 
+## Autocomplétion des noms
+
+Pendant la saisie, excel2suso propose les noms qui existent déjà dans le questionnaire, dans l'application de bureau comme dans l'application web :
+
+| Où | Ce qui est proposé | Déclencheur |
+|---|---|---|
+| Condition, validation, expression d'une variable calculée, filtre ; contenu d'une macro ; expression d'une règle critique | Questions, rosters, variables calculées et tables de correspondance | Dès la première lettre d'un nom |
+| Les mêmes champs | Macros | Après `$` |
+| Texte, instruction et message de validation d'une question ; message d'une règle critique | Questions et variables calculées, et `rostertitle` | Après `%` : la substitution est refermée d'office (`%nom_membre%`) |
+
+Chaque nom est suivi de son type et du texte de sa question, ou du contenu de la macro. Les noms qui commencent par ce que vous avez tapé viennent en premier, puis ceux qui le contiennent (`mois` propose `age_mois`).
+
+| Touche | Effet |
+|---|---|
+| ↑ / ↓ | Choisir un nom |
+| Entrée ou Tab | Insérer le nom choisi (un clic l'insère aussi) |
+| Échap | Fermer la liste |
+| Ctrl+Espace | Ouvrir la liste à tout endroit ; dans un texte, insère la substitution complète `%nom%` |
+
+La liste ne s'ouvre pas dans une chaîne `"…"`, après un point (`membres.Count`), après `@` (`@optioncode`) ni après un pourcentage (`50 %`). Sections, sous-sections et textes statiques ne sont pas proposés : une expression ne peut pas les citer.
+
+::capture completion.png | La condition d'activation propose les noms qui commencent par « ag », avec leur type et le texte de la question.
+
 ## Validations et messages
 
 Une question peut porter plusieurs validations : écrivez **une condition par ligne** dans la cellule `validation`, et le message correspondant à la même position dans `message_validation`. Un message préfixé par `avertissement:` produit un avertissement, que l'enquêteur peut ignorer, au lieu d'une erreur.

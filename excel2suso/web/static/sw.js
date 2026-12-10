@@ -2,7 +2,7 @@
    visite, si bien que l'application s'ouvre et fonctionne ensuite sans connexion. */
 "use strict";
 var VERSION = "excel2suso-web-__VERSION__";
-var COQUILLE = ["./", "index.html", "app.css", "app.js", "moteur.js", "travailleur.js", "moteur.zip",
+var COQUILLE = ["./", "index.html", "app.css", "app.js", "moteur.js", "completion.js", "travailleur.js", "moteur.zip",
                 "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-masquable.png", "favicon.png",
                 "polices/icones.css", "polices/x2s-icones-1.ttf", "polices/x2s-icones-2.ttf", "polices/x2s-icones-3.ttf",
                 "polices/x2s-icones-4.ttf", "polices/x2s-icones-5.ttf"];
