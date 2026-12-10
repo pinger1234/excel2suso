@@ -89,8 +89,7 @@ def entete(racine, actif=""):
     return f"""<header class="entete"><div class="wrap">
 <a class="marque" href="{racine}index.html"><img src="{racine}icone-180.png" alt="" width="30" height="30">excel2suso</a>
 <nav class="nav" aria-label="Navigation principale">{nav}</nav>
-<div class="droite"><a class="icone-lien" href="{DEPOT}" aria-label="Code source sur GitHub">{ICONES['github']}</a>
-<a class="btn primaire petit" href="{VERSIONS}">Télécharger</a>
+<div class="droite"><a class="btn primaire petit" href="{VERSIONS}">Télécharger</a>
 <button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer">{ICONES['menu']}</button></div>
 </div></header>"""
 
@@ -102,7 +101,7 @@ def pied(racine):
 <p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
 <div><h4>Produit</h4><ul><li><a href="{racine}index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="{racine}index.html#telecharger">Télécharger</a></li><li><a href="{racine}docs/notes-de-version.html">Notes de version</a></li></ul></div>
 <div><h4>Documentation</h4><ul><li><a href="{racine}docs/prise-en-main.html">Prise en main</a></li><li><a href="{racine}docs/questions.html">Référence du classeur</a></li><li><a href="{racine}docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="{racine}docs/depannage.html">Dépannage</a></li></ul></div>
-<div><h4>Ressources</h4><ul><li><a href="{racine}assistance.html">Assistance</a></li><li><a href="{racine}confidentialite.html">Confidentialité</a></li><li><a href="{DEPOT}">Code source</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="{racine}assistance.html">Assistance</a></li><li><a href="{racine}confidentialite.html">Confidentialité</a></li></ul></div>
 </div>
 <div class="bas"><span>excel2suso {__version__} — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>"""
@@ -193,7 +192,7 @@ def documentation():
 <p class="resume">{meta.get('resume', '')}</p>
 {corps}
 {suite}
-<p class="meta">Documentation d'excel2suso {__version__} · <a href="{DEPOT}/blob/main/outils/site/docs/{slug}.md">Proposer une correction</a></p>
+<p class="meta">Documentation d'excel2suso {__version__}</p>
 </article>
 <aside class="sommaire" aria-label="Sur cette page">{'<h5>Sur cette page</h5><ul>' + sommaire + '</ul>' if sommaire else ''}</aside>
 </div>"""

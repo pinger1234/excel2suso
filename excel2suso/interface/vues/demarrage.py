@@ -12,7 +12,6 @@ from excel2suso import __version__
 RESSOURCES = Path(__file__).resolve().parent.parent / "ressources"
 NUIT, AMBRE, INDIGO = "#1E1B4B", "#FBBF24", "#4F46E5"
 SITE = "https://pinger1234.github.io/excel2suso/"
-DEPOT = "https://github.com/pinger1234/excel2suso"
 
 
 def logo(taille):
@@ -163,8 +162,8 @@ class DialogueAPropos(QDialog):
         texte.setWordWrap(True)
         texte.setObjectName("aide")
         lay.addWidget(texte)
-        liens = QLabel(f'<a href="{SITE}">Site et téléchargements</a>   ·   <a href="{DEPOT}">Code source</a>'
-                       f'   ·   <a href="{DEPOT}/tree/main/docs">Guide d\'utilisation</a>')
+        liens = QLabel(f'<a href="{SITE}">Site et téléchargements</a>'
+                       f'   ·   <a href="{SITE}docs/index.html">Documentation</a>')
         liens.setOpenExternalLinks(True)
         liens.setTextInteractionFlags(Qt.TextBrowserInteraction)
         lay.addWidget(liens)

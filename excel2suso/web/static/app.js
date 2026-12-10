@@ -1675,8 +1675,7 @@
       c.appendChild(h("div", { style: { display: "flex", gap: "16px", alignItems: "center" } }, h("img", { src: "icone-192.png", alt: "", width: 64, height: 64, style: { borderRadius: "14px" } }),
         h("div", {}, etiquette("excel2suso", "grand-titre"), etiquette("Version " + (S.schema.version || ""), "aide"))));
       c.appendChild(etiquette("Rédigez vos questionnaires Survey Solutions dans Excel ou dans excel2suso, vérifiez-les, puis envoyez-les au Designer. Vos identifiants ne servent qu'à vous connecter au Designer et ne sont jamais enregistrés par excel2suso. Aucune donnée n'est envoyée ailleurs.", "aide"));
-      c.appendChild(h("div", {}, h("a", { href: "https://pinger1234.github.io/excel2suso/", target: "_blank", rel: "noopener", texte: "Site et documentation" }), "   ·   ",
-        h("a", { href: "https://github.com/pinger1234/excel2suso", target: "_blank", rel: "noopener", texte: "Code source" })));
+      c.appendChild(h("div", {}, h("a", { href: "https://pinger1234.github.io/excel2suso/", target: "_blank", rel: "noopener", texte: "Site et documentation" })));
       c.appendChild(etiquette("Moteur : " + (Moteur.etat.local === "pret" ? "dans le navigateur, hors ligne" : "serveur excel2suso-web") +
         "   ·   Liaison au Designer : " + ({ serveur: "serveur excel2suso-web", navigateur: "extension excel2suso " + Moteur.etat.extension }[Moteur.voieReseau()] || "extension à installer"), "aide-champ"));
       c.appendChild(boutonsBas(null, bouton("Fermer", { principal: true, rappel: function () { api.fermer(); } })));
