@@ -140,16 +140,30 @@ class ImportDesigner:
         return self.variables.get(_n(eid), "") if eid else ""
 
     # ------------------------------------------------------------ structure
-    @staticmethod
-    def _genre(it):
-        t = str(_cle(it, "itemType", defaut=""))
-        if t in ("Group", "Roster", "Chapter") or _cle(it, "isRoster") is not None or _cle(it, "items") is not None:
-            return "roster" if (t == "Roster" or _cle(it, "isRoster")) else "groupe"
-        if t == "Variable" or _cle(it, "variableData") is not None:
+    # itemType du Designer (ChapterItemType), en texte ou en nombre
+    TYPES_ELEMENTS = {"question": "question", "1": "question", "group": "groupe", "2": "groupe",
+                      "statictext": "statique", "3": "statique", "chapter": "groupe", "4": "groupe",
+                      "variable": "variable", "5": "variable", "roster": "roster", "6": "roster"}
+
+    @classmethod
+    def _genre(cls, it):
+        """Genre d'un élément de l'arborescence d'une section. L'itemType fait foi : le Designer donne aussi une
+        liste "items" (vide) aux questions, textes statiques et variables, pas seulement aux groupes."""
+        genre = cls.TYPES_ELEMENTS.get(str(_cle(it, "itemType", defaut="")).strip().lower())
+        if genre in ("groupe", "roster"):
+            return "roster" if (genre == "roster" or _cle(it, "isRoster")) else "groupe"
+        if genre:
+            return genre
+        # sans itemType : d'après les propriétés propres à chaque genre
+        if _cle(it, "isRoster") is not None or _cle(it, "groupsCount", "questionsCount", "rostersCount") is not None:
+            return "roster" if _cle(it, "isRoster") else "groupe"
+        if _cle(it, "variableData") is not None:
             return "variable"
-        if t == "StaticText" or (_cle(it, "text") is not None and _cle(it, "type") is None):
+        if _cle(it, "type") is not None:
+            return "question"
+        if _cle(it, "text") is not None:
             return "statique"
-        return "question"
+        return "groupe" if _cle(it, "items") else "question"
 
     def _section(self, s, arbre):
         eid = _cle(s, "itemId", "chapterId")

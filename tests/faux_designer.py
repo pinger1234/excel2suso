@@ -215,20 +215,23 @@ VERIFY_EXTRA = {"errors": [], "warnings": []}   # erreurs supplémentaires impos
 def _n(g): return (g or "").replace("-", "")
 
 def _item(q, e):
+    """Comme le Designer réel (ChapterInfo) : itemType en texte, "Group" aussi pour un roster (isRoster), et une
+    liste "items" sur chaque élément, vide pour les questions, textes statiques et variables."""
     k = q["ent"][e][0]; d = q["detail"].get(e, {})
+    commun = {"itemId": e, "hasCondition": False, "hideIfDisabled": False, "items": []}
     if k == "group":
         roster = bool(d.get("isRoster"))
-        return {"itemId": e, "itemType": "Roster" if roster else "Group", "isRoster": roster, "title": d.get("title", ""),
-                "variable": d.get("variableName") or "", "groupsCount": 0,
-                "items": [_item(q, c) for c in children(q, e)]}
+        return dict(commun, itemType="Group", isRoster=roster, title=d.get("title", ""),
+                    variable=d.get("variableName") or "", questionsCount=0, groupsCount=0, rostersCount=0,
+                    items=[_item(q, c) for c in children(q, e)])
     if k == "question":
         cp = d.get("commonQuestionParameters", {})
-        return {"itemId": e, "itemType": "Question", "variable": cp.get("variableName", ""), "title": cp.get("title", ""),
-                "type": TYPES_Q.get(d.get("_type"), "Text")}
+        return dict(commun, itemType="Question", variable=cp.get("variableName", ""), title=cp.get("title", ""),
+                    type=TYPES_Q.get(d.get("_type"), "Text"), hasValidation=False, isCritical=False)
     if k == "static":
-        return {"itemId": e, "itemType": "StaticText", "text": d.get("text", "")}
+        return dict(commun, itemType="StaticText", text=d.get("text", ""), hasValidation=False)
     vd = d.get("variableData", {})
-    return {"itemId": e, "itemType": "Variable", "variableData": {"name": vd.get("name", "")}}
+    return dict(commun, itemType="Variable", variableData={"name": vd.get("name", "")})
 
 def _type_question(q, gid):
     return TYPES_Q.get(q["detail"].get(gid, {}).get("_type"), "Text") if gid else None
@@ -317,6 +320,10 @@ def lectures(h, u):
         cle = next(iter(qs.values()))[0]
         e = next((x for x in q["ent"] if _n(x) == _n(cle)), None)
         if e is None: return envoi(404)
+        # comme le Designer réel : 404 si l'élément n'est pas du genre de la route (EditGroup sur une question…)
+        attendu = {"EditQuestion": "question", "EditRoster": "group", "EditGroup": "group", "EditStaticText": "static",
+                   "EditVariable": "variable"}[m.group(1)]
+        if q["ent"][e][0] != attendu: return envoi(404)
         d = q["detail"].get(e, {})
         if m.group(1) == "EditQuestion": return json_(edit_question(q, e))
         if m.group(1) == "EditRoster": return json_(edit_roster(q, e))

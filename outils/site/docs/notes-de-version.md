@@ -6,6 +6,7 @@ resume: Les évolutions d'excel2suso, version par version.
 ## 2.1.0
 
 - **Autocomplétion des noms existants**, dans l'application de bureau et l'application web. Dans une condition, une validation, une expression ou un filtre, excel2suso propose dès la première lettre les questions, rosters, variables calculées et tables du questionnaire, et les macros après `$`. Dans un texte, une instruction ou un message, il propose les substitutions après `%` et les referme. La liste montre le type et le texte de chaque question ; ↑ ↓ pour choisir, Entrée ou Tab pour insérer, Échap pour fermer, Ctrl+Espace pour l'ouvrir à tout endroit. Elle fonctionne aussi dans les pages Macros et Règles critiques.
+- **Import depuis le Designer rétabli.** Le Designer donne désormais une liste d'éléments, vide, à chaque question, texte statique et variable ; excel2suso les prenait pour des groupes et l'import s'arrêtait sur « introuvable : api/questionnaire/EditGroup/… ». Le genre de chaque élément est maintenant lu dans son type.
 
 ## 2.0.1
 
