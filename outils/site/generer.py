@@ -142,6 +142,7 @@ def documentation():
     pages, index_recherche = {}, []
     for slug in ordre:
         meta, texte = lire_md(SOURCES / "docs" / f"{slug}.md")
+        texte = texte.replace("{{version}}", __version__)
         md = markdown.Markdown(extensions=["tables", "fenced_code", "admonition", "md_in_html", "attr_list", "sane_lists",
                                            "toc"],
                                extension_configs={"toc": {"slugify": lambda v, _s: ancre(v), "toc_depth": "2-3",

@@ -8,8 +8,7 @@ resume: excel2suso fonctionne sous Windows, macOS et Linux. Sous Windows, l'exé
 | Méthode | Pour qui | Prérequis |
 |---|---|---|
 | **Exécutable Windows** | La plupart des utilisateurs sous Windows | Aucun |
-| **Paquet pip** | Windows, macOS, Linux ; utilisateurs de Python | Python 3.10 ou plus récent |
-| **Dossier source** | Contributeurs, environnements contrôlés | Python 3.10 ou plus récent |
+| **Paquet pip** | Windows, macOS, Linux ; ligne de commande ; utilisateurs de Python | Python 3.10 ou plus récent |
 
 ## Exécutable Windows
 
@@ -24,16 +23,16 @@ L'exécutable contient Python, l'application de bureau, l'import PDF, le trousse
 
 ## Paquet pip
 
-Installation depuis GitHub, avec toutes les options :
+Le paquet est servi par ce site. Installation avec toutes les options :
 
 ```bash
-pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"
+pip install "excel2suso[tout] @ https://pinger1234.github.io/excel2suso/telechargements/excel2suso-{{version}}-py3-none-any.whl"
 ```
 
-Ou depuis le fichier `.whl` joint à chaque version :
+Ou téléchargez d'abord [excel2suso-{{version}}-py3-none-any.whl](../telechargements/excel2suso-{{version}}-py3-none-any.whl), puis :
 
 ```bash
-pip install "excel2suso-1.7.0-py3-none-any.whl[tout]"
+pip install "excel2suso-{{version}}-py3-none-any.whl[tout]"
 ```
 
 Deux commandes sont alors disponibles :
@@ -55,16 +54,6 @@ excel2suso-gui        # application de bureau
 | `excel2suso[tout]` | Toutes les options ci-dessus |
 
 Sous Windows, si la commande `excel2suso` est introuvable, utilisez `python -m excel2suso` ou ajoutez au `PATH` le dossier `Scripts` indiqué par pip.
-
-## Dossier source
-
-```bash
-pip install -r requirements.txt
-python excel2suso.py --help       # ligne de commande
-python excel2suso_gui.py          # application de bureau
-```
-
-`requirements.txt` installe toutes les options. Il est généré à partir de `pyproject.toml` et vérifié automatiquement à chaque modification du dépôt.
 
 ## Mise à jour et désinstallation
 

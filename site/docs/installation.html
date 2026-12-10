@@ -50,12 +50,7 @@
 </tr>
 <tr>
 <td><strong>Paquet pip</strong></td>
-<td>Windows, macOS, Linux ; utilisateurs de Python</td>
-<td>Python 3.10 ou plus récent</td>
-</tr>
-<tr>
-<td><strong>Dossier source</strong></td>
-<td>Contributeurs, environnements contrôlés</td>
+<td>Windows, macOS, Linux ; ligne de commande ; utilisateurs de Python</td>
 <td>Python 3.10 ou plus récent</td>
 </tr>
 </tbody>
@@ -72,11 +67,11 @@
 <p>Au premier lancement, Windows SmartScreen peut signaler un exécutable non signé. Cliquez sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.</p>
 </div>
 <h2 id="paquet-pip">Paquet pip<a class="ancre" href="#paquet-pip" title="Lien vers cette section">#</a></h2>
-<p>Installation depuis GitHub, avec toutes les options :</p>
-<pre><code class="language-bash">pip install &quot;excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso&quot;
+<p>Le paquet est servi par ce site. Installation avec toutes les options :</p>
+<pre><code class="language-bash">pip install &quot;excel2suso[tout] @ https://pinger1234.github.io/excel2suso/telechargements/excel2suso-2.1.0-py3-none-any.whl&quot;
 </code></pre>
-<p>Ou depuis le fichier <code>.whl</code> joint à chaque version :</p>
-<pre><code class="language-bash">pip install &quot;excel2suso-1.7.0-py3-none-any.whl[tout]&quot;
+<p>Ou téléchargez d'abord <a href="../telechargements/excel2suso-2.1.0-py3-none-any.whl">excel2suso-2.1.0-py3-none-any.whl</a>, puis :</p>
+<pre><code class="language-bash">pip install &quot;excel2suso-2.1.0-py3-none-any.whl[tout]&quot;
 </code></pre>
 <p>Deux commandes sont alors disponibles :</p>
 <pre><code class="language-bash">excel2suso --help     # ligne de commande (équivalent : python -m excel2suso)
@@ -118,12 +113,6 @@ excel2suso-gui        # application de bureau
 </tbody>
 </table></div>
 <p>Sous Windows, si la commande <code>excel2suso</code> est introuvable, utilisez <code>python -m excel2suso</code> ou ajoutez au <code>PATH</code> le dossier <code>Scripts</code> indiqué par pip.</p>
-<h2 id="dossier-source">Dossier source<a class="ancre" href="#dossier-source" title="Lien vers cette section">#</a></h2>
-<pre><code class="language-bash">pip install -r requirements.txt
-python excel2suso.py --help       # ligne de commande
-python excel2suso_gui.py          # application de bureau
-</code></pre>
-<p><code>requirements.txt</code> installe toutes les options. Il est généré à partir de <code>pyproject.toml</code> et vérifié automatiquement à chaque modification du dépôt.</p>
 <h2 id="mise-a-jour-et-desinstallation">Mise à jour et désinstallation<a class="ancre" href="#mise-a-jour-et-desinstallation" title="Lien vers cette section">#</a></h2>
 <div class="tableau"><table>
 <thead>
@@ -152,7 +141,7 @@ python excel2suso_gui.py          # application de bureau
 <nav class="suite" aria-label="Pages voisines"><a href="index.html"><small>← Précédent</small>Présentation</a><a class="apres" href="prise-en-main.html"><small>Suivant →</small>Prise en main</a></nav>
 <p class="meta">Documentation d'excel2suso 2.1.0</p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#choisir-une-methode">Choisir une méthode</a></li><li><a href="#executable-windows">Exécutable Windows</a></li><li><a href="#paquet-pip">Paquet pip</a><ul><li><a href="#options-d-installation">Options d'installation</a></li></ul></li><li><a href="#dossier-source">Dossier source</a></li><li><a href="#mise-a-jour-et-desinstallation">Mise à jour et désinstallation</a></li><li><a href="#modules-de-langue-facultatif">Modules de langue (facultatif)</a></li></ul></aside>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#choisir-une-methode">Choisir une méthode</a></li><li><a href="#executable-windows">Exécutable Windows</a></li><li><a href="#paquet-pip">Paquet pip</a><ul><li><a href="#options-d-installation">Options d'installation</a></li></ul></li><li><a href="#mise-a-jour-et-desinstallation">Mise à jour et désinstallation</a></li><li><a href="#modules-de-langue-facultatif">Modules de langue (facultatif)</a></li></ul></aside>
 </div>
 </main>
 <footer class="pied"><div class="wrap">

@@ -44,7 +44,7 @@ L'[extension excel2suso](../extension.html) lève cette limite. Une fois install
 Le serveur `excel2suso-web` est un petit programme qui sert l'application et transmet lui-même les demandes au Designer. Il ajoute la traduction automatique avec les modules de langue. Il tourne sur votre poste, ou sur un serveur de votre organisation.
 
 ```bash
-pip install "excel2suso[tout] @ git+https://github.com/pinger1234/excel2suso"
+pip install "excel2suso[tout] @ https://pinger1234.github.io/excel2suso/telechargements/excel2suso-{{version}}-py3-none-any.whl"
 excel2suso-web
 ```
 
