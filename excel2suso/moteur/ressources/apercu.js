@@ -1387,7 +1387,7 @@
       const coche = function (cle, lib) {
         return h("label", { class: "ap-coche" }, [h("input", { type: "checkbox", checked: S.vue[cle], onchange: function (e) { S.vue[cle] = e.target.checked; sauver(); rendre(); } }), lib]);
       };
-      tete.appendChild(h("div", { class: "ap-titre" }, [h("b", { texte: titre }), h("span", { texte: "Testeur · aperçu excel2suso" + (M.version ? " " + M.version : "") })]));
+      tete.appendChild(h("div", { class: "ap-titre" }, [h("b", { texte: titre }), h("span", { texte: "Testeur du questionnaire · rien n'est envoyé" })]));
       tete.appendChild(h("div", { class: "ap-compteur", id: "ap-compteur" }));
       tete.appendChild(h("div", { class: "ap-outils" }, [
         (M.langues || []).length ? langue : null,
@@ -1456,6 +1456,8 @@
 
     function rendreNav(bilans) {
       nav.textContent = "";
+      nav.appendChild(h("div", { class: "ap-marque" }, [M.logo ? h("img", { src: M.logo, alt: "", width: "34", height: "34" }) : null, h("span", { texte: "excel2suso" })]));
+      nav.appendChild(h("div", { class: "ap-sous-logo", texte: "Aperçu interactif" + (M.version ? " · " + M.version : "") }));
       let total = 0, repondues = 0, erreurs = 0;
       const route = chemin(S.lieu), surRoute = {};
       route.forEach(function (e) { surRoute[E.cle(e.n, e.rv)] = true; });

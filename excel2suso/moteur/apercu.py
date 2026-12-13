@@ -207,6 +207,7 @@ class Apercu:
             "regles": [{"nom": r["nom"], "message": r["message"], "expression": self._macro(r["expression"])}
                        for r in valide.regles],
             "images": {k: v for k, v in images.items() if v},
+            "logo": "data:image/png;base64," + base64.b64encode((RESSOURCES / "logo.png").read_bytes()).decode(),
         }
 
     # ------------------------------------------------------------------ page
