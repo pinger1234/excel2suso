@@ -6,6 +6,7 @@
   --err: #c62828; --err-doux: #fdecec; --avert: #a15c00; --avert-doux: #fff4e0; --ok: #2e7d32; --ok-doux: #e8f5e9;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--texte); background: var(--fond); }
 .ap { display: flex; flex-direction: column; height: 100vh; }
@@ -63,6 +64,11 @@ h1.ap-section { font-size: 21px; margin: 0 auto 16px; }
 .ap-option:hover { background: var(--surface2); }
 .ap-option input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); flex: none; }
 .ap-option.avec-image img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--bord); }
+.ap-choix { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.ap-defilante { max-height: 320px; overflow-y: auto; position: relative; border: 1px solid var(--bord); border-radius: 8px; padding: 4px; }
+.ap-option.coche { background: var(--accent-doux); }
+.ap-choisi { font-weight: 600; color: var(--accent); }
+.ap-cherche { width: min(100%, 420px); }
 .ap-speciales { border-top: 1px dashed var(--bord); padding-top: 4px; }
 .ap-ordre { display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-left: 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; }
 .ap-ouinon { border-collapse: collapse; width: 100%; }

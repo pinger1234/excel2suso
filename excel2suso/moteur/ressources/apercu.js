@@ -1269,7 +1269,7 @@
     if (!source) return;
     const M = JSON.parse(source.textContent);
     const E = new Entretien(M);
-    const S = { page: 0, vue: { superviseur: false, cachees: false, variables: false }, ouverts: {}, saisies: new Map(), brouillons: new Map(), gps: {},
+    const S = { page: 0, vue: { superviseur: false, cachees: false, variables: false }, ouverts: {}, saisies: new Map(), brouillons: new Map(), gps: {}, filtres: {},
       fichiers: {}, instructions: {}, cible: null };
     const empreinte = (function () {
       let h = 0;
@@ -1288,7 +1288,7 @@
         else if (k === "texte") e.textContent = v;
         else if (k === "html") e.appendChild(fragment(v));
         else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
-        else if (k === "checked" || k === "disabled" || k === "value" || k === "open") e[k] = v;
+        else if (k === "checked" || k === "disabled" || k === "value" || k === "open" || k === "selected") e[k] = v;
         else if (k === "focus") e.dataset.focus = v;
         else e.setAttribute(k, v === true ? "" : v);
       });
@@ -1642,49 +1642,17 @@
           }
           break;
         }
-        case "choix_unique": {
+        case "choix_unique": case "choix_multiple": {
           const opts = E.options(n, rv);
           if (!opts.length) { ajouter(h("p", { class: "ap-vide", texte: n.cascade ? "Répondez d'abord à la question précédente de la cascade." : n.liee ? "Aucune réponse possible pour l'instant." : "Aucune réponse possible." })); break; }
-          const enListe = n.enListe === true || (typeof n.enListe === "number" && opts.length <= n.enListe);
-          if ((n.combobox && !enListe) || compact) {
-            const idListe = "dl-" + k.replace(/[^\w-]/g, "_");
-            const courant = opts.find(function (o) { return Expr.egal(o.code, brute); });
-            ajouter(h("input", { type: "text", class: "ap-champ", list: idListe, focus: k, value: brouillon(k, courant ? courant.libelle : ""), placeholder: compact ? "" : "Tapez pour chercher…",
-              onchange: function (e) {
-                const v = e.target.value.trim().toLowerCase();
-                if (!v) return repondre(n, rv, null, true);
-                const o = opts.find(function (x) { return x.libelle.toLowerCase() === v; }) || opts.filter(function (x) { return x.libelle.toLowerCase().indexOf(v) >= 0; }).slice(0, 2).reduce(function (a, x, i, t) { return t.length === 1 ? x : null; }, null);
-                if (!o) return refuser(n, rv, "Choisissez une réponse de la liste.", e.target.value);
-                repondre(n, rv, o.code, true);
-              } }));
-            ajouter(h("datalist", { id: idListe }, opts.map(function (o) { return h("option", { value: o.libelle }); })));
+          if (compact && n.t === "choix_unique") {          // cellule de tableau : liste déroulante native
+            ajouter(h("select", { class: "ap-champ", focus: k, onchange: function (e) {
+              const o = opts[+e.target.value];
+              repondre(n, rv, o ? o.code : null);
+            } }, [h("option", { value: "", texte: "—" })].concat(opts.map(function (o, i) { return h("option", { value: String(i), texte: o.libelle, selected: Expr.egal(o.code, brute) }); }))));
             break;
           }
-          const l = ajouter(h("div", { class: "ap-options" }));
-          opts.forEach(function (o, i) {
-            l.appendChild(h("label", { class: "ap-option" + (o.image ? " avec-image" : "") }, [
-              h("input", { type: "radio", name: k, checked: Expr.egal(brute, o.code), focus: k + ":" + i, onchange: function () { repondre(n, rv, o.code); } }),
-              o.image && M.images[o.image] ? h("img", { src: M.images[o.image], alt: "" }) : null, h("span", { texte: o.libelle })]));
-          });
-          break;
-        }
-        case "choix_multiple": {
-          const opts = E.options(n, rv), sel = brute || [];
-          if (!opts.length) { ajouter(h("p", { class: "ap-vide", texte: "Aucune réponse possible pour l'instant." })); break; }
-          let filtre = null;
-          if (opts.length > 12) filtre = ajouter(h("input", { type: "search", class: "ap-champ ap-cherche", placeholder: "Filtrer les réponses…", focus: k + ":filtre",
-            oninput: function (e) { const v = e.target.value.toLowerCase(); Array.prototype.forEach.call(l.children, function (c) { c.hidden = c.textContent.toLowerCase().indexOf(v) < 0; }); } }));
-          const l = ajouter(h("div", { class: "ap-options" }));
-          opts.forEach(function (o, i) {
-            const pos = sel.findIndex(function (x) { return Expr.egal(x, o.code); });
-            l.appendChild(h("label", { class: "ap-option" + (o.image ? " avec-image" : "") }, [
-              h("input", { type: "checkbox", checked: pos >= 0, disabled: pos < 0 && n.max && sel.length >= n.max, focus: k + ":" + i,
-                onchange: function (e) { repondre(n, rv, e.target.checked ? sel.concat([o.code]) : sel.filter(function (x) { return !Expr.egal(x, o.code); })); } }),
-              o.image && M.images[o.image] ? h("img", { src: M.images[o.image], alt: "" }) : null,
-              h("span", { texte: o.libelle }), n.ordonne && pos >= 0 ? h("span", { class: "ap-ordre", texte: String(pos + 1) }) : null]));
-          });
-          if (n.max) ajouter(h("p", { class: "ap-aide", texte: "Au plus " + n.max + " réponse(s)." }));
-          if (filtre) filtre.value = "";
+          ajouter(listeChoix(n, rv, k, opts, n.t === "choix_multiple", brute));
           break;
         }
         case "oui_non": {
@@ -1783,6 +1751,50 @@
           break;
         }
       }
+      return zone;
+    }
+    function sansAccents(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+    /* Réponses d'une question à choix, toujours visibles. Liste déroulante (combobox) ou longue liste : champ de
+       filtre au-dessus d'une liste qui défile, comme la recherche de la tablette. */
+    function listeChoix(n, rv, k, opts, multiple, brute) {
+      const zone = h("div", { class: "ap-choix" });
+      const sel = multiple ? (brute || []) : brute;
+      const coche = function (code) { return multiple ? sel.some(function (x) { return Expr.egal(x, code); }) : Expr.egal(sel, code); };
+      const enListe = n.enListe === true || (typeof n.enListe === "number" && opts.length <= n.enListe);
+      const filtrable = (n.combobox && !enListe) || opts.length > 12;
+      if (filtrable && !multiple && brute !== null && brute !== undefined) {
+        const c = opts.find(function (o) { return Expr.egal(o.code, brute); });
+        if (c) zone.appendChild(h("div", { class: "ap-choisi", texte: "✓ " + c.libelle }));
+      }
+      const l = h("div", { class: "ap-options" + (filtrable ? " ap-defilante" : ""), role: multiple ? "group" : "radiogroup" });
+      let compteur = null;
+      const appliquer = function () {
+        const v = sansAccents((S.filtres[k] || "").trim());
+        let nb = 0;
+        Array.prototype.forEach.call(l.children, function (c) { const ok = !v || c.dataset.cherche.indexOf(v) >= 0; c.hidden = !ok; if (ok) nb++; });
+        if (compteur) compteur.textContent = !v ? opts.length + " réponses" : nb ? nb + " réponse(s) sur " + opts.length : "Aucune réponse ne contient « " + S.filtres[k] + " ».";
+      };
+      if (filtrable) zone.appendChild(h("input", { type: "search", class: "ap-champ ap-cherche", placeholder: "Tapez pour filtrer…", focus: k + ":filtre", value: S.filtres[k] || "",
+        "aria-label": "Filtrer les réponses", oninput: function (e) { S.filtres[k] = e.target.value; appliquer(); } }));
+      zone.appendChild(l);
+      opts.forEach(function (o, i) {
+        const pos = multiple ? sel.findIndex(function (x) { return Expr.egal(x, o.code); }) : -1, oui = coche(o.code);
+        l.appendChild(h("label", { class: "ap-option" + (o.image ? " avec-image" : "") + (oui ? " coche" : ""), "data-cherche": sansAccents(o.libelle) }, [
+          h("input", { type: multiple ? "checkbox" : "radio", name: k, checked: oui, focus: k + ":" + i, disabled: multiple && !oui && n.max && sel.length >= n.max,
+            onchange: function (e) {
+              if (!multiple) return repondre(n, rv, o.code);
+              repondre(n, rv, e.target.checked ? sel.concat([o.code]) : sel.filter(function (x) { return !Expr.egal(x, o.code); }));
+            } }),
+          o.image && M.images[o.image] ? h("img", { src: M.images[o.image], alt: "" }) : null,
+          h("span", { texte: o.libelle }), n.ordonne && pos >= 0 ? h("span", { class: "ap-ordre", texte: String(pos + 1) }) : null]));
+      });
+      if (filtrable) { compteur = h("p", { class: "ap-aide" }); zone.appendChild(compteur); }
+      if (multiple && n.max) zone.appendChild(h("p", { class: "ap-aide", texte: "Au plus " + n.max + " réponse(s)." }));
+      appliquer();
+      if (filtrable) requestAnimationFrame(function () {       // réponse choisie visible dans la liste
+        const c = l.querySelector(".coche:not([hidden])");
+        if (c && (c.offsetTop < l.scrollTop || c.offsetTop > l.scrollTop + l.clientHeight - 30)) l.scrollTop = Math.max(0, c.offsetTop - 40);
+      });
       return zone;
     }
     const ERREURS_POSITION = {

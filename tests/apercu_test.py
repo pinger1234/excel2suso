@@ -75,6 +75,16 @@ def navigateur(chemin_html):
         age.press("Tab")
         pg.wait_for_timeout(100)
         assert pg.locator(".ap-msg.err", has_text="Âge entre 0 et 120 ans").count() == 1
+        prof = pg.locator("details.ap-ligne").first.locator(".ap-q", has_text="Profession principale")
+        options = prof.locator(".ap-option")                     # liste de catégories (combobox) visible
+        assert options.count() == 11 and all(options.nth(i).is_visible() for i in range(11)), "liste non affichée"
+        prof.locator("input[type=search]").fill("eleve")         # filtre sans accents : « Éleveur », « Élève »
+        pg.wait_for_timeout(50)
+        visibles = [options.nth(i).inner_text() for i in range(11) if options.nth(i).is_visible()]
+        assert visibles == ["Éleveur", "Élève / étudiant"], visibles
+        prof.get_by_text("Éleveur", exact=True).click()
+        pg.wait_for_timeout(100)
+        assert pg.evaluate("window.apercu.entretien.valeur(window.apercu.entretien.parNom.profession, [0])") == 2
         pg.reload()                                               # réponses gardées dans le navigateur
         pg.wait_for_selector("details.ap-ligne")
         assert "Awa" in pg.locator("details.ap-ligne > summary").first.inner_text(), "réponses perdues au rechargement"
@@ -98,7 +108,7 @@ def navigateur(chemin_html):
         b.close()
         if erreurs:
             raise SystemExit("Erreurs JavaScript dans l'aperçu : " + "; ".join(erreurs))
-    print("navigateur : saisie, roster, substitution, validation, position GPS de l'appareil, rechargement et bilan OK")
+    print("navigateur : saisie, roster, substitution, validation, liste de catégories filtrée, position GPS de l'appareil, rechargement et bilan OK")
 
 
 def main():
