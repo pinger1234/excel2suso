@@ -50,7 +50,9 @@ def navigateur(chemin_html):
         return
     with sync_playwright() as p:
         b = p.chromium.launch()
-        pg = b.new_page(viewport={"width": 1280, "height": 900})
+        ctx = b.new_context(viewport={"width": 1280, "height": 900}, permissions=["geolocation"],
+                            geolocation={"latitude": 5.3364, "longitude": -4.0267, "accuracy": 12})
+        pg = ctx.new_page()
         erreurs = []
         pg.on("pageerror", lambda e: erreurs.append(str(e)))
         pg.goto("file://" + chemin_html)
@@ -77,21 +79,26 @@ def navigateur(chemin_html):
         pg.wait_for_selector("details.ap-ligne")
         assert "Awa" in pg.locator("details.ap-ligne > summary").first.inner_text(), "réponses perdues au rechargement"
         gps = pg.locator(".ap-q", has_text="Coordonnées GPS")
-        gps.locator("input").nth(0).fill("5,3364")
-        gps.locator("input").nth(0).press("Tab")
-        pg.wait_for_timeout(100)
-        assert pg.evaluate("window.apercu.entretien.valeur(window.apercu.entretien.parNom.position, [])") is None
-        gps.locator("input").nth(1).fill("-4.0267")
-        gps.locator("input").nth(1).press("Tab")
-        pg.wait_for_timeout(100)
-        assert pg.evaluate("window.apercu.entretien.valeur(window.apercu.entretien.parNom.position, []).Latitude") == 5.3364
+        assert gps.locator("input").count() == 0, "pas de saisie manuelle d'un point GPS"
+        gps.get_by_role("button", name="Enregistrer la position").click()          # position de l'appareil
+        pg.wait_for_selector(".ap-gps-coord")
+        point = pg.evaluate("window.apercu.entretien.valeur(window.apercu.entretien.parNom.position, [])")
+        assert (point["Latitude"], point["Longitude"], point["Accuracy"]) == (5.3364, -4.0267, 12), point
+        ctx.clear_permissions()
+        ctx2 = b.new_context()                                     # sans autorisation : message, pas de réponse
+        pg2 = ctx2.new_page()
+        pg2.goto("file://" + chemin_html)
+        pg2.click(".ap-nav-item:has-text('Identification du ménage')")
+        pg2.locator(".ap-q", has_text="Coordonnées GPS").get_by_role("button", name="Enregistrer la position").click()
+        pg2.wait_for_selector(".ap-msg.err:has-text('Accès à la position refusé')")
+        ctx2.close()
         pg.click(".ap-nav-fin")
         assert pg.locator(".ap-bilan").count() == 1
         pg.screenshot(path=os.path.join(os.path.dirname(chemin_html), "apercu_fin.png"))
         b.close()
         if erreurs:
             raise SystemExit("Erreurs JavaScript dans l'aperçu : " + "; ".join(erreurs))
-    print("navigateur : saisie, roster, substitution, validation, GPS, rechargement et bilan OK")
+    print("navigateur : saisie, roster, substitution, validation, position GPS de l'appareil, rechargement et bilan OK")
 
 
 def main():

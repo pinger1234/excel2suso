@@ -63,6 +63,7 @@
 <ul>
 <li><strong>Sections et navigation</strong> : la liste des sections indique, pour chacune, le nombre de réponses et d'erreurs. Une section désactivée est grisée, ou masquée si elle est « masquée si désactivée ».</li>
 <li><strong>Tous les types de questions</strong> : texte (avec masque), nombres (décimales, séparateur des milliers, valeurs spéciales), choix unique et multiple (ordre de sélection, maximum, liste déroulante avec recherche), oui/non, liste, date et horodatage, GPS, géographie, code-barres, photo, signature et audio.</li>
+<li><strong>Points GPS pris sur l'appareil</strong>, comme sur la tablette : pas de saisie à la main. <strong>Enregistrer la position de l'appareil</strong> demande la position au navigateur, qui demande votre autorisation la première fois. La latitude, la longitude, la précision, l'altitude et l'heure sont enregistrées, et <strong>Voir sur la carte</strong> ouvre le point dans OpenStreetMap. Si l'accès est refusé ou la position indisponible, un message indique comment autoriser la localisation.</li>
 <li><strong>Conditions et validations</strong>, avec les messages d'erreur et d'avertissement de la tablette. Les macros <code>$nom</code> sont remplacées par leur contenu.</li>
 <li><strong>Substitutions</strong> <code>%variable%</code> et <code>%rostertitle%</code> dans les textes, instructions et messages.</li>
 <li><strong>Rosters</strong> : par nombre, choix multiple, oui/non, liste ou liste fixe, imbriqués ou non, avec leurs quatre affichages (sous-section, plat, tableau, matrice).</li>
@@ -78,6 +79,7 @@
 <p>L'aperçu évalue lui-même les expressions C#, sans le compilateur du Designer. Il couvre les fonctions courantes de Survey Solutions et de C#. Une expression qu'il ne sait pas lire est signalée par <strong>⚠ Aperçu</strong> sous l'élément, et la liste complète figure dans <strong>Terminer</strong>.</p>
 <ul>
 <li>Ce n'est pas une compilation : un questionnaire peut s'afficher correctement dans l'aperçu et être refusé par le Designer. Envoyez-le en brouillon et compilez-le avant le terrain.</li>
+<li>Sur un ordinateur sans GPS, la position vient du réseau (Wi-Fi) : elle n'est précise qu'à quelques dizaines de mètres, et les contrôles de précision ou de distance peuvent afficher des avertissements.</li>
 <li>La géographie se saisit en mesures (surface, longueur, nombre de points), sans carte.</li>
 <li>La photo, la signature et l'audio sont simulés : rien n'est enregistré ailleurs que dans le navigateur.</li>
 <li>Les questions en lecture seule et le préchargement ne sont pas reproduits : toutes les questions se remplissent à la main.</li>

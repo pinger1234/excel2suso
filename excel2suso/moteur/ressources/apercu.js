@@ -1584,7 +1584,7 @@
       if (act) {
         carte.appendChild(widget(n, rv, false));
         msgs.forEach(function (m) { carte.appendChild(m); });
-        if (repondu || S.saisies.has(k) || S.gps[k]) carte.appendChild(h("button", { type: "button", class: "ap-lien ap-effacer", onclick: function () { delete S.fichiers[k]; delete S.gps[k]; repondre(n, rv, null); } }, ["Effacer la réponse"]));
+        if (repondu || S.saisies.has(k)) carte.appendChild(h("button", { type: "button", class: "ap-lien ap-effacer", onclick: function () { delete S.fichiers[k]; repondre(n, rv, null); } }, ["Effacer la réponse"]));
       }
       const a = alertes(n);
       if (a) carte.appendChild(a);
@@ -1733,36 +1733,18 @@
           }
           break;
         }
-        case "gps": {
-          const r = S.gps[k] || brute || {};
-          const champ = function (cle, lib) {
-            return h("label", { class: "ap-mini" }, [lib, h("input", { type: "text", inputmode: "decimal", class: "ap-champ", value: r[cle] === undefined ? "" : String(r[cle]), focus: k + ":" + cle,
-              onchange: function (e) {
-                const nv = Object.assign({}, r);
-                const x = parseFloat(String(e.target.value).replace(",", "."));
-                if (e.target.value.trim() === "") delete nv[cle]; else if (isNaN(x)) return refuser(n, rv, lib + " : nombre attendu"); else nv[cle] = x;
-                if (nv.Latitude === undefined || nv.Longitude === undefined) {
-                  S.saisies.delete(k);
-                  S.gps[k] = nv;                              // point incomplet : pas encore une réponse
-                  if (brute) { E.repondre(n, rv, null); sauver(); }
-                  return planifier();
-                }
-                delete S.gps[k];
-                if (Math.abs(nv.Latitude) > 90 || Math.abs(nv.Longitude) > 180) return refuser(n, rv, "Coordonnées impossibles");
-                if (nv.Accuracy === undefined) nv.Accuracy = 5;
-                nv.Timestamp = maintenant();
-                repondre(n, rv, nv, true);
-              } })]);
-          };
-          ajouter(h("div", { class: "ap-ligne-champs" }, [champ("Latitude", "Latitude"), champ("Longitude", "Longitude"), champ("Accuracy", "Précision (m)")]));
-          if (navigator.geolocation) ajouter(h("button", { type: "button", class: "ap-bouton", onclick: function (e) {
-            const b = e.target;
-            b.disabled = true; b.textContent = "Recherche de la position…";
-            navigator.geolocation.getCurrentPosition(function (p) {
-              delete S.gps[k];
-              repondre(n, rv, { Latitude: +p.coords.latitude.toFixed(6), Longitude: +p.coords.longitude.toFixed(6), Accuracy: Math.round(p.coords.accuracy), Altitude: p.coords.altitude || 0, Timestamp: maintenant() });
-            }, function () { refuser(n, rv, "Position indisponible : saisissez les coordonnées."); }, { timeout: 15000 });
-          } }, ["Utiliser ma position"]));
+        case "gps": {         // comme sur la tablette : la position vient de l'appareil, jamais d'une saisie
+          const encours = S.gps[k] === "recherche";
+          if (brute) {
+            const d = Expr.lireDate(brute.Timestamp);
+            ajouter(h("div", { class: "ap-gps" }, [
+              h("div", { class: "ap-gps-coord", texte: brute.Latitude.toFixed(6) + ", " + brute.Longitude.toFixed(6) }),
+              h("div", { class: "ap-aide", texte: "Précision " + Math.round(brute.Accuracy) + " m" + (brute.Altitude ? " · altitude " + Math.round(brute.Altitude) + " m" : "") + (d ? " · " + Expr.formatDate(d, true) : "") }),
+              h("a", { class: "ap-lien", href: "https://www.openstreetmap.org/?mlat=" + brute.Latitude + "&mlon=" + brute.Longitude + "#map=18/" + brute.Latitude + "/" + brute.Longitude, target: "_blank", rel: "noopener noreferrer" }, ["Voir sur la carte ↗"])]));
+          }
+          ajouter(h("button", { type: "button", class: "ap-bouton" + (brute ? "" : " principal"), focus: k, disabled: encours, onclick: function () { capterPosition(n, rv, k); } },
+            [encours ? "Recherche de la position…" : brute ? "Reprendre la position" : "📍 Enregistrer la position de l'appareil"]));
+          if (!brute && !encours) ajouter(h("p", { class: "ap-aide", texte: "Le navigateur demande l'autorisation d'utiliser la position. Sur un ordinateur sans GPS, elle vient du réseau (Wi-Fi) et n'est précise qu'à quelques dizaines de mètres." }));
           break;
         }
         case "geographie": {
@@ -1802,6 +1784,28 @@
         }
       }
       return zone;
+    }
+    const ERREURS_POSITION = {
+      1: "Accès à la position refusé. Autorisez la localisation pour cette page (icône à gauche de la barre d'adresse du navigateur), puis cliquez de nouveau.",
+      2: "Position indisponible. Vérifiez que la localisation de l'ordinateur est activée (Windows : Paramètres › Confidentialité et sécurité › Localisation ; macOS : Réglages › Confidentialité et sécurité › Service de localisation) et qu'il est connecté au réseau.",
+      3: "La position n'a pas été obtenue à temps. Réessayez, de préférence près d'une fenêtre ou en Wi-Fi."
+    };
+    function capterPosition(n, rv, k) {
+      if (!navigator.geolocation || window.isSecureContext === false) {
+        return refuser(n, rv, "Ce navigateur ne donne pas accès à la position de l'appareil depuis cette page. Ouvrez l'aperçu dans Chrome, Edge ou Firefox.");
+      }
+      S.saisies.delete(k);
+      S.gps[k] = "recherche";
+      rendre();
+      navigator.geolocation.getCurrentPosition(function (p) {
+        delete S.gps[k];
+        const c = p.coords;
+        repondre(n, rv, { Latitude: +c.latitude.toFixed(7), Longitude: +c.longitude.toFixed(7), Accuracy: Math.round(c.accuracy * 10) / 10,
+          Altitude: c.altitude === null || c.altitude === undefined ? 0 : Math.round(c.altitude * 10) / 10, Timestamp: maintenant() });
+      }, function (e) {
+        delete S.gps[k];
+        refuser(n, rv, ERREURS_POSITION[e.code] || "Position indisponible : " + e.message);
+      }, { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
     }
     function signature(n, rv, k, brute) {
       const c = h("canvas", { class: "ap-signature", width: 480, height: 150, "aria-label": "Zone de signature" });

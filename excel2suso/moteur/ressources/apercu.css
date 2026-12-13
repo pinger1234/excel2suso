@@ -75,6 +75,8 @@ h1.ap-section { font-size: 21px; margin: 0 auto 16px; }
 .ap-mini { display: flex; flex-direction: column; font-size: 12px; color: var(--texte2); gap: 3px; }
 .ap-mini .ap-champ { width: 150px; }
 .ap-valeur { font-weight: 600; }
+.ap-gps { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 8px; background: var(--surface2); }
+.ap-gps-coord { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ap-vignette { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1px solid var(--bord); }
 .ap-signature { border: 1px dashed var(--texte3); border-radius: 8px; background: #fff; width: min(100%, 480px); height: auto; touch-action: none; cursor: crosshair; }
 .ap-aide { font-size: 12.5px; color: var(--texte3); margin: 0; }

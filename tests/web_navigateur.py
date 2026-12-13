@@ -197,7 +197,15 @@ async def test_apercu(ctx, pg):
     await champ.press("Tab")
     await ap.wait_for_selector("details.ap-ligne >> nth=1", timeout=10000)
     lignes = await ap.locator("details.ap-ligne").count()
-    print("aperçu :", await ap.title(), "—", lignes, "lignes de roster après « 2 »")
+    await ctx.grant_permissions(["geolocation"])                 # point GPS : position de l'appareil
+    await ctx.set_geolocation({"latitude": 5.3364, "longitude": -4.0267, "accuracy": 10})
+    await ap.locator(".ap-q", has_text="Coordonnées GPS").get_by_role("button", name="Enregistrer la position").click()
+    await ap.wait_for_selector(".ap-gps-coord", timeout=30000)
+    point = await ap.locator(".ap-gps-coord").inner_text()
+    await ctx.clear_permissions()
+    print("aperçu :", await ap.title(), "—", lignes, "lignes de roster après « 2 », point GPS", point)
+    if point != "5.336400, -4.026700":
+        raise SystemExit("Aperçu : point GPS inattendu " + point)
     await ap.screenshot(path="web_apercu.png")
     await ap.close()
     if erreurs or lignes != 2:

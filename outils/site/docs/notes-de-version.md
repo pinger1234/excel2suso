@@ -5,7 +5,7 @@ resume: Les évolutions d'excel2suso, version par version.
 
 ## 2.1.1
 
-- **Aperçu interactif**, comme le Testeur web du Designer, sans rien envoyer : bouton **▶ Aperçu** (ou **F5**) dans l'application de bureau, bouton **▶ Aperçu** dans l'application web, option `--apercu` en ligne de commande. Le questionnaire s'ouvre dans le navigateur et se remplit comme sur la tablette : conditions, validations, substitutions, rosters (quatre affichages, imbriqués), variables calculées, cascades, filtres, questions liées, tables de correspondance, traductions et règles critiques. La page **Terminer** fait le bilan de l'entretien. La page est autonome : elle se partage en un seul fichier. Voir [Aperçu interactif](apercu.html).
+- **Aperçu interactif**, comme le Testeur web du Designer, sans rien envoyer : bouton **▶ Aperçu** (ou **F5**) dans l'application de bureau, bouton **▶ Aperçu** dans l'application web, option `--apercu` en ligne de commande. Le questionnaire s'ouvre dans le navigateur et se remplit comme sur la tablette : conditions, validations, substitutions, rosters (quatre affichages, imbriqués), variables calculées, cascades, filtres, questions liées, tables de correspondance, traductions et règles critiques. La page **Terminer** fait le bilan de l'entretien. Les points GPS se prennent sur la position de l'appareil, comme sur la tablette, sans saisie à la main. La page est autonome : elle se partage en un seul fichier. Voir [Aperçu interactif](apercu.html).
 
 ## 2.1.0
 
