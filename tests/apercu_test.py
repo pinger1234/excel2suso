@@ -63,19 +63,21 @@ def navigateur(chemin_html):
         champ = pg.locator(".ap-q", has_text="Combien de personnes").locator("input.ap-nombre")
         champ.fill("2")
         champ.press("Tab")
-        pg.wait_for_selector("details.ap-ligne >> nth=1")
-        ligne = pg.locator("details.ap-ligne").first
-        ligne.locator(".ap-q", has_text="Prénom").locator("input").fill("Awa")
-        ligne.locator(".ap-q", has_text="Prénom").locator("input").press("Tab")
+        pg.wait_for_selector(".ap-groupe-btn >> nth=1")             # une ligne de roster = un bouton de groupe
+        assert pg.locator(".ap-groupe-btn").count() == 2
+        pg.locator(".ap-groupe-btn").first.click()                   # page de la ligne, comme dans le Testeur
+        pg.wait_for_selector(".ap-ariane")
+        pg.locator(".ap-q", has_text="Prénom").locator("input").fill("Awa")
+        pg.locator(".ap-q", has_text="Prénom").locator("input").press("Tab")
         pg.wait_for_timeout(100)
-        titre = pg.locator("details.ap-ligne > summary").first.inner_text()
+        titre = pg.locator("h1.ap-section").inner_text()
         assert "Awa" in titre, titre
-        age = pg.locator("details.ap-ligne").first.locator(".ap-q", has_text="Quel âge a Awa").locator("input")
+        age = pg.locator(".ap-q", has_text="Quel âge a Awa").locator("input")
         age.fill("200")
         age.press("Tab")
         pg.wait_for_timeout(100)
         assert pg.locator(".ap-msg.err", has_text="Âge entre 0 et 120 ans").count() == 1
-        prof = pg.locator("details.ap-ligne").first.locator(".ap-q", has_text="Profession principale")
+        prof = pg.locator(".ap-q", has_text="Profession principale")
         options = prof.locator(".ap-option")                     # liste de catégories (combobox) visible
         assert options.count() == 11 and all(options.nth(i).is_visible() for i in range(11)), "liste non affichée"
         prof.locator("input[type=search]").fill("eleve")         # filtre sans accents : « Éleveur », « Élève »
@@ -86,8 +88,12 @@ def navigateur(chemin_html):
         pg.wait_for_timeout(100)
         assert pg.evaluate("window.apercu.entretien.valeur(window.apercu.entretien.parNom.profession, [0])") == 2
         pg.reload()                                               # réponses gardées dans le navigateur
-        pg.wait_for_selector("details.ap-ligne")
-        assert "Awa" in pg.locator("details.ap-ligne > summary").first.inner_text(), "réponses perdues au rechargement"
+        pg.wait_for_selector("h1.ap-section")
+        assert "Awa" in pg.locator("h1.ap-section").inner_text(), "réponses ou page perdues au rechargement"
+        pg.get_by_role("button", name="Ligne suivante").click()      # ligne suivante, puis retour à la section
+        assert pg.locator("h1.ap-section").inner_text().startswith("Ligne 2")
+        pg.get_by_role("button", name="Retour").click()
+        assert pg.locator("h1.ap-section").inner_text() == "Identification du ménage"
         gps = pg.locator(".ap-q", has_text="Coordonnées GPS")
         assert gps.locator("input").count() == 0, "pas de saisie manuelle d'un point GPS"
         gps.get_by_role("button", name="Enregistrer la position").click()          # position de l'appareil
@@ -103,7 +109,9 @@ def navigateur(chemin_html):
         pg2.wait_for_selector(".ap-msg.err:has-text('Accès à la position refusé')")
         ctx2.close()
         pg.click(".ap-nav-fin")
-        assert pg.locator(".ap-bilan").count() == 1
+        assert pg.locator(".ap-tuile").count() == 4                  # compteurs de la page Terminer
+        pg.get_by_role("button", name="Terminer l'entretien").click()
+        assert pg.locator(".ap-bilan.err").count() == 1, "question critique sans réponse : fin refusée"
         pg.screenshot(path=os.path.join(os.path.dirname(chemin_html), "apercu_fin.png"))
         b.close()
         if erreurs:

@@ -428,7 +428,7 @@ La fenêtre se compose de trois zones :
 
 Le thème clair ou sombre se choisit en bas de la barre de navigation. Ce choix est mémorisé.
 
-**▶ Aperçu** (ou **F5**) ouvre le questionnaire dans le navigateur et le fait fonctionner comme sur la tablette, à la manière du Testeur web du Designer : conditions, validations, substitutions, rosters, variables calculées, cascades, filtres, questions liées, tables, traductions et règles critiques, puis un bilan **Terminer**. Rien n'est envoyé ; la page est autonome et se partage en un seul fichier. Les expressions que l'aperçu ne sait pas évaluer sont signalées : la compilation du Designer reste la référence.
+**▶ Aperçu** (ou **F5**) ouvre le questionnaire dans le navigateur, sur le modèle du Testeur web du Designer (sections à gauche, une page par sous-section et par ligne de roster, boutons de groupe avec leur état), et le fait fonctionner comme sur la tablette : conditions, validations, substitutions, rosters, variables calculées, cascades, filtres, questions liées, tables, traductions et règles critiques, puis un bilan **Terminer**. Rien n'est envoyé ; la page est autonome et se partage en un seul fichier. Les expressions que l'aperçu ne sait pas évaluer sont signalées : la compilation du Designer reste la référence.
 
 ### Démarrage
 

@@ -1269,7 +1269,7 @@
     if (!source) return;
     const M = JSON.parse(source.textContent);
     const E = new Entretien(M);
-    const S = { page: 0, vue: { superviseur: false, cachees: false, variables: false }, ouverts: {}, saisies: new Map(), brouillons: new Map(), gps: {}, filtres: {},
+    const S = { lieu: { s: 0, g: null, rv: [] }, vue: { superviseur: false, cachees: false, variables: false }, saisies: new Map(), brouillons: new Map(), gps: {}, filtres: {},
       fichiers: {}, instructions: {}, cible: null };
     const empreinte = (function () {
       let h = 0;
@@ -1333,7 +1333,7 @@
 
     // ---- sauvegarde locale (facultative : peut être refusée par le navigateur)
     function sauver() {
-      try { localStorage.setItem(empreinte, JSON.stringify({ r: E.exporter(), l: E.langue, v: S.vue, p: S.page })); } catch (e) { /* stockage indisponible */ }
+      try { localStorage.setItem(empreinte, JSON.stringify({ r: E.exporter(), l: E.langue, v: S.vue, p: S.lieu })); } catch (e) { /* stockage indisponible */ }
     }
     function restaurer() {
       try {
@@ -1341,7 +1341,7 @@
         if (!d) return;
         if (d.l && (M.langues || []).indexOf(d.l) >= 0) E.langue = d.l;
         if (d.v) Object.assign(S.vue, d.v);
-        if (d.p === "fin" || typeof d.p === "number") S.page = d.p;
+        if (d.p && (d.p.s === "fin" || typeof d.p.s === "number")) S.lieu = { s: d.p.s, g: d.p.g === undefined ? null : d.p.g, rv: d.p.rv || [] };
         E.importer(d.r);
       } catch (e) { /* données illisibles : on repart de zéro */ }
     }
@@ -1373,7 +1373,7 @@
     const racine = h("div", { class: "ap" });
     const tete = h("header", { class: "ap-tete" });
     const nav = h("nav", { class: "ap-nav", "aria-label": "Sections" });
-    const page = h("main", { class: "ap-page" });
+    let page = h("main", { class: "ap-page" });
     racine.appendChild(tete);
     racine.appendChild(h("div", { class: "ap-corps" }, [nav, page]));
     document.body.appendChild(racine);
@@ -1387,7 +1387,7 @@
       const coche = function (cle, lib) {
         return h("label", { class: "ap-coche" }, [h("input", { type: "checkbox", checked: S.vue[cle], onchange: function (e) { S.vue[cle] = e.target.checked; sauver(); rendre(); } }), lib]);
       };
-      tete.appendChild(h("div", { class: "ap-titre" }, [h("b", { texte: titre }), h("span", { texte: "Aperçu interactif" + (M.version ? " · excel2suso " + M.version : "") })]));
+      tete.appendChild(h("div", { class: "ap-titre" }, [h("b", { texte: titre }), h("span", { texte: "Testeur · aperçu excel2suso" + (M.version ? " " + M.version : "") })]));
       tete.appendChild(h("div", { class: "ap-compteur", id: "ap-compteur" }));
       tete.appendChild(h("div", { class: "ap-outils" }, [
         (M.langues || []).length ? langue : null,
@@ -1395,29 +1395,103 @@
           coche("superviseur", "Questions du superviseur"), coche("cachees", "Questions cachées"), coche("variables", "Variables calculées")])]),
         h("button", { type: "button", class: "ap-bouton", onclick: function () {
           if (!confirm("Effacer toutes les réponses de l'aperçu ?")) return;
-          E.importer([]); S.saisies.clear(); S.brouillons.clear(); S.fichiers = {}; S.page = 0; sauver(); rendre();
-        } }, ["Réinitialiser"])
+          E.importer([]); S.saisies.clear(); S.brouillons.clear(); S.fichiers = {}; S.termine = false; aller({ s: 0, g: null, rv: [] });
+        } }, ["Recommencer"])
       ]));
     }
 
-    // ---- navigation
+    // ---- lieux : section, sous-section ou ligne de roster (chacun est une page, comme dans le Testeur)
+    function estPage(n) { return n.t === "section" || n.t === "sous_section" || (n.t === "roster" && (n.affichage || "SubSection") === "SubSection"); }
+    function rvPage(n, rv) { return rv.slice(0, n.t === "roster" ? n.chaine.length + 1 : n.chaine.length); }
+    function lieuDe(n, rv) {              // page qui affiche l'élément n
+      let p = n.parent;
+      while (p && !estPage(p)) p = p.parent;
+      if (!p || p.t === "section") return { s: sectionDe(n), g: null, rv: [] };
+      return { s: sectionDe(n), g: p.id, rv: rvPage(p, rv) };
+    }
+    function chemin(lieu) {               // pages de la section jusqu'au lieu : [{ n, rv }]
+      if (lieu.s === "fin") return [];
+      const sortie = [], s = M.sections[lieu.s];
+      let n = lieu.g === null ? null : E.noeuds[lieu.g];
+      while (n && n !== s) { if (estPage(n)) sortie.unshift({ n: n, rv: rvPage(n, lieu.rv) }); n = n.parent; }
+      sortie.unshift({ n: s, rv: [] });
+      return sortie;
+    }
+    function existe(etape) {              // la page existe-t-elle encore (groupe actif, ligne présente) ?
+      const n = etape.n, rv = etape.rv;
+      if (n.t === "roster") {
+        const parent = rv.slice(0, -1);
+        if (!E.actif(n, parent)) return false;
+        return E.lignes(n, parent).some(function (l) { return l.code === rv[rv.length - 1]; });
+      }
+      return E.actif(n, rv);
+    }
+    function titreLigne(n, rv) {
+      const brut = E.texte(n, "texte", n.texte || ""), l = E.lignes(n, rv.slice(0, -1)).find(function (x) { return x.code === rv[rv.length - 1]; });
+      if (/%rostertitle%/i.test(brut)) return texteSeul(E.substituer(brut, n, rv));
+      return (l ? l.titre : "") + " — " + (texteSeul(E.substituer(brut, n.parent, rv.slice(0, -1))) || n.v);
+    }
+    function titrePage(etape) {
+      if (etape.n.t === "roster") return titreLigne(etape.n, etape.rv);
+      return texteSeul(titreNoeud(etape.n, etape.rv)) || (etape.n.couverture ? "Couverture" : "Section");
+    }
+    function bilanGroupe(noeuds, rv) {
+      let q = 0, r = 0, e = 0;
+      E.parcourirInstances(noeuds, rv, function (n, rvi, act) {
+        if (!act || !E.visible(n, S.vue) || (!QUESTIONS.has(n.t) && n.t !== "texte_statique")) return;
+        if (QUESTIONS.has(n.t)) { q++; if (Expr.estRepondu(E.valeur(n, rvi))) r++; }
+        if (E.messages(n, rvi).some(function (m) { return m.grave; })) e++;     // textes statiques compris
+      });
+      return { q: q, r: r, e: e };
+    }
+    function etat(b, act) {
+      if (act === false) return { c: "off", t: "Désactivé" };
+      if (b.e) return { c: "err", t: b.e + " erreur" + (b.e > 1 ? "s" : "") };
+      if (b.q && b.r === b.q) return { c: "ok", t: "Terminé" };
+      if (b.r) return { c: "encours", t: "Commencé · " + b.r + "/" + b.q };
+      return { c: "vide", t: b.q ? "Non commencé" : "Aucune question" };
+    }
+    function aller(lieu) { S.lieu = lieu; S.termine = false; page.scrollTop = 0; rendre(); }
+    function memeLieu(a, b) { return a.s === b.s && a.g === b.g && a.rv.join(".") === b.rv.join("."); }
+
     function rendreNav(bilans) {
       nav.textContent = "";
       let total = 0, repondues = 0, erreurs = 0;
+      const route = chemin(S.lieu), surRoute = {};
+      route.forEach(function (e) { surRoute[E.cle(e.n, e.rv)] = true; });
+      const entree = function (texte, st, courant, profondeur, action, desactive) {
+        nav.appendChild(h("button", { type: "button", class: "ap-nav-item" + (courant ? " courant" : "") + (desactive ? " desactive" : "") + " niv" + Math.min(profondeur, 4), disabled: !!desactive, onclick: action }, [
+          h("span", { class: "ap-nav-puce " + (st ? st.c : "") }), h("span", { class: "ap-nav-nom", texte: texte }), st && st.c === "err" ? h("span", { class: "ap-nav-etat err", texte: st.t }) : null]));
+      };
+      const groupes = function (noeuds, rv, profondeur, section) {   // sous-sections et lignes du chemin courant
+        noeuds.forEach(function (n) {
+          if (!E.visible(n, S.vue) || (!estPage(n) && n.t !== "roster")) return;
+          if (n.t === "sous_section") {
+            const act = E.actif(n, rv);
+            if (!act && masque(n)) return;
+            const lieu = { s: section, g: n.id, rv: rv }, cle = E.cle(n, rv);
+            entree(titrePage({ n: n, rv: rv }), etat(bilanGroupe(n.enfants || [], rv), act), memeLieu(lieu, S.lieu), profondeur, function () { aller(lieu); }, !act);
+            if (surRoute[cle]) groupes(n.enfants || [], rv, profondeur + 1, section);
+          } else if (n.t === "roster" && estPage(n) && E.actif(n, rv)) {
+            E.lignes(n, rv).forEach(function (l) {
+              const rvl = rv.concat([l.code]), lieu = { s: section, g: n.id, rv: rvl };
+              entree(titreLigne(n, rvl), etat(bilanGroupe(n.enfants || [], rvl)), memeLieu(lieu, S.lieu), profondeur, function () { aller(lieu); });
+              if (surRoute[E.cle(n, rvl)]) groupes(n.enfants || [], rvl, profondeur + 1, section);
+            });
+          }
+        });
+      };
       M.sections.forEach(function (s, i) {
         const act = E.actif(s, []);
         if (!act && masque(s)) return;
         const b = bilans[i];
         if (act) { total += b.questions; repondues += b.repondues; erreurs += b.erreurs.length; }
-        const etat = !act ? "" : b.erreurs.length ? "err" : b.questions && b.repondues === b.questions ? "ok" : "";
-        nav.appendChild(h("button", { type: "button", class: "ap-nav-item" + (S.page === i ? " courant" : "") + (act ? "" : " desactive"), disabled: !act,
-          onclick: function () { S.page = i; page.scrollTop = 0; rendre(); } }, [
-          h("span", { class: "ap-nav-nom", texte: texteSeul(titreNoeud(s, [])) || "Section " + (i + 1) }),
-          act ? h("span", { class: "ap-nav-etat " + etat, texte: b.erreurs.length ? b.erreurs.length + " ⚠" : b.repondues + "/" + b.questions }) : null
-        ]));
+        const st = act ? etat({ q: b.questions, r: b.repondues, e: b.erreurs.length }) : etat({}, false);
+        entree(titrePage({ n: s, rv: [] }), st, S.lieu.s === i && S.lieu.g === null, 0, function () { aller({ s: i, g: null, rv: [] }); }, !act);
+        if (act && S.lieu.s === i) groupes(s.enfants || [], [], 1, i);
       });
-      nav.appendChild(h("button", { type: "button", class: "ap-nav-item ap-nav-fin" + (S.page === "fin" ? " courant" : ""), onclick: function () { S.page = "fin"; page.scrollTop = 0; rendre(); } },
-        [h("span", { class: "ap-nav-nom", texte: "Terminer" })]));
+      entree("Terminer", null, S.lieu.s === "fin", 0, function () { aller({ s: "fin", g: null, rv: [] }); });
+      nav.lastChild.classList.add("ap-nav-fin");
       nav.appendChild(h("p", { class: "ap-note", texte: "Aperçu approximatif : la compilation et le Testeur du Designer restent la référence." }));
       const c = $("#ap-compteur");
       if (c) c.textContent = repondues + " / " + total + " réponses" + (erreurs ? " · " + erreurs + " erreur" + (erreurs > 1 ? "s" : "") : "");
@@ -1443,26 +1517,18 @@
       return h("div", { class: "ap-alerte", title: "Ces expressions n'ont pas pu être évaluées par l'aperçu. Le Designer les vérifie à la compilation." },
         Array.from(a.values()).map(function (m) { return h("div", { texte: "⚠ Aperçu : " + m }); }));
     }
-    function groupe(n, rv, act) {
-      const g = h("section", { class: "ap-groupe" + (act ? "" : " desactive") }, [h("h2", { texte: texteSeul(titreNoeud(n, rv)) }), alertes(n)]);
-      if (act) rendreListe(n.enfants || [], rv, g);
-      return g;
+    function boutonGroupe(texte, st, action, desactive) {
+      return h("button", { type: "button", class: "ap-groupe-btn " + st.c, disabled: !!desactive, onclick: action }, [
+        h("span", { class: "ap-groupe-texte" }, [h("b", { texte: texte }), h("span", { class: "ap-groupe-etat", texte: st.t })]), h("span", { class: "ap-chevron", texte: "›" })]);
     }
-    function bilanLigne(enfants, rv) {
-      let q = 0, r = 0, e = 0;
-      E.parcourirInstances(enfants, rv, function (n, rvi, act) {
-        if (!act || !E.visible(n, S.vue) || !QUESTIONS.has(n.t)) return;
-        q++;
-        if (Expr.estRepondu(E.valeur(n, rvi))) r++;
-        if (E.messages(n, rvi).some(function (m) { return m.grave; })) e++;
-      });
-      return { q: q, r: r, e: e };
+    function groupe(n, rv, act) {
+      const lieu = { s: S.lieu.s, g: n.id, rv: rv };
+      return h("div", { class: "ap-bloc-groupe" }, [boutonGroupe(titrePage({ n: n, rv: rv }), etat(bilanGroupe(n.enfants || [], rv), act), function () { aller(lieu); }, !act), alertes(n)]);
     }
     function roster(n, rv, act) {
       const titreBrut = E.texte(n, "texte", n.texte || "");
-      const g = h("section", { class: "ap-roster" + (act ? "" : " desactive") }, [
-        h("h2", { texte: texteSeul(E.substituer(titreBrut.replace(/%rostertitle%/gi, "").replace(/\s+([:—-])\s*$/, ""), n.parent, rv)) || n.v }),
-        alertes(n)]);
+      const titre = texteSeul(E.substituer(titreBrut.replace(/%rostertitle%/gi, "").replace(/\s+([:—-])\s*$/, ""), n.parent, rv)) || n.v;
+      const g = h("section", { class: "ap-roster" + (act ? "" : " desactive") }, [h("h2", { texte: titre }), alertes(n)]);
       if (!act) return g;
       const lignes = E.lignes(n, rv);
       if (!lignes.length) {
@@ -1476,22 +1542,15 @@
       };
       if (n.affichage === "Table") g.appendChild(tableau(n, rv, lignes, libelle));
       else if (n.affichage === "Matrix") g.appendChild(matrice(n, rv, lignes, libelle));
+      else if (n.affichage === "Flat") lignes.forEach(function (l) {
+        const rvl = rv.concat([l.code]);
+        const bloc = h("div", { class: "ap-ligne-plate" }, [h("h3", { texte: libelle(l) })]);
+        rendreListe(n.enfants || [], rvl, bloc);
+        g.appendChild(bloc);
+      });
       else lignes.forEach(function (l) {
-        const rvl = rv.concat([l.code]), k = E.cle(n, rvl);
-        if (n.affichage === "Flat") {
-          const bloc = h("div", { class: "ap-ligne-plate" }, [h("h3", { texte: libelle(l) })]);
-          rendreListe(n.enfants || [], rvl, bloc);
-          g.appendChild(bloc);
-          return;
-        }
-        const b = bilanLigne(n.enfants || [], rvl);
-        const ouvert = S.ouverts[k] !== undefined ? S.ouverts[k] : lignes.length <= 3;
-        const corps = h("div", { class: "ap-ligne-corps" });
-        const det = h("details", { class: "ap-ligne", open: ouvert, id: "l-" + k, ontoggle: function (e) { S.ouverts[k] = e.target.open; } }, [
-          h("summary", {}, [h("span", { texte: libelle(l) }), h("span", { class: "ap-nav-etat " + (b.e ? "err" : b.q && b.r === b.q ? "ok" : ""), texte: b.e ? b.e + " ⚠" : b.r + "/" + b.q })]), corps]);
-        if (ouvert) rendreListe(n.enfants || [], rvl, corps);
-        else det.addEventListener("toggle", function () { if (det.open && !corps.childNodes.length) rendreListe(n.enfants || [], rvl, corps); }, { once: true });
-        g.appendChild(det);
+        const rvl = rv.concat([l.code]), lieu = { s: S.lieu.s, g: n.id, rv: rvl };
+        g.appendChild(boutonGroupe(libelle(l), etat(bilanGroupe(n.enfants || [], rvl)), function () { aller(lieu); }));
       });
       return g;
     }
@@ -1837,14 +1896,8 @@
 
     // ---- page « Terminer »
     function allerA(n, rv) {
-      let p = n.parent, r = rv.slice();
-      while (p) {
-        if (p.t === "roster") S.ouverts[E.cle(p, r.slice(0, p.chaine.length + 1))] = true;
-        p = p.parent;
-      }
-      S.page = sectionDe(n);
       S.cible = E.cle(n, rv);
-      rendre();
+      aller(lieuDe(n, rv));
       const el = document.getElementById("q-" + S.cible);
       if (el) el.scrollIntoView({ block: "center" });
       setTimeout(function () { S.cible = null; const e2 = document.getElementById("q-" + E.cle(n, rv)); if (e2) e2.classList.remove("cible"); }, 2500);
@@ -1868,9 +1921,9 @@
       const regles = E.reglesEnEchec();
       const bloquants = tout.critiques.length + regles.length;
       page.appendChild(h("h1", { class: "ap-section", texte: "Terminer l'entretien" }));
-      page.appendChild(h("div", { class: "ap-bilan " + (bloquants ? "err" : tout.erreurs.length ? "avert" : "ok") }, [
-        h("b", { texte: bloquants ? bloquants + " point(s) bloquant(s) : l'entretien ne pourrait pas être terminé." : tout.erreurs.length ? "L'entretien peut être terminé, avec " + tout.erreurs.length + " erreur(s)." : "L'entretien peut être terminé." }),
-        h("span", { texte: tout.repondues + " réponse(s) sur " + tout.questions + " question(s) actives." })]));
+      const tuile = function (n, lib, c) { return h("div", { class: "ap-tuile " + c }, [h("b", { texte: String(n) }), h("span", { texte: lib })]); };
+      page.appendChild(h("div", { class: "ap-tuiles" }, [tuile(tout.repondues, "Questions répondues", "ok"), tuile(tout.questions - tout.repondues, "Questions sans réponse", "vide"),
+        tuile(tout.erreurs.length, "Erreurs", tout.erreurs.length ? "err" : "ok"), tuile(bloquants, "Points bloquants", bloquants ? "err" : "ok")]));
       const liste = function (titre, elements, rendu) {
         if (!elements.length) return;
         page.appendChild(h("h2", { class: "ap-fin-titre", texte: titre + " (" + elements.length + ")" }));
@@ -1884,6 +1937,13 @@
       const al = [];
       E.alertes.forEach(function (m, id) { m.forEach(function (t) { al.push({ n: E.noeuds[id], t: t }); }); });
       liste("Expressions non évaluées par l'aperçu", al, function (a) { return h("li", {}, [h("code", { texte: a.n ? a.n.v || "?" : "règles" }), " — " + a.t]); });
+      page.appendChild(h("h2", { class: "ap-fin-titre", texte: "Note pour le superviseur" }));
+      page.appendChild(h("textarea", { class: "ap-champ ap-note-sup", rows: "3", focus: "note", placeholder: "Commentaire sur l'entretien (facultatif)", value: S.note || "",
+        oninput: function (e) { S.note = e.target.value; } }));
+      page.appendChild(h("div", { class: "ap-bas" }, [h("button", { type: "button", class: "ap-bouton terminer", onclick: function () { S.termine = true; rendre(); } }, ["✓ Terminer l'entretien"])]));
+      if (S.termine) page.appendChild(h("div", { class: "ap-bilan " + (bloquants ? "err" : "ok") }, [
+        h("b", { texte: bloquants ? "L'entretien ne peut pas être terminé : " + bloquants + " point(s) bloquant(s) ci-dessus." : "Entretien terminé." }),
+        h("span", { texte: bloquants ? "Corrigez les questions et règles critiques, puis terminez de nouveau." : "Dans l'aperçu, rien n'est envoyé : les réponses restent dans ce navigateur." })]));
     }
 
     // ---- rendu général
@@ -1893,21 +1953,52 @@
       const selection = focus && actif.type === "text" ? [actif.selectionStart, actif.selectionEnd] : null;
       const y = page.scrollTop;
       const bilans = M.sections.map(function (s) { return E.bilanSection(s, S.vue); });
-      if (S.page !== "fin" && (!M.sections[S.page] || !E.actif(M.sections[S.page], []))) S.page = M.sections.findIndex(function (s) { return E.actif(s, []); });
-      if (S.page < 0) S.page = "fin";
+      // lieu toujours valable : section active, groupe actif, ligne existante ; sinon on remonte
+      if (S.lieu.s !== "fin") {
+        if (!M.sections[S.lieu.s] || !E.actif(M.sections[S.lieu.s], [])) {
+          const i = M.sections.findIndex(function (s) { return E.actif(s, []); });
+          S.lieu = i < 0 ? { s: "fin", g: null, rv: [] } : { s: i, g: null, rv: [] };
+        } else {
+          const route = chemin(S.lieu);
+          let k = route.findIndex(function (e) { return !existe(e); });
+          if (k >= 0) {
+            const e = route[Math.max(0, k - 1)];
+            S.lieu = e.n.t === "section" ? { s: S.lieu.s, g: null, rv: [] } : { s: S.lieu.s, g: e.n.id, rv: e.rv };
+          }
+        }
+      }
       construireTete();
       rendreNav(bilans);
       page.textContent = "";
-      if (S.page === "fin") rendreFin(bilans);
+      const corps = h("div", { class: "ap-contenu" });
+      page.appendChild(corps);
+      const ajouterPage = function (e) { corps.appendChild(e); };
+      if (S.lieu.s === "fin") { const p0 = page; page = corps; rendreFin(bilans); page = p0; }
       else {
-        const s = M.sections[S.page];
-        page.appendChild(h("h1", { class: "ap-section", texte: texteSeul(titreNoeud(s, [])) || "Section" }));
-        const a = alertes(s);
-        if (a) page.appendChild(a);
-        rendreListe(s.enfants || [], [], page);
-        const suivantes = M.sections.map(function (x, i) { return i; }).filter(function (i) { return i > S.page && E.actif(M.sections[i], []); });
-        page.appendChild(h("div", { class: "ap-bas" }, [h("button", { type: "button", class: "ap-bouton principal", onclick: function () { S.page = suivantes.length ? suivantes[0] : "fin"; page.scrollTop = 0; rendre(); } },
-          [suivantes.length ? "Section suivante →" : "Terminer →"])]));
+        const route = chemin(S.lieu), ici = route[route.length - 1];
+        if (route.length > 1) ajouterPage(h("nav", { class: "ap-ariane", "aria-label": "Fil d'Ariane" }, [].concat.apply([], route.slice(0, -1).map(function (e) {
+          const lieu = e.n.t === "section" ? { s: S.lieu.s, g: null, rv: [] } : { s: S.lieu.s, g: e.n.id, rv: e.rv };
+          return [h("button", { type: "button", class: "ap-lien", onclick: function () { aller(lieu); } }, [titrePage(e)]), h("span", { texte: " › " })];
+        }))));
+        ajouterPage(h("h1", { class: "ap-section", texte: titrePage(ici) }));
+        const a = alertes(ici.n);
+        if (a) ajouterPage(a);
+        rendreListe(ici.n.enfants || [], ici.n.t === "section" ? [] : ici.rv, corps);
+        const boutons = [];
+        if (route.length > 1) {
+          const parent = route[route.length - 2];
+          const lieuParent = parent.n.t === "section" ? { s: S.lieu.s, g: null, rv: [] } : { s: S.lieu.s, g: parent.n.id, rv: parent.rv };
+          boutons.push(h("button", { type: "button", class: "ap-bouton", onclick: function () { aller(lieuParent); } }, ["↑ Retour : " + titrePage(parent)]));
+          if (ici.n.t === "roster") {
+            const lignes = E.lignes(ici.n, ici.rv.slice(0, -1)), i = lignes.findIndex(function (l) { return l.code === ici.rv[ici.rv.length - 1]; });
+            if (lignes[i + 1]) boutons.push(h("button", { type: "button", class: "ap-bouton principal", onclick: function () { aller({ s: S.lieu.s, g: ici.n.id, rv: ici.rv.slice(0, -1).concat([lignes[i + 1].code]) }); } }, ["Ligne suivante : " + lignes[i + 1].titre + " →"]));
+          }
+        } else {
+          const suivantes = M.sections.map(function (x, i) { return i; }).filter(function (i) { return i > S.lieu.s && E.actif(M.sections[i], []); });
+          boutons.push(h("button", { type: "button", class: "ap-bouton principal", onclick: function () { aller(suivantes.length ? { s: suivantes[0], g: null, rv: [] } : { s: "fin", g: null, rv: [] }); } },
+            [suivantes.length ? "Section suivante →" : "Terminer →"]));
+        }
+        ajouterPage(h("div", { class: "ap-bas" }, boutons));
       }
       page.scrollTop = y;
       sauver();
@@ -1916,7 +2007,6 @@
         if (el) { el.focus({ preventScroll: true }); if (selection) try { el.setSelectionRange(selection[0], selection[1]); } catch (e) { /* champ sans sélection */ } }
       }
     }
-
     restaurer();
     E.recalculer();
     rendre();

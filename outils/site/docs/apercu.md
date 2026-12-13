@@ -19,7 +19,7 @@ La page produite est **autonome** : un seul fichier HTML, avec les images du que
 
 ## Ce que fait l'aperçu
 
-- **Sections et navigation** : la liste des sections indique, pour chacune, le nombre de réponses et d'erreurs. Une section désactivée est grisée, ou masquée si elle est « masquée si désactivée ».
+- **Navigation du Testeur** : les sections sont à gauche, avec une pastille d'état (verte terminée, bleue commencée, rouge avec erreurs, vide non commencée). Comme dans le Testeur du Designer, chaque sous-section et chaque ligne de roster s'ouvre sur sa propre page, depuis un **bouton de groupe** qui affiche son état. Le fil d'Ariane, **↑ Retour** et **Ligne suivante** permettent de circuler, et la barre de gauche déplie le chemin en cours. Une section désactivée est grisée, ou masquée si elle est « masquée si désactivée ».
 - **Tous les types de questions** : texte (avec masque), nombres (décimales, séparateur des milliers, valeurs spéciales), choix unique et multiple (ordre de sélection, maximum, liste déroulante avec recherche), oui/non, liste, date et horodatage, GPS, géographie, code-barres, photo, signature et audio.
 - **Points GPS pris sur l'appareil**, comme sur la tablette : pas de saisie à la main. **Enregistrer la position de l'appareil** demande la position au navigateur, qui demande votre autorisation la première fois. La latitude, la longitude, la précision, l'altitude et l'heure sont enregistrées, et **Voir sur la carte** ouvre le point dans OpenStreetMap. Si l'accès est refusé ou la position indisponible, un message indique comment autoriser la localisation.
 - **Conditions et validations**, avec les messages d'erreur et d'avertissement de la tablette. Les macros `$nom` sont remplacées par leur contenu.
@@ -29,10 +29,10 @@ La page produite est **autonome** : un seul fichier HTML, avec les images du que
 - **Cascades, filtres** (`@optioncode`), **questions liées** (`@current`) et **tables de correspondance**.
 - **Réponses devenues impossibles retirées**, comme sur la tablette : une commune qui ne correspond plus à la région, les lignes d'un roster dont la taille diminue, un choix exclu par un filtre.
 - **Traductions** : la liste des langues, en haut à droite, passe le questionnaire dans une autre langue.
-- **Terminer** : bilan de l'entretien, avec les questions critiques sans réponse, les règles critiques non respectées, les erreurs, les avertissements et les questions sans réponse. Un clic mène à la question.
+- **Terminer** : compteurs (questions répondues, sans réponse, erreurs, points bloquants), puis la liste des questions critiques sans réponse, des règles critiques non respectées, des erreurs, des avertissements et des questions sans réponse. Un clic mène à la question. Une note pour le superviseur et le bouton **Terminer l'entretien** complètent la page, qui refuse la fin s'il reste un point bloquant.
 - **Mise en forme HTML** des textes, réduite aux balises que conserve le Designer (`<b>`, `<i>`, `<u>`, `<font color>`, `<big>`, `<small>`, `<br>`…).
 
-Les questions du superviseur et les questions cachées n'apparaissent pas, comme pour l'enquêteur ; le menu **Affichage** permet de les montrer. Les réponses restent dans le navigateur d'une ouverture à l'autre ; **Réinitialiser** les efface.
+Les questions du superviseur et les questions cachées n'apparaissent pas, comme pour l'enquêteur ; le menu **Affichage** permet de les montrer. Les réponses et la page ouverte restent dans le navigateur d'une ouverture à l'autre ; **Recommencer** efface les réponses.
 
 ## Limites
 

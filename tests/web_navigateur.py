@@ -195,8 +195,8 @@ async def test_apercu(ctx, pg):
     champ = ap.locator(".ap-q", has_text="Combien de personnes").locator("input.ap-nombre")
     await champ.fill("2")
     await champ.press("Tab")
-    await ap.wait_for_selector("details.ap-ligne >> nth=1", timeout=10000)
-    lignes = await ap.locator("details.ap-ligne").count()
+    await ap.wait_for_selector(".ap-groupe-btn >> nth=1", timeout=10000)
+    lignes = await ap.locator(".ap-groupe-btn").count()
     await ctx.grant_permissions(["geolocation"])                 # point GPS : position de l'appareil
     await ctx.set_geolocation({"latitude": 5.3364, "longitude": -4.0267, "accuracy": 10})
     await ap.locator(".ap-q", has_text="Coordonnées GPS").get_by_role("button", name="Enregistrer la position").click()
