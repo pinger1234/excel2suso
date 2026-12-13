@@ -324,6 +324,27 @@
     ({ accueil: pageAccueil, questions: pageQuestions, envoi: pageEnvoi }[cle] || pageTableau)(page, cle);
     marquerErreurs();
   }
+  /* aperçu interactif : page autonome produite par le moteur, ouverte dans un nouvel onglet. L'onglet est
+     ouvert tout de suite (dans le clic), sinon le navigateur le bloquerait. */
+  function apercu() {
+    var onglet = window.open("", "_blank");
+    if (onglet) { try { onglet.document.title = "Aperçu…"; onglet.document.body.textContent = "Préparation de l'aperçu…"; } catch (e) { /* onglet d'une autre origine */ } }
+    return Doc.op("apercu").then(function (r) {
+      if (!r.html) {
+        if (onglet) onglet.close();
+        notifier(r.erreur || "Aperçu impossible.", true, 6000);
+        if (r.problemes) montrerProblemes();
+        return;
+      }
+      var url = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
+      if (onglet) onglet.location.href = url;
+      else { var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+      setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
+    }).catch(function (e) {
+      if (onglet) onglet.close();
+      if (!e.saisie) notifier("Aperçu impossible : " + e.message, true, 6000);
+    });
+  }
   function montrerProblemes() {
     if (S.rapport && (S.rapport.problemes.length || S.compilation.length)) {
       $("#problemes").hidden = false;
@@ -1745,6 +1766,7 @@
   $("#voile-nav").onclick = fermerNav;
   $("#b-annuler").onclick = annuler; $("#b-retablir").onclick = retablir;
   $("#b-enregistrer").onclick = function () { enregistrer(); };
+  $("#b-apercu").onclick = function () { apercu(); };
   $("#b-envoyer").onclick = function () { afficher("envoi"); };
   $("#b-theme").onclick = basculerTheme;
   $("#puce").onclick = montrerProblemes;

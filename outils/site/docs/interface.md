@@ -10,7 +10,7 @@ resume: L'application de bureau réunit l'édition du questionnaire, la vérific
 | Zone | Contenu |
 |---|---|
 | **Barre latérale** | Accueil, pages de rédaction (Questions, Catégories, Macros, Tables, Images, Règles critiques, Traductions) et Envoyer ; un badge ⚠ indique le nombre de problèmes d'une page |
-| **En-tête** | Nom du fichier (• s'il n'est pas enregistré), pastille d'état, annuler ↶ / rétablir ↷, Enregistrer, menu ⋯ et Envoyer → |
+| **En-tête** | Nom du fichier (• s'il n'est pas enregistré), pastille d'état, annuler ↶ / rétablir ↷, ▶ Aperçu, Enregistrer, menu ⋯ et Envoyer → |
 | **Panneau des problèmes** | Toutes les erreurs du classeur et de la dernière compilation ; un clic mène à la ligne, **F8** passe au suivant |
 
 Le thème clair ou sombre se choisit en bas de la barre latérale.
@@ -65,6 +65,7 @@ Pendant un envoi, une compilation ou une traduction, le logo de l'en-tête s'ani
 | Ctrl+Z / Ctrl+Y | Annuler / rétablir |
 | Ctrl+1 … Ctrl+9 | Aller à une page |
 | Ctrl+E | Page Envoyer |
+| F5 | [Aperçu interactif](apercu.html) |
 | F8 | Problème suivant |
 | F1 | Aide et raccourcis |
 | Ctrl+N, Ctrl+D, Suppr, Alt+↑/↓, Ctrl+F | Questions : ajouter, dupliquer, supprimer, déplacer, rechercher |

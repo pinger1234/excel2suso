@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aperçu interactif — Documentation excel2suso</title>
+<meta name="description" content="Testez le questionnaire comme sur la tablette, sans l&#x27;envoyer au Designer : conditions, validations, substitutions, rosters et variables réagissent à chaque réponse.">
+<meta property="og:title" content="Aperçu interactif — Documentation excel2suso">
+<meta property="og:description" content="Testez le questionnaire comme sur la tablette, sans l&#x27;envoyer au Designer : conditions, validations, substitutions, rosters et variables réagissent à chaque réponse.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=ed1f5fd72b">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../app/">Application web</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="apercu.html" class="actif" aria-current="page">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Utiliser l'application</span></div>
+<h1>Aperçu interactif</h1>
+<p class="resume">Testez le questionnaire comme sur la tablette, sans l'envoyer au Designer : conditions, validations, substitutions, rosters et variables réagissent à chaque réponse.</p>
+<p>L'aperçu joue le rôle du Testeur web du Designer, mais directement depuis le classeur. Il s'ouvre dans le navigateur, sans connexion et sans compte : rien n'est envoyé.</p>
+<h2 id="ouvrir-l-apercu">Ouvrir l'aperçu<a class="ancre" href="#ouvrir-l-apercu" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Où</th>
+<th>Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application de bureau</td>
+<td>Bouton <strong>▶ Aperçu</strong> de l'en-tête, ou <strong>F5</strong></td>
+</tr>
+<tr>
+<td>Application web</td>
+<td>Bouton <strong>▶ Aperçu</strong> de l'en-tête : l'aperçu s'ouvre dans un nouvel onglet</td>
+</tr>
+<tr>
+<td>Ligne de commande</td>
+<td><code>excel2suso questionnaire.xlsx --apercu</code> écrit <code>questionnaire_apercu.html</code> à côté du classeur</td>
+</tr>
+</tbody>
+</table></div>
+<p>L'aperçu part d'un questionnaire valide : s'il reste des problèmes, la pastille d'état les montre d'abord. Après une modification du classeur, ouvrez de nouveau l'aperçu.</p>
+<p>La page produite est <strong>autonome</strong> : un seul fichier HTML, avec les images du questionnaire. Vous pouvez l'envoyer à un collègue ou à l'équipe de terrain pour une relecture : il suffit de l'ouvrir dans un navigateur.</p>
+<h2 id="ce-que-fait-l-apercu">Ce que fait l'aperçu<a class="ancre" href="#ce-que-fait-l-apercu" title="Lien vers cette section">#</a></h2>
+<ul>
+<li><strong>Sections et navigation</strong> : la liste des sections indique, pour chacune, le nombre de réponses et d'erreurs. Une section désactivée est grisée, ou masquée si elle est « masquée si désactivée ».</li>
+<li><strong>Tous les types de questions</strong> : texte (avec masque), nombres (décimales, séparateur des milliers, valeurs spéciales), choix unique et multiple (ordre de sélection, maximum, liste déroulante avec recherche), oui/non, liste, date et horodatage, GPS, géographie, code-barres, photo, signature et audio.</li>
+<li><strong>Conditions et validations</strong>, avec les messages d'erreur et d'avertissement de la tablette. Les macros <code>$nom</code> sont remplacées par leur contenu.</li>
+<li><strong>Substitutions</strong> <code>%variable%</code> et <code>%rostertitle%</code> dans les textes, instructions et messages.</li>
+<li><strong>Rosters</strong> : par nombre, choix multiple, oui/non, liste ou liste fixe, imbriqués ou non, avec leurs quatre affichages (sous-section, plat, tableau, matrice).</li>
+<li><strong>Variables calculées</strong>, recalculées à chaque réponse. Le menu <strong>Affichage</strong> les montre dans le questionnaire.</li>
+<li><strong>Cascades, filtres</strong> (<code>@optioncode</code>), <strong>questions liées</strong> (<code>@current</code>) et <strong>tables de correspondance</strong>.</li>
+<li><strong>Réponses devenues impossibles retirées</strong>, comme sur la tablette : une commune qui ne correspond plus à la région, les lignes d'un roster dont la taille diminue, un choix exclu par un filtre.</li>
+<li><strong>Traductions</strong> : la liste des langues, en haut à droite, passe le questionnaire dans une autre langue.</li>
+<li><strong>Terminer</strong> : bilan de l'entretien, avec les questions critiques sans réponse, les règles critiques non respectées, les erreurs, les avertissements et les questions sans réponse. Un clic mène à la question.</li>
+<li><strong>Mise en forme HTML</strong> des textes, réduite aux balises que conserve le Designer (<code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;font color&gt;</code>, <code>&lt;big&gt;</code>, <code>&lt;small&gt;</code>, <code>&lt;br&gt;</code>…).</li>
+</ul>
+<p>Les questions du superviseur et les questions cachées n'apparaissent pas, comme pour l'enquêteur ; le menu <strong>Affichage</strong> permet de les montrer. Les réponses restent dans le navigateur d'une ouverture à l'autre ; <strong>Réinitialiser</strong> les efface.</p>
+<h2 id="limites">Limites<a class="ancre" href="#limites" title="Lien vers cette section">#</a></h2>
+<p>L'aperçu évalue lui-même les expressions C#, sans le compilateur du Designer. Il couvre les fonctions courantes de Survey Solutions et de C#. Une expression qu'il ne sait pas lire est signalée par <strong>⚠ Aperçu</strong> sous l'élément, et la liste complète figure dans <strong>Terminer</strong>.</p>
+<ul>
+<li>Ce n'est pas une compilation : un questionnaire peut s'afficher correctement dans l'aperçu et être refusé par le Designer. Envoyez-le en brouillon et compilez-le avant le terrain.</li>
+<li>La géographie se saisit en mesures (surface, longueur, nombre de points), sans carte.</li>
+<li>La photo, la signature et l'audio sont simulés : rien n'est enregistré ailleurs que dans le navigateur.</li>
+<li>Les questions en lecture seule et le préchargement ne sont pas reproduits : toutes les questions se remplissent à la main.</li>
+</ul>
+<nav class="suite" aria-label="Pages voisines"><a href="interface.html"><small>← Précédent</small>L'application de bureau</a><a class="apres" href="envoi.html"><small>Suivant →</small>Envoyer au Designer</a></nav>
+<p class="meta">Documentation d'excel2suso 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#ouvrir-l-apercu">Ouvrir l'aperçu</a></li><li><a href="#ce-que-fait-l-apercu">Ce que fait l'aperçu</a></li><li><a href="#limites">Limites</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=ed1f5fd72b" defer></script>
+</body>
+</html>

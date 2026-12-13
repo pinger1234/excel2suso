@@ -26,7 +26,7 @@
 <aside class="barre-doc" aria-label="Documentation">
 <div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
 <div id="resultats" class="resultats" role="listbox"></div></div>
-<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html" class="actif" aria-current="page">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html" class="actif" aria-current="page">L'application de bureau</a><a href="apercu.html">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
 </aside>
 <article class="doc">
 <button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
@@ -50,7 +50,7 @@
 </tr>
 <tr>
 <td><strong>En-tête</strong></td>
-<td>Nom du fichier (• s'il n'est pas enregistré), pastille d'état, annuler ↶ / rétablir ↷, Enregistrer, menu ⋯ et Envoyer →</td>
+<td>Nom du fichier (• s'il n'est pas enregistré), pastille d'état, annuler ↶ / rétablir ↷, ▶ Aperçu, Enregistrer, menu ⋯ et Envoyer →</td>
 </tr>
 <tr>
 <td><strong>Panneau des problèmes</strong></td>
@@ -143,6 +143,10 @@
 <td>Page Envoyer</td>
 </tr>
 <tr>
+<td>F5</td>
+<td><a href="apercu.html">Aperçu interactif</a></td>
+</tr>
+<tr>
 <td>F8</td>
 <td>Problème suivant</td>
 </tr>
@@ -165,8 +169,8 @@
 </tbody>
 </table></div>
 <p>Les réglages (adresse du Designer, identifiant, fichiers récents, thème) sont enregistrés dans <code>.excel2suso.json</code>, dans votre dossier personnel.</p>
-<nav class="suite" aria-label="Pages voisines"><a href="application-web.html"><small>← Précédent</small>L'application web</a><a class="apres" href="envoi.html"><small>Suivant →</small>Envoyer au Designer</a></nav>
-<p class="meta">Documentation d'excel2suso 2.1.0</p>
+<nav class="suite" aria-label="Pages voisines"><a href="application-web.html"><small>← Précédent</small>L'application web</a><a class="apres" href="apercu.html"><small>Suivant →</small>Aperçu interactif</a></nav>
+<p class="meta">Documentation d'excel2suso 2.1.1</p>
 </article>
 <aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#la-fenetre">La fenêtre</a></li><li><a href="#demarrage-et-accueil">Démarrage et accueil</a></li><li><a href="#la-page-questions">La page Questions</a></li><li><a href="#les-pages-en-tableau">Les pages en tableau</a></li><li><a href="#annuler-enregistrer">Annuler, enregistrer</a></li><li><a href="#activite-et-notifications">Activité et notifications</a></li><li><a href="#integration-a-windows">Intégration à Windows</a></li><li><a href="#raccourcis-clavier">Raccourcis clavier</a></li></ul></aside>
 </div>
@@ -179,7 +183,7 @@
 <div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
 <div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li></ul></div>
 </div>
-<div class="bas"><span>excel2suso 2.1.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+<div class="bas"><span>excel2suso 2.1.1 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>
 <script src="../assets/site.js?v=ed1f5fd72b" defer></script>
 </body>

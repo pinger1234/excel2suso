@@ -13,6 +13,9 @@ excel2suso questionnaire.xlsx --modele --vierge
 # Vérifier sans rien envoyer (les commandes sont écrites dans commandes.json)
 excel2suso questionnaire.xlsx --dry-run
 
+# Aperçu interactif, à ouvrir dans un navigateur (questionnaire_apercu.html)
+excel2suso questionnaire.xlsx --apercu
+
 # Créer un nouveau questionnaire
 excel2suso questionnaire.xlsx --login MON_LOGIN \
     --titre "Enquête ménages 2027" --variable enquete_menages_2027
@@ -53,6 +56,7 @@ Sans installation, remplacez `excel2suso` par `python excel2suso.py` ; avec l'ex
 | `--compiler` | Avec `--questionnaire-id` seul : compiler sans rien envoyer |
 | `--sans-compilation` | Ne pas compiler après l'envoi |
 | `--dry-run` | Vérifier sans envoyer |
+| `--apercu [FICHIER.html]` | Vérifier, puis écrire l'[aperçu interactif](apercu.html) (défaut : `<classeur>_apercu.html`) |
 
 ### Modèle et import
 

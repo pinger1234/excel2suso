@@ -26,7 +26,7 @@
 <aside class="barre-doc" aria-label="Documentation">
 <div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
 <div id="resultats" class="resultats" role="listbox"></div></div>
-<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html" class="actif" aria-current="page">L'application web</a><a href="interface.html">L'application de bureau</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html" class="actif" aria-current="page">L'application web</a><a href="interface.html">L'application de bureau</a><a href="apercu.html">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
 </aside>
 <article class="doc">
 <button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
@@ -53,6 +53,12 @@
 </tr>
 <tr>
 <td>Vérification continue, problèmes rattachés aux lignes, <strong>F8</strong></td>
+<td>✓ hors ligne</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><a href="apercu.html">Aperçu interactif</a> (nouvel onglet)</td>
 <td>✓ hors ligne</td>
 <td>✓</td>
 <td>✓</td>
@@ -121,7 +127,7 @@
 <p>L'<a href="../extension.html">extension excel2suso</a> lève cette limite. Une fois installée dans Chrome ou Edge, l'application envoie, compile, teste la connexion et importe depuis le Designer et Headquarters, sans application de bureau ni serveur. Le moteur Python du navigateur fait tout le travail ; l'extension transmet ses requêtes aux seules adresses que vous avez autorisées. La première connexion à un serveur Headquarters ou à un Designer privé ouvre une fenêtre d'autorisation. L'envoi direct demande Chrome ou Edge version 137 ou plus.</p>
 <h2 id="le-serveur-excel2suso-web-facultatif">Le serveur excel2suso-web (facultatif)<a class="ancre" href="#le-serveur-excel2suso-web-facultatif" title="Lien vers cette section">#</a></h2>
 <p>Le serveur <code>excel2suso-web</code> est un petit programme qui sert l'application et transmet lui-même les demandes au Designer. Il ajoute la traduction automatique avec les modules de langue. Il tourne sur votre poste, ou sur un serveur de votre organisation.</p>
-<pre><code class="language-bash">pip install &quot;excel2suso[tout] @ https://pinger1234.github.io/excel2suso/telechargements/excel2suso-2.1.0-py3-none-any.whl&quot;
+<pre><code class="language-bash">pip install &quot;excel2suso[tout] @ https://pinger1234.github.io/excel2suso/telechargements/excel2suso-2.1.1-py3-none-any.whl&quot;
 excel2suso-web
 </code></pre>
 <p>L'application s'ouvre à l'adresse <code>http://localhost:8765</code>, avec toutes les fonctions. Options :</p>
@@ -160,7 +166,7 @@ excel2suso-web
 </ul>
 <p>Pour un déploiement partagé, placez le serveur derrière un proxy HTTPS : le mot de passe ne doit jamais circuler en clair.</p>
 <nav class="suite" aria-label="Pages voisines"><a href="parametres.html"><small>← Précédent</small>Réglages et métadonnées</a><a class="apres" href="interface.html"><small>Suivant →</small>L'application de bureau</a></nav>
-<p class="meta">Documentation d'excel2suso 2.1.0</p>
+<p class="meta">Documentation d'excel2suso 2.1.1</p>
 </article>
 <aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#en-bref">En bref</a></li><li><a href="#comment-fonctionne-le-mode-hors-ligne">Comment fonctionne le mode hors ligne</a></li><li><a href="#envoyer-depuis-le-navigateur-l-extension-excel2suso">Envoyer depuis le navigateur : l'extension excel2suso</a></li><li><a href="#le-serveur-excel2suso-web-facultatif">Le serveur excel2suso-web (facultatif)</a></li><li><a href="#securite">Sécurité</a></li></ul></aside>
 </div>
@@ -173,7 +179,7 @@ excel2suso-web
 <div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
 <div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li></ul></div>
 </div>
-<div class="bas"><span>excel2suso 2.1.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+<div class="bas"><span>excel2suso 2.1.1 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>
 <script src="../assets/site.js?v=ed1f5fd72b" defer></script>
 </body>

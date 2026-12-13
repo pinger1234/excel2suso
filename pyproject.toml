@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "excel2suso"
-version = "2.1.0"   # à garder égal à excel2suso/__init__.py : __version__
+version = "2.1.1"   # à garder égal à excel2suso/__init__.py : __version__
 description = "Questionnaires Survey Solutions rédigés dans Excel : vérification, envoi au Designer, compilation et import"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -46,5 +46,5 @@ include = ["excel2suso*"]
 
 [tool.setuptools.package-data]
 "excel2suso.interface" = ["ressources/*.png", "ressources/*.ico", "ressources/polices/*"]
-"excel2suso.moteur" = ["ressources/*.png"]
+"excel2suso.moteur" = ["ressources/*.png", "ressources/*.js", "ressources/*.css"]
 "excel2suso.web" = ["static/*"]

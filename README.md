@@ -423,10 +423,12 @@ python excel2suso_gui.py                 # ou : python excel2suso_gui.py mon_que
 La fenêtre se compose de trois zones :
 
 - **à gauche**, la barre de navigation : Accueil, les pages de rédaction et Envoyer. Un badge ⚠ indique le nombre de problèmes d'une page ;
-- **en haut**, le nom du fichier (avec • s'il n'est pas enregistré), une pastille d'état (**✓ Prêt à envoyer** ou **⚠ N problème(s)**, cliquable), les boutons annuler ↶ / rétablir ↷, **Enregistrer**, le menu **⋯** et **Envoyer →** ;
+- **en haut**, le nom du fichier (avec • s'il n'est pas enregistré), une pastille d'état (**✓ Prêt à envoyer** ou **⚠ N problème(s)**, cliquable), les boutons annuler ↶ / rétablir ↷, **▶ Aperçu**, **Enregistrer**, le menu **⋯** et **Envoyer →** ;
 - **en bas**, le panneau des problèmes. Un clic sur un problème ouvre la bonne page à la bonne ligne ; **F8** passe au suivant.
 
 Le thème clair ou sombre se choisit en bas de la barre de navigation. Ce choix est mémorisé.
+
+**▶ Aperçu** (ou **F5**) ouvre le questionnaire dans le navigateur et le fait fonctionner comme sur la tablette, à la manière du Testeur web du Designer : conditions, validations, substitutions, rosters, variables calculées, cascades, filtres, questions liées, tables, traductions et règles critiques, puis un bilan **Terminer**. Rien n'est envoyé ; la page est autonome et se partage en un seul fichier. Les expressions que l'aperçu ne sait pas évaluer sont signalées : la compilation du Designer reste la référence.
 
 ### Démarrage
 
@@ -570,6 +572,7 @@ Après un envoi, la compilation est lancée automatiquement ; le code de sortie 
 | `--remplacer` | Supprimer tout le contenu puis le recréer à partir du fichier |
 | `--ajouter` | Ajouter le contenu à la fin |
 | `--dry-run` | Vérifier sans envoyer |
+| `--apercu [FICHIER.html]` | Vérifier, puis écrire l'aperçu interactif (page HTML autonome, comme le Testeur du Designer) |
 | `--modele` | Écrire le modèle Excel dans le fichier indiqué et quitter |
 | `--vierge` | Avec `--modele` : modèle sans l'exemple |
 | `--compiler` | Avec `--questionnaire-id` seul : compiler dans le Designer, sans rien envoyer |
@@ -680,6 +683,7 @@ Envoi(client, projet, qid, "nouveau").executer()
 | `designer_import.py` | **`ImportDesigner`** : lecture complète d'un questionnaire du Designer en `Projet` |
 | `headquarters.py` | **`ClientHeadquarters`** (API REST et GraphQL de Headquarters) et **`ImportHeadquarters`** : récupération d'un questionnaire importé sur Headquarters |
 | `expressions.py` | **`VerificateurExpressions`** : relecture des expressions C# (équilibre, noms connus, macros, portée des rosters) |
+| `apercu.py` | **`Apercu`** : modèle JSON du questionnaire validé, assemblé avec `ressources/apercu.js` (interpréteur des expressions C#, logique de l'entretien, interface) et `ressources/apercu.css` en une page HTML autonome |
 | `envoi.py` | **`Envoi`** : un envoi complet selon le mode (nettoyage en mode « remplacer », mise à jour des annexes en mode « ajouter ») |
 | `cli.py` | **`LigneDeCommande`** : les options de `excel2suso.py` |
 | `pdf/` | Import d'un export PDF du Designer : **`LecturePdf`** (mots, polices, positions, blocs entre les traits), **`Recolleur`** (espaces aux coupures de ligne), **`AnalyseurBlocs`** (en-têtes, questions, textes statiques, variables), `lire_annexes` (catégories et expressions longues), **`ImportPdf`** (imbrication, cascades, catégories, macros) et **`RapportImport`** ; `libelles.py` contient les libellés imprimés par le Designer en français et en anglais |

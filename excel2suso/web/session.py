@@ -274,6 +274,18 @@ class Session:
         j.update(resume=r.resume(), par_page=r.nombre_par_page(), _sans_vue=True)
         return j
 
+    def op_apercu(self, a):
+        """Aperçu interactif (comme le Testeur du Designer) : page HTML autonome, ouverte dans un nouvel onglet."""
+        from excel2suso.moteur.apercu import Apercu
+        r = self.document.verifier()
+        if r.vide:
+            return {"erreur": "Le questionnaire est vide : rien à prévisualiser.", "_sans_vue": True}
+        if not r.ok:
+            return {"erreur": f"Corrigez d'abord les {len(r.problemes)} problème(s) : l'aperçu part d'un questionnaire "
+                              "valide.", "problemes": True, "_sans_vue": True}
+        titre = os.path.splitext(self.document.nom or "questionnaire")[0]
+        return {"html": Apercu(r.projet_valide, titre=titre).html(), "_sans_vue": True}
+
     # --- historique
     def op_annuler(self, a):
         return self.document.annuler()

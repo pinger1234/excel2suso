@@ -219,6 +219,9 @@ class FenetrePrincipale(QMainWindow):
         for b in (self.b_annuler, self.b_retablir):
             b.setStyleSheet("font-size: 14pt;")
             lay.addWidget(b)
+        self.b_apercu = bouton("▶\ufe0e  Aperçu", rappel=self.apercu,
+                               info="Tester le questionnaire comme sur la tablette, dans le navigateur (F5)")
+        lay.addWidget(self.b_apercu)
         self.b_enregistrer = bouton("💾\ufe0e  Enregistrer", rappel=self.enregistrer, info="Ctrl+S")
         lay.addWidget(self.b_enregistrer)
         plus = QToolButton()
@@ -278,7 +281,8 @@ class FenetrePrincipale(QMainWindow):
                 ("Ctrl+S", self.enregistrer), ("Ctrl+Shift+S", self.enregistrer_sous), ("Ctrl+O", self.ouvrir),
                 ("Ctrl+Shift+N", self.nouveau), ("Ctrl+Z", self.annuler), ("Ctrl+Y", self.retablir),
                 ("Ctrl+Shift+Z", self.retablir), ("Ctrl+E", lambda: self.afficher("envoi")),
-                ("F8", self.problemes.suivant), ("Ctrl+Q", self.close), ("F1", self.aide_raccourcis)):
+                ("F8", self.problemes.suivant), ("F5", self.apercu), ("Ctrl+Q", self.close),
+                ("F1", self.aide_raccourcis)):
             raccourci(self, touches, action)
         pages = [cle for cle, _, _ in NAVIGATION if cle]
         for k, cle in enumerate(pages[:9], start=1):
@@ -664,6 +668,33 @@ class FenetrePrincipale(QMainWindow):
         self.afficher("questions")
         DialogueRapportImport(self, rapport).exec()
 
+    def apercu(self):
+        """Aperçu interactif (comme le Testeur du Designer) : page HTML autonome ouverte dans le navigateur."""
+        import webbrowser
+        from excel2suso.moteur.apercu import Apercu
+        self.verifier()
+        r = self.rapport
+        if r.vide:
+            self.notifier("Le questionnaire est vide : rien à prévisualiser.", erreur=True)
+            return
+        if not r.ok:
+            self.montrer_problemes()
+            self.notifier(f"Corrigez d'abord les {len(r.problemes)} problème(s) : l'aperçu part d'un questionnaire "
+                          "valide.", erreur=True, duree=5000)
+            return
+        dossier = Path(tempfile.gettempdir()) / "excel2suso-apercu"
+        try:
+            dossier.mkdir(exist_ok=True)
+            nom = "".join(c if c.isalnum() or c in " ._-" else "_" for c in Path(self.document.nom).stem) or "questionnaire"
+            chemin = dossier / f"{nom}.html"
+            Apercu(r.projet_valide, titre=Path(self.document.nom).stem).ecrire(chemin)
+        except OSError as e:
+            erreur(self, "Aperçu", f"Impossible d'écrire l'aperçu : {e}")
+            return
+        webbrowser.open(chemin.as_uri())
+        self.notifier("Aperçu ouvert dans le navigateur. Après une modification, cliquez de nouveau sur Aperçu (F5).",
+                      duree=5000)
+
     def ouvrir_dans_excel(self):
         if (self.document.modifie or not self.document.chemin) and not self.enregistrer():
             return
@@ -800,7 +831,7 @@ class FenetrePrincipale(QMainWindow):
             "Ctrl+O  ouvrir    ·    Ctrl+S  enregistrer    ·    Ctrl+Shift+S  enregistrer sous\n"
             "Ctrl+Z / Ctrl+Y  annuler / rétablir\n"
             "Ctrl+1 … Ctrl+9  changer de page    ·    Ctrl+E  envoyer\n"
-            "F8  problème suivant\n\n"
+            "F5  aperçu interactif    ·    F8  problème suivant\n\n"
             "Page Questions :\n"
             "Ctrl+N  ajouter    ·    Ctrl+D  dupliquer    ·    Suppr  supprimer\n"
             "Alt+↑ / Alt+↓  déplacer    ·    Ctrl+F  rechercher    ·    glisser-déposer pour réordonner\n\n"

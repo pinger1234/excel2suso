@@ -183,6 +183,27 @@ async def test_completion(pg):
     print("autocomplétion : formulaire, substitutions, macros et tableaux OK")
 
 
+async def test_apercu(ctx, pg):
+    """Bouton Aperçu : la page autonome s'ouvre dans un nouvel onglet et réagit aux réponses (rosters)."""
+    async with ctx.expect_page(timeout=90000) as attente:
+        await pg.click("#b-apercu")
+    ap = await attente.value
+    erreurs = []
+    ap.on("pageerror", lambda e: erreurs.append(str(e)))
+    await ap.wait_for_selector(".ap-q", timeout=90000)
+    await ap.click(".ap-nav-item:has-text('Identification du ménage')")
+    champ = ap.locator(".ap-q", has_text="Combien de personnes").locator("input.ap-nombre")
+    await champ.fill("2")
+    await champ.press("Tab")
+    await ap.wait_for_selector("details.ap-ligne >> nth=1", timeout=10000)
+    lignes = await ap.locator("details.ap-ligne").count()
+    print("aperçu :", await ap.title(), "—", lignes, "lignes de roster après « 2 »")
+    await ap.screenshot(path="web_apercu.png")
+    await ap.close()
+    if erreurs or lignes != 2:
+        raise SystemExit("Aperçu : " + ("; ".join(erreurs) or f"{lignes} lignes au lieu de 2"))
+
+
 async def test_moteur(ctx, hors_ligne):
     pg = await ctx.new_page()
     erreurs = []
@@ -190,6 +211,7 @@ async def test_moteur(ctx, hors_ligne):
     await ouvrir(pg, URL + "?brouillon=non")
     await exemple(pg)
     await test_completion(pg)
+    await test_apercu(ctx, pg)
     await pg.click(".ligne-q[data-i='14']")
     await pg.fill("#c-condition", "agex > 3")
     print("erreur introduite :", await attendre_texte(pg, "#puce", "problème"))

@@ -1,0 +1,43 @@
+---
+titre: Aperçu interactif
+resume: Testez le questionnaire comme sur la tablette, sans l'envoyer au Designer : conditions, validations, substitutions, rosters et variables réagissent à chaque réponse.
+---
+
+L'aperçu joue le rôle du Testeur web du Designer, mais directement depuis le classeur. Il s'ouvre dans le navigateur, sans connexion et sans compte : rien n'est envoyé.
+
+## Ouvrir l'aperçu
+
+| Où | Comment |
+| --- | --- |
+| Application de bureau | Bouton **▶ Aperçu** de l'en-tête, ou **F5** |
+| Application web | Bouton **▶ Aperçu** de l'en-tête : l'aperçu s'ouvre dans un nouvel onglet |
+| Ligne de commande | `excel2suso questionnaire.xlsx --apercu` écrit `questionnaire_apercu.html` à côté du classeur |
+
+L'aperçu part d'un questionnaire valide : s'il reste des problèmes, la pastille d'état les montre d'abord. Après une modification du classeur, ouvrez de nouveau l'aperçu.
+
+La page produite est **autonome** : un seul fichier HTML, avec les images du questionnaire. Vous pouvez l'envoyer à un collègue ou à l'équipe de terrain pour une relecture : il suffit de l'ouvrir dans un navigateur.
+
+## Ce que fait l'aperçu
+
+- **Sections et navigation** : la liste des sections indique, pour chacune, le nombre de réponses et d'erreurs. Une section désactivée est grisée, ou masquée si elle est « masquée si désactivée ».
+- **Tous les types de questions** : texte (avec masque), nombres (décimales, séparateur des milliers, valeurs spéciales), choix unique et multiple (ordre de sélection, maximum, liste déroulante avec recherche), oui/non, liste, date et horodatage, GPS, géographie, code-barres, photo, signature et audio.
+- **Conditions et validations**, avec les messages d'erreur et d'avertissement de la tablette. Les macros `$nom` sont remplacées par leur contenu.
+- **Substitutions** `%variable%` et `%rostertitle%` dans les textes, instructions et messages.
+- **Rosters** : par nombre, choix multiple, oui/non, liste ou liste fixe, imbriqués ou non, avec leurs quatre affichages (sous-section, plat, tableau, matrice).
+- **Variables calculées**, recalculées à chaque réponse. Le menu **Affichage** les montre dans le questionnaire.
+- **Cascades, filtres** (`@optioncode`), **questions liées** (`@current`) et **tables de correspondance**.
+- **Réponses devenues impossibles retirées**, comme sur la tablette : une commune qui ne correspond plus à la région, les lignes d'un roster dont la taille diminue, un choix exclu par un filtre.
+- **Traductions** : la liste des langues, en haut à droite, passe le questionnaire dans une autre langue.
+- **Terminer** : bilan de l'entretien, avec les questions critiques sans réponse, les règles critiques non respectées, les erreurs, les avertissements et les questions sans réponse. Un clic mène à la question.
+- **Mise en forme HTML** des textes, réduite aux balises que conserve le Designer (`<b>`, `<i>`, `<u>`, `<font color>`, `<big>`, `<small>`, `<br>`…).
+
+Les questions du superviseur et les questions cachées n'apparaissent pas, comme pour l'enquêteur ; le menu **Affichage** permet de les montrer. Les réponses restent dans le navigateur d'une ouverture à l'autre ; **Réinitialiser** les efface.
+
+## Limites
+
+L'aperçu évalue lui-même les expressions C#, sans le compilateur du Designer. Il couvre les fonctions courantes de Survey Solutions et de C#. Une expression qu'il ne sait pas lire est signalée par **⚠ Aperçu** sous l'élément, et la liste complète figure dans **Terminer**.
+
+- Ce n'est pas une compilation : un questionnaire peut s'afficher correctement dans l'aperçu et être refusé par le Designer. Envoyez-le en brouillon et compilez-le avant le terrain.
+- La géographie se saisit en mesures (surface, longueur, nombre de points), sans carte.
+- La photo, la signature et l'audio sont simulés : rien n'est enregistré ailleurs que dans le navigateur.
+- Les questions en lecture seule et le préchargement ne sont pas reproduits : toutes les questions se remplissent à la main.

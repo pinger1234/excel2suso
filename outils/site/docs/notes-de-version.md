@@ -3,6 +3,10 @@ titre: Notes de version
 resume: Les évolutions d'excel2suso, version par version.
 ---
 
+## 2.1.1
+
+- **Aperçu interactif**, comme le Testeur web du Designer, sans rien envoyer : bouton **▶ Aperçu** (ou **F5**) dans l'application de bureau, bouton **▶ Aperçu** dans l'application web, option `--apercu` en ligne de commande. Le questionnaire s'ouvre dans le navigateur et se remplit comme sur la tablette : conditions, validations, substitutions, rosters (quatre affichages, imbriqués), variables calculées, cascades, filtres, questions liées, tables de correspondance, traductions et règles critiques. La page **Terminer** fait le bilan de l'entretien. La page est autonome : elle se partage en un seul fichier. Voir [Aperçu interactif](apercu.html).
+
 ## 2.1.0
 
 - **Autocomplétion des noms existants**, dans l'application de bureau et l'application web. Dans une condition, une validation, une expression ou un filtre, excel2suso propose dès la première lettre les questions, rosters, variables calculées et tables du questionnaire, et les macros après `$`. Dans un texte, une instruction ou un message, il propose les substitutions après `%` et les referme. La liste montre le type et le texte de chaque question ; ↑ ↓ pour choisir, Entrée ou Tab pour insérer, Échap pour fermer, Ctrl+Espace pour l'ouvrir à tout endroit. Elle fonctionne aussi dans les pages Macros et Règles critiques.

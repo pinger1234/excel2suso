@@ -44,6 +44,9 @@ class LigneDeCommande:
         g.add_argument("--remplacer", action="store_true", help="remplacer tout le contenu du questionnaire existant")
         g.add_argument("--ajouter", action="store_true", help="ajouter le contenu à la fin du questionnaire existant")
         ap.add_argument("--dry-run", action="store_true", help="vérifier et afficher les commandes sans rien envoyer")
+        ap.add_argument("--apercu", nargs="?", const="", metavar="FICHIER.html",
+                        help="vérifier puis écrire l'aperçu interactif du questionnaire (page HTML autonome, à ouvrir "
+                             "dans un navigateur) ; défaut : <classeur>_apercu.html à côté du classeur")
         ap.add_argument("--depuis-designer", metavar="QUESTIONNAIRE",
                         help="lire tout un questionnaire du Designer (lien ou identifiant) et l'écrire dans le "
                              "fichier Excel indiqué, puis quitter (avec --login)")
@@ -95,6 +98,8 @@ class LigneDeCommande:
         if a.compiler and a.questionnaire_id and not (a.remplacer or a.ajouter):
             return self._compiler_seul()
         projet = self._lire()
+        if a.apercu is not None:
+            return self._apercu(projet)
         if a.dry_run:
             return self._simulation(projet)
         self._verifier_options()
@@ -286,6 +291,12 @@ class LigneDeCommande:
         with open("commandes.json", "w", encoding="utf-8") as f:
             json.dump([e.en_dict() for e in etapes], f, ensure_ascii=False, indent=2)
         print(f"Fichier valide. {len(etapes)} commandes prêtes, écrites dans commandes.json (rien n'a été envoyé).")
+
+    def _apercu(self, projet):
+        from .apercu import Apercu
+        chemin = self.args.apercu or os.path.splitext(self.args.excel)[0] + "_apercu.html"
+        Apercu(projet, titre=os.path.splitext(os.path.basename(self.args.excel))[0]).ecrire(chemin)
+        print(f"Aperçu écrit : {chemin}  (ouvrez-le dans un navigateur ; rien n'a été envoyé)")
 
     def _verifier_options(self):
         a = self.args
