@@ -38,6 +38,8 @@ jobs:
           python tests/completion_test.py
       - name: Aperçu interactif (expressions et entretien sous Node, page dans Chromium, option --apercu)
         run: python tests/apercu_test.py
+      - name: Banc d'essai de l'aperçu (toutes les fonctions de Survey Solutions, chaque widget dans Chromium)
+        run: python tests/apercu_banc.py
       - name: Tests d'intrusion (extension et serveur)
         run: |
           node tests/extension_securite.mjs

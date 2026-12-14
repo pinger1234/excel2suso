@@ -296,62 +296,223 @@
     }
     return r / f;
   }
+  /* Fonctions de Survey Solutions, reprises de leur code source (LevelFunctions, ExpressionExtensions, Extensions)
+     avec les mêmes cas limites : -9999 pour une date manquante, ensemble vide, etc. */
+  function point(a, i) {        // un point GPS, ou deux nombres (latitude, longitude)
+    return typeof a[i] === "number" ? { Latitude: a[i], Longitude: a[i + 1] } : a[i];
+  }
   function distanceGps(a, b) {
     if (!a || !b) throw new ErreurExecution("GpsDistance sur un point GPS vide");
-    const R = 6371000, rad = Math.PI / 180;
+    const R = 6372800, rad = Math.PI / 180;        // rayon utilisé par Survey Solutions (formule de haversine)
     const dLat = (b.Latitude - a.Latitude) * rad, dLon = (b.Longitude - a.Longitude) * rad;
     const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(a.Latitude * rad) * Math.cos(b.Latitude * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
   function anneesPleines(d1, d2) {
-    if (!estDate(d1) || !estDate(d2)) return null;
+    if (!estDate(d1) || !estDate(d2)) return -9999;
+    if (d1 > d2) return -9998;
     let a = d2.getFullYear() - d1.getFullYear();
     if (d2.getMonth() < d1.getMonth() || (d2.getMonth() === d1.getMonth() && d2.getDate() < d1.getDate())) a--;
     return a;
   }
+  function jourSeul(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()); }
   function estRepondu(v) {
-    if (v === null || v === undefined || v === "") return false;
+    if (v === null || v === undefined) return false;
+    if (typeof v === "string") return v.trim() !== "";
     if (Array.isArray(v)) return v.length > 0;
     if (v.__yn) return v.Yes.length + v.No.length > 0;
+    if (v.__gps) return !(v.Latitude === 0 && v.Longitude === 0 && !v.Accuracy && !v.Altitude);
+    if (v.__audio) return !!v.FileName && v.Length.__duree > 0;
     return true;
   }
   function valeursListe(args) { return args.length === 1 && Array.isArray(args[0]) ? args[0] : args; }
+  function choixMultiple(t) {
+    if (t === null || t === undefined) return [];
+    if (t.__yn) throw new ErreurExecution("question oui/non : utilisez .Yes, .No ou .Missing");
+    return t;
+  }
+  function estDateValide(y, m, d) {
+    if ([y, m, d].some(function (x) { return x === null || x === undefined || typeof x !== "number" || x !== Math.floor(x) || x < 0; })) return false;
+    if (y < 1 || y > 9999) return false;
+    const t = new Date(2000, 0, 1);
+    t.setFullYear(y, m - 1, d);
+    return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
+  }
+  function anneeCmc(c) { return c < 0 ? -9999 : Math.floor((c - 1) / 12) + 1900; }
+  function moisCmc(c) { return c < 0 ? -9999 : c - (anneeCmc(c) - 1900) * 12; }
+  function joursDuMois(y, m) { return new Date(y, m, 0).getDate(); }
+  function tranche(a, strict) {
+    const x = a[0], cuts = valeursListe(a.slice(1));
+    let c = 0;
+    while (c < cuts.length && (strict ? x > cuts[c] : x >= cuts[c])) c++;
+    return c;
+  }
+  function kish(t, ligne, h) { return t[ligne][h - 1]; }
+  const KISH_1949 = [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 2, 2], [1, 1, 1, 2, 2, 2], [1, 1, 2, 2, 3, 3], [1, 2, 2, 3, 4, 4],
+    [1, 2, 3, 3, 3, 5], [1, 2, 3, 4, 5, 5], [1, 2, 3, 4, 5, 6]];
+  const KISH_ILO = [[1, 1, 1, 1, 1, 1, 1, 1], [1, 2, 1, 2, 1, 2, 1, 2], [1, 2, 3, 1, 2, 3, 1, 2], [1, 2, 3, 4, 1, 2, 3, 4],
+    [1, 2, 3, 4, 5, 3, 4, 5], [1, 2, 3, 4, 5, 6, 3, 6], [1, 2, 3, 4, 5, 6, 7, 4], [1, 2, 3, 4, 5, 6, 7, 8], [1, 2, 3, 4, 5, 6, 7, 8]];
+  function texteRequis(s, nom) {
+    if (s === null || s === undefined) throw new ErreurExecution(nom + " sur un texte vide");
+    return String(s);
+  }
+  function compose(s, chars) {
+    if (s === null || s === undefined || s === "") return true;
+    for (const c of String(s)) if (chars.indexOf(c) < 0) return false;
+    return true;
+  }
+  const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  function section(v, nom) {
+    if (!v || !v.__section) throw new NonPrisEnCharge(nom + " attend le nom d'une section ou d'un sous-groupe");
+    return v.__section();
+  }
+  const CAR_COURRIEL = "a-z0-9!#$%&'*+\\/=?^_`{|}~\\u00A0-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFEF-";
+  const LETTRE_COURRIEL = "a-z\\u00A0-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFEF";
+  const ALNUM_COURRIEL = "a-z0-9\\u00A0-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFEF";
+  const MILIEU_COURRIEL = "a-z0-9\\-._~\\u00A0-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFEF";
+  const COURRIEL = new RegExp("^[" + CAR_COURRIEL + "]+(\\.[" + CAR_COURRIEL + "]+)*@(([" + ALNUM_COURRIEL + "]|[" + ALNUM_COURRIEL + "][" +
+    MILIEU_COURRIEL + "]*[" + ALNUM_COURRIEL + "])\\.)+([" + LETTRE_COURRIEL + "]|[" + LETTRE_COURRIEL + "][" + MILIEU_COURRIEL + "]*[" +
+    LETTRE_COURRIEL + "])\\.?$", "i");
 
   const GLOBALES = {
     IsAnswered: function (a) { return estRepondu(a[0]); },
-    InRange: function (a) { return a[0] !== null && a[0] !== undefined && comparer(a[0], a[1]) >= 0 && comparer(a[0], a[2]) <= 0; },
+    InRange: function (a) {
+      if (a.slice(0, 3).some(function (x) { return x === null || x === undefined; })) return false;
+      return comparer(a[0], a[1]) >= 0 && comparer(a[0], a[2]) <= 0;
+    },
     InList: function (a) { return a.slice(1).some(function (x) { return egal(a[0], x); }); },
-    CountValue: function (a) { return a.slice(1).filter(function (x) { return egal(x, a[0]); }).length; },
-    ContainsAny: function (a) { return METHODES_LISTE.ContainsAny(a[0] || [], a.slice(1)); },
-    ContainsAll: function (a) { return METHODES_LISTE.ContainsAll(a[0] || [], a.slice(1)); },
-    ContainsOnly: function (a) { return METHODES_LISTE.ContainsOnly(a[0] || [], a.slice(1)); },
-    GpsDistance: function (a) { return distanceGps(a[0], a[1]); },
-    GpsDistanceKm: function (a) { return distanceGps(a[0], a[1]) / 1000; },
+    IsNoneOf: function (a) {
+      const v = valeursListe(a.slice(1));
+      if (!v.length || a[0] === null || a[0] === undefined) return true;
+      return !v.some(function (x) { return egal(a[0], x); });
+    },
+    CountValue: function (a) { return a.slice(1).filter(function (x) { return x !== null && x !== undefined && egal(x, a[0]); }).length; },
+    CountValues: function (a) {
+      const t = choixMultiple(a[0]), v = valeursListe(a.slice(1));
+      if (!t.length) return 0;
+      return v.filter(function (x) { return t.some(function (y) { return egal(x, y); }); }).length;
+    },
+    ContainsAny: function (a) { return METHODES_LISTE.ContainsAny(choixMultiple(a[0]), a.slice(1)); },
+    ContainsAll: function (a) { return METHODES_LISTE.ContainsAll(choixMultiple(a[0]), a.slice(1)); },
+    ContainsOnly: function (a) { return METHODES_LISTE.ContainsOnly(choixMultiple(a[0]), a.slice(1)); },
+    ContainsAnyOtherThan: function (a) { return METHODES_LISTE.ContainsAnyOtherThan(choixMultiple(a[0]), a.slice(1)); },
+    GpsDistance: function (a) { return distanceGps(a[0], point(a, 1)); },
+    GpsDistanceKm: function (a) { return distanceGps(a[0], point(a, 1)) / 1000; },
     InRectangle: function (a) {
       const p = a[0];
-      if (!p) return false;
+      if (!p) throw new ErreurExecution("InRectangle sur un point GPS vide");
       return p.Latitude <= a[1] && p.Longitude >= a[2] && p.Latitude >= a[3] && p.Longitude <= a[4];
     },
     FullYearsBetween: function (a) { return anneesPleines(a[0], a[1]); },
-    YearsBetween: function (a) { return anneesPleines(a[0], a[1]); },
-    FullYearsSince: function (a) { return anneesPleines(a[0], new Date()); },
-    IsDate: function (a) { return lireDate(a[0]) !== null; },
-    IsValidEmail: function (a) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a[0] || ""); },
-    IsNumber: function (a) { return /^\s*[-+]?(\d+([.,]\d*)?|[.,]\d+)\s*$/.test(a[0] || ""); },
+    FullYearsSince: function (a) { return anneesPleines(a.length > 1 ? a[1] : null, a[0]); },
+    DaysBetweenDates: function (a) {
+      if (!estDate(a[0]) || !estDate(a[1])) return -9999;
+      if (a[0] > a[1]) return -9998;
+      return Math.floor((jourSeul(a[1]) - jourSeul(a[0])) / 864e5);
+    },
+    DaysInMonth: function (a) {
+      if (estDate(a[0])) return joursDuMois(a[0].getFullYear(), a[0].getMonth() + 1);
+      if (a[0] === null || a[0] === undefined) return -9999;
+      if (typeof a[0] === "number") return a[0] < 0 ? -9999 : joursDuMois(anneeCmc(a[0]), moisCmc(a[0]));
+      throw new ErreurExecution("DaysInMonth attend une date ou un code siècle-mois");
+    },
+    CenturyMonthCode: function (a) {
+      const m = a[0], y = a[1];
+      if (m === null || m === undefined || y === null || y === undefined) return -1;
+      if (m !== Math.floor(m) || y !== Math.floor(y)) return -1;
+      if (m < 1 || m > 12 || y < 1900) return -1;
+      return (y - 1900) * 12 + m;
+    },
+    YearOfCmc: function (a) { return anneeCmc(a[0]); },
+    MonthOfCmc: function (a) { return moisCmc(a[0]); },
+    IsDate: function (a) {
+      if (a.length >= 3) return estDateValide(a[0], a[1], a[2]);
+      return lireDate(a[0]) !== null;
+    },
+    IsMilitaryTime: function (a) { return /^([01]\d|2[0-3])[0-5]\d$/.test(a[0] || ""); },
+    IsMilitaryTimeZ: function (a) { return /^([01]\d|2[0-3])[0-5]\d[A-Z]$/.test(a[0] || ""); },
+    BracketIndexLeft: function (a) { return tranche(a, true); },
+    BracketIndexRight: function (a) { return tranche(a, false); },
+    Bmi: function (a) { return a[0] === null || a[0] === undefined || a[1] === null || a[1] === undefined ? null : a[0] / (a[1] * a[1]); },
+    Concat: function (a) { return valeursListe(a).map(texteCs).join(""); },
+    SelectKish1949: function (a) {
+      if (a[1] === null || a[1] === undefined) return -9999;
+      if (a[0] < 1 || a[0] > 8) return -9998;
+      if (a[1] < 1) return -9997;
+      return kish(KISH_1949, a[0] - 1, Math.min(a[1], 6));
+    },
+    SelectKishIlo: function (a) {
+      if (a[1] === null || a[1] === undefined) return -9999;
+      if (a[0] < 1) return -9998;
+      if (a[1] < 1) return -9997;
+      const r = +String(Math.trunc(a[0])).replace(/0+$/, "").slice(-1);
+      return kish(KISH_ILO, r - 1, Math.min(a[1], 8));
+    },
+    IsSectionAnswered: function (a) { const s = section(a[0], "IsSectionAnswered"); return s.questions === s.repondues; },
+    NumberUnansweredQuestions: function (a) { const s = section(a[0], "NumberUnansweredQuestions"); return s.questions - s.repondues; },
+    EnabledAnsweredQuestionsCount: function (a) { return section(a[0], "EnabledAnsweredQuestionsCount").repondues; },
+    EnabledQuestionsCount: function (a) { return section(a[0], "EnabledQuestionsCount").questions; },
+    IsValidEmail: function (a) { return COURRIEL.test(texteRequis(a[0], "IsValidEmail")); },
+    IsNumber: function (a) { return /^\s*[-+]?(\d+([.,]\d*)?|[.,]\d+)([eE][-+]?\d+)?\s*$/.test(a[0] || ""); },
     IsIntegerNumber: function (a) { return /^\s*[-+]?\d+\s*$/.test(a[0] || ""); },
-    IsAlphaLatin: function (a) { return /^[A-Za-z]*$/.test(a[0] || ""); },
-    IsMillitaryTime: function (a) { return /^([01]\d|2[0-3]):?[0-5]\d$/.test(a[0] || ""); }
+    IsAlphaLatin: function (a) { return compose(a[0], LATIN); },
+    IsAlphaLatinOrDelimiter: function (a) { return compose(a[0], LATIN + " ,;."); },
+    ConsistsOf: function (a) { return compose(a[0], String(a[1] || "")); },
+    IsLike: function (a) {
+      const s = a[0], m = a[1];
+      if ((s === null || s === undefined || s === "") && (m === null || m === undefined || m === "")) return true;
+      if (s === null || s === undefined || s === "") return false;
+      const q = m.indexOf("*");
+      if (q >= 0 && m.indexOf("*", q + 1) >= 0) throw new ErreurExecution("IsLike : une seule * est permise dans le masque");
+      let msk;
+      if (q < 0) { if (m.length !== s.length) return false; msk = m; }
+      else {
+        const nb = s.length - (m.length - 1);
+        if (nb < 0) return false;
+        msk = m.slice(0, q) + "?".repeat(nb) + m.slice(q + 1);
+      }
+      for (let i = 0; i < s.length; i++) if (msk[i] !== "?" && msk[i] !== s[i]) return false;
+      return true;
+    },
+    Left: function (a) {
+      const s = texteRequis(a[0], "Left");
+      if (a[1] === null || a[1] === undefined) return null;
+      const n = Math.floor(a[1]);
+      return n < 0 ? "" : s.slice(0, n);
+    },
+    Right: function (a) {
+      const s = texteRequis(a[0], "Right");
+      if (a[1] === null || a[1] === undefined) return null;
+      const n = Math.floor(a[1]);
+      return n < 0 ? "" : n > s.length ? s : s.slice(s.length - n);
+    },
+    IsYes: function (a) { return a[0] === true; },
+    IsNo: function (a) { return a[0] === false; },
+    IsMissing: function (a) { return a[0] === null || a[0] === undefined; }
   };
 
   const METHODES_LISTE = {
     Contains: function (t, a) { return t.some(function (x) { return egal(x, a[0]); }); },
-    ContainsAny: function (t, a) { return valeursListe(a).some(function (v) { return t.some(function (x) { return egal(x, v); }); }); },
-    ContainsAll: function (t, a) { return valeursListe(a).every(function (v) { return t.some(function (x) { return egal(x, v); }); }); },
+    // ensemble vide : faux ; aucune valeur demandée : vrai (comme ExpressionExtensions de Survey Solutions)
+    ContainsAny: function (t, a) {
+      const v = valeursListe(a);
+      if (!t.length) return false;
+      return !v.length || v.some(function (y) { return t.some(function (x) { return egal(x, y); }); });
+    },
+    ContainsAll: function (t, a) {
+      const v = valeursListe(a);
+      if (!t.length) return false;
+      return v.every(function (y) { return t.some(function (x) { return egal(x, y); }); });
+    },
     ContainsOnly: function (t, a) {
       const v = valeursListe(a);
-      return v.every(function (y) { return t.some(function (x) { return egal(x, y); }); }) &&
-        t.every(function (x) { return v.some(function (y) { return egal(x, y); }); });
+      return t.length === v.length && v.every(function (y) { return t.some(function (x) { return egal(x, y); }); });
+    },
+    ContainsAnyOtherThan: function (t, a) {
+      const v = valeursListe(a);
+      if (!t.length) return false;
+      return !v.length || t.some(function (x) { return !v.some(function (y) { return egal(x, y); }); });
     }
   };
 
@@ -576,7 +737,7 @@
     if (o.__classe) return membreStatique(o.__classe, n);
     if (o instanceof Ligne) return o.membre(n);
     if (n === "HasValue") return true;
-    if (n === "Value") return o;
+    if (n === "Value") return typeof o === "object" && Object.prototype.hasOwnProperty.call(o, "Value") ? o.Value : o;   // ligne de liste ou Nullable
     if (typeof o === "string" && n === "Length") return o.length;
     if (Array.isArray(o) && (n === "Length" || n === "Count")) return o.length;
     if (estDate(o)) return membreDate(o, n);
@@ -610,9 +771,6 @@
       if (n === "CompareTo") return Math.sign(comparer(o, a[0]));
     } else if (o.__table) {
       if (n === "ContainsKey") return Object.prototype.hasOwnProperty.call(o.__table.lignes, String(a[0]));
-    } else if (o.__gps) {
-      if (n === "GpsDistance") return distanceGps(o, a[0]);
-      if (n === "GpsDistanceKm") return distanceGps(o, a[0]) / 1000;
     }
     if (GLOBALES[n]) return GLOBALES[n]([o].concat(a));
     throw new NonPrisEnCharge("méthode « " + n + " »");
@@ -633,6 +791,7 @@
       if (i < 0 || i >= o.length) throw new ErreurExecution("index " + i + " hors limites");
       return o[i];
     }
+    if (o.__yn) return o.No.some(function (c) { return egal(c, i); }) ? false : o.Yes.some(function (c) { return egal(c, i); }) ? true : null;
     if (typeof o === "object" && i in o) return o[i];
     throw new NonPrisEnCharge("indexation");
   }
@@ -662,7 +821,7 @@
       case "bin": return ("+-*/%".indexOf(n.op) >= 0 || n.op === "??") && estEntier(n.l, env) && estEntier(n.r, env);
       case "cond": return estEntier(n.a, env) && estEntier(n.b, env);
       case "appel":
-        if (/^(Count|LongCount|CountValue|FullYearsBetween|FullYearsSince|YearsBetween|IndexOf|LastIndexOf)$/.test(n.n)) return true;
+        if (/^(Count|LongCount|CountValue|CountValues|FullYearsBetween|FullYearsSince|DaysBetweenDates|DaysInMonth|YearOfCmc|MonthOfCmc|CenturyMonthCode|BracketIndexLeft|BracketIndexRight|SelectKish1949|SelectKishIlo|NumberUnansweredQuestions|EnabledAnsweredQuestionsCount|EnabledQuestionsCount|IndexOf|LastIndexOf)$/.test(n.n)) return true;
         if (/^(Sum|Max|Min|First|Last|FirstOrDefault|LastOrDefault|ElementAt)$/.test(n.n) && n.a[0] && n.a[0].k === "lam") return estEntier(n.a[0].b, env);
         if (/^(Max|Min|Abs)$/.test(n.n) && n.o && n.o.k === "id" && n.o.n === "Math") return n.a.every(function (x) { return estEntier(x, env); });
         return false;
@@ -712,6 +871,7 @@
           if (d.getMonth() !== (a[1] || 1) - 1 || d.getDate() !== (a[2] || 1)) throw new ErreurExecution("date impossible : new DateTime(" + a.join(", ") + ")");
           return d;
         }
+        if (n.ty === "GeoLocation") return { __gps: true, Latitude: a[0], Longitude: a[1], Accuracy: a.length > 2 ? a[2] : null, Altitude: a.length > 3 ? a[3] : null };
         if (n.ty === "TimeSpan") return duree(a.length === 3 ? ((a[0] * 60 + a[1]) * 60 + a[2]) * 1e3 : ((((a[0] * 24 + a[1]) * 60 + a[2]) * 60 + a[3]) * 1e3));
         throw new NonPrisEnCharge("new " + n.ty);
       }
@@ -838,6 +998,7 @@
       Object.keys(modele.tables || {}).forEach(function (t) { self.tables[t] = { __table: { nom: t, lignes: modele.tables[t].lignes } }; });
       this.preparer(modele.sections, null, []);
       this.regles = (modele.regles || []).map(function (r) { return Object.assign({}, r, { ast: self.lire(r.expression, null, "règle " + r.nom) }); });
+      this.recalculer();          // conditions et variables d'un entretien vide
     }
 
     // ---- préparation du modèle
@@ -872,7 +1033,7 @@
     typeNoeud(n) {
       if (n.t === "entier") return "int";
       if (n.t === "decimal") return "double";
-      if (n.t === "choix_unique" && !n.liee) return "int";
+      if (n.t === "choix_unique" && (!n.liee || (this.parNom[n.liee] && this.parNom[n.liee].t === "liste"))) return "int";
       if (n.t === "variable") return n.vtype === "Long" ? "int" : n.vtype === "Double" ? "double" : null;
       return null;
     }
@@ -898,17 +1059,18 @@
         case "geographie": return Object.assign({ __aire: true }, r);
         case "oui_non": {
           const opts = (n.options || []).map(function (o) { return o[0]; });
-          return { __yn: true, Yes: r.Yes.slice(), No: r.No.slice(), Missing: opts.filter(function (c) { return r.Yes.indexOf(c) < 0 && r.No.indexOf(c) < 0; }) };
+          return { __yn: true, All: opts, Yes: r.Yes.slice(), No: r.No.slice(), Missing: opts.filter(function (c) { return r.Yes.indexOf(c) < 0 && r.No.indexOf(c) < 0; }) };
         }
-        case "liste": return r.map(function (it) { return { Item1: it[0], Item2: it[1] }; });
-        case "photo": case "audio": return r.nom || "fichier";
+        case "liste": return r.map(function (it) { return { Value: it[0], Text: it[1], Item1: it[0], Item2: it[1] }; });
+        case "photo": return r.nom || "photo.jpg";
+        case "audio": return { __audio: true, FileName: r.nom || "enregistrement.m4a", Length: duree((r.duree || 5) * 1000) };
         case "choix_multiple": return r.map(function (x) { return Array.isArray(x) ? x.slice() : x; });
         default: return Array.isArray(r) ? r.slice() : r;
       }
     }
     vide(n) {                  // sans réponse : null, ou ensemble vide pour les choix multiples et les listes
       if (n.t === "choix_multiple" || n.t === "liste") return [];
-      if (n.t === "oui_non") return { __yn: true, Yes: [], No: [], Missing: (n.options || []).map(function (o) { return o[0]; }) };
+      if (n.t === "oui_non") { const opts = (n.options || []).map(function (o) { return o[0]; }); return { __yn: true, All: opts, Yes: [], No: [], Missing: opts.slice() }; }
       return null;
     }
     valeur(n, rv) {
@@ -928,6 +1090,11 @@
         if (!prefixe(n.chaine, ctx.chaine)) throw new NonPrisEnCharge("roster « " + nom + " » hors de portée");
         const rvParent = ctx.rv.slice(0, n.chaine.length), self = this;
         return this.lignes(n, rvParent).map(function (l) { return new Ligne(self, n, rvParent.concat([l.code])); });
+      }
+      if (n.t === "section" || n.t === "sous_section") {      // IsSectionAnswered(section), EnabledQuestionsCount(…)
+        if (!prefixe(n.chaine, ctx.chaine)) throw new NonPrisEnCharge("« " + nom + " » est dans un roster hors de portée");
+        const self = this, rvg = ctx.rv.slice(0, n.chaine.length);
+        return { __section: function () { return self.compterQuestions(n, rvg); } };
       }
       if (!prefixe(n.chaine, ctx.chaine)) {
         const r = n.chaine[n.chaine.length - 1];
@@ -958,7 +1125,7 @@
         if (v !== null && v !== undefined) {
           if (src.t === "entier") {
             const nb = Math.max(0, Math.min(MAX_LIGNES, v | 0));
-            for (let i = 0; i < nb; i++) sortie.push({ code: i, titre: null });
+            for (let i = 0; i < nb; i++) sortie.push({ code: i, titre: r.titreRoster ? null : String(i + 1) });   // sans question titre : 1, 2, 3…
           } else if (src.t === "choix_multiple") {
             sortie = (src.ordonne ? v : self.trierOptions(src, v)).map(function (c) { return { code: c, titre: self.libelleOption(src, c) }; });
           } else if (src.t === "oui_non") {
@@ -1006,26 +1173,33 @@
       if (!o) return String(code);
       return this.tr(n.v + "|" + o[3], this.tr(n.categorie ? n.categorie + "|" + o[3] : "", o[1]));
     }
+    /* Réponse ou variable en texte, comme la tablette dans une substitution (GetAnswerAsString,
+       VariableToUIString) : dates AAAA-MM-JJ, nombres sans séparateur, libellé des valeurs spéciales, oui|non. */
     afficher(n, v, rv) {
       const self = this;
       if (v === null || v === undefined) return "";
+      const lib = function (c) { return n.liee ? self.libelleLie(n, c, rv) : self.libelleOption(n, c); };
       switch (n.t) {
-        case "choix_unique": return n.liee ? this.libelleLie(n, v, rv) : this.libelleOption(n, v);
-        case "choix_multiple": return v.map(function (c) { return n.liee ? self.libelleLie(n, c, rv) : self.libelleOption(n, c); }).join(", ");
-        case "oui_non": return v.Yes.map(function (c) { return self.libelleOption(n, c); }).join(", ");
-        case "date": return Expr.formatDate(v, !!n.heureActuelle);
-        case "entier": case "decimal": return formatAffiche(v, n.milliers);
-        case "liste": return v.map(function (it) { return it.Item2; }).join(", ");
-        case "gps": return v.Latitude + ", " + v.Longitude;
+        case "choix_unique": return lib(v);
+        case "choix_multiple": return v.map(lib).join(", ");
+        case "oui_non": return v.Yes.map(lib).join(", ") + "|" + v.No.map(lib).join(", ");
+        case "date": return dateIso(v, !!n.heureActuelle);
+        case "entier": case "decimal": {
+          const sp = (n.speciales || []).find(function (x) { return x[0] === v; });
+          return sp ? this.libelleSpeciale(n, sp) : Expr.nombreCourt(v);
+        }
+        case "liste": return v.map(function (it) { return it.Text; }).join(", ");
+        case "gps": return [v.Latitude, ",", v.Longitude, "[", v.Accuracy, "]", v.Altitude].map(function (x) { return typeof x === "number" ? Expr.nombreCourt(x) : x === null || x === undefined ? "" : x; }).join("");
+        case "audio": return v.FileName;
         case "geographie": return Expr.nombreCourt(v.Area) + " m²";
         case "variable":
-          if (typeof v === "boolean") return v ? "vrai" : "faux";
-          if (v instanceof Date) return Expr.formatDate(v, true);
-          if (typeof v === "number") return formatAffiche(v, false);
+          if (typeof v === "boolean") return v ? "True" : "False";
+          if (v instanceof Date) return dateIso(v, false);
           return Expr.texteCs(v);
         default: return Expr.texteCs(v);
       }
     }
+    libelleSpeciale(n, sp) { return this.tr(n.v + "|valeur_speciale:" + sp[0], sp[1]); }
     libelleLie(n, code, rv) {
       const o = this.optionsLiees(n, rv || [], true).find(function (x) { return Expr.egal(x.code, code); });
       return o ? o.libelle : (Array.isArray(code) ? "ligne " + code.map(function (c) { return c + 1; }).join(".") : String(code));
@@ -1034,14 +1208,14 @@
       if (!texte || texte.indexOf("%") < 0) return texte || "";
       const self = this, ctx = { rv: rv, chaine: n ? (n.t === "roster" ? n.chaine.concat([n]) : n.chaine) : [] };
       return texte.replace(/%(\w+)%/g, function (m, nom) {
-        if (nom.toLowerCase() === "rostertitle") return echapper(self.titreLigne(ctx) || "[…]");
+        if (nom.toLowerCase() === "rostertitle") return echapper(self.titreLigne(ctx) || VIDE);
         const q = self.parNom[nom];
         if (!q || q.t === "roster") return m;
         try {
           const v = self.resoudre(nom, ctx);
           const s = self.afficher(q, v, ctx.rv.slice(0, q.chaine.length));
-          return s === "" ? "[…]" : echapper(s);
-        } catch (e) { return "[…]"; }
+          return s === "" ? VIDE : echapper(s);
+        } catch (e) { return VIDE; }
       });
     }
 
@@ -1057,7 +1231,7 @@
       }
       if (n.ast.filtre && !sansFiltre) {
         opts = opts.filter(function (o) {
-          try { return Expr.vrai(self.calculer(n.ast.filtre, n, rv, "filtre", { at: { optioncode: o[0] } })); } catch (e) { self.alerter(n, "filtre", e); return true; }
+          try { return Expr.vrai(self.calculer(n.ast.filtre, n, rv, "filtre", { at: { optioncode: o[0] } })); } catch (e) { self.alerter(n, "filtre", e); return e instanceof NonPrisEnCharge; }
         });
       }
       return opts.map(function (o) { return { code: o[0], libelle: self.libelleOption(n, o[0]), image: o[4] || null }; });
@@ -1065,6 +1239,7 @@
     optionsLiees(n, rv, sansFiltre) {
       const src = this.parNom[n.liee];
       if (!src) return [];
+      if (src.t === "liste") return this.optionsListe(n, src, rv, sansFiltre);
       const R = src.t === "roster" ? src : src.chaine[src.chaine.length - 1], q = src.t === "roster" ? null : src;
       if (!R) return [];
       let k = 0;
@@ -1072,9 +1247,11 @@
       const sortie = [], self = this;
       const parcourir = function (niv, rvc, prefixeTitre) {
         if (niv === R.chaine.length) {
+          if (!self.actif(R, rvc)) return;
           self.lignes(R, rvc).forEach(function (l) {
             const rl = rvc.concat([l.code]);
             let libelle = l.titre;
+            if (!q && l.provisoire) return;           // ligne sans titre : pas encore une réponse possible
             if (q) {
               const v = self.valeur(q, rl);
               if (!Expr.estRepondu(v)) return;
@@ -1090,7 +1267,20 @@
       parcourir(k, rv.slice(0, k), "");
       if (n.ast.filtre && !sansFiltre) {
         return sortie.filter(function (o) {
-          try { return Expr.vrai(self.calculer(n.ast.filtre, n, rv, "filtre", { at: { current: o.ligne } })); } catch (e) { self.alerter(n, "filtre", e); return true; }
+          try { return Expr.vrai(self.calculer(n.ast.filtre, n, rv, "filtre", { at: { current: o.ligne } })); } catch (e) { self.alerter(n, "filtre", e); return e instanceof NonPrisEnCharge; }
+        });
+      }
+      return sortie;
+    }
+
+    /* Question liée à une question liste : les éléments de la liste (codes entiers), comme la tablette. */
+    optionsListe(n, src, rv, sansFiltre) {
+      if (!prefixe(src.chaine, n.chaine)) return [];
+      const self = this, v = this.valeur(src, rv.slice(0, src.chaine.length)) || [];
+      let sortie = v.map(function (it) { return { code: it.Value, libelle: it.Text }; });
+      if (n.ast.filtre && !sansFiltre) {
+        sortie = sortie.filter(function (o) {
+          try { return Expr.vrai(self.calculer(n.ast.filtre, n, rv, "filtre", { at: { optioncode: o.code } })); } catch (e) { self.alerter(n, "filtre", e); return e instanceof NonPrisEnCharge; }
         });
       }
       return sortie;
@@ -1174,7 +1364,8 @@
         let ok;
         try { ok = Expr.vrai(self.calculer(ast, n, rv, "validation", { soi: soi })); } catch (e) {
           self.alerter(n, "validation " + (i + 1), e);
-          return;
+          if (e instanceof NonPrisEnCharge) return;      // limite de l'aperçu : pas de message
+          ok = false;                                     // erreur d'exécution : la tablette considère la condition non remplie
         }
         if (!ok) sortie.push({ grave: v[2] !== "Warning", texte: self.substituer(self.texte(n, "validation:" + (i + 1), v[1]), n, rv) });
       });
@@ -1184,9 +1375,13 @@
       const self = this, sortie = [];
       this.regles.forEach(function (r) {
         if (!r.ast) return;
-        try {
-          if (!Expr.vrai(Expr.evaluer(r.ast, new Env(self, { rv: [], chaine: [] })))) sortie.push({ nom: r.nom, texte: self.substituer(self.tr(r.nom + "|message", r.message), null, []) });
-        } catch (e) { self.alerter(null, "règle « " + r.nom + " »", e); }
+        let ok;
+        try { ok = Expr.vrai(Expr.evaluer(r.ast, new Env(self, { rv: [], chaine: [] }))); } catch (e) {
+          self.alerter(null, "règle « " + r.nom + " »", e);
+          if (e instanceof NonPrisEnCharge) return;
+          ok = false;                                     // comme InterviewTreeCriticalRulesRunner
+        }
+        if (!ok) sortie.push({ nom: r.nom, texte: self.substituer(self.tr(r.nom + "|message", r.message), null, []) });
       });
       return sortie;
     }
@@ -1204,6 +1399,17 @@
         if (n.t === "roster") self.lignes(n, rv).forEach(function (l) { self.parcourirInstances(n.enfants || [], rv.concat([l.code]), f); });
         else if (n.enfants) self.parcourirInstances(n.enfants, rv, f);
       });
+    }
+    /* Questions de l'enquêteur activées (et répondues) dans un groupe, rosters imbriqués compris. */
+    compterQuestions(groupe, rv) {
+      const self = this, c = { questions: 0, repondues: 0 };
+      if (!this.actif(groupe, rv)) return c;
+      this.parcourirInstances(groupe.enfants || [], rv, function (n, rvn, act) {
+        if (!act || !QUESTIONS.has(n.t) || n.portee === "superviseur" || n.portee === "cachee") return;
+        c.questions++;
+        if (Expr.estRepondu(self.valeur(n, rvn))) c.repondues++;
+      });
+      return c;
     }
     bilanSection(section, vue) {
       const self = this, b = { questions: 0, repondues: 0, erreurs: [], avertissements: [], sansReponse: [], critiques: [] };
@@ -1248,6 +1454,12 @@
     if (vtype === "Long" && typeof v === "number") return isFinite(v) ? Math.trunc(v) : null;
     if (vtype === "Double" && typeof v === "number") return isFinite(v) ? v : null;
     return v;
+  }
+  const VIDE = "[...]";        // texte de la tablette pour une substitution sans valeur
+  function dateIso(d, heure) {
+    const p = function (x) { return (x < 10 ? "0" : "") + x; };
+    const s = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    return heure ? s + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) : s;
   }
   function formatAffiche(v, milliers) {
     if (typeof v !== "number") return Expr.texteCs(v);
@@ -1348,7 +1560,11 @@
 
     // ---- rendu différé pendant un clic (sinon le clic tomberait sur un élément remplacé)
     let pointeurBas = false, rendreApres = false;
-    document.addEventListener("pointerdown", function () { pointeurBas = true; }, true);
+    document.addEventListener("pointerdown", function (e) {
+      pointeurBas = true;
+      const menu = document.querySelector(".ap-affichage[open]");
+      if (menu && !menu.contains(e.target)) { menu.open = false; S.affichageOuvert = false; }
+    }, true);
     document.addEventListener("pointerup", function () {
       pointeurBas = false;
       if (rendreApres) { rendreApres = false; setTimeout(rendre, 0); }
@@ -1395,7 +1611,8 @@
           coche("superviseur", "Questions du superviseur"), coche("cachees", "Questions cachées"), coche("variables", "Variables calculées")])]),
         h("button", { type: "button", class: "ap-bouton", onclick: function () {
           if (!confirm("Effacer toutes les réponses de l'aperçu ?")) return;
-          E.importer([]); S.saisies.clear(); S.brouillons.clear(); S.fichiers = {}; S.termine = false; aller({ s: 0, g: null, rv: [] });
+          E.importer([]); S.saisies.clear(); S.brouillons.clear(); S.fichiers = {}; S.filtres = {}; S.instructions = {}; S.gps = {}; S.note = "";
+          S.termine = false; aller({ s: 0, g: null, rv: [] });
         } }, ["Recommencer"])
       ]));
     }
@@ -1438,7 +1655,7 @@
     function bilanGroupe(noeuds, rv) {
       let q = 0, r = 0, e = 0;
       E.parcourirInstances(noeuds, rv, function (n, rvi, act) {
-        if (!act || !E.visible(n, S.vue) || (!QUESTIONS.has(n.t) && n.t !== "texte_statique")) return;
+        if (!act || !E.visible(n, {}) || (!QUESTIONS.has(n.t) && n.t !== "texte_statique")) return;   // enquêteur seulement
         if (QUESTIONS.has(n.t)) { q++; if (Expr.estRepondu(E.valeur(n, rvi))) r++; }
         if (E.messages(n, rvi).some(function (m) { return m.grave; })) e++;     // textes statiques compris
       });
@@ -1527,9 +1744,10 @@
       const lieu = { s: S.lieu.s, g: n.id, rv: rv };
       return h("div", { class: "ap-bloc-groupe" }, [boutonGroupe(titrePage({ n: n, rv: rv }), etat(bilanGroupe(n.enfants || [], rv), act), function () { aller(lieu); }, !act), alertes(n)]);
     }
+    function sansTitreLigne(t) { return t.replace(/%rostertitle%/gi, "").replace(/\s*[:—-]?\s*$/, ""); }
     function roster(n, rv, act) {
       const titreBrut = E.texte(n, "texte", n.texte || "");
-      const titre = texteSeul(E.substituer(titreBrut.replace(/%rostertitle%/gi, "").replace(/\s+([:—-])\s*$/, ""), n.parent, rv)) || n.v;
+      const titre = texteSeul(E.substituer(sansTitreLigne(titreBrut), n.parent, rv)) || n.v;
       const g = h("section", { class: "ap-roster" + (act ? "" : " desactive") }, [h("h2", { texte: titre }), alertes(n)]);
       if (!act) return g;
       const lignes = E.lignes(n, rv);
@@ -1559,7 +1777,7 @@
     function tableau(n, rv, lignes, libelle) {
       const cols = (n.enfants || []).filter(function (c) { return QUESTIONS.has(c.t) && E.visible(c, S.vue); });
       const t = h("table", { class: "ap-tableau" });
-      t.appendChild(h("thead", {}, [h("tr", {}, [h("th")].concat(cols.map(function (c) { return h("th", { html: E.substituer(E.texte(c, "texte", c.texte || ""), c, rv.concat([lignes[0].code])) }); })))]));
+      t.appendChild(h("thead", {}, [h("tr", {}, [h("th")].concat(cols.map(function (c) { return h("th", { html: E.substituer(sansTitreLigne(E.texte(c, "texte", c.texte || "")), c, rv.concat([lignes[0].code])) }); })))]));
       const tb = h("tbody");
       lignes.forEach(function (l) {
         const rvl = rv.concat([l.code]);
@@ -1653,8 +1871,8 @@
     }
 
     // ---- saisie
-    function masqueRegex(m) {
-      return new RegExp("^" + m.split("").map(function (c) { return c === "#" ? "\\d" : c === "~" ? "[A-Za-z]" : c === "*" ? "." : c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("") + "$");
+    function masqueRegex(m) {      // comme la tablette : # chiffre, ~ lettre (accents compris), * caractère quelconque
+      return new RegExp("^" + Array.from(m).map(function (c) { return c === "#" ? "\\p{Nd}" : c === "~" ? "\\p{L}" : c === "*" ? "." : c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("") + "$", "u");
     }
     function lireNombre(n, rv, texte) {
       const s = String(texte).replace(/[\s  ]/g, "").replace(",", ".");
@@ -1664,6 +1882,7 @@
       const x = +s;
       if (n.nonNegatif && x < 0 && !(n.speciales || []).some(function (sp) { return sp[0] === x; })) return { erreur: "Le nombre ne peut pas être négatif" };
       if (n.t === "decimal" && n.decimales && (s.split(".")[1] || "").length > n.decimales) return { erreur: "Au plus " + n.decimales + " décimale(s)" };
+      if (n.t === "entier" && Math.abs(x) > 2147483647) return { erreur: "Nombre trop grand : un entier va de −2 147 483 647 à 2 147 483 647" };
       if (Math.abs(x) > 9007199254740991) return { erreur: "Nombre trop grand" };
       return { valeur: x };
     }
@@ -1680,7 +1899,7 @@
           ajouter(h("input", { type: "text", class: "ap-champ", value: brouillon(k, brute || ""), focus: k, placeholder: n.masque || (n.t === "code_barres" ? "Code lu par le scanner" : ""),
             onchange: function (e) {
               const v = e.target.value.trim();
-              if (v && n.masque && !masqueRegex(n.masque).test(v)) return refuser(n, rv, "La réponse doit respecter le masque « " + n.masque + " » (# chiffre, ~ lettre, * caractère).", v);
+              if (v && n.masque && !masqueRegex(n.masque).test(v)) return refuser(n, rv, "La réponse doit respecter le masque « " + n.masque + " » (# chiffre, ~ lettre, * n'importe quel caractère).", v);
               repondre(n, rv, v || null, true);
             } }));
           break;
@@ -1688,7 +1907,7 @@
         case "entier": case "decimal": {
           const speciale = (n.speciales || []).some(function (sp) { return sp[0] === brute; });
           ajouter(h("input", { type: "text", inputmode: n.t === "entier" ? "numeric" : "decimal", class: "ap-champ ap-nombre", focus: k,
-            value: brouillon(k, brute === null || speciale ? "" : (n.milliers ? E.afficher(n, brute) : Expr.nombreCourt(brute))),
+            value: brouillon(k, brute === null || speciale ? "" : (n.milliers ? formatAffiche(brute, true) : Expr.nombreCourt(brute))),
             onchange: function (e) {
               const r = lireNombre(n, rv, e.target.value);
               if (r.erreur) return refuser(n, rv, r.erreur, e.target.value);
@@ -1807,8 +2026,8 @@
           break;
         }
         case "audio": {
-          ajouter(h("button", { type: "button", class: "ap-bouton", focus: k, onclick: function () { repondre(n, rv, { nom: "enregistrement.m4a" }); } }, [brute ? "🎙 Enregistrer à nouveau" : "🎙 Simuler un enregistrement"]));
-          if (brute) ajouter(h("span", { class: "ap-valeur", texte: "Enregistrement simulé" }));
+          ajouter(h("button", { type: "button", class: "ap-bouton", focus: k, onclick: function () { repondre(n, rv, { nom: "enregistrement.m4a", duree: 5 }); } }, [brute ? "🎙 Enregistrer à nouveau" : "🎙 Simuler un enregistrement"]));
+          if (brute) ajouter(h("span", { class: "ap-valeur", texte: "Enregistrement simulé (5 s)" }));
           break;
         }
       }
@@ -1843,7 +2062,7 @@
         l.appendChild(h("label", { class: "ap-option" + (o.image ? " avec-image" : "") + (oui ? " coche" : ""), "data-cherche": sansAccents(o.libelle) }, [
           h("input", { type: multiple ? "checkbox" : "radio", name: k, checked: oui, focus: k + ":" + i, disabled: multiple && !oui && n.max && sel.length >= n.max,
             onchange: function (e) {
-              if (!multiple) return repondre(n, rv, o.code);
+              if (!multiple) { if (filtrable) delete S.filtres[k]; return repondre(n, rv, o.code); }
               repondre(n, rv, e.target.checked ? sel.concat([o.code]) : sel.filter(function (x) { return !Expr.egal(x, o.code); }));
             } }),
           o.image && M.images[o.image] ? h("img", { src: M.images[o.image], alt: "" }) : null,
@@ -1954,7 +2173,7 @@
       const focus = actif && actif.dataset ? actif.dataset.focus : null;
       const selection = focus && actif.type === "text" ? [actif.selectionStart, actif.selectionEnd] : null;
       const y = page.scrollTop;
-      const bilans = M.sections.map(function (s) { return E.bilanSection(s, S.vue); });
+      const bilans = M.sections.map(function (s) { return E.bilanSection(s, {}); });
       // lieu toujours valable : section active, groupe actif, ligne existante ; sinon on remonte
       if (S.lieu.s !== "fin") {
         if (!M.sections[S.lieu.s] || !E.actif(M.sections[S.lieu.s], [])) {

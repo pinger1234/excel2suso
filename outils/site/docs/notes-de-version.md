@@ -6,6 +6,15 @@ resume: Les évolutions d'excel2suso, version par version.
 ## 2.1.1
 
 - **Aperçu interactif**, comme le Testeur web du Designer, sans rien envoyer : bouton **▶ Aperçu** (ou **F5**) dans l'application de bureau, bouton **▶ Aperçu** dans l'application web, option `--apercu` en ligne de commande. Le questionnaire s'ouvre dans le navigateur, sur le modèle du Testeur du Designer (sections à gauche, une page par sous-section et par ligne de roster, boutons de groupe avec leur état, page Terminer avec ses compteurs), et se remplit comme sur la tablette : conditions, validations, substitutions, rosters (quatre affichages, imbriqués), variables calculées, cascades, filtres, questions liées, tables de correspondance, traductions et règles critiques. La page **Terminer** fait le bilan de l'entretien. Les points GPS se prennent sur la position de l'appareil, comme sur la tablette, sans saisie à la main. La page est autonome : elle se partage en un seul fichier. Voir [Aperçu interactif](apercu.html).
+- **Aperçu vérifié fonction par fonction** contre le code source de Survey Solutions, avec un questionnaire d'essai qui utilise toutes les fonctions (195 vérifications de la logique, 85 dans le navigateur). Corrections :
+  - fonctions ajoutées : `DaysBetweenDates`, `DaysInMonth`, `CenturyMonthCode`, `YearOfCmc`, `MonthOfCmc`, `IsDate(année, mois, jour)`, `IsMilitaryTime`, `BracketIndexLeft`/`Right`, `Bmi`, `SelectKish1949`, `SelectKishIlo`, `IsNoneOf`, `ContainsAnyOtherThan`, `CountValues`, `Left`, `Right`, `IsLike`, `ConsistsOf`, `IsSectionAnswered`, `EnabledQuestionsCount` ;
+  - résultats alignés sur la tablette : `GpsDistance` (rayon terrestre de Survey Solutions), `FullYearsBetween` (−9999 et −9998), `ContainsAny`/`All`/`Only` sur un ensemble vide, `IsAnswered` d'un texte blanc ou d'un point GPS à zéro ;
+  - questions liées à une liste : leurs options s'affichent ; les lignes d'un roster sans titre ne sont plus proposées ;
+  - substitutions écrites comme sur la tablette (dates `AAAA-MM-JJ`, nombres sans séparateur, valeurs spéciales, `oui|non`, `[...]`) ; lignes d'un roster numérique sans question titre numérotées 1, 2, 3 ;
+  - une erreur d'exécution fait échouer la validation ou la règle critique et retire l'option filtrée, comme sur la tablette ;
+  - lignes d'une liste lues par `.Value` et `.Text`, indexeur `[code]` et `.All` des questions oui/non, durée d'un enregistrement audio ;
+  - masque de saisie : `~` accepte les lettres accentuées ; entier limité à ±2 147 483 647 ;
+  - compteurs et page Terminer limités aux questions de l'enquêteur ; filtre d'une liste déroulante vidé après le choix ; en-tête d'un roster en tableau sans le titre de la première ligne.
 
 ## 2.1.0
 
