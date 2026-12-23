@@ -17,6 +17,7 @@ from . import theme
 from .composants import Puce, Toast, bouton, bouton_plat, demander_enregistrement, erreur, etiquette, raccourci
 from .import_pdf import (DialogueImportDesigner, DialogueImportHeadquarters, DialogueProgression, DialogueRapportImport, FilImport,
                          import_pdf)
+from .kobo import ActionsKobo
 from .page_accueil import PageAccueil
 from .page_envoi import PageEnvoi
 from .page_questions import PageQuestions
@@ -91,7 +92,7 @@ class PanneauProblemes(QFrame):
         self._aller(self.liste.item(i))
 
 
-class FenetrePrincipale(QMainWindow):
+class FenetrePrincipale(ActionsKobo, QMainWindow):
     def __init__(self):
         super().__init__()
         self.reglages = Reglages.charger()
@@ -250,6 +251,9 @@ class FenetrePrincipale(QMainWindow):
         menu.addAction("Récupérer depuis Headquarters…", self.importer_headquarters)
         menu.addAction("Importer un PDF du Designer…", self.importer_pdf)
         menu.addAction("Convertir un formulaire ODK / KoboToolbox…", self.convertir_odk)
+        menu.addAction("Récupérer depuis KoboToolbox…", self.importer_kobo)
+        menu.addAction("Exporter en XLSForm (KoboToolbox, ODK)…", self.exporter_xlsform)
+        menu.addAction("Envoyer vers KoboToolbox…", self.envoyer_kobo)
         menu.addAction("Partir de l'exemple", self.exemple)
         menu.addAction("Télécharger le modèle Excel…", self.telecharger_modele)
         menu.addSeparator()

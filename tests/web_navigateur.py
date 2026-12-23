@@ -366,6 +366,47 @@ async def test_extension(p):
     assert await pg.locator("dialog[open] .liste-recherche-items li").count() == total
     print("Headquarters : recherche ok sur", total, "version(s)")
     await pg.click("dialog[open] button:text-is('Annuler')")
+    # KoboToolbox : envoi (création, déploiement), même titre, récupération
+    import faux_kobo
+    faux_kobo.start(8796)
+
+    async def connexion_kobo():
+        await pg.wait_for_selector("dialog[open] >> text=Afficher mes formulaires")
+        await pg.fill("dialog[open] input[aria-label='Serveur KoboToolbox']", "http://127.0.0.1:8796")
+        await pg.fill("dialog[open] input[aria-label='Identifiant KoboToolbox']", faux_kobo.LOGIN)
+        await pg.fill("dialog[open] input[aria-label='Mot de passe KoboToolbox']", faux_kobo.MDP)
+    await pg.evaluate("excel2suso.afficher('envoi')")
+    await pg.click("button:has-text('Envoyer vers KoboToolbox…')")
+    await connexion_kobo()
+    await pg.fill("dialog[open] input[aria-label='Titre du formulaire']", "Formulaire navigateur")
+    await pg.click("dialog[open] button:text-is('Envoyer')")
+    await attendre_texte(pg, "dialog[open]", "Envoyé vers KoboToolbox", 180)
+    uid = next(iter(faux_kobo.S["assets"]))
+    assert faux_kobo.S["assets"][uid]["deployed_version"] == "v1", faux_kobo.S["assets"]
+    await pg.click("dialog[open] button:text-is('Fermer')")
+    print("KoboToolbox : formulaire envoyé et déployé")
+    await pg.click("button:has-text('Envoyer vers KoboToolbox…')")
+    await connexion_kobo()
+    await pg.fill("dialog[open] input[aria-label='Titre du formulaire']", "Formulaire navigateur")
+    await pg.click("dialog[open] button:text-is('Envoyer')")
+    await attendre_texte(pg, "dialog[open]", "a déjà un formulaire", 120)
+    await pg.click("dialog[open] button:has-text('Remplacer ce formulaire')")
+    await attendre_texte(pg, "dialog[open]", "Envoyé vers KoboToolbox", 180)
+    assert len(faux_kobo.S["assets"]) == 1 and faux_kobo.S["assets"][uid]["deployed_version"] == "v2"
+    await pg.click("dialog[open] button:text-is('Fermer')")
+    print("KoboToolbox : même titre remplacé et redéployé, pas de copie")
+    await pg.evaluate("excel2suso.afficher('accueil')")
+    await pg.click("text=Récupérer depuis KoboToolbox…")
+    await pg.wait_for_selector("dialog[open]")
+    if "Enregistrer les modifications" in await pg.inner_text("dialog[open]"):
+        await pg.click("dialog[open] button:text-is('Ne pas enregistrer')")
+    await connexion_kobo()
+    await pg.click("dialog[open] button:text-is('Afficher mes formulaires')")
+    await attendre_texte(pg, "dialog[open]", "1 formulaire(s)", 120)
+    await pg.click("dialog[open] button:text-is('Récupérer')")
+    await attendre_texte(pg, "dialog[open]", "Éléments importés", 240)
+    await pg.click("dialog[open] button:text-is('Fermer')")
+    print("KoboToolbox : récupéré,", await attendre_texte(pg, "#puce", "Prêt à envoyer"))
     if erreurs:
         raise SystemExit("Erreurs JavaScript : " + "; ".join(erreurs))
     await ctx.close()

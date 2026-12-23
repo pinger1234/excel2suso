@@ -1,6 +1,6 @@
 ---
 titre: Sécurité et confidentialité
-resume: excel2suso s'exécute sur votre poste et ne communique qu'avec les serveurs Survey Solutions que vous indiquez. Cette page détaille les données traitées et les échanges réseau.
+resume: excel2suso s'exécute sur votre poste et ne communique qu'avec les serveurs Survey Solutions et KoboToolbox que vous indiquez. Cette page détaille les données traitées et les échanges réseau.
 ---
 
 ## Échanges réseau
@@ -9,6 +9,7 @@ resume: excel2suso s'exécute sur votre poste et ne communique qu'avec les serve
 |---|---|---|
 | Le Designer que vous indiquez | Connexion, envoi, compilation, import | Identifiants, contenu du questionnaire |
 | Le serveur Headquarters que vous indiquez | Récupération d'un questionnaire | Identifiants, lecture du questionnaire |
+| Le serveur KoboToolbox que vous indiquez | Envoi, déploiement ou récupération d'un formulaire | Clé d'API ou identifiants, formulaire XLSForm et ses fichiers joints |
 | Aucune autre | — | — |
 
 La traduction automatique s'exécute entièrement sur votre ordinateur. excel2suso n'envoie ni statistiques d'usage, ni rapport d'erreur, ni aucune donnée à son auteur ou à un tiers.
@@ -17,7 +18,9 @@ La traduction automatique s'exécute entièrement sur votre ordinateur. excel2su
 
 - Le mot de passe n'est **jamais** écrit dans un fichier d'excel2suso. S'il est gardé (case « Se souvenir du mot de passe »), c'est chiffré, par le trousseau du système ou par le navigateur, et il est **oublié après 2 jours sans utilisation**.
 - Application de bureau : il est confié au **trousseau sécurisé du système** (Gestionnaire d'identification Windows, Trousseau macOS ou Secret Service). Application web : il est chiffré (AES-GCM) avec une clé que le navigateur crée et ne peut pas exporter. Décocher la case l'efface aussitôt.
-- En ligne de commande, il est demandé au clavier, ou lu dans la variable d'environnement `SUSO_PASSWORD`.
+- En ligne de commande, il est demandé au clavier, ou lu dans la variable d'environnement `SUSO_PASSWORD` (`KOBO_PASSWORD` pour KoboToolbox).
+- La **clé d'API KoboToolbox** n'est jamais gardée : saisissez-la à chaque fois, ou donnez-la en ligne de commande dans `KOBO_TOKEN`. Le mot de passe KoboToolbox suit la même règle que celui du Designer (2 jours).
+- Vers KoboToolbox, l'extension n'envoie **pas** les cookies du navigateur : une session KoboToolbox ouverte dans un autre onglet n'est pas utilisée, seule la clé d'API ou l'identifiant saisi vous identifie.
 
 ## Application web et extension
 

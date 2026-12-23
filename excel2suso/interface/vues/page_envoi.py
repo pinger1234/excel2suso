@@ -13,7 +13,7 @@ from excel2suso.moteur.constantes import DESIGNER_URL
 from ..modeles.champs import SYMBOLES_TYPES
 from ..modeles.envoi import ProcessusEnvoi, compiler_seul, tester_connexion
 from ..modeles.outils import extraire_id_questionnaire, suggerer_variable
-from .composants import Carte, CarteCliquable, CaseMemoire, Puce, bouton, confirmer, etiquette
+from .composants import Carte, CarteCliquable, CaseMemoire, Puce, bouton, bouton_plat, confirmer, etiquette
 
 MODES = [
     ("nouveau", "✚", "Nouveau questionnaire", "Crée un questionnaire dans votre compte."),
@@ -214,6 +214,15 @@ class PageEnvoi(QScrollArea):
         self.journal.setMinimumHeight(150)
         self.journal.hide()
         carte.corps.addWidget(self.journal)
+        autres = QHBoxLayout()
+        autres.addWidget(etiquette("Aussi :", "aide"))
+        autres.addWidget(bouton_plat("Envoyer vers KoboToolbox…", rappel=fenetre.envoyer_kobo,
+                                     info="Convertit le questionnaire en XLSForm, l'envoie sur votre compte "
+                                          "KoboToolbox et le déploie"))
+        autres.addWidget(bouton_plat("Exporter en XLSForm…", rappel=fenetre.exporter_xlsform,
+                                     info="Enregistre un formulaire XLSForm (KoboToolbox, ODK, SurveyCTO…)"))
+        autres.addStretch(1)
+        carte.corps.addLayout(autres)
         col.addWidget(carte)
         col.addStretch(1)
 

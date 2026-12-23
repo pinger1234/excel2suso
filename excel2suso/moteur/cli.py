@@ -64,6 +64,21 @@ class LigneDeCommande:
                              "les erreurs rattachées aux lignes du fichier Excel")
         ap.add_argument("--sans-compilation", action="store_true",
                         help="ne pas lancer la compilation du Designer après l'envoi")
+        k = ap.add_argument_group("XLSForm et KoboToolbox")
+        k.add_argument("--xlsform", metavar="FORMULAIRE.xlsx",
+                       help="vérifier le classeur puis l'exporter en XLSForm (KoboToolbox, ODK) ; tables et images "
+                            "écrites à côté")
+        k.add_argument("--vers-kobo", action="store_true",
+                       help="vérifier le classeur, le convertir en XLSForm et l'envoyer à KoboToolbox (création, ou "
+                            "remplacement avec --kobo-formulaire), puis le déployer")
+        k.add_argument("--depuis-kobo", metavar="FORMULAIRE",
+                       help="récupérer un formulaire KoboToolbox (identifiant ou lien) et l'écrire dans le fichier "
+                            "Excel indiqué. Sans identifiant (--depuis-kobo liste) : affiche vos formulaires")
+        k.add_argument("--kobo", default="https://kf.kobotoolbox.org", metavar="URL",
+                       help="serveur KoboToolbox (défaut : https://kf.kobotoolbox.org ; Europe : "
+                            "https://eu.kobotoolbox.org)")
+        k.add_argument("--kobo-formulaire", metavar="UID", help="avec --vers-kobo : formulaire à remplacer")
+        k.add_argument("--sans-deploiement", action="store_true", help="avec --vers-kobo : ne pas déployer")
         t = ap.add_argument_group("traduction automatique hors ligne")
         t.add_argument("--traduire", metavar="LANGUE[,LANGUE]",
                        help="préremplir la feuille traductions puis remplir chaque ligne dans ces langues "
@@ -93,11 +108,17 @@ class LigneDeCommande:
             return self._depuis_odk()
         if a.depuis_designer:
             return self._depuis_designer()
+        if a.depuis_kobo:
+            return self._depuis_kobo()
         if a.depuis_headquarters:
             return self._depuis_headquarters()
         if a.compiler and a.questionnaire_id and not (a.remplacer or a.ajouter):
             return self._compiler_seul()
         projet = self._lire()
+        if a.xlsform:
+            return self._xlsform(projet)
+        if a.vers_kobo:
+            return self._vers_kobo(projet)
         if a.apercu is not None:
             return self._apercu(projet)
         if a.dry_run:
@@ -182,6 +203,65 @@ class LigneDeCommande:
             sys.exit(f"Conversion impossible : {e}")
         Classeur.ecrire(self.args.excel, projet)
         print(f"Classeur écrit : {self.args.excel}\n")
+        print(rapport.texte())
+
+    # -------------------------------------------------------------- XLSForm / KoboToolbox
+    def _xlsform(self, projet):
+        from .xlsform_export import exporter_xlsform
+        a = self.args
+        titre = a.titre or os.path.splitext(os.path.basename(a.excel))[0]
+        remarques = exporter_xlsform(projet, a.xlsform, titre, a.variable)
+        print(f"XLSForm écrit : {a.xlsform}")
+        for m in remarques:
+            print("  - " + m)
+
+    def _connexion_kobo(self):
+        """Jeton : variable KOBO_TOKEN ; sinon --login et mot de passe (KOBO_PASSWORD ou saisi)."""
+        a = self.args
+        jeton = os.environ.get("KOBO_TOKEN")
+        if jeton:
+            return {"url": a.kobo, "jeton": jeton}
+        if not a.login:
+            sys.exit("KoboToolbox : définissez la variable KOBO_TOKEN (clé d'API), ou donnez --login")
+        return {"url": a.kobo, "login": a.login,
+                "mdp": os.environ.get("KOBO_PASSWORD") or getpass.getpass("Mot de passe KoboToolbox : ")}
+
+    def _vers_kobo(self, projet):
+        from excel2suso.interface.modeles.envoi import envoyer_vers_kobo
+        from .kobo import ErreurKobo
+        a = self.args
+        titre = a.titre or os.path.splitext(os.path.basename(a.excel))[0]
+        try:
+            r = envoyer_vers_kobo(self._connexion_kobo(), projet, a.kobo_formulaire, titre, a.variable,
+                                  deployer=not a.sans_deploiement, journal=print)
+        except ErreurKobo as e:
+            sys.exit(f"Erreur : {e}")
+        if r.get("homonymes"):
+            h = r["homonymes"][0]
+            sys.exit(f"Votre compte KoboToolbox a déjà un formulaire « {h['titre']} » ({h['id']}) : relancez avec "
+                     f"--kobo-formulaire {h['id']} pour le remplacer, ou changez --titre.")
+        print(f"Formulaire envoyé : {r['lien']}")
+        for m in r["remarques"]:
+            print("  - " + m)
+
+    def _depuis_kobo(self):
+        from excel2suso.interface.modeles.envoi import importer_depuis_kobo, lister_kobo
+        from .kobo import ErreurKobo
+        a = self.args
+        c = self._connexion_kobo()
+        try:
+            if a.depuis_kobo.strip().lower() in ("liste", "list", "?"):
+                for f in lister_kobo(c):
+                    print(f"{f['id']}  {f['date']}  {f['titre']}" + ("" if f["deploye"] else "  (non déployé)"))
+                return
+            m = re.search(r"(?:forms/)?([A-Za-z0-9]{20,})", a.depuis_kobo)
+            uid = m.group(1) if m else a.depuis_kobo.strip()
+            dossier = os.path.dirname(os.path.abspath(a.excel))
+            projet, rapport = importer_depuis_kobo(c, uid, dossier)
+        except ErreurKobo as e:
+            sys.exit(f"Erreur : {e}")
+        Classeur.ecrire(a.excel, projet)
+        print(f"Classeur écrit : {a.excel}\n")
         print(rapport.texte())
 
     def _normaliser_id(self):

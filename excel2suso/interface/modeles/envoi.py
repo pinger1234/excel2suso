@@ -122,3 +122,61 @@ def identifiants_designer(reglages):
     url, login = reglages.get("designer", DESIGNER_URL), reglages.get("login", "")
     mdp = trousseau.lire(url, login) if login else ""
     return (url, login, mdp) if login and mdp else None
+
+
+# ------------------------------------------------------------------ KoboToolbox (XLSForm)
+def _client_kobo(c, journal=None):
+    from excel2suso.moteur.kobo import ClientKobo
+    return ClientKobo(c.get("url"), jeton=c.get("jeton") or None, login=c.get("login") or None,
+                      mot_de_passe=c.get("mdp") or None, journal=journal)
+
+
+def lister_kobo(connexion, recherche=""):
+    """Formulaires du compte KoboToolbox -> [{"id", "titre", "date", "deploye", "proprietaire"}]"""
+    return _client_kobo(connexion).formulaires(recherche)
+
+
+def exporter_xlsform(projet_valide, chemin, titre=None, variable=None):
+    """Classeur excel2suso -> XLSForm (tables et images écrites à côté). -> (remarques, fichiers joints)"""
+    from excel2suso.moteur.xlsform_export import ExportXlsform
+    e = ExportXlsform(projet_valide, titre, variable).executer()
+    remarques = e.ecrire(chemin)
+    return remarques, e.fichiers_joints
+
+
+def envoyer_vers_kobo(connexion, projet_valide, uid=None, titre=None, variable=None, deployer=True, journal=None,
+                      forcer=False):
+    """XLSForm envoyé à KoboToolbox (création, ou remplacement si uid), fichiers joints, déploiement.
+    -> {"uid", "lien", "remarques"} ; {"homonymes": [...]} si un formulaire du compte porte déjà ce titre."""
+    import tempfile
+    from pathlib import Path
+    journal = journal or (lambda m: None)
+    client = _client_kobo(connexion, journal)
+    if not uid and not forcer:
+        memes = client.homonymes(titre)
+        if memes:
+            return {"homonymes": memes}
+    dossier = Path(tempfile.mkdtemp(prefix="excel2suso-kobo-"))
+    chemin = dossier / f"{(variable or 'questionnaire')}.xlsx"
+    journal("Conversion en XLSForm…")
+    remarques, joints = exporter_xlsform(projet_valide, str(chemin), titre, variable)
+    uid = client.envoyer(str(chemin), uid=uid, joints=joints, deployer=deployer)
+    return {"uid": uid, "lien": client.lien(uid), "remarques": remarques}
+
+
+def importer_depuis_kobo(connexion, uid, dossier):
+    """Formulaire KoboToolbox -> (Projet, RapportImport) ; XLSForm et fichiers joints enregistrés dans dossier."""
+    from pathlib import Path
+    from excel2suso.moteur.xlsform import importer_xlsform
+    client = _client_kobo(connexion)
+    contenu = client.telecharger_xlsform(uid)
+    if contenu[:2] != b"PK":
+        from excel2suso.moteur.kobo import ErreurKobo
+        raise ErreurKobo("KoboToolbox a renvoyé un classeur .xls ancien format : téléchargez le formulaire depuis "
+                         "KoboToolbox (XLS), enregistrez-le en .xlsx dans Excel, puis « Importer un XLSForm »")
+    d = Path(dossier)
+    d.mkdir(parents=True, exist_ok=True)
+    chemin = d / f"kobo_{uid}.xlsx"
+    chemin.write_bytes(contenu)
+    client.recuperer_joints(uid, d)
+    return importer_xlsform(str(chemin))

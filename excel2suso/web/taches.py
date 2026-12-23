@@ -26,8 +26,18 @@ def lister_designer(d):
     return {"questionnaires": lister(d["url"], d["login"], d["mdp"], d.get("recherche", ""))}
 
 
+def _kobo(d):
+    return {"url": d.get("url"), "jeton": d.get("jeton"), "login": d.get("login"), "mdp": d.get("mdp")}
+
+
+def lister_kobo(d):
+    from excel2suso.interface.modeles.envoi import lister_kobo as lister
+    return {"formulaires": lister(_kobo(d), d.get("recherche", ""))}
+
+
 # appels courts (réponse immédiate, sans suivi) : serveur excel2suso-web et moteur du navigateur
-COURTES = {"connexion": connexion, "hq/lister": lister_hq, "designer/lister": lister_designer}
+COURTES = {"connexion": connexion, "hq/lister": lister_hq, "designer/lister": lister_designer,
+           "kobo/lister": lister_kobo}
 
 
 def _projet_valide(d, esp):
@@ -124,6 +134,30 @@ def import_pdf(d, t):
         return {"etat": pont.etat_depuis_projet(projet), "images": {}, "rapport": rapport_import_json(rapport)}
 
 
+def kobo_envoi(d, t):
+    from excel2suso.interface.modeles.envoi import envoyer_vers_kobo
+    with Espace(d.get("images")) as esp:
+        valide = _projet_valide(d, esp)
+        r = envoyer_vers_kobo(_kobo(d), valide, d.get("uid") or None, d.get("titre") or None,
+                              d.get("variable") or None, deployer=d.get("deployer", True),
+                              journal=t.journal, forcer=bool(d.get("forcer")))
+        if r.get("homonymes"):
+            t.ok = None
+        else:
+            t.journal("Formulaire envoyé à KoboToolbox" + (" et déployé." if d.get("deployer", True) else "."), "ok")
+        return r
+
+
+def kobo_import(d, t):
+    from excel2suso.interface.modeles.envoi import importer_depuis_kobo
+    with Espace() as esp:
+        t.journal("Téléchargement du formulaire KoboToolbox…")
+        projet, rapport = importer_depuis_kobo(_kobo(d), d["uid"], esp.dossier)
+        t.journal("Formulaire converti.", "ok")
+        images = {k: v for k, v in esp.images().items() if not k.lower().endswith(".csv")}
+        return {"etat": pont.etat_depuis_projet(projet), "images": images, "rapport": rapport_import_json(rapport)}
+
+
 def traduire(d, t):
     from excel2suso.moteur import traduction as T
 
@@ -139,4 +173,4 @@ def traduire(d, t):
 
 
 TACHES = {"envoi": envoi, "compiler": compiler, "import/designer": import_designer, "import/hq": import_hq,
-          "import/pdf": import_pdf, "traduire": traduire}
+          "import/pdf": import_pdf, "traduire": traduire, "kobo/envoi": kobo_envoi, "kobo/import": kobo_import}

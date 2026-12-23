@@ -82,7 +82,8 @@ async function requete(r) {
   try {
     var rep = await fetch(r.url, {
       method: r.methode, headers: r.entetes || {}, body: r.corps ? deB64(r.corps) : undefined,
-      credentials: "include", redirect: r.redirections ? "follow" : "manual", signal: controle.signal, cache: "no-store"
+      credentials: r.cookies === false ? "omit" : "include", redirect: r.redirections ? "follow" : "manual",
+      signal: controle.signal, cache: "no-store"
     });
     var entetes = {};
     rep.headers.forEach(function (v, k) { entetes[k] = v; });
@@ -98,7 +99,8 @@ async function requete(r) {
     // Les cookies de session / d'authentification (httpOnly) ne sont jamais exposés : le navigateur les
     // renvoie lui-même aux requêtes suivantes, la page n'a pas à les connaître.
     var cookies = {};
-    (await api.cookies.getAll({ url: rep.url || r.url })).forEach(function (c) { if (!c.httpOnly) cookies[c.name] = c.value; });
+    if (r.cookies !== false)
+      (await api.cookies.getAll({ url: rep.url || r.url })).forEach(function (c) { if (!c.httpOnly) cookies[c.name] = c.value; });
     return { statut: statut, raison: rep.statusText, url: rep.url || r.url, entetes: entetes, corps: corps, cookies: cookies };
   } catch (e) {
     if (e.name === "AbortError") return { erreur: "Délai dépassé (" + url.origin + ")", delai_depasse: true };

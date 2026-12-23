@@ -187,6 +187,61 @@ verifier("Headquarters : sélection", d.selection() is not None, True)
 verifier("Headquarters : mot de passe gardé après la liste",
          trousseau.lire("http://127.0.0.1:8795", faux_headquarters.LOGIN, "hq"), faux_headquarters.MDP)
 
+# ------------------------------------------------------------------ 5. KoboToolbox
+import faux_kobo  # noqa: E402
+from excel2suso.interface.vues import kobo as vue_kobo  # noqa: E402
+faux_kobo.start(8797)
+URL_KOBO = "http://127.0.0.1:8797"
+f.document.chemin = str(chemin)
+remarques_vues = []
+vue_kobo.dialogue_remarques = lambda parent, titre, remarques, lien=None: remarques_vues.append((titre, lien))
+choix_kobo = {"remplacer": False, "titre": None}
+
+
+def dialogue_kobo_exec(self):
+    self.url.setEditText(URL_KOBO)
+    self.login.setText(faux_kobo.LOGIN)
+    self.mdp.setText(faux_kobo.MDP)
+    self.lister()
+    if self.mode == "envoi":
+        if choix_kobo["remplacer"]:
+            self.choix.liste.setCurrentRow(0)
+            self._choix_change()
+        else:
+            self.nouveau.setChecked(True)
+    if choix_kobo["titre"]:
+        self.choix.recherche.setText(choix_kobo["titre"])
+    self._valider()
+    return self.result()
+
+
+vue_kobo.DialogueKobo.exec = dialogue_kobo_exec
+f.envoyer_kobo()
+attendre(lambda: f._fil_import.isFinished() and bool(remarques_vues))
+uid = next(iter(faux_kobo.S["assets"]), None)
+verifier("bureau : formulaire envoyé à KoboToolbox et déployé",
+         (uid is not None, uid and faux_kobo.S["assets"][uid]["deployed_version"]), (True, "v1"))
+verifier("bureau : lien vers le formulaire", remarques_vues[-1][1], f"{URL_KOBO}/#/forms/{uid}/summary")
+verifier("bureau : mot de passe KoboToolbox gardé", trousseau.lire(URL_KOBO, faux_kobo.LOGIN, "kobo"), faux_kobo.MDP)
+choix_kobo["remplacer"] = True
+f.envoyer_kobo()
+attendre(lambda: f._fil_import.isFinished() and len(remarques_vues) == 2)
+verifier("bureau : remplacement sans copie", (len(faux_kobo.S["assets"]), faux_kobo.S["assets"][uid]["deployed_version"]),
+         (1, "v2"))
+f._peut_abandonner = lambda: True
+from PySide6.QtWidgets import QFileDialog  # noqa: E402
+QFileDialog.getExistingDirectory = staticmethod(lambda *a, **k: str(dossier))
+import_pdf.DialogueRapportImport.exec = lambda self: 0
+avant = f.document.chemin
+f.importer_kobo()
+attendre(lambda: f._fil_import.isFinished() and f.document.chemin != avant)
+verifier("bureau : classeur récupéré enregistré à côté de ses fichiers", Path(f.document.chemin).exists(), True)
+f.verifier()
+verifier("bureau : formulaire récupéré depuis KoboToolbox, valide", f.rapport.ok, True)
+if not f.rapport.ok:
+    print([p.message for p in f.rapport.problemes][:10])
+verifier("bureau : XLSForm récupéré enregistré", (dossier / f"kobo_{uid}.xlsx").exists(), True)
+
 if ECHECS:
     sys.exit(f"{len(ECHECS)} échec(s)")
-print("OK : application de bureau (mot de passe, mise à jour, recherche)")
+print("OK : application de bureau (mot de passe, mise à jour, recherche, KoboToolbox)")

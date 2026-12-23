@@ -26,7 +26,7 @@
 <aside class="barre-doc" aria-label="Documentation">
 <div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
 <div id="resultats" class="resultats" role="listbox"></div></div>
-<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="apercu.html">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html" class="actif" aria-current="page">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="apercu.html">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a><a href="kobotoolbox.html">Vers KoboToolbox et ODK</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html" class="actif" aria-current="page">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
 </aside>
 <article class="doc">
 <button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
@@ -61,6 +61,11 @@ excel2suso nouveau.xlsx --login MON_LOGIN --depuis-designer LIEN_OU_ID
 excel2suso nouveau.xlsx --depuis-headquarters https://serveur --login COMPTE_API --questionnaire ID
 excel2suso nouveau.xlsx --depuis-pdf export.pdf
 excel2suso nouveau.xlsx --depuis-odk formulaire_kobo.xlsx
+excel2suso nouveau.xlsx --depuis-kobo IDENTIFIANT_DU_FORMULAIRE
+
+# KoboToolbox et ODK (clé d'API dans KOBO_TOKEN)
+excel2suso questionnaire.xlsx --xlsform formulaire_xlsform.xlsx
+excel2suso questionnaire.xlsx --vers-kobo --titre &quot;Enquête ménages 2027&quot;
 
 # Traduire hors ligne
 excel2suso questionnaire.xlsx --traduire English,Español
@@ -165,6 +170,42 @@ excel2suso questionnaire.xlsx --traduire English,Español
 </tr>
 </tbody>
 </table></div>
+<h3 id="xlsform-et-kobotoolbox">XLSForm et KoboToolbox<a class="ancre" href="#xlsform-et-kobotoolbox" title="Lien vers cette section">#</a></h3>
+<p>Voir <a href="kobotoolbox.html">Vers KoboToolbox et ODK</a>.</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--xlsform FORMULAIRE.xlsx</code></td>
+<td>Exporter le classeur en XLSForm (tables et images écrites à côté)</td>
+</tr>
+<tr>
+<td><code>--vers-kobo</code></td>
+<td>Envoyer le classeur à KoboToolbox et le déployer</td>
+</tr>
+<tr>
+<td><code>--kobo-formulaire UID</code></td>
+<td>Avec <code>--vers-kobo</code> : formulaire à remplacer</td>
+</tr>
+<tr>
+<td><code>--sans-deploiement</code></td>
+<td>Avec <code>--vers-kobo</code> : ne pas déployer</td>
+</tr>
+<tr>
+<td><code>--depuis-kobo UID</code></td>
+<td>Récupérer un formulaire KoboToolbox (identifiant ou lien) ; <code>--depuis-kobo liste</code> affiche vos formulaires</td>
+</tr>
+<tr>
+<td><code>--kobo URL</code></td>
+<td>Serveur KoboToolbox (défaut : <code>https://kf.kobotoolbox.org</code>)</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="traduction">Traduction<a class="ancre" href="#traduction" title="Lien vers cette section">#</a></h3>
 <div class="tableau"><table>
 <thead>
@@ -214,6 +255,14 @@ excel2suso questionnaire.xlsx --traduire English,Español
 <td>Identifiants du Designer pour compléter une récupération Headquarters</td>
 </tr>
 <tr>
+<td><code>KOBO_TOKEN</code></td>
+<td>Clé d'API KoboToolbox (sinon <code>--login</code> et le mot de passe)</td>
+</tr>
+<tr>
+<td><code>KOBO_PASSWORD</code></td>
+<td>Mot de passe KoboToolbox avec <code>--login</code>, pour un usage automatisé (sinon demandé au clavier)</td>
+</tr>
+<tr>
 <td><code>EXCEL2SUSO_LANGUES</code></td>
 <td>Dossier des modules de langue</td>
 </tr>
@@ -254,7 +303,7 @@ projet = Validateur(Classeur.lire(&quot;questionnaire.xlsx&quot;)).valider()
 <nav class="suite" aria-label="Pages voisines"><a href="odk-kobotoolbox.html"><small>← Précédent</small>Formulaires ODK et KoboToolbox</a><a class="apres" href="depannage.html"><small>Suivant →</small>Dépannage</a></nav>
 <p class="meta">Documentation d'excel2suso 2.1.1</p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#exemples">Exemples</a></li><li><a href="#options">Options</a><ul><li><a href="#envoi-au-designer">Envoi au Designer</a></li><li><a href="#modele-et-import">Modèle et import</a></li><li><a href="#traduction">Traduction</a></li></ul></li><li><a href="#mots-de-passe-et-variables-d-environnement">Mots de passe et variables d'environnement</a></li><li><a href="#codes-de-sortie">Codes de sortie</a></li><li><a href="#module-python">Module Python</a></li></ul></aside>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#exemples">Exemples</a></li><li><a href="#options">Options</a><ul><li><a href="#envoi-au-designer">Envoi au Designer</a></li><li><a href="#modele-et-import">Modèle et import</a></li><li><a href="#xlsform-et-kobotoolbox">XLSForm et KoboToolbox</a></li><li><a href="#traduction">Traduction</a></li></ul></li><li><a href="#mots-de-passe-et-variables-d-environnement">Mots de passe et variables d'environnement</a></li><li><a href="#codes-de-sortie">Codes de sortie</a></li><li><a href="#module-python">Module Python</a></li></ul></aside>
 </div>
 </main>
 <footer class="pied"><div class="wrap">

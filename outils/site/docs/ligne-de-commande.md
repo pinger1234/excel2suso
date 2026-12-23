@@ -33,6 +33,11 @@ excel2suso nouveau.xlsx --login MON_LOGIN --depuis-designer LIEN_OU_ID
 excel2suso nouveau.xlsx --depuis-headquarters https://serveur --login COMPTE_API --questionnaire ID
 excel2suso nouveau.xlsx --depuis-pdf export.pdf
 excel2suso nouveau.xlsx --depuis-odk formulaire_kobo.xlsx
+excel2suso nouveau.xlsx --depuis-kobo IDENTIFIANT_DU_FORMULAIRE
+
+# KoboToolbox et ODK (clé d'API dans KOBO_TOKEN)
+excel2suso questionnaire.xlsx --xlsform formulaire_xlsform.xlsx
+excel2suso questionnaire.xlsx --vers-kobo --titre "Enquête ménages 2027"
 
 # Traduire hors ligne
 excel2suso questionnaire.xlsx --traduire English,Español
@@ -71,6 +76,19 @@ Sans installation, remplacez `excel2suso` par `python excel2suso.py` ; avec l'ex
 | `--depuis-pdf PDF` | Convertir l'export PDF d'un questionnaire |
 | `--depuis-odk FORMULAIRE` | Convertir un formulaire ODK / KoboToolbox (XLSForm `.xlsx`) |
 
+### XLSForm et KoboToolbox
+
+Voir [Vers KoboToolbox et ODK](kobotoolbox.html).
+
+| Option | Rôle |
+|---|---|
+| `--xlsform FORMULAIRE.xlsx` | Exporter le classeur en XLSForm (tables et images écrites à côté) |
+| `--vers-kobo` | Envoyer le classeur à KoboToolbox et le déployer |
+| `--kobo-formulaire UID` | Avec `--vers-kobo` : formulaire à remplacer |
+| `--sans-deploiement` | Avec `--vers-kobo` : ne pas déployer |
+| `--depuis-kobo UID` | Récupérer un formulaire KoboToolbox (identifiant ou lien) ; `--depuis-kobo liste` affiche vos formulaires |
+| `--kobo URL` | Serveur KoboToolbox (défaut : `https://kf.kobotoolbox.org`) |
+
 ### Traduction
 
 | Option | Rôle |
@@ -87,6 +105,8 @@ Sans installation, remplacez `excel2suso` par `python excel2suso.py` ; avec l'ex
 |---|---|
 | `SUSO_PASSWORD` | Mot de passe du Designer ou de Headquarters, pour un usage automatisé (sinon demandé au clavier) |
 | `SUSO_DESIGNER_LOGIN`, `SUSO_DESIGNER_PASSWORD`, `SUSO_DESIGNER_URL` | Identifiants du Designer pour compléter une récupération Headquarters |
+| `KOBO_TOKEN` | Clé d'API KoboToolbox (sinon `--login` et le mot de passe) |
+| `KOBO_PASSWORD` | Mot de passe KoboToolbox avec `--login`, pour un usage automatisé (sinon demandé au clavier) |
 | `EXCEL2SUSO_LANGUES` | Dossier des modules de langue |
 | `EXCEL2SUSO_SANS_DEMARRAGE` | `1` : lancer l'application sans écran de démarrage |
 

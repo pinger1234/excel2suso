@@ -20,8 +20,10 @@ class ListeRecherche(QWidget):
     active = Signal(object)
     change = Signal()
 
-    def __init__(self, invite="Rechercher un questionnaire (titre, variable, identifiant…)", parent=None):
+    def __init__(self, invite="Rechercher un questionnaire (titre, variable, identifiant…)", parent=None,
+                 nom="questionnaire"):
         super().__init__(parent)
+        self.nom = nom
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(6)
@@ -32,7 +34,7 @@ class ListeRecherche(QWidget):
         self.recherche.textChanged.connect(self.filtrer)
         self.recherche.returnPressed.connect(self._entree)
         self.liste = QListWidget()
-        self.liste.setAccessibleName("Questionnaires")
+        self.liste.setAccessibleName(nom.capitalize() + "s")
         self.liste.setMinimumHeight(220)
         self.liste.itemDoubleClicked.connect(lambda it: self.active.emit(it.data(Qt.UserRole)))
         self.liste.currentItemChanged.connect(lambda *_: self.change.emit())
@@ -67,8 +69,8 @@ class ListeRecherche(QWidget):
                 visibles += 1
                 premier = premier or it
         total = self.liste.count()
-        self.compteur.setText("" if not total else f"{visibles} questionnaire(s) sur {total}" if mots
-                              else f"{total} questionnaire(s)")
+        self.compteur.setText("" if not total else f"{visibles} {self.nom}(s) sur {total}" if mots
+                              else f"{total} {self.nom}(s)")
         courant = self.liste.currentItem()
         if premier and (courant is None or courant.isHidden()):
             self.liste.setCurrentItem(premier)

@@ -72,3 +72,25 @@ imp = taches.import_hq({"url": HQ, "login": faux_headquarters.LOGIN, "mdp": faux
                         "qid": liste[0]["id"], "version": liste[0]["version"]}, t)
 print("Headquarters :", len(liste), "questionnaire(s), import de", len(imp["etat"]["questions"]), "lignes")
 print("OK (Headquarters)")
+
+# KoboToolbox par le même chemin que le navigateur : jeton demandé avec l'identifiant (auth de la requête),
+# envoi multipart, fichiers joints, redéploiement (PATCH), sans les cookies du navigateur
+import faux_kobo  # noqa: E402
+faux_kobo.start(8796)
+time.sleep(0.3)
+KOBO = {"url": "http://127.0.0.1:8796", "login": faux_kobo.LOGIN, "mdp": faux_kobo.MDP}
+requetes = []
+R.definir_transport(lambda q: (requetes.append(q), R.transport_urllib(q))[1])
+t = Suivi()
+r = taches.kobo_envoi(dict(KOBO, etat=ex["etat"], images=ex["images"], titre="Formulaire web"), t)
+assert r.get("uid") and faux_kobo.S["assets"][r["uid"]]["deployed_version"] == "v1", r
+assert all(q.get("cookies") is False for q in requetes), "cookies du navigateur envoyés à KoboToolbox"
+r2 = taches.kobo_envoi(dict(KOBO, etat=ex["etat"], images=ex["images"], titre="Formulaire web", uid=r["uid"]), t)
+assert faux_kobo.S["assets"][r["uid"]]["deployed_version"] == "v2" and r2["uid"] == r["uid"]
+assert taches.kobo_envoi(dict(KOBO, etat=ex["etat"], images=ex["images"], titre="Formulaire web"), Suivi())["homonymes"]
+liste = taches.lister_kobo(KOBO)["formulaires"]
+imp = taches.kobo_import(dict(KOBO, uid=liste[0]["id"]), Suivi())
+assert len(imp["etat"]["questions"]) > 20 and "logo.png" in imp["images"], sorted(imp["images"])
+print("KoboToolbox :", len(liste), "formulaire(s), envoi, redéploiement, récupération de", len(imp["etat"]["questions"]),
+      "lignes")
+print("OK (KoboToolbox)")

@@ -26,7 +26,7 @@
 <aside class="barre-doc" aria-label="Documentation">
 <div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
 <div id="resultats" class="resultats" role="listbox"></div></div>
-<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="apercu.html">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html" class="actif" aria-current="page">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="apercu.html">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a><a href="kobotoolbox.html">Vers KoboToolbox et ODK</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html" class="actif" aria-current="page">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
 </aside>
 <article class="doc">
 <button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
@@ -37,7 +37,8 @@
 <p>Un formulaire ODK ou KoboToolbox est un classeur <strong>XLSForm</strong>, avec les feuilles <code>survey</code>, <code>choices</code> et <code>settings</code>. Dans KoboToolbox, téléchargez-le depuis la page du formulaire : <strong>⋯ → Télécharger → XLS</strong>.</p>
 <ul>
 <li><strong>Application de bureau et application web</strong> : carte <strong>Convertir un formulaire ODK / KoboToolbox</strong> de l'accueil, ou menu <strong>⋯</strong>. Vous pouvez aussi ouvrir le formulaire (Ctrl+O) ou le glisser sur la fenêtre : excel2suso reconnaît un XLSForm et le convertit.</li>
-<li><strong>Ligne de commande</strong> : <code>excel2suso questionnaire.xlsx --depuis-odk formulaire.xlsx</code>.</li>
+<li><strong>Directement depuis votre compte KoboToolbox</strong> : carte <strong>Récupérer depuis KoboToolbox</strong> de l'accueil. Le formulaire est téléchargé avec ses fichiers joints ; voir <a href="kobotoolbox.html">Vers KoboToolbox et ODK</a>, qui décrit aussi l'export dans l'autre sens.</li>
+<li><strong>Ligne de commande</strong> : <code>excel2suso questionnaire.xlsx --depuis-odk formulaire.xlsx</code>, ou <code>--depuis-kobo</code> pour un formulaire de votre compte.</li>
 </ul>
 <p>La conversion se fait sur votre poste, et dans le navigateur pour l'application web : le formulaire n'est envoyé nulle part. Le résultat est un classeur excel2suso ordinaire, non encore enregistré. Il est vérifié aussitôt : enregistrez-le (Ctrl+S), corrigez les points signalés, puis envoyez-le au Designer. Le titre et la variable du questionnaire sont repris de la feuille <code>settings</code> (<code>form_title</code>, <code>form_id</code>).</p>
 <div class="admonition note">
@@ -80,6 +81,14 @@
 <tr>
 <td><code>select_one</code>, <code>select_multiple</code></td>
 <td>Choix unique, choix multiples</td>
+</tr>
+<tr>
+<td><code>select_one ${question}</code></td>
+<td>Question liée (aux lignes d'un roster ou aux éléments d'une liste)</td>
+</tr>
+<tr>
+<td><code>select_one_from_file liste.csv</code></td>
+<td>Choix unique, avec les codes et libellés du fichier CSV (colonnes <code>name</code> et <code>label</code>)</td>
 </tr>
 <tr>
 <td><code>rank</code></td>
@@ -210,7 +219,15 @@
 </tr>
 <tr>
 <td><code>repeat_count</code></td>
-<td><code>taille_roster</code> (question), ou liste fixe pour un nombre constant</td>
+<td><code>taille_roster</code> (question, ou <code>count-selected(${q})</code> : une ligne par choix coché), ou liste fixe pour un nombre constant</td>
+</tr>
+<tr>
+<td><code>media::image</code>, <code>image</code> d'une note</td>
+<td>Image du texte statique, si le fichier est à côté du formulaire</td>
+</tr>
+<tr>
+<td><code>default</code> d'une date</td>
+<td><code>date_defaut</code> (date proposée dans le calendrier)</td>
 </tr>
 <tr>
 <td><code>appearance</code> <code>minimal</code>, <code>autocomplete</code>, <code>search</code></td>
@@ -223,7 +240,9 @@
 </tbody>
 </table></div>
 <p><strong>Listes de choix.</strong> Survey Solutions code les réponses par des nombres. Les listes aux codes numériques gardent leurs codes. Les codes texte d'ODK (<code>yes</code>, <code>no</code>…) deviennent 1, 2, 3… dans l'ordre de la liste, et les expressions sont converties en conséquence : <code>${eau} = 'yes'</code> devient <code>eau == 1</code>. Une liste utilisée par plusieurs questions, ou très longue, va dans la feuille <code>categories</code>.</p>
-<p><strong>Répétitions sans nombre fixe.</strong> Une répétition sans <code>repeat_count</code> reçoit une question « liste » placée juste avant : l'enquêteur y énumère les éléments, qui forment les lignes du roster.</p>
+<p><strong>Répétitions sans nombre fixe.</strong> Une répétition sans <code>repeat_count</code> reçoit une question « liste » placée juste avant : l'enquêteur y énumère les éléments, qui forment les lignes du roster. Une répétition qui ne contient qu'une question texte devient directement une question « liste ».</p>
+<p><strong>Fichiers joints.</strong> Placez les fichiers du formulaire (médias) à côté du XLSForm, ou dans un dossier <code>media</code> : les CSV lus par <code>pulldata()</code> deviennent des tables de correspondance (première colonne numérique), ceux de <code>select_one_from_file</code> des listes de choix, et les images des notes des images du questionnaire. La récupération depuis KoboToolbox télécharge ces fichiers d'elle-même.</p>
+<p><strong>Formulaires exportés par excel2suso.</strong> La colonne <code>excel2suso_csharp</code> garde les expressions C# d'origine : tant que l'expression XPath n'a pas été modifiée, le C# est repris à l'identique (voir <a href="kobotoolbox.html#aller-et-retour-sans-perte">aller et retour sans perte</a>).</p>
 <p><strong>Langues.</strong> La langue par défaut (<code>default_language</code> de <code>settings</code>, sinon les colonnes sans langue, sinon la première) donne les textes du questionnaire. Les autres langues remplissent la feuille <code>traductions</code>.</p>
 <h2 id="expressions">Expressions<a class="ancre" href="#expressions" title="Lien vers cette section">#</a></h2>
 <p>Les expressions XPath d'ODK sont traduites en C#, le langage des expressions de Survey Solutions :</p>
@@ -280,12 +299,24 @@
 <td><code>roster.Sum(x =&gt; x.x ?? 0)</code></td>
 </tr>
 <tr>
+<td><code>selected-at(${q}, position(..) - 1)</code>, dans une répétition d'un choix multiple</td>
+<td><code>@rowcode</code> (code de l'option de la ligne)</td>
+</tr>
+<tr>
+<td><code>indexed-repeat(${q}, ${repet}, n)</code></td>
+<td><code>repet.Skip((int)(n) - 1).FirstOrDefault()?.q</code></td>
+</tr>
+<tr>
+<td><code>pulldata('table', 'colonne', 'cle', ${code})</code></td>
+<td><code>(table.ContainsKey((long)(code)) ? table[(long)(code)].colonne : null)</code>, avec la table de correspondance</td>
+</tr>
+<tr>
 <td><code>concat()</code>, <code>coalesce()</code>, <code>round()</code>, <code>regex()</code>…</td>
 <td>Équivalents C#</td>
 </tr>
 </tbody>
 </table></div>
-<p>Une expression sans équivalent automatique (par exemple <code>pulldata()</code>, <code>indexed-repeat()</code> ou <code>jr:choice-name()</code>) est convertie au plus près. Elle est alors signalée dans le rapport, avec l'original et le résultat. La vérification d'excel2suso, puis la compilation du Designer, confirment ensuite que chaque expression est valide.</p>
+<p>Une expression sans équivalent automatique (par exemple <code>jr:choice-name()</code>) est convertie au plus près. Elle est alors signalée dans le rapport, avec l'original et le résultat. La vérification d'excel2suso, puis la compilation du Designer, confirment ensuite que chaque expression est valide.</p>
 <h2 id="le-rapport">Le rapport<a class="ancre" href="#le-rapport" title="Lien vers cette section">#</a></h2>
 <div class="tableau"><table>
 <thead>
@@ -310,7 +341,7 @@
 </tbody>
 </table></div>
 <h2 id="non-repris">Non repris<a class="ancre" href="#non-repris" title="Lien vers cette section">#</a></h2>
-<p>Les fichiers joints (<code>media::image</code>, <code>select_one_from_file</code>), les valeurs par défaut (<code>default</code>, sauf pour <code>hidden</code>) et les apparences de mise en page (<code>field-list</code>, <code>likert</code>…) n'ont pas d'équivalent direct et ne sont pas repris.</p>
+<p>Les valeurs par défaut autres que celles des dates et des questions <code>hidden</code>, les images des questions (autres que les notes), les fichiers vidéo et audio joints, et les apparences de mise en page (<code>field-list</code>, <code>likert</code>…) n'ont pas d'équivalent direct et ne sont pas repris : le rapport les signale.</p>
 <nav class="suite" aria-label="Pages voisines"><a href="import-pdf.html"><small>← Précédent</small>Import d'un PDF</a><a class="apres" href="ligne-de-commande.html"><small>Suivant →</small>Ligne de commande</a></nav>
 <p class="meta">Documentation d'excel2suso 2.1.1</p>
 </article>

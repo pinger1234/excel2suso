@@ -8,7 +8,8 @@ resume: excel2suso convertit un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO,
 Un formulaire ODK ou KoboToolbox est un classeur **XLSForm**, avec les feuilles `survey`, `choices` et `settings`. Dans KoboToolbox, téléchargez-le depuis la page du formulaire : **⋯ → Télécharger → XLS**.
 
 - **Application de bureau et application web** : carte **Convertir un formulaire ODK / KoboToolbox** de l'accueil, ou menu **⋯**. Vous pouvez aussi ouvrir le formulaire (Ctrl+O) ou le glisser sur la fenêtre : excel2suso reconnaît un XLSForm et le convertit.
-- **Ligne de commande** : `excel2suso questionnaire.xlsx --depuis-odk formulaire.xlsx`.
+- **Directement depuis votre compte KoboToolbox** : carte **Récupérer depuis KoboToolbox** de l'accueil. Le formulaire est téléchargé avec ses fichiers joints ; voir [Vers KoboToolbox et ODK](kobotoolbox.html), qui décrit aussi l'export dans l'autre sens.
+- **Ligne de commande** : `excel2suso questionnaire.xlsx --depuis-odk formulaire.xlsx`, ou `--depuis-kobo` pour un formulaire de votre compte.
 
 La conversion se fait sur votre poste, et dans le navigateur pour l'application web : le formulaire n'est envoyé nulle part. Le résultat est un classeur excel2suso ordinaire, non encore enregistré. Il est vérifié aussitôt : enregistrez-le (Ctrl+S), corrigez les points signalés, puis envoyez-le au Designer. Le titre et la variable du questionnaire sont repris de la feuille `settings` (`form_title`, `form_id`).
 
@@ -26,6 +27,8 @@ La conversion se fait sur votre poste, et dans le navigateur pour l'application 
 | `integer`, `decimal` | Nombre entier, nombre décimal |
 | `range` | Nombre, avec une validation sur les bornes `start` et `end` |
 | `select_one`, `select_multiple` | Choix unique, choix multiples |
+| `select_one ${question}` | Question liée (aux lignes d'un roster ou aux éléments d'une liste) |
+| `select_one_from_file liste.csv` | Choix unique, avec les codes et libellés du fichier CSV (colonnes `name` et `label`) |
 | `rank` | Choix multiples ordonnés |
 | `date`, `datetime` | Date |
 | `time` | Texte au masque `##:##` |
@@ -72,13 +75,19 @@ Les exports de **données** de KoboToolbox (XLS, CSV, GeoJSON, SPSS Labels, KML,
 | `required` | `critique` : la question doit être répondue pour terminer l'entretien |
 | `calculation` | `expression` |
 | `choice_filter` de la forme `colonne = ${question}` | Cascade (`cascade_de`) |
-| `repeat_count` | `taille_roster` (question), ou liste fixe pour un nombre constant |
+| `repeat_count` | `taille_roster` (question, ou `count-selected(${q})` : une ligne par choix coché), ou liste fixe pour un nombre constant |
+| `media::image`, `image` d'une note | Image du texte statique, si le fichier est à côté du formulaire |
+| `default` d'une date | `date_defaut` (date proposée dans le calendrier) |
 | `appearance` `minimal`, `autocomplete`, `search` | `combobox` |
 | `label::Langue`, `hint::Langue`… | Feuille `traductions`, une colonne par langue |
 
 **Listes de choix.** Survey Solutions code les réponses par des nombres. Les listes aux codes numériques gardent leurs codes. Les codes texte d'ODK (`yes`, `no`…) deviennent 1, 2, 3… dans l'ordre de la liste, et les expressions sont converties en conséquence : `${eau} = 'yes'` devient `eau == 1`. Une liste utilisée par plusieurs questions, ou très longue, va dans la feuille `categories`.
 
-**Répétitions sans nombre fixe.** Une répétition sans `repeat_count` reçoit une question « liste » placée juste avant : l'enquêteur y énumère les éléments, qui forment les lignes du roster.
+**Répétitions sans nombre fixe.** Une répétition sans `repeat_count` reçoit une question « liste » placée juste avant : l'enquêteur y énumère les éléments, qui forment les lignes du roster. Une répétition qui ne contient qu'une question texte devient directement une question « liste ».
+
+**Fichiers joints.** Placez les fichiers du formulaire (médias) à côté du XLSForm, ou dans un dossier `media` : les CSV lus par `pulldata()` deviennent des tables de correspondance (première colonne numérique), ceux de `select_one_from_file` des listes de choix, et les images des notes des images du questionnaire. La récupération depuis KoboToolbox télécharge ces fichiers d'elle-même.
+
+**Formulaires exportés par excel2suso.** La colonne `excel2suso_csharp` garde les expressions C# d'origine : tant que l'expression XPath n'a pas été modifiée, le C# est repris à l'identique (voir [aller et retour sans perte](kobotoolbox.html#aller-et-retour-sans-perte)).
 
 **Langues.** La langue par défaut (`default_language` de `settings`, sinon les colonnes sans langue, sinon la première) donne les textes du questionnaire. Les autres langues remplissent la feuille `traductions`.
 
@@ -99,9 +108,12 @@ Les expressions XPath d'ODK sont traduites en C#, le langage des expressions de 
 | `div`, `mod` | `/`, `%` |
 | `today()`, `now()` | `DateTime.Today`, `DateTime.Now` |
 | `sum(${x})` sur une répétition | `roster.Sum(x => x.x ?? 0)` |
+| `selected-at(${q}, position(..) - 1)`, dans une répétition d'un choix multiple | `@rowcode` (code de l'option de la ligne) |
+| `indexed-repeat(${q}, ${repet}, n)` | `repet.Skip((int)(n) - 1).FirstOrDefault()?.q` |
+| `pulldata('table', 'colonne', 'cle', ${code})` | `(table.ContainsKey((long)(code)) ? table[(long)(code)].colonne : null)`, avec la table de correspondance |
 | `concat()`, `coalesce()`, `round()`, `regex()`… | Équivalents C# |
 
-Une expression sans équivalent automatique (par exemple `pulldata()`, `indexed-repeat()` ou `jr:choice-name()`) est convertie au plus près. Elle est alors signalée dans le rapport, avec l'original et le résultat. La vérification d'excel2suso, puis la compilation du Designer, confirment ensuite que chaque expression est valide.
+Une expression sans équivalent automatique (par exemple `jr:choice-name()`) est convertie au plus près. Elle est alors signalée dans le rapport, avec l'original et le résultat. La vérification d'excel2suso, puis la compilation du Designer, confirment ensuite que chaque expression est valide.
 
 ## Le rapport
 
@@ -113,4 +125,4 @@ Une expression sans équivalent automatique (par exemple `pulldata()`, `indexed-
 
 ## Non repris
 
-Les fichiers joints (`media::image`, `select_one_from_file`), les valeurs par défaut (`default`, sauf pour `hidden`) et les apparences de mise en page (`field-list`, `likert`…) n'ont pas d'équivalent direct et ne sont pas repris.
+Les valeurs par défaut autres que celles des dates et des questions `hidden`, les images des questions (autres que les notes), les fichiers vidéo et audio joints, et les apparences de mise en page (`field-list`, `likert`…) n'ont pas d'équivalent direct et ne sont pas repris : le rapport les signale.

@@ -7,7 +7,7 @@
   <ul>
     <li><strong>Aucune collecte par l'auteur.</strong> excel2suso n'envoie rien à son auteur : ni compte, ni statistiques d'usage, ni rapport d'erreur, ni publicité, ni pisteur.</li>
     <li><strong>Vos données restent chez vous.</strong> Questionnaires, réglages et brouillons sont conservés sur votre ordinateur ou dans votre navigateur.</li>
-    <li><strong>Un seul destinataire : votre serveur Survey Solutions.</strong> Le contenu d'un questionnaire ne part que vers le Designer ou le serveur Headquarters dont vous indiquez l'adresse, et seulement quand vous le demandez.</li>
+    <li><strong>Un seul destinataire : le serveur que vous indiquez.</strong> Le contenu d'un questionnaire ne part que vers le Designer, le serveur Headquarters ou le serveur KoboToolbox dont vous indiquez l'adresse, et seulement quand vous le demandez.</li>
     <li><strong>Votre mot de passe n'est jamais écrit en clair.</strong> Si la case « Se souvenir du mot de passe » est cochée, il est gardé chiffré sur votre appareil et <strong>oublié après 2 jours sans utilisation</strong>.</li>
   </ul></div>
 
@@ -27,14 +27,14 @@
 
   <h2 id="responsable">1. Qui est responsable</h2>
   <p>excel2suso est un logiciel libre publié par son auteur. L'auteur ne reçoit et ne traite aucune donnée personnelle des utilisateurs : il n'est donc responsable d'aucun traitement les concernant.</p>
-  <p>Lorsque vous envoyez un questionnaire au Designer ou lisez un serveur Headquarters, c'est l'exploitant de ce serveur qui traite les données reçues, selon ses propres conditions : la Banque mondiale pour <code>designer.mysurvey.solutions</code>, votre organisation pour un Designer ou un serveur Headquarters qu'elle exploite.</p>
+  <p>Lorsque vous envoyez un questionnaire au Designer ou lisez un serveur Headquarters, c'est l'exploitant de ce serveur qui traite les données reçues, selon ses propres conditions : la Banque mondiale pour <code>designer.mysurvey.solutions</code>, votre organisation pour un Designer ou un serveur Headquarters qu'elle exploite. Pour KoboToolbox, c'est l'exploitant du serveur choisi (par exemple <code>kf.kobotoolbox.org</code> ou <code>eu.kobotoolbox.org</code>, ou le serveur de votre organisation).</p>
 
   <h2 id="donnees">2. Données utilisées, par composant</h2>
 
   <h3>Application de bureau et ligne de commande</h3>
   <ul>
     <li><strong>Vos classeurs et leurs fichiers joints</strong> (images, sons…) : lus et écrits sur votre ordinateur, aux emplacements que vous choisissez.</li>
-    <li><strong>Vos identifiants</strong> du Designer ou de Headquarters (adresse, identifiant, mot de passe) : utilisés uniquement pour vous connecter au serveur indiqué.</li>
+    <li><strong>Vos identifiants</strong> du Designer, de Headquarters ou de KoboToolbox (adresse, identifiant, mot de passe ou clé d'API) : utilisés uniquement pour vous connecter au serveur indiqué. La clé d'API KoboToolbox n'est jamais conservée.</li>
     <li><strong>Vos réglages</strong> : adresses des serveurs, identifiant, fichiers récents, dernier questionnaire utilisé, thème.</li>
     <li><strong>Les textes à traduire</strong> : traités sur votre ordinateur par le moteur de traduction hors ligne. Ils ne sont transmis à aucun service de traduction.</li>
   </ul>
@@ -77,6 +77,7 @@
     <thead><tr><th>Destinataire</th><th>Ce qu'il reçoit</th><th>Quand</th></tr></thead>
     <tbody>
       <tr><td>Le Designer ou le serveur Headquarters que vous indiquez</td><td>Vos identifiants et le contenu du questionnaire envoyé ou demandé</td><td>Quand vous testez la connexion, envoyez, compilez ou importez</td></tr>
+      <tr><td>Le serveur KoboToolbox que vous indiquez</td><td>Votre clé d'API ou vos identifiants, le formulaire XLSForm et ses fichiers joints (tables, images)</td><td>Quand vous affichez vos formulaires, envoyez, déployez ou récupérez un formulaire</td></tr>
       <tr><td>GitHub (hébergement du site et de l'application web)</td><td>Les données techniques de toute visite d'un site web, comme l'adresse IP et le navigateur</td><td>Au chargement du site ou de l'application</td></tr>
       <tr><td>jsDelivr (diffusion de l'environnement Python du navigateur)</td><td>Les mêmes données techniques</td><td>Au premier chargement de l'application web, puis lors d'une mise à jour</td></tr>
       <tr><td>Les dépôts de paquets (PyPI) et de modules de langue</td><td>Les mêmes données techniques</td><td>Seulement quand vous installez excel2suso ou un module de langue</td></tr>
@@ -89,7 +90,7 @@
     <thead><tr><th>Donnée</th><th>Emplacement</th><th>Durée</th></tr></thead>
     <tbody>
       <tr><td>Réglages de l'application de bureau</td><td>Fichier <code>.excel2suso.json</code> dans votre dossier personnel (sans mot de passe)</td><td>Jusqu'à ce que vous le supprimiez</td></tr>
-      <tr><td>Mot de passe du Designer ou de Headquarters (case « Se souvenir du mot de passe » cochée)</td><td>Application de bureau : Gestionnaire d'identification de Windows, Trousseau de macOS ou Secret Service. Application web : stockage du navigateur (IndexedDB), chiffré</td><td>2 jours après sa dernière utilisation, ou dès que vous décochez la case</td></tr>
+      <tr><td>Mot de passe du Designer, de Headquarters ou de KoboToolbox (case « Se souvenir du mot de passe » cochée)</td><td>Application de bureau : Gestionnaire d'identification de Windows, Trousseau de macOS ou Secret Service. Application web : stockage du navigateur (IndexedDB), chiffré</td><td>2 jours après sa dernière utilisation, ou dès que vous décochez la case</td></tr>
       <tr><td>Modules de traduction</td><td>Dossier <code>.excel2suso/langues</code></td><td>Jusqu'à leur désinstallation</td></tr>
       <tr><td>Réglages et questionnaires récents de l'application web</td><td>Stockage du navigateur (localStorage, IndexedDB), propre au site</td><td>Les huit derniers questionnaires, jusqu'à l'effacement des données du site</td></tr>
       <tr><td>Application web hors ligne</td><td>Cache du navigateur (service worker)</td><td>Jusqu'à la prochaine mise à jour ou à l'effacement des données du site</td></tr>

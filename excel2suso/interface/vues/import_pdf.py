@@ -42,7 +42,8 @@ class DialogueProgression(QDialog):
         lay = QVBoxLayout(self)
         lay.setContentsMargins(22, 20, 22, 20)
         lay.setSpacing(12)
-        lay.addWidget(etiquette(f"Lecture de « {nom} »…", "titreCarte"))
+        self.titre = etiquette(f"Lecture de « {nom} »…", "titreCarte")
+        lay.addWidget(self.titre)
         self.etapes = etapes
         self.etat = etiquette("Connexion…" if not etapes[1] else "Ouverture du PDF", "aide")
         lay.addWidget(self.etat)

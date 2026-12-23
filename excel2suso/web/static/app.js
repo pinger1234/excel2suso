@@ -232,10 +232,11 @@
   /* Liste avec recherche (questionnaires du Designer ou de Headquarters) : chaque mot tapé doit figurer,
      accents et casse ignorés. onActive(élément) : double-clic ou Entrée. */
   function sansAccents(t) { return String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-  function listeRecherche(invite, onActive) {
+  function listeRecherche(invite, onActive, nom) {
+    nom = nom || "questionnaire";
     var elements = [], libelle = null, courant = -1, visibles = [];
     var champ = h("input", { type: "search", placeholder: invite || "Rechercher un questionnaire (titre, variable, identifiant…)", "aria-label": "Rechercher dans la liste" });
-    var liste = h("ul", { class: "liste-recherche-items", role: "listbox", tabindex: "0", "aria-label": "Questionnaires" });
+    var liste = h("ul", { class: "liste-recherche-items", role: "listbox", tabindex: "0", "aria-label": nom.charAt(0).toUpperCase() + nom.slice(1) + "s" });
     var compteur = etiquette("", "aide");
     function dessiner() {
       var mots = sansAccents(champ.value).split(/\s+/).filter(Boolean);
@@ -252,7 +253,7 @@
       });
       if (visibles.length && visibles.indexOf(courant) < 0) { courant = visibles[0]; var p = liste.firstChild; p.classList.add("choisi"); p.setAttribute("aria-selected", "true"); }
       if (!visibles.length) courant = -1;
-      compteur.textContent = !elements.length ? "" : mots.length ? visibles.length + " questionnaire(s) sur " + elements.length : elements.length + " questionnaire(s)";
+      compteur.textContent = !elements.length ? "" : mots.length ? visibles.length + " " + nom + "(s) sur " + elements.length : elements.length + " " + nom + "(s)";
     }
     function deplacer(d) { var i = visibles.indexOf(courant); if (!visibles.length) return; courant = visibles[Math.max(0, Math.min(visibles.length - 1, i + d))]; dessiner(); var c = liste.querySelector(".choisi"); if (c) c.scrollIntoView({ block: "nearest" }); }
     function touche(ev) {
@@ -685,7 +686,8 @@
       ["⇅", "Importer depuis le Designer…", "Lit tout un questionnaire existant de votre compte et le convertit en classeur, sans rien deviner.", importerDesigner],
       ["⇩", "Récupérer depuis Headquarters…", "Un questionnaire importé sur votre serveur Headquarters, même absent de votre compte Designer.", importerHeadquarters],
       ["⇪", "Importer un PDF du Designer…", "Pour un questionnaire auquel vous n'avez pas accès : conversion de son export PDF.", function () { importerPdf(); }],
-      ["⇄", "Convertir un formulaire ODK / KoboToolbox…", "Un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO…) converti en questionnaire Survey Solutions.", function () { convertirOdk(); }]
+      ["⇄", "Convertir un formulaire ODK / KoboToolbox…", "Un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO…) converti en questionnaire Survey Solutions.", function () { convertirOdk(); }],
+      ["⇆", "Récupérer depuis KoboToolbox…", "Un formulaire de votre compte KoboToolbox, avec ses fichiers joints, converti en questionnaire Survey Solutions.", function () { importerKobo(); }]
     ];
     var grille = h("div", { class: "grille" });
     cartes.forEach(function (c, k) {
@@ -1481,6 +1483,9 @@
     var journal = h("div", { class: "journal", hidden: !E.journal.length });
     E.journal.forEach(function (m) { journal.appendChild(h("div", { class: m.style || "", texte: m.texte })); });
     c4.appendChild(progression); c4.appendChild(etatEnvoi); c4.appendChild(puceCompil); c4.appendChild(journal);
+    c4.appendChild(h("div", { class: "ligne-boutons" }, etiquette("Aussi :", "aide"),
+      boutonPlat("Envoyer vers KoboToolbox…", "Convertit le questionnaire en XLSForm, l'envoie sur votre compte KoboToolbox et le déploie", function () { envoyerKobo(); }),
+      boutonPlat("Exporter en XLSForm…", "Télécharge un formulaire XLSForm (KoboToolbox, ODK, SurveyCTO…)", function () { exporterXlsform(); })));
     col.appendChild(c4);
     if (E.puceCompil) puce(puceCompil, E.puceCompil[0], E.puceCompil[1]);
 
@@ -1809,6 +1814,144 @@
       });
     });
   }
+  // =================================================================== KoboToolbox (kobo.py)
+  var KOBO_SERVEURS = [["https://kf.kobotoolbox.org", "Serveur global (kf.kobotoolbox.org)"], ["https://eu.kobotoolbox.org", "Serveur européen (eu.kobotoolbox.org)"]];
+  function libelleKobo(f) { return [f.titre, "modifié le " + (f.date || "?") + (f.deploye ? "" : " · non déployé")]; }
+  function questionnaireValide() {
+    return verifier().then(function () {
+      if (S.rapport && S.rapport.ok) return true;
+      erreur("Questionnaire à corriger", "Corrigez d'abord les problèmes signalés.");
+      return false;
+    });
+  }
+  function nomQuestionnaire() { return (ENVOI.titre || (S.vue && S.vue.entete && S.vue.entete.nom) || "Questionnaire").replace(/\.xlsx$/i, ""); }
+  /* Connexion à KoboToolbox et choix d'un formulaire. mode : "envoi" ou "import". -> {connexion, formulaire, titre, deployer, memoire} */
+  function dialogueKobo(mode) {
+    return dialogue(mode === "envoi" ? "Envoyer vers KoboToolbox" : "Récupérer depuis KoboToolbox", function (c, api) {
+      c.appendChild(etiquette(mode === "envoi" ? "Envoyer vers KoboToolbox" : "Récupérer depuis KoboToolbox", "titre-carte"));
+      c.appendChild(etiquette(mode === "envoi" ? "Le questionnaire est converti en XLSForm (le format de KoboToolbox et d'ODK), envoyé avec ses tables et images, puis déployé. Ce qui n'a pas d'équivalent est listé à la fin."
+        : "Le formulaire est téléchargé en XLSForm avec ses fichiers joints, puis converti en questionnaire Survey Solutions. Le rapport d'import liste ce qui reste à compléter.", "aide"));
+      var liste = h("datalist", { id: "kobo-serveurs" }, KOBO_SERVEURS.map(function (s) { return h("option", { value: s[0], label: s[1] }); }));
+      var url = h("input", { type: "url", list: "kobo-serveurs", value: R.get("kobo_url", KOBO_SERVEURS[0][0]), "aria-label": "Serveur KoboToolbox" });
+      var jeton = h("input", { type: "password", placeholder: "Paramètres du compte → Sécurité → Clé d’API (ou laissez vide)", autocomplete: "off", "aria-label": "Clé d'API KoboToolbox" });
+      var login = h("input", { type: "text", value: R.get("kobo_login", ""), autocomplete: "username", "aria-label": "Identifiant KoboToolbox" });
+      var mdp = h("input", { type: "password", autocomplete: "current-password", "aria-label": "Mot de passe KoboToolbox" });
+      var memoire = caseMemoire("kobo", url, login, mdp);
+      var formulaires = [], valider = null, message = etiquette("", "aide");
+      var choix = listeRecherche("Rechercher un formulaire (titre, identifiant, date)…", function () { if (valider) valider(); }, "formulaire");
+      function connexion() { return { url: url.value.trim() || KOBO_SERVEURS[0][0], jeton: jeton.value.trim(), login: login.value.trim(), mdp: mdp.value }; }
+      function complet() { var k = connexion(); return k.jeton || (k.login && k.mdp); }
+      var nouveau = h("input", { type: "radio", name: "kobo-mode", checked: true }), remplacer = h("input", { type: "radio", name: "kobo-mode" });
+      var titre = h("input", { type: "text", value: nomQuestionnaire(), "aria-label": "Titre du formulaire" });
+      var deployer = h("input", { type: "checkbox", checked: true });
+      var bLister = bouton("Afficher mes formulaires", { rappel: function () {
+        if (!complet()) return (message.textContent = "Indiquez la clé d'API, ou l'identifiant et le mot de passe.");
+        bLister.disabled = true; message.textContent = "Connexion…";
+        Moteur.reseau("kobo/lister", connexion()).then(function (r) {
+          formulaires = r.formulaires || []; memoire.apresConnexion();
+          message.textContent = formulaires.length ? "✓ " + formulaires.length + " formulaire(s)." : "Aucun formulaire.";
+        }, function (e) { formulaires = []; message.textContent = "✗ " + e.message; }).then(function () {
+          bLister.disabled = false; choix.remplir(formulaires, libelleKobo);
+          if (formulaires.length) choix.champ.focus();
+        });
+      } });
+      c.appendChild(liste);
+      c.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Serveur" }), url, h("label", { texte: "Clé d'API" }), jeton,
+        h("label", { texte: "ou identifiant" }), login, h("label", { texte: "et mot de passe" }), mdp, h("span"), memoire.el, h("span"), h("div", {}, bLister)));
+      if (mode === "envoi") {
+        c.appendChild(h("div", { class: "ligne-boutons" }, h("label", { class: "case" }, nouveau, "Nouveau formulaire"), h("label", { class: "case" }, remplacer, "Remplacer le formulaire choisi ci-dessous")));
+        c.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Titre du formulaire" }), titre));
+        c.appendChild(h("label", { class: "case" }, deployer, "Déployer le formulaire (prêt pour la collecte)"));
+        choix.el.addEventListener("click", function () { if (choix.selection()) remplacer.checked = true; });
+      }
+      c.appendChild(choix.el); c.appendChild(message);
+      valider = function () {
+        if (!complet()) return (message.textContent = "Indiquez la clé d'API, ou l'identifiant et le mot de passe.");
+        var f = choix.selection();
+        if (mode === "import" && !f) return (message.textContent = "Affichez vos formulaires puis choisissez-en un.");
+        if (mode === "envoi" && remplacer.checked && !f) return (message.textContent = "Choisissez le formulaire à remplacer, ou cochez « Nouveau formulaire ».");
+        if (mode === "envoi" && nouveau.checked && !titre.value.trim()) return (message.textContent = "Indiquez le titre du nouveau formulaire.");
+        api.fermer({ connexion: connexion(), formulaire: mode === "import" || remplacer.checked ? f : null, titre: titre.value.trim(), deployer: deployer.checked, memoire: memoire });
+      };
+      c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton(mode === "envoi" ? "Envoyer" : "Récupérer", { principal: true, rappel: valider })]));
+    }, 640).then(function (d) { if (d) { R.set("kobo_url", d.connexion.url); R.set("kobo_login", d.connexion.login); } return d; });
+  }
+  function dialogueRemarques(titre, remarques, lien) {
+    return dialogue(titre, function (c, api) {
+      c.appendChild(etiquette(titre, "titre-carte"));
+      c.appendChild(etiquette(remarques.length ? "À vérifier : ce qui n'a pas d'équivalent exact dans XLSForm." : "Tout a été converti.", "aide"));
+      var l = h("div", { class: "liste-choix", style: { maxHeight: "340px" } });
+      remarques.forEach(function (m) { l.appendChild(h("div", { style: { whiteSpace: "normal" }, texte: "•   " + m })); });
+      if (remarques.length) c.appendChild(l);
+      c.appendChild(boutonsBas(null, [lien ? bouton("↗  Ouvrir dans KoboToolbox", { rappel: function () { open(lien, "_blank", "noopener"); } }) : null,
+        bouton("Fermer", { principal: true, rappel: function () { api.fermer(); } })]));
+    }, 640);
+  }
+  function exporterXlsform() {
+    questionnaireValide().then(function (ok) {
+      if (!ok) return;
+      Doc.op("exporter_xlsform", { titre: nomQuestionnaire(), variable: ENVOI.variable || "" }).then(function (r) {
+        if (r.erreur) return erreur("Export impossible", r.erreur);
+        telecharger(r.nom, r.fichier, /\.zip$/.test(r.nom) ? "application/zip" : XLSX);
+        notifier(/\.zip$/.test(r.nom) ? "XLSForm téléchargé avec ses fichiers à joindre (zip)." : "XLSForm téléchargé.");
+        return dialogueRemarques("Export en XLSForm", r.remarques || []);
+      }).catch(function (e) { erreur("Export impossible", e.message); });
+    });
+  }
+  function envoyerKobo(choisi) {
+    if (!exigerReseau()) return;
+    questionnaireValide().then(function (ok) {
+      if (!ok) return;
+      (choisi ? Promise.resolve(choisi) : dialogueKobo("envoi")).then(function (d) {
+        if (!d) return;
+        var prog = dialogueProgression("KoboToolbox", "Conversion en XLSForm, envoi et déploiement…");
+        Doc.instantane().then(function (inst) {
+          return Moteur.tache("kobo/envoi", Object.assign({ etat: inst.etat, images: inst.images, uid: d.formulaire ? d.formulaire.id : "", titre: d.titre,
+            variable: ENVOI.variable || "", deployer: d.deployer, forcer: !!d.forcer }, d.connexion));
+        }).then(function (t) {
+          prog.fermer();
+          var r = t.resultat || {};
+          if (t.erreur && !r.uid && !r.homonymes) throw new Error(t.erreur);
+          if (r.homonymes && r.homonymes.length) {
+            var hm = r.homonymes[0];
+            return dialogue("Formulaire déjà présent", function (c, api) {
+              c.appendChild(h("div", { class: "titre-carte", texte: "Votre compte KoboToolbox a déjà un formulaire « " + hm.titre + " »." }));
+              c.appendChild(etiquette("Le remplacer évite d'avoir deux copies ; s'il est déployé, il est redéployé dans sa nouvelle version.", "aide"));
+              c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }),
+                bouton("Créer un second formulaire", { rappel: function () { api.fermer("creer"); } }),
+                bouton("Remplacer ce formulaire", { principal: true, rappel: function () { api.fermer("maj"); } })]));
+            }, 520).then(function (rep) {
+              if (rep === "maj") envoyerKobo(Object.assign({}, d, { formulaire: hm }));
+              else if (rep === "creer") envoyerKobo(Object.assign({}, d, { forcer: true }));
+            });
+          }
+          d.memoire.apresConnexion();
+          notifier("Formulaire envoyé à KoboToolbox" + (d.deployer ? " et déployé" : "") + ".");
+          return dialogueRemarques("Envoyé vers KoboToolbox", r.remarques || [], r.lien);
+        }).catch(function (e) { prog.fermer(); erreur("Envoi impossible", e.message); });
+      });
+    });
+  }
+  function importerKobo() {
+    if (!exigerReseau()) return;
+    peutAbandonner().then(function (ok) {
+      if (!ok) return;
+      dialogueKobo("import").then(function (d) {
+        if (!d) return;
+        var prog = dialogueProgression("formulaire KoboToolbox", "Téléchargement…");
+        Moteur.tache("kobo/import", Object.assign({ uid: d.formulaire.id }, d.connexion))
+          .then(function (t) {
+            prog.fermer();
+            if (!t.resultat) throw new Error(t.erreur || "Récupération impossible");
+            d.memoire.apresConnexion();
+            return chargerImport(t, (d.formulaire.titre || "formulaire").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) + ".xlsx", function (r) {
+              ENVOI.mode = "nouveau"; ENVOI.titre = (r.rapport && r.rapport.titre_questionnaire) || d.formulaire.titre || ""; ENVOI.variable = (r.rapport && r.rapport.variable_questionnaire) || ""; ENVOI.variableAuto = !ENVOI.variable;
+            });
+          }).catch(function (e) { prog.fermer(); erreur("Récupération impossible", e.message); });
+      });
+    });
+  }
+
   function importerPdf(fichier) {
     var srv = Moteur.etat.serveur;
     if (Moteur.etat.local !== "pret" && !(srv && srv.pdf)) return erreur("Import impossible", "Le moteur de l'application n'est pas encore prêt : réessayez dans un instant.");
@@ -1909,6 +2052,9 @@
       { texte: "Récupérer depuis Headquarters…", action: importerHeadquarters },
       { texte: "Importer un PDF du Designer…", action: function () { importerPdf(); } },
       { texte: "Convertir un formulaire ODK / KoboToolbox…", action: function () { convertirOdk(); } },
+      { texte: "Récupérer depuis KoboToolbox…", action: function () { importerKobo(); } },
+      { texte: "Exporter en XLSForm (KoboToolbox, ODK)…", action: function () { exporterXlsform(); } },
+      { texte: "Envoyer vers KoboToolbox…", action: function () { envoyerKobo(); } },
       { texte: "Partir de l'exemple", action: exemple },
       { texte: "Télécharger le modèle Excel…", action: telechargerModele },
       "-",

@@ -38,6 +38,11 @@ NON_PRIS_EN_CHARGE = {"video", "file", "background-audio", "background_audio", "
 APPARENCES_COMBOBOX = ("minimal", "autocomplete", "search", "quick")
 
 
+def _empreinte(xpath):
+    import hashlib
+    return hashlib.sha256(" ".join((xpath or "").split()).encode("utf-8")).hexdigest()[:8]
+
+
 class ErreurXlsform(Exception):
     pass
 
@@ -97,12 +102,21 @@ def _lire_feuille(wb, nom):
     ws = next((w for w in wb.worksheets if w.title.strip().lower() == nom), None)
     if ws is None:
         return [], []
-    lignes = list(ws.iter_rows(values_only=True))
-    if not lignes:
+    rangs = ws.iter_rows(values_only=True)
+    premiere = next(rangs, None)
+    if not premiere:
         return [], []
-    entetes = [_cle_colonne(h) for h in lignes[0]]
-    sortie = []
-    for k, r in enumerate(lignes[1:], start=2):
+    entetes = [_cle_colonne(h) for h in premiere]
+    while entetes and entetes[-1][0] is None:        # colonnes vides en fin d'en-tête
+        entetes.pop()
+    sortie, vides = [], 0
+    for k, r in enumerate(rangs, start=2):
+        if not any(v not in (None, "") for v in r[:len(entetes)]):
+            vides += 1
+            if vides >= 500:          # feuille « formatée » jusqu'à la ligne 1 048 576 : on s'arrête
+                break
+            continue
+        vides = 0
         d = {"_ligne": k}
         for (base, langue), v in zip(entetes, r):
             if base is None:
@@ -163,6 +177,7 @@ class Traducteur:
     contexte : {nom ODK: {"variable": nom SuSo, "type": type excel2suso, "codes": {code ODK: code SuSo}}}"""
 
     def __init__(self, contexte):
+        self.tables_utilisees = set()
         self.contexte = contexte
         self.doutes = []
 
@@ -392,6 +407,20 @@ class Traducteur:
             return f"({e[0]} ?? \"\").{methode}({e[1]})"
         if nom_court == "position" and len(args) <= 1:
             return "(@rowcode)"
+        if nom_court == "selected-at" and len(e) == 2 and "@rowcode" in e[1]:
+            return "@rowcode"                 # code de l'option de la ligne (roster d'un choix multiple)
+        if nom_court == "indexed-repeat" and len(args) >= 3 and args[0][0] == "ref":
+            info = self._info(args[0])
+            roster = (info or {}).get("roster")
+            if roster:
+                return f"{roster}.Skip((int)({e[2]}) - 1).FirstOrDefault()?.{e[0]}"
+        if nom_court == "pulldata" and len(args) == 4 and args[0][0] == "chaine":
+            table = re.sub(r"\W", "_", args[0][1].strip("'\""))
+            colonne = args[1][1].strip("'\"") if args[1][0] == "chaine" else "valeur"
+            self.tables_utilisees.add(table)
+            self.doutes.append(f"pulldata() → table de correspondance « {table} » (fichier {table}.csv joint au "
+                               "formulaire, première colonne numérique = rowcode)")
+            return f"({table}.ContainsKey((long)({e[3]})) ? {table}[(long)({e[3]})].{colonne} : null)"
         if nom_court in ("sum", "count", "max", "min") and len(args) == 1 and args[0][0] == "ref":
             info = self._info(args[0])
             roster = (info or {}).get("roster")
@@ -595,6 +624,17 @@ class ConversionXlsform:
             self.renommees.append(f"{nom} → {v}")
         return v
 
+    def _nom_groupe(self, nom, prefixe, prises):
+        """Nom d'un groupe : celui du formulaire s'il est libre (les expressions qui le citent restent justes),
+        sinon préfixé (sec_, grp_)."""
+        if not nom:
+            return ""
+        libre = re.sub(r"[^A-Za-z0-9_]", "_", _ascii(nom))[:32]
+        if libre and libre[0].isalpha() and libre.lower() not in prises:
+            prises.add(libre.lower())
+            return libre
+        return self._variable(prefixe + nom, prises, False)
+
     def _nom_liste(self, nom):
         v = re.sub(r"[^A-Za-z0-9_]", "_", _ascii(nom))
         if not v or not v[0].isalpha():
@@ -607,7 +647,33 @@ class ConversionXlsform:
         return v
 
     # --- questions
+    @staticmethod
+    def _listes_texte(survey, txt):
+        """begin_repeat X (sans repeat_count) / text Y / end_repeat -> une question « liste » X ; ${Y} désigne X."""
+        sortie, alias, i = [], {}, 0
+        def t(r):
+            return txt(r.get("type") or {}).replace(" ", "_").lower()
+        while i < len(survey):
+            r = survey[i]
+            if t(r) == "begin_repeat" and i + 2 < len(survey) and t(survey[i + 1]) in ("text", "string") \
+                    and t(survey[i + 2]) == "end_repeat" and not txt(r.get("repeat_count") or r.get("jr:count") or {}):
+                q = dict(survey[i + 1])
+                q["type"] = {"": "__liste"}
+                q["name"] = r.get("name")
+                q["label"] = r.get("label") or q.get("label")
+                if r.get("relevant"):
+                    q["relevant"] = r["relevant"]
+                alias[txt(survey[i + 1].get("name") or {})] = txt(r.get("name") or {})
+                sortie.append(q)
+                i += 3
+                continue
+            sortie.append(r)
+            i += 1
+        return sortie, alias
+
     def _convertir(self, survey):
+        survey, self.alias_listes = self._listes_texte(survey, self._txt)
+        self.images = []
         self.renommees = []
         prises = set()
         lignes_type = []
@@ -656,13 +722,13 @@ class ConversionXlsform:
                 condition = self._expr(r, "relevant", ou, nom)
                 if not pile:
                     self.lignes.append({"type": "section", "texte": texte, "condition": condition,
-                                        "variable": self._variable("sec_" + nom, prises, False) if nom else ""})
+                                        "variable": self._nom_groupe(nom, "sec_", prises)})
                     section_ouverte = True
                     compteur_sections += 1
                     pile.append("section")
                 else:
                     self.lignes.append({"type": "sous_section", "texte": texte, "condition": condition,
-                                        "variable": self._variable("grp_" + nom, prises, False) if nom else ""})
+                                        "variable": self._nom_groupe(nom, "grp_", prises)})
                     pile.append("sous_section")
                 self._traductions_ligne(self.lignes[-1], r)
                 continue
@@ -713,6 +779,7 @@ class ConversionXlsform:
                 self.rapport.revoir(f"{ou} : réponse obligatoire sous condition (« {self._txt(r['required'])} ») "
                                     "non reprise")
             self._details(r, brut, t, liste, ou_autre, ligne, ou, nom)
+            self._image_et_defaut(r, t, ligne, ou)
             self.lignes.append(ligne)
             self._traductions_ligne(ligne, r, liste if liste not in self.listes_categories else None)
         while pile:
@@ -755,7 +822,45 @@ class ConversionXlsform:
                        if any(tr.values())]
         return Projet(questions=numerote(self.lignes), categories=numerote(self.categories),
                       traductions={"langues": langues, "lignes": numerote(trad_lignes) if langues else []},
-                      parametres=parametres, dossier=str(Path(self.chemin).parent))
+                      parametres=parametres, dossier=str(Path(self.chemin).parent),
+                      tables=self._tables_jointes(), images=numerote(self.images))
+
+    # --- fichiers joints au formulaire (à côté du XLSForm, ou dans un dossier « media »)
+    def _joint(self, nom):
+        if not nom:
+            return None
+        base = Path(self.chemin).parent
+        for p in (base / nom, base / "media" / nom, base / f"{Path(self.chemin).stem}-media" / nom):
+            if p.is_file():
+                return p
+        return None
+
+    @staticmethod
+    def _csv(chemin):
+        import csv
+        texte = chemin.read_bytes().decode("utf-8-sig", errors="replace")
+        separateur = ";" if texte.count(";") > texte.count(",") else ","
+        lignes = [l for l in csv.reader(texte.splitlines(), delimiter=separateur) if any(c.strip() for c in l)]
+        return lignes[0] if lignes else [], lignes[1:]
+
+    def _tables_jointes(self):
+        """pulldata('fichier', …) : fichier.csv joint -> table de correspondance (première colonne numérique)."""
+        tables = {}
+        for nom in sorted(getattr(self.trad, "tables_utilisees", set())):
+            chemin = self._joint(f"{nom}.csv")
+            if not chemin:
+                self.rapport.completer(f"pulldata() : fichier « {nom}.csv » non trouvé à côté du formulaire : "
+                                       "créez la table de correspondance à la main")
+                continue
+            entete, lignes = self._csv(chemin)
+            if not lignes or not all(re.fullmatch(r"-?\d+", (l[0] or "").strip()) for l in lignes):
+                self.rapport.completer(f"pulldata() : « {nom}.csv » n'a pas une première colonne de codes entiers : "
+                                       "Survey Solutions cherche les lignes par un code numérique (rowcode)")
+                continue
+            colonnes = ["rowcode"] + [re.sub(r"\W", "_", c.strip()) or f"col{k}" for k, c in enumerate(entete[1:], 2)]
+            tables[nom] = {"colonnes": colonnes, "lignes": [[c.strip() for c in l[:len(colonnes)]] for l in lignes]}
+            self.rapport.hypothese(f"pulldata() : « {nom}.csv » repris en table de correspondance ({len(lignes)} lignes)")
+        return tables
 
     def _type(self, brut):
         """-> (type excel2suso | debut_groupe… | metadonnee | ignore | non_pris, liste, or_other)."""
@@ -773,12 +878,15 @@ class ConversionXlsform:
         if bas in ("end repeat", "end_repeat"):
             return "fin_roster", None, False
         ou_autre = len(mots) > 2 and mots[-1].lower() == "or_other"
+        if tete == "__liste":
+            return "liste", None, False
         if tete.lower() in ("select_one", "select1", "select_one_external"):
             return "choix_unique", mots[1] if len(mots) > 1 else None, ou_autre
         if tete.lower() in ("select_multiple", "select_all_that_apply", "rank"):
             return "choix_multiple", mots[1] if len(mots) > 1 else None, ou_autre
         if tete.lower() in ("select_one_from_file", "select_multiple_from_file"):
-            return ("choix_unique" if "one" in tete.lower() else "choix_multiple"), None, False
+            return ("choix_unique" if "one" in tete.lower() else "choix_multiple"), \
+                ("@fichier:" + mots[1]) if len(mots) > 1 else None, False
         if tete.lower() in METADONNEES or tete in METADONNEES:
             return "metadonnee", None, False
         if tete in TYPES_SIMPLES or tete.lower() in TYPES_SIMPLES:
@@ -796,8 +904,16 @@ class ConversionXlsform:
             return f"%{info['variable']}%" if info else m.group(0)
         return re.sub(r"\$\{\s*([^}\s]+)\s*\}", remplacer, texte)
 
+    CSHARP = {"relevant": "condition", "constraint": "validation", "calculation": "expression", "choice_filter": "filtre"}
+
     def _expr(self, r, colonne, ou, nom, valeur=None):
         brut = valeur if valeur is not None else self._txt(r.get(colonne) or {})
+        champ = self.CSHARP.get(colonne, "")
+        gardees = self._csharp(r)
+        if champ in gardees and (not brut or brut == "''"):
+            return gardees[champ]             # expression d'origine (sans équivalent XPath), gardée par l'export
+        if brut and gardees.get(f"{champ}#{_empreinte(brut)}"):
+            return gardees[f"{champ}#{_empreinte(brut)}"]   # XPath inchangé depuis l'export : C# d'origine exact
         if not brut:
             return ""
         try:
@@ -808,6 +924,20 @@ class ConversionXlsform:
         for d in doutes:
             self.rapport.revoir(f"{ou} : {colonne} « {brut} » → « {cs} » : {d}")
         return cs
+
+    def _csharp(self, r):
+        """Colonne « excel2suso_csharp » d'un XLSForm exporté par excel2suso : « condition: … | validation: … »."""
+        brut = self._txt(r.get("excel2suso_csharp") or {})
+        if brut and hasattr(self, "trad"):         # tables citées par le C# gardé : CSV joints
+            for mot in re.findall(r"\b([A-Za-z_]\w*)\s*(?:\[|\.ContainsKey)", brut):
+                if self._joint(f"{mot}.csv"):
+                    self.trad.tables_utilisees.add(mot)
+        sortie = {}
+        for partie in brut.split(" | ") if brut else []:
+            cle, _, expr = partie.partition(": ")
+            if expr:
+                sortie[cle.strip()] = expr.strip()
+        return sortie
 
     def _taille_roster(self, r, ligne, ou, prises):
         liste_kobo = r.get("_kobo_liste")
@@ -831,7 +961,9 @@ class ConversionXlsform:
         if re.fullmatch(r"\d+", brut):
             ligne["liste_fixe"] = "; ".join(f"{k}={k}" for k in range(1, int(brut) + 1))
             return
-        m = re.fullmatch(r"\$\{\s*([^}\s]+)\s*\}", brut)
+        m = re.fullmatch(r"\$\{\s*([^}\s]+)\s*\}", brut) or \
+            re.fullmatch(r"count-selected\(\s*\$\{\s*([^}\s]+)\s*\}\s*\)", brut) or \
+            re.fullmatch(r"count\(\s*\$\{\s*([^}\s]+)\s*\}\s*\)", brut)
         info = self.contexte.get(m.group(1)) if m else None
         if info and info["type"] in ("entier", "choix_multiple", "liste"):
             ligne["taille_roster"] = info["variable"]
@@ -897,13 +1029,30 @@ class ConversionXlsform:
             return
         if t in ("choix_unique", "choix_multiple"):
             if brut.split()[0].endswith("_from_file"):
-                self.rapport.completer(f"{ou} : choix lus dans un fichier externe ({brut}) : saisissez la liste "
-                                       "dans « modalites » ou la feuille categories")
+                self._choix_fichier(liste, ligne, ou, brut)
                 return
             if brut.split()[0] == "rank":
                 ligne["ordonne"] = "oui"
                 if r.get("_max_reponses"):
                     ligne["max_reponses"] = str(r["_max_reponses"])
+            lie = re.fullmatch(r"\$\{\s*([^}\s]+)\s*\}", liste or "")
+            if lie:
+                source = self.alias_listes.get(lie.group(1), lie.group(1))
+                info = self.contexte.get(source)
+                if not info:
+                    self.rapport.completer(f"{ou} : choix tirés de « {source} », question introuvable")
+                    return
+                ligne["liee_a"] = info["variable"]
+                filtre = self._txt(r.get("choice_filter") or {})
+                if filtre:
+                    cs = self._expr(r, "choice_filter", ou, nom)
+                    # questions de la ligne proposée : @current.question (comme le filtre du Designer)
+                    ligne_source = {c["variable"] for c in self.contexte.values()
+                                    if c.get("roster") and c.get("roster") == info.get("roster")}
+                    for v in sorted(ligne_source, key=len, reverse=True):
+                        cs = re.sub(rf"(?<![\w.@]){re.escape(v)}\b", "@current." + v, cs)
+                    ligne["filtre"] = cs
+                return
             if liste not in self.listes:
                 self.rapport.completer(f"{ou} : liste de choix « {liste} » introuvable dans la feuille choices")
                 return
@@ -935,6 +1084,54 @@ class ConversionXlsform:
                                                for c, l, p in choix)
             return
 
+    def _image_et_defaut(self, r, t, ligne, ou):
+        """media::image / image -> image d'un texte statique ; default -> date proposée (seule valeur par défaut
+        de Survey Solutions), signalé sinon."""
+        image = next((self._txt(r.get(k) or {}) for k in ("media::image", "image", "media::big-image") if r.get(k)), "")
+        if image:
+            chemin = self._joint(image)
+            if chemin and t == "texte_statique":
+                nom = re.sub(r"\W", "_", Path(image).stem)[:32]
+                if nom not in {i["nom"] for i in self.images}:
+                    self.images.append({"nom": nom, "fichier": str(chemin.relative_to(Path(self.chemin).parent))})
+                ligne["image"] = nom
+            elif chemin:
+                self.rapport.revoir(f"{ou} : image « {image} » sur une question : Survey Solutions n'affiche des "
+                                    "images que dans les textes statiques et les réponses")
+            else:
+                self.rapport.completer(f"{ou} : image « {image} » non trouvée à côté du formulaire")
+        defaut = self._txt(r.get("default") or {})
+        if defaut and t == "date" and re.fullmatch(r"\d{4}-\d{2}-\d{2}", defaut):
+            ligne["date_defaut"] = defaut
+        elif defaut and t not in ("variable",):
+            self.rapport.revoir(f"{ou} : valeur par défaut « {defaut} » non reprise (Survey Solutions ne pré-remplit "
+                                "pas les réponses ; utilisez une variable ou une instruction)")
+
+    def _choix_fichier(self, liste, ligne, ou, brut):
+        """select_one_from_file fichier.csv (colonnes name, label) : liste de catégories."""
+        fichier = (liste or "")[len("@fichier:"):]
+        chemin = self._joint(fichier)
+        if not chemin or not fichier.lower().endswith(".csv"):
+            self.rapport.completer(f"{ou} : choix lus dans « {fichier or brut} », fichier non trouvé à côté du "
+                                   "formulaire (ou pas en CSV) : saisissez la liste dans la feuille categories")
+            return
+        entete, lignes = self._csv(chemin)
+        bas = [c.strip().lower() for c in entete]
+        i_nom = bas.index("name") if "name" in bas else 0
+        i_lib = next((k for k, c in enumerate(bas) if c.startswith("label")), 1 if len(bas) > 1 else 0)
+        noms = [l[i_nom].strip() for l in lignes if len(l) > i_nom and l[i_nom].strip()]
+        numeriques = all(re.fullmatch(r"-?\d+", n) for n in noms)
+        codes = {n: (int(n) if numeriques else k) for k, n in enumerate(noms, 1)}
+        categorie = self._nom_liste(Path(fichier).stem)
+        self.noms_listes_pris.add(categorie.lower())
+        for l in lignes:
+            if len(l) > i_nom and l[i_nom].strip():
+                self.categories.append({"categorie": categorie, "valeur": codes[l[i_nom].strip()],
+                                        "libelle": (l[i_lib] if len(l) > i_lib else "").strip() or l[i_nom].strip()})
+        ligne["categories"] = categorie
+        self.rapport.hypothese(f"{ou} : choix lus dans « {fichier} » ({len(noms)} lignes) → catégories « {categorie} »"
+                               + ("" if numeriques else " ; codes texte remplacés par 1, 2, 3…"))
+
     def _cascade(self, r, ligne, liste, ou, nom):
         """choice_filter « colonne = ${question} » -> cascade ; autre filtre -> filtre SuSo. -> (colonne, liste
         parent) ou None."""
@@ -950,8 +1147,21 @@ class ConversionXlsform:
             if info and info["type"] == "choix_unique" and info.get("liste") in self.codes:
                 ligne["cascade_de"] = info["variable"]
                 return colonne, info["liste"]
-        self.rapport.revoir(f"{ou} : filtre de choix « {filtre} » : à traduire dans la colonne « filtre » "
-                            "(@optioncode)")
+        gardee = self._csharp(r).get(f"filtre#{_empreinte(filtre)}")
+        if gardee:
+            ligne["filtre"] = gardee            # filtre d'origine, gardé par l'export d'excel2suso
+            return None
+        cs = ""
+        try:                                  # « name » désigne le code de l'option : @optioncode
+            cs, doutes = self.trad.traduire(re.sub(r"(?<![\w$.{])name\b", "${__optioncode}", filtre), soi=nom)
+        except ErreurExpression:
+            cs = ""
+        if cs and "__optioncode" in cs:
+            ligne["filtre"] = cs.replace("__optioncode", "@optioncode")
+            self.rapport.revoir(f"{ou} : filtre de choix « {filtre} » → « {ligne['filtre']} » (à vérifier)")
+        else:
+            self.rapport.revoir(f"{ou} : filtre de choix « {filtre} » : à traduire dans la colonne « filtre » "
+                                "(@optioncode)")
         return None
 
     def _parent_code(self, parent, autres):

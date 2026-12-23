@@ -62,6 +62,8 @@ class PageAccueil(QScrollArea):
              "conversion de son export PDF.", fenetre.importer_pdf),
             ("⇄", "Convertir un formulaire ODK / KoboToolbox…", "Un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO…) "
              "converti en questionnaire Survey Solutions.", fenetre.convertir_odk),
+            ("⇆", "Récupérer depuis KoboToolbox…", "Un formulaire de votre compte KoboToolbox, avec ses fichiers "
+             "joints, converti en questionnaire Survey Solutions.", fenetre.importer_kobo),
         ]
         for k, (symbole, titre, texte, action) in enumerate(cartes):
             carte = CarteCliquable(symbole, titre, texte, "carteSurvol")

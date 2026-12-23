@@ -39,7 +39,7 @@ NAVIGATION = [
     ("Démarrer", ["index", "installation", "prise-en-main"]),
     ("Concevoir le questionnaire", ["classeur", "questions", "choix-et-listes", "rosters", "expressions",
                                     "medias-et-tables", "parametres"]),
-    ("Utiliser l'application", ["application-web", "interface", "apercu", "envoi"]),
+    ("Utiliser l'application", ["application-web", "interface", "apercu", "envoi", "kobotoolbox"]),
     ("Traduire", ["traductions", "traduction-automatique"]),
     ("Reprendre un questionnaire", ["import-designer", "import-headquarters", "import-pdf", "odk-kobotoolbox"]),
     ("Référence", ["ligne-de-commande", "depannage", "securite", "notes-de-version"]),

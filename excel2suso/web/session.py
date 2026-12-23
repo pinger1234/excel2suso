@@ -8,6 +8,7 @@ Une session vit dans le moteur du navigateur (Pyodide, une seule session) ou sur
 import base64
 import io
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -285,6 +286,32 @@ class Session:
                               "valide.", "problemes": True, "_sans_vue": True}
         titre = os.path.splitext(self.document.nom or "questionnaire")[0]
         return {"html": Apercu(r.projet_valide, titre=titre).html(), "_sans_vue": True}
+
+    def op_exporter_xlsform(self, a):
+        """XLSForm (KoboToolbox, ODK) : un .xlsx, ou un .zip avec les tables et images à joindre au formulaire."""
+        from excel2suso.moteur.xlsform_export import ExportXlsform
+        r = self.document.verifier()
+        if not r.ok:
+            return {"erreur": "Corrigez d'abord les problèmes signalés : l'export part d'un questionnaire valide.",
+                    "_sans_vue": True}
+        base = re.sub(r"[^\w.-]+", "_", os.path.splitext(self.document.nom or "questionnaire")[0]) or "questionnaire"
+        dossier = tempfile.mkdtemp(prefix="excel2suso-xlsform-")
+        try:
+            chemin = os.path.join(dossier, base + "_xlsform.xlsx")
+            e = ExportXlsform(r.projet_valide, a.get("titre") or None, a.get("variable") or None).executer()
+            remarques = e.ecrire(chemin)
+            if not e.fichiers_joints:
+                return {"fichier": _b64(Path(chemin).read_bytes()), "nom": os.path.basename(chemin),
+                        "remarques": remarques, "_sans_vue": True}
+            tampon = io.BytesIO()
+            with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+                z.write(chemin, os.path.basename(chemin))
+                for f in e.fichiers_joints:
+                    z.write(f, os.path.basename(f))
+            return {"fichier": _b64(tampon.getvalue()), "nom": base + "_xlsform.zip", "remarques": remarques,
+                    "_sans_vue": True}
+        finally:
+            shutil.rmtree(dossier, ignore_errors=True)
 
     # --- historique
     def op_annuler(self, a):

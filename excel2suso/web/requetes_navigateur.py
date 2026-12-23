@@ -108,9 +108,10 @@ class Session:
         self.headers = _Entetes()
         self.auth = None
         self.cookies = {}
+        self.cookies_navigateur = True      # False : ni les cookies du navigateur pour ce site, ni leur mise à jour
 
     def request(self, methode, url, params=None, data=None, json=None, files=None, headers=None,
-                allow_redirects=True, timeout=None, **_):
+                allow_redirects=True, timeout=None, auth=None, **_):
         if _transport is None:
             raise ConnectionError("Aucun moyen de joindre le serveur depuis le navigateur.")
         if params:
@@ -129,14 +130,15 @@ class Session:
             corps = data.encode() if isinstance(data, str) else data
         for k, v in (headers or {}).items():
             entetes[k.lower()] = v
-        if self.auth:
-            jeton = base64.b64encode(f"{self.auth[0]}:{self.auth[1]}".encode("utf-8")).decode()
+        auth = auth or self.auth
+        if auth:
+            jeton = base64.b64encode(f"{auth[0]}:{auth[1]}".encode("utf-8")).decode()
             entetes["authorization"] = "Basic " + jeton
         entetes.pop("user-agent", None)               # imposé par le navigateur
         reponse = _transport({
             "methode": methode.upper(), "url": url, "entetes": entetes,
             "corps": base64.b64encode(corps).decode() if corps else None,
-            "redirections": bool(allow_redirects), "delai": timeout})
+            "redirections": bool(allow_redirects), "delai": timeout, "cookies": self.cookies_navigateur})
         if reponse.get("erreur"):
             if reponse.get("delai_depasse"):
                 raise Timeout(reponse["erreur"])
@@ -150,6 +152,12 @@ class Session:
 
     def post(self, url, **kw):
         return self.request("POST", url, **kw)
+
+    def patch(self, url, **kw):
+        return self.request("PATCH", url, **kw)
+
+    def delete(self, url, **kw):
+        return self.request("DELETE", url, **kw)
 
     def close(self):
         pass

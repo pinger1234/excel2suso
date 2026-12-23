@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr" data-racine="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vers KoboToolbox et ODK — Documentation excel2suso</title>
+<meta name="description" content="Exporter un questionnaire en XLSForm, l&#x27;envoyer et le déployer sur KoboToolbox, ou récupérer un formulaire de votre compte KoboToolbox, depuis l&#x27;application de bureau, l&#x27;application web ou la ligne de commande.">
+<meta property="og:title" content="Vers KoboToolbox et ODK — Documentation excel2suso">
+<meta property="og:description" content="Exporter un questionnaire en XLSForm, l&#x27;envoyer et le déployer sur KoboToolbox, ou récupérer un formulaire de votre compte KoboToolbox, depuis l&#x27;application de bureau, l&#x27;application web ou la ligne de commande.">
+<meta property="og:image" content="../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="stylesheet" href="../assets/site.css?v=ed1f5fd72b">
+</head>
+<body>
+<a class="sr" href="#contenu">Aller au contenu</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Navigation principale"><a href="../index.html#fonctionnalites">Fonctionnalités</a><a href="../index.html#fonctionnement">Comment ça marche</a><a href="../app/">Application web</a><a href="../docs/index.html" class="actif">Documentation</a><a href="../index.html#telecharger">Télécharger</a><a href="../assistance.html">Assistance</a></nav>
+<div class="droite"><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Télécharger</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h5>Démarrer</h5><a href="index.html">Présentation</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Prise en main</a></div><div class="groupe-doc"><h5>Concevoir le questionnaire</h5><a href="classeur.html">Structure du classeur</a><a href="questions.html">Feuille questions</a><a href="choix-et-listes.html">Réponses et listes</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions et logique</a><a href="medias-et-tables.html">Images et tables de correspondance</a><a href="parametres.html">Réglages et métadonnées</a></div><div class="groupe-doc"><h5>Utiliser l'application</h5><a href="application-web.html">L'application web</a><a href="interface.html">L'application de bureau</a><a href="apercu.html">Aperçu interactif</a><a href="envoi.html">Envoyer au Designer</a><a href="kobotoolbox.html" class="actif" aria-current="page">Vers KoboToolbox et ODK</a></div><div class="groupe-doc"><h5>Traduire</h5><a href="traductions.html">Traduire le questionnaire</a><a href="traduction-automatique.html">Traduction automatique hors ligne</a></div><div class="groupe-doc"><h5>Reprendre un questionnaire</h5><a href="import-designer.html">Import depuis le Designer</a><a href="import-headquarters.html">Récupération depuis Headquarters</a><a href="import-pdf.html">Import d'un PDF</a><a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a></div><div class="groupe-doc"><h5>Référence</h5><a href="ligne-de-commande.html">Ligne de commande</a><a href="depannage.html">Dépannage</a><a href="securite.html">Sécurité et confidentialité</a><a href="notes-de-version.html">Notes de version</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Utiliser l'application</span></div>
+<h1>Vers KoboToolbox et ODK</h1>
+<p class="resume">Exporter un questionnaire en XLSForm, l'envoyer et le déployer sur KoboToolbox, ou récupérer un formulaire de votre compte KoboToolbox, depuis l'application de bureau, l'application web ou la ligne de commande.</p>
+<p>excel2suso passe d'un sens à l'autre entre Survey Solutions et KoboToolbox (ou ODK, SurveyCTO, Ona) :</p>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Où</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Exporter en XLSForm</strong></td>
+<td>Menu <strong>⋯</strong>, ou page <strong>Envoyer</strong> → <em>Aussi :</em></td>
+<td>Un formulaire XLSForm (<code>.xlsx</code>), avec ses tables et images à côté. Dans l'application web, un <code>.zip</code> s'il y a des fichiers à joindre</td>
+</tr>
+<tr>
+<td><strong>Envoyer vers KoboToolbox</strong></td>
+<td>Menu <strong>⋯</strong>, ou page <strong>Envoyer</strong> → <em>Aussi :</em></td>
+<td>Le formulaire créé (ou remplacé) dans votre compte, fichiers joints compris, puis déployé</td>
+</tr>
+<tr>
+<td><strong>Récupérer depuis KoboToolbox</strong></td>
+<td>Accueil, ou menu <strong>⋯</strong></td>
+<td>Un formulaire de votre compte converti en questionnaire Survey Solutions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le questionnaire de départ peut être un classeur excel2suso, ou un questionnaire repris du Designer, de Headquarters ou d'un PDF : importez-le d'abord, puis exportez-le.</p>
+<h2 id="se-connecter-a-kobotoolbox">Se connecter à KoboToolbox<a class="ancre" href="#se-connecter-a-kobotoolbox" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Valeur</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Serveur</strong></td>
+<td><code>https://kf.kobotoolbox.org</code> (serveur global), <code>https://eu.kobotoolbox.org</code> (serveur européen), ou l'adresse du serveur de votre organisation</td>
+</tr>
+<tr>
+<td><strong>Clé d'API</strong></td>
+<td>Dans KoboToolbox : icône du profil → <strong>Paramètres du compte → Sécurité → Clé d'API → Afficher</strong>. C'est la méthode conseillée</td>
+</tr>
+<tr>
+<td><strong>ou identifiant et mot de passe</strong></td>
+<td>Ceux de votre compte KoboToolbox : excel2suso demande alors la clé d'API au serveur. Avec la double authentification (2FA), utilisez la clé d'API</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cliquez sur <strong>Afficher mes formulaires</strong> : la liste se filtre au fur et à mesure de la frappe (titre, identifiant, date ; accents et majuscules ignorés).</p>
+<p>Le mot de passe est traité comme celui du Designer : si la case <strong>Se souvenir du mot de passe</strong> est cochée, il est gardé chiffré sur cet appareil, et oublié après 2 jours sans utilisation. La clé d'API n'est jamais gardée.</p>
+<div class="admonition note">
+<p class="admonition-title">Application web</p>
+<p>Les requêtes vers KoboToolbox passent par l'extension excel2suso, comme pour le Designer. À la première connexion, l'extension vous demande d'autoriser l'adresse du serveur. Elle n'envoie pas vos cookies KoboToolbox : seule la clé d'API (ou l'identifiant) que vous saisissez sert à vous identifier.</p>
+</div>
+<h2 id="envoyer-et-deployer">Envoyer et déployer<a class="ancre" href="#envoyer-et-deployer" title="Lien vers cette section">#</a></h2>
+<ol>
+<li>Vérifiez le questionnaire : l'envoi part d'un questionnaire sans erreur.</li>
+<li><strong>Envoyer vers KoboToolbox…</strong>, connectez-vous, puis choisissez :
+   - <strong>Nouveau formulaire</strong>, avec son titre ;
+   - ou <strong>Remplacer le formulaire choisi</strong> dans la liste : son contenu est remplacé, ses données collectées restent attachées au formulaire.</li>
+<li>Laissez <strong>Déployer le formulaire</strong> coché pour qu'il soit prêt pour la collecte. Un formulaire déjà déployé est redéployé dans sa nouvelle version.</li>
+</ol>
+<p>Si votre compte a déjà un formulaire de même titre, excel2suso propose de le <strong>remplacer</strong> plutôt que d'en créer un second.</p>
+<p>Les tables de correspondance sont envoyées en fichiers CSV et les images en fichiers joints (médias du formulaire). Un fichier de même nom déjà joint est remplacé, pas doublé.</p>
+<p>À la fin, la liste des remarques indique ce qui n'a pas d'équivalent exact (voir plus bas), et le bouton <strong>Ouvrir dans KoboToolbox</strong> mène à la page du formulaire.</p>
+<h2 id="correspondances">Correspondances<a class="ancre" href="#correspondances" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Survey Solutions (excel2suso)</th>
+<th>XLSForm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section, sous-section</td>
+<td><code>begin_group</code></td>
+</tr>
+<tr>
+<td>Roster</td>
+<td><code>begin_repeat</code>, avec <code>repeat_count</code> : la question de taille, le nombre de choix cochés (<code>count-selected</code>), ou le nombre de titres fixes</td>
+</tr>
+<tr>
+<td>Question « liste »</td>
+<td>Répétition d'une question texte</td>
+</tr>
+<tr>
+<td>Texte (masque)</td>
+<td><code>text</code> (contrainte <code>regex</code> équivalente au masque)</td>
+</tr>
+<tr>
+<td>Entier, décimal</td>
+<td><code>integer</code>, <code>decimal</code></td>
+</tr>
+<tr>
+<td>Choix unique, choix multiples</td>
+<td><code>select_one</code>, <code>select_multiple</code> ; combobox → <code>autocomplete</code></td>
+</tr>
+<tr>
+<td>Oui / non</td>
+<td><code>select_multiple</code> des « oui »</td>
+</tr>
+<tr>
+<td>Question liée</td>
+<td><code>select_one ${question}</code></td>
+</tr>
+<tr>
+<td>Date (horodatage)</td>
+<td><code>date</code> (<code>datetime</code>)</td>
+</tr>
+<tr>
+<td>GPS, géographie</td>
+<td><code>geopoint</code>, <code>geoshape</code> / <code>geotrace</code></td>
+</tr>
+<tr>
+<td>Code-barres, photo (signature), audio</td>
+<td><code>barcode</code>, <code>image</code> (<code>signature</code>), <code>audio</code></td>
+</tr>
+<tr>
+<td>Texte statique (image)</td>
+<td><code>note</code> (<code>image</code>)</td>
+</tr>
+<tr>
+<td>Variable calculée</td>
+<td><code>calculate</code></td>
+</tr>
+<tr>
+<td>Condition, validation et message</td>
+<td><code>relevant</code>, <code>constraint</code>, <code>constraint_message</code></td>
+</tr>
+<tr>
+<td>Question critique, instruction</td>
+<td><code>required</code>, <code>hint</code></td>
+</tr>
+<tr>
+<td>Cascade, filtre de choix</td>
+<td><code>choice_filter</code></td>
+</tr>
+<tr>
+<td>Traductions</td>
+<td><code>label::Langue (code)</code>, <code>hint::…</code>, <code>constraint_message::…</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Les expressions C# sont traduites en XPath : <code>==</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, <code>? :</code>, <code>IsAnswered</code>, <code>Contains</code>, <code>Length</code>, <code>InRange</code>, <code>InList</code>, <code>ContainsAny</code> / <code>ContainsAll</code>, <code>Count</code>, <code>Sum</code>, <code>Any</code>, <code>All</code>, <code>Max</code>, <code>Min</code> sur un roster, <code>@rowcode</code>, <code>@optioncode</code>, <code>DateTime.Now</code>, <code>Math.*</code>, <code>Year</code> / <code>Month</code> / <code>Day</code>, <code>AddDays</code>… Les macros sont développées. Les substitutions <code>%x%</code> deviennent <code>${x}</code>.</p>
+<h2 id="ce-qui-change">Ce qui change<a class="ancre" href="#ce-qui-change" title="Lien vers cette section">#</a></h2>
+<p>ODK et KoboToolbox n'ont pas tout ce qu'a Survey Solutions. Chaque cas est signalé dans les remarques, la ligne du classeur en tête :</p>
+<ul>
+<li><strong>Avertissements</strong> : ODK n'a que des contraintes bloquantes, l'avertissement n'est pas repris.</li>
+<li><strong>Valeurs spéciales</strong> (−99 = Ne sait pas…) : ajoutez une question ou une liste.</li>
+<li><strong>Oui / non</strong> : la réponse « non » explicite n'existe pas, seuls les « oui » sont cochés.</li>
+<li><strong>Questions du superviseur, cachées</strong> : exportées comme des questions ordinaires.</li>
+<li><strong>Règles critiques</strong> : à reprendre à la main.</li>
+<li><strong>Tables de correspondance</strong> : écrites en CSV, lues dans ODK avec <code>pulldata('table', colonne, 'rowcode', code)</code>.</li>
+<li><strong>Titres fixes d'un roster</strong> : la répétition a le même nombre de lignes, sans leurs titres.</li>
+<li><strong>Expressions sans équivalent XPath</strong> : signalées, et gardées en C# dans la colonne <code>excel2suso_csharp</code>.</li>
+</ul>
+<h2 id="aller-et-retour-sans-perte">Aller et retour sans perte<a class="ancre" href="#aller-et-retour-sans-perte" title="Lien vers cette section">#</a></h2>
+<p>La colonne <code>excel2suso_csharp</code> du XLSForm garde l'expression C# d'origine de chaque condition, validation ou calcul, avec l'empreinte de sa traduction XPath. Quand ce formulaire revient dans excel2suso (conversion d'un XLSForm, ou récupération depuis KoboToolbox) :</p>
+<ul>
+<li>si l'expression XPath n'a pas été modifiée dans KoboToolbox, le C# d'origine est repris à l'identique ;</li>
+<li>si elle a été modifiée, c'est la nouvelle expression XPath qui est traduite.</li>
+</ul>
+<p>KoboToolbox et ODK ignorent cette colonne.</p>
+<h2 id="recuperer-depuis-kobotoolbox">Récupérer depuis KoboToolbox<a class="ancre" href="#recuperer-depuis-kobotoolbox" title="Lien vers cette section">#</a></h2>
+<ol>
+<li><strong>Récupérer depuis KoboToolbox…</strong> (accueil ou menu <strong>⋯</strong>), connectez-vous, puis <strong>Afficher mes formulaires</strong>.</li>
+<li>Choisissez le formulaire, puis <strong>Récupérer</strong>.</li>
+<li>Dans l'application de bureau, choisissez le dossier : le formulaire XLSForm, ses fichiers joints et le classeur converti y sont enregistrés. Dans l'application web, le questionnaire s'ouvre comme brouillon, ses images comprises.</li>
+</ol>
+<p>La conversion est celle de <a href="odk-kobotoolbox.html">Formulaires ODK et KoboToolbox</a>, fichiers joints compris : tables lues par <code>pulldata()</code>, listes de <code>select_one_from_file</code> et images des notes. Le rapport d'import liste ce qui reste à compléter.</p>
+<h2 id="ligne-de-commande">Ligne de commande<a class="ancre" href="#ligne-de-commande" title="Lien vers cette section">#</a></h2>
+<div class="tableau"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--xlsform FORMULAIRE.xlsx</code></td>
+<td>Vérifie le classeur puis l'exporte en XLSForm, tables et images à côté</td>
+</tr>
+<tr>
+<td><code>--vers-kobo</code></td>
+<td>Vérifie le classeur, l'envoie à KoboToolbox et le déploie (titre : <code>--titre</code>, sinon le nom du classeur)</td>
+</tr>
+<tr>
+<td><code>--kobo-formulaire UID</code></td>
+<td>Avec <code>--vers-kobo</code> : formulaire à remplacer</td>
+</tr>
+<tr>
+<td><code>--sans-deploiement</code></td>
+<td>Avec <code>--vers-kobo</code> : ne pas déployer</td>
+</tr>
+<tr>
+<td><code>--depuis-kobo UID</code></td>
+<td>Récupère le formulaire (identifiant ou lien) dans le classeur indiqué ; <code>--depuis-kobo liste</code> affiche vos formulaires</td>
+</tr>
+<tr>
+<td><code>--kobo URL</code></td>
+<td>Serveur (défaut : <code>https://kf.kobotoolbox.org</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>La clé d'API se donne dans la variable d'environnement <code>KOBO_TOKEN</code>. Sans elle, utilisez <code>--login</code> : le mot de passe est lu dans <code>KOBO_PASSWORD</code>, sinon demandé.</p>
+<pre><code>set KOBO_TOKEN=votre_cle_d_api
+excel2suso enquete.xlsx --vers-kobo --kobo https://eu.kobotoolbox.org --titre &quot;Enquête ménages 2027&quot;
+excel2suso repris.xlsx --depuis-kobo liste
+excel2suso repris.xlsx --depuis-kobo aBcDeFgHiJkLmNoPqRsTuV
+</code></pre>
+<p>Si votre compte a déjà un formulaire de même titre, <code>--vers-kobo</code> s'arrête et indique la commande pour le remplacer avec <code>--kobo-formulaire</code>.</p>
+<nav class="suite" aria-label="Pages voisines"><a href="envoi.html"><small>← Précédent</small>Envoyer au Designer</a><a class="apres" href="traductions.html"><small>Suivant →</small>Traduire le questionnaire</a></nav>
+<p class="meta">Documentation d'excel2suso 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#se-connecter-a-kobotoolbox">Se connecter à KoboToolbox</a></li><li><a href="#envoyer-et-deployer">Envoyer et déployer</a></li><li><a href="#correspondances">Correspondances</a></li><li><a href="#ce-qui-change">Ce qui change</a></li><li><a href="#aller-et-retour-sans-perte">Aller et retour sans perte</a></li><li><a href="#recuperer-depuis-kobotoolbox">Récupérer depuis KoboToolbox</a></li><li><a href="#ligne-de-commande">Ligne de commande</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../index.html"><img src="../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
+<div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
+<div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+</div></footer>
+<script src="../assets/site.js?v=ed1f5fd72b" defer></script>
+</body>
+</html>

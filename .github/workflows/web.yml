@@ -3,7 +3,7 @@ name: Application web
 on:
   push:
     branches: [main]
-    paths: ["excel2suso/**", "extension/**", "outils/site/**", "tests/web_navigateur.py", "tests/web_requetes.py", "tests/faux_*.py", "tests/xlsform_*.py", "tests/extension_securite.mjs", "tests/serveur_securite.py", "tests/completion_*", "tests/apercu_*", ".github/workflows/web.yml"]
+    paths: ["excel2suso/**", "extension/**", "outils/site/**", "tests/web_navigateur.py", "tests/web_requetes.py", "tests/faux_*.py", "tests/xlsform_*.py", "tests/odk_corpus.py", "tests/kobo_test.py", "tests/extension_securite.mjs", "tests/serveur_securite.py", "tests/completion_*", "tests/apercu_*", ".github/workflows/web.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,6 +34,11 @@ jobs:
           pip install -e .
           python tests/web_requetes.py
           python tests/xlsform_test.py
+      - name: XLSForm aller et retour (pyxform), corpus de pyxform, KoboToolbox (faux serveur)
+        run: |
+          pip install "pyxform>=4"
+          python tests/odk_corpus.py
+          python tests/kobo_test.py
       - name: Autocomplétion (mêmes résultats en JavaScript et en Python)
         run: |
           node tests/completion_test.mjs
