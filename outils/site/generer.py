@@ -17,6 +17,7 @@ Demande le module « markdown » (pip install markdown). GitHub régénère le s
 
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -50,6 +51,109 @@ ICONES = {
     "menu": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
     "loupe": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
 }
+
+
+# ------------------------------------------------------------------ statistiques
+def _module_statistiques():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("_statistiques", RACINE / "excel2suso" / "moteur" / "statistiques.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+STATS = _module_statistiques().configuration()
+
+
+def compter_telechargements():
+    """Téléchargements des fichiers publiés (API GitHub des versions) ; None si l'API est injoignable.
+    -> {"total", "versions": [{"version", "date", "total", "fichiers": {nom: n}}], "par_type": {type: n}}"""
+    import urllib.request
+    entetes = {"Accept": "application/vnd.github+json", "User-Agent": "excel2suso-site"}
+    if os.environ.get("GITHUB_TOKEN"):
+        entetes["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    versions, page_api = [], 1
+    try:
+        while page_api < 20:
+            requete = urllib.request.Request(f"https://api.github.com/repos/{DEPOT.split('github.com/')[1]}/releases"
+                                             f"?per_page=100&page={page_api}", headers=entetes)
+            with urllib.request.urlopen(requete, timeout=20) as r:
+                lot = json.loads(r.read().decode("utf-8"))
+            if not lot:
+                break
+            versions += lot
+            page_api += 1
+    except Exception as e:  # noqa: BLE001 - site généré sans les chiffres
+        print(f"Téléchargements : API GitHub injoignable ({e}) ; page générée sans les chiffres.")
+        return None
+
+    def genre(nom):
+        n = nom.lower()
+        return ("Windows" if "windows" in n else "Python (pip)" if n.endswith((".whl", ".tar.gz")) else
+                "Langues" if "langue" in n or n.endswith(".argosmodel") else "Extension" if "extension" in n
+                else "Empreintes" if n.startswith("sha256") else "Autre")
+    sortie = {"total": 0, "versions": [], "par_type": {}}
+    for v in versions:
+        if v.get("draft"):
+            continue
+        fichiers = {a["name"]: a.get("download_count", 0) for a in v.get("assets", [])
+                    if not a["name"].lower().startswith("sha256")}
+        total = sum(fichiers.values())
+        sortie["versions"].append({"version": v.get("tag_name", ""), "date": (v.get("published_at") or "")[:10],
+                                   "total": total, "fichiers": fichiers})
+        sortie["total"] += total
+        for nom, n in fichiers.items():
+            sortie["par_type"][genre(nom)] = sortie["par_type"].get(genre(nom), 0) + n
+    return sortie
+
+
+def page_chiffres(index_recherche):
+    """chiffres.html : téléchargements par version et par type, fonctions comptées par les statistiques."""
+    stats = _module_statistiques()
+    c = compter_telechargements()
+    if c is None:
+        dl = "<p>Les chiffres de téléchargement n'ont pas pu être lus lors de la dernière mise à jour du site.</p>"
+    elif not c["versions"]:
+        dl = (f'<p>Aucune version n\'est encore publiée sur la <a href="{DEPOT}/releases">page des versions</a> : '
+              "les téléchargements y seront comptés dès la première.</p>")
+    else:
+        types = "".join(f"<tr><td>{html.escape(t)}</td><td class=\"nombre\">{n:,}</td></tr>".replace(",", "\u202f")
+                        for t, n in sorted(c["par_type"].items(), key=lambda x: -x[1]))
+        lignes = "".join(f"<tr><td>{html.escape(v['version'])}</td><td>{v['date']}</td>"
+                         f"<td class=\"nombre\">{v['total']:,}</td></tr>".replace(",", "\u202f") for v in c["versions"])
+        dl = (f"<p class=\"chiffre-cle\"><b>{c['total']:,}</b> téléchargements des fichiers publiés</p>".replace(",", "\u202f")
+              + f"<h3>Par type de fichier</h3><table><thead><tr><th>Type</th><th>Téléchargements</th></tr></thead>"
+              f"<tbody>{types}</tbody></table>"
+              f"<h3>Par version</h3><table><thead><tr><th>Version</th><th>Publiée le</th><th>Téléchargements</th>"
+              f"</tr></thead><tbody>{lignes}</tbody></table>")
+    fonctions = "".join(f"<li><code>{n}</code> : {html.escape(l)}</li>" for n, l in stats.FONCTIONS.items())
+    if STATS.get("tableau"):
+        usage = (f'<p>Le tableau de bord public des statistiques anonymes est ici : <a href="{html.escape(STATS["tableau"])}">'
+                 "fonctions les plus utilisées, interfaces, versions et systèmes</a>.</p>")
+    elif STATS.get("goatcounter"):
+        usage = "<p>Les statistiques anonymes d'utilisation sont recueillies ; leur tableau de bord n'est pas public.</p>"
+    else:
+        usage = "<p>Les statistiques anonymes d'utilisation ne sont pas encore activées : aucun compteur n'est configuré.</p>"
+    corps = f"""<div class="simple doc">
+  <div class="fil"><a href="index.html">Accueil</a><span>/</span><span>Chiffres d'utilisation</span></div>
+  <h1>Chiffres d'utilisation</h1>
+  <p class="resume">Combien de fois excel2suso a été téléchargé, et quelles fonctions servent le plus, sans rien savoir de vous ni de vos questionnaires.</p>
+  <h2 id="telechargements">Téléchargements</h2>
+  {dl}
+  <p class="aide">Mis à jour à chaque publication du site, et chaque semaine. Les installations depuis le dépôt ou les
+  boutiques d'extensions ne sont pas comptées ici.</p>
+  <h2 id="utilisation">Fonctions les plus utilisées</h2>
+  {usage}
+  <p>L'application compte, une fois par lancement et sauf refus, chacune de ces fonctions :</p>
+  <ul>{fonctions}</ul>
+  <p>Avec le nom de la fonction partent seulement l'interface (bureau, web, ligne de commande), la version et la famille
+  du système. Rien sur vos questionnaires, vos serveurs ou votre identité. Voir la
+  <a href="confidentialite.html#statistiques">politique de confidentialité</a> pour refuser.</p>
+</div>"""
+    (SORTIE / "chiffres.html").write_text(page("Chiffres d'utilisation — excel2suso", "Téléchargements et fonctions "
+                                                "les plus utilisées d'excel2suso.", corps), encoding="utf-8")
+    index_recherche.append({"titre": "Chiffres d'utilisation", "page": "Site", "url": "chiffres.html",
+                            "texte": nettoyer(re.sub(r"<[^>]+>", " ", corps))[:600]})
 
 
 # ------------------------------------------------------------------ outils
@@ -101,7 +205,7 @@ def pied(racine):
 <p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
 <div><h4>Produit</h4><ul><li><a href="{racine}index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="{racine}index.html#telecharger">Télécharger</a></li><li><a href="{racine}docs/notes-de-version.html">Notes de version</a></li></ul></div>
 <div><h4>Documentation</h4><ul><li><a href="{racine}docs/prise-en-main.html">Prise en main</a></li><li><a href="{racine}docs/questions.html">Référence du classeur</a></li><li><a href="{racine}docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="{racine}docs/depannage.html">Dépannage</a></li></ul></div>
-<div><h4>Ressources</h4><ul><li><a href="{racine}assistance.html">Assistance</a></li><li><a href="{racine}confidentialite.html">Confidentialité</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="{racine}assistance.html">Assistance</a></li><li><a href="{racine}chiffres.html">Chiffres d'utilisation</a></li><li><a href="{racine}confidentialite.html">Confidentialité</a></li></ul></div>
 </div>
 <div class="bas"><span>excel2suso {__version__} — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>"""
@@ -109,7 +213,7 @@ def pied(racine):
 
 def page(titre, description, corps, racine="", actif="", classe_corps=""):
     return f"""<!DOCTYPE html>
-<html lang="fr" data-racine="{racine}">
+<html lang="fr" data-racine="{racine}"{f' data-statistiques="{STATS["goatcounter"]}"' if STATS.get("goatcounter") else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -271,7 +375,8 @@ def application_web():
     script = "\n" + (RACINE / "excel2suso" / "moteur" / "ressources" / "apercu.js").read_text(encoding="utf-8") + "\n"
     empreinte = "sha256-" + base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
     index = dest / "index.html"
-    index.write_text(index.read_text(encoding="utf-8").replace("__APERCU__", empreinte), encoding="utf-8")
+    index.write_text(index.read_text(encoding="utf-8").replace("__APERCU__", empreinte)
+                     .replace("__STATS__", STATS.get("goatcounter", "")), encoding="utf-8")
     sys.path.insert(0, str(RACINE))
     import importlib.util
     spec = importlib.util.spec_from_file_location("_zip_moteur", RACINE / "excel2suso" / "web" / "empaquetage.py")
@@ -297,6 +402,7 @@ def main():
     application_web()
     index_recherche = documentation()
     pages_simples(index_recherche)
+    page_chiffres(index_recherche)
     (SORTIE / "docs" / "recherche.json").write_text(json.dumps(index_recherche, ensure_ascii=False), encoding="utf-8")
     (SORTIE / ".nojekyll").write_text("", encoding="utf-8")
     n = len(list((SORTIE / "docs").glob("*.html")))

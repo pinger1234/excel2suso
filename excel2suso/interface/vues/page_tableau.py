@@ -567,6 +567,7 @@ class PageTraductions(PageTableau):
         if not cibles:
             self.fenetre.notifier("Aucune langue prête : installez le pack de langues correspondant.", erreur=True)
             return
+        self.fenetre.stat("traduction_auto")
         self._fil_trad = FilTraduction(self.tableau.lignes, source, cibles, ecraser)
         self._avancement = DialogueAvancement(self, self._fil_trad)
         self._fil_trad.fini.connect(self._traduction_finie)

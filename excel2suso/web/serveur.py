@@ -160,7 +160,9 @@ class Gestionnaire(BaseHTTPRequestHandler):
             corps = corps.replace(b"__VERSION__", pont.version().encode())
         if fichier.name == "index.html":
             from excel2suso.moteur.apercu import Apercu
+            from excel2suso.moteur import statistiques
             corps = corps.replace(b"__APERCU__", Apercu.empreinte_script().encode())
+            corps = corps.replace(b"__STATS__", statistiques.configuration().get("goatcounter", "").encode())
         self.send_response(200)
         type_mime = mimetypes.guess_type(fichier.name)[0] or "application/octet-stream"
         if fichier.suffix == ".webmanifest":

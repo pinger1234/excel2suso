@@ -10,9 +10,20 @@ resume: excel2suso s'exécute sur votre poste et ne communique qu'avec les serve
 | Le Designer que vous indiquez | Connexion, envoi, compilation, import | Identifiants, contenu du questionnaire |
 | Le serveur Headquarters que vous indiquez | Récupération d'un questionnaire | Identifiants, lecture du questionnaire |
 | Le serveur KoboToolbox que vous indiquez | Envoi, déploiement ou récupération d'un formulaire | Clé d'API ou identifiants, formulaire XLSForm et ses fichiers joints |
+| Le compteur de statistiques (GoatCounter), sauf refus | Première utilisation de chaque fonction, au plus une fois par lancement | Nom de la fonction, interface, version, système |
 | Aucune autre | — | — |
 
-La traduction automatique s'exécute entièrement sur votre ordinateur. excel2suso n'envoie ni statistiques d'usage, ni rapport d'erreur, ni aucune donnée à son auteur ou à un tiers.
+La traduction automatique s'exécute entièrement sur votre ordinateur. excel2suso n'envoie ni rapport d'erreur, ni contenu de questionnaire, ni aucune donnée personnelle à son auteur ou à un tiers.
+
+## Statistiques anonymes d'utilisation
+
+Pour savoir quelles fonctions améliorer, excel2suso compte leur utilisation, sauf refus. Un avis s'affiche au premier lancement, et rien n'est envoyé avant.
+
+- **Envoyé** : le nom de la fonction, pris dans une liste fixe (voir [Chiffres d'utilisation](../chiffres.html)), l'interface (bureau, web, ligne de commande), la version et la famille du système ou le type de navigateur.
+- **Jamais envoyé** : contenu, titre ou nom d'un questionnaire, adresse de serveur, identifiant, mot de passe, clé d'API, nom de fichier, identifiant de personne ou d'appareil. Une fonction hors de la liste est refusée par le code avant tout envoi.
+- **Fréquence** : chaque fonction au plus une fois par lancement.
+- **Refuser** : bouton **Refuser** de l'avis, ou case **Statistiques anonymes d'utilisation** du menu **⋯**. En ligne de commande : `--sans-statistiques`, ou `EXCEL2SUSO_STATISTIQUES=non` pour toujours. `DO_NOT_TRACK=1`, « Do Not Track » du navigateur et la variable `CI` valent refus.
+- **Compteur** : adresse indiquée dans `excel2suso/moteur/ressources/statistiques.json`. Une organisation peut utiliser son propre compteur avec la variable `EXCEL2SUSO_STATISTIQUES_CONFIG` (chemin d'un fichier de même forme). Sans compteur, rien n'est envoyé.
 
 ## Mots de passe
 
@@ -34,7 +45,7 @@ La traduction automatique s'exécute entièrement sur votre ordinateur. excel2su
 
 | Fichier | Contenu |
 |---|---|
-| `.excel2suso.json` (dossier personnel) | Adresse du Designer et de Headquarters, identifiant, fichiers récents, dernier questionnaire, thème ; jamais de mot de passe |
+| `.excel2suso.json` (dossier personnel) | Adresse du Designer, de Headquarters et de KoboToolbox, identifiant, fichiers récents, dernier questionnaire, thème, choix pour les statistiques ; jamais de mot de passe |
 | `.excel2suso/langues/` (dossier personnel) | Modules de traduction installés |
 | Vos classeurs et le dossier `images/` | Aux emplacements que vous choisissez |
 

@@ -352,3 +352,7 @@ dialog .boutons { display: flex; gap: 8px; align-items: center; }
 .liste-recherche-items li:hover { background: var(--surface2); }
 .liste-recherche-items li.choisi { background: var(--selection); }
 .liste-recherche-items:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* avis des statistiques anonymes (premier lancement) */
+.bandeau-statistiques { position: fixed; right: 18px; bottom: 18px; max-width: 520px; z-index: 55; background: var(--surface); color: var(--texte);
+  border: 1px solid var(--bord); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: grid; gap: 10px; font-size: 13.5px; line-height: 1.45; }
+.bandeau-statistiques .ligne-boutons { justify-content: flex-end; }

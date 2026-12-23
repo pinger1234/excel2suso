@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1e1b4b">
 <link rel="icon" type="image/png" sizes="32x32" href="icone-32.png">
 <link rel="apple-touch-icon" href="icone-180.png">
-<link rel="stylesheet" href="assets/site.css?v=ed1f5fd72b">
+<link rel="stylesheet" href="assets/site.css?v=f322e70d43">
 </head>
 <body>
 <a class="sr" href="#contenu">Aller au contenu</a>
@@ -25,11 +25,11 @@
 <div class="simple doc">
   <div class="fil"><a href="index.html">Accueil</a><span>/</span><span>Confidentialité</span></div>
   <h1>Politique de confidentialité</h1>
-  <p class="resume">Dernière mise à jour : 10 décembre 2026. Cette politique couvre tous les composants d'excel2suso : l'application de bureau et la ligne de commande, quelle que soit la façon dont elles ont été installées (Microsoft Store, fichier zip, pip), l'application web, l'extension du navigateur et le serveur <code>excel2suso-web</code>.</p>
+  <p class="resume">Dernière mise à jour : 23 décembre 2026. Cette politique couvre tous les composants d'excel2suso : l'application de bureau et la ligne de commande, quelle que soit la façon dont elles ont été installées (Microsoft Store, fichier zip, pip), l'application web, l'extension du navigateur et le serveur <code>excel2suso-web</code>.</p>
 
   <div class="admonition tip"><p class="admonition-title">L'essentiel</p>
   <ul>
-    <li><strong>Aucune collecte par l'auteur.</strong> excel2suso n'envoie rien à son auteur : ni compte, ni statistiques d'usage, ni rapport d'erreur, ni publicité, ni pisteur.</li>
+    <li><strong>Des statistiques anonymes, que vous pouvez refuser.</strong> excel2suso compte quelles fonctions servent (par exemple « envoi au Designer »), avec l'interface, la version et le système : jamais le contenu de vos questionnaires, vos serveurs ou votre identité. Un avis s'affiche au premier lancement ; un clic suffit pour refuser, maintenant ou plus tard. Ni compte, ni rapport d'erreur, ni publicité, ni pisteur. <a href="#statistiques">Détails</a></li>
     <li><strong>Vos données restent chez vous.</strong> Questionnaires, réglages et brouillons sont conservés sur votre ordinateur ou dans votre navigateur.</li>
     <li><strong>Un seul destinataire : le serveur que vous indiquez.</strong> Le contenu d'un questionnaire ne part que vers le Designer, le serveur Headquarters ou le serveur KoboToolbox dont vous indiquez l'adresse, et seulement quand vous le demandez.</li>
     <li><strong>Votre mot de passe n'est jamais écrit en clair.</strong> Si la case « Se souvenir du mot de passe » est cochée, il est gardé chiffré sur votre appareil et <strong>oublié après 2 jours sans utilisation</strong>.</li>
@@ -50,7 +50,7 @@
   </ol>
 
   <h2 id="responsable">1. Qui est responsable</h2>
-  <p>excel2suso est un logiciel libre publié par son auteur. L'auteur ne reçoit et ne traite aucune donnée personnelle des utilisateurs : il n'est donc responsable d'aucun traitement les concernant.</p>
+  <p>excel2suso est un logiciel libre publié par son auteur. L'auteur ne reçoit que des comptes anonymes d'utilisation des fonctions (voir <a href="#statistiques">Statistiques anonymes d'utilisation</a>), sans aucune donnée qui permette de vous identifier.</p>
   <p>Lorsque vous envoyez un questionnaire au Designer ou lisez un serveur Headquarters, c'est l'exploitant de ce serveur qui traite les données reçues, selon ses propres conditions : la Banque mondiale pour <code>designer.mysurvey.solutions</code>, votre organisation pour un Designer ou un serveur Headquarters qu'elle exploite. Pour KoboToolbox, c'est l'exploitant du serveur choisi (par exemple <code>kf.kobotoolbox.org</code> ou <code>eu.kobotoolbox.org</code>, ou le serveur de votre organisation).</p>
 
   <h2 id="donnees">2. Données utilisées, par composant</h2>
@@ -69,6 +69,17 @@
     <li><strong>Les fichiers que vous ouvrez ou enregistrez</strong> passent directement de votre ordinateur au navigateur, et inversement.</li>
     <li><strong>Vos réglages</strong> (adresses des serveurs, identifiant, thème, dernier questionnaire) et <strong>vos questionnaires récents</strong> (au plus huit, avec leurs images) sont gardés dans le stockage de votre navigateur, pour les rouvrir et travailler sans connexion.</li>
     <li><strong>Votre mot de passe</strong> reste en mémoire le temps de la session. Si la case « Se souvenir du mot de passe » est cochée, il est aussi gardé dans ce navigateur, chiffré (AES-GCM) avec une clé que le navigateur crée et ne peut pas exporter, puis effacé après 2 jours sans utilisation. Il n'est jamais envoyé ailleurs qu'au serveur que vous indiquez.</li>
+  </ul>
+
+  <h3 id="statistiques">Statistiques anonymes d'utilisation</h3>
+  <p>Lorsque ce recueil est activé dans la version que vous utilisez, l'application de bureau, l'application web et la ligne de commande comptent l'utilisation de leurs fonctions, pour savoir lesquelles améliorer en priorité.</p>
+  <ul>
+    <li><strong>Ce qui part :</strong> le nom de la fonction utilisée, pris dans une liste fixe (lancement, nouveau questionnaire, ouverture, aperçu, envoi ou mise à jour dans le Designer, compilation, imports du Designer, de Headquarters, d'un PDF ou d'un formulaire ODK, export XLSForm, envoi et récupération KoboToolbox, traduction automatique…), l'interface (bureau, web, ligne de commande), la version d'excel2suso et la famille du système (Windows, macOS, Linux) ou le type de navigateur. La liste complète est sur la page <a href="chiffres.html">Chiffres d'utilisation</a>.</li>
+    <li><strong>Ce qui ne part jamais :</strong> le contenu, le titre ou le nom d'un questionnaire, une adresse de serveur, un identifiant, un mot de passe, une clé d'API, un nom de fichier, un identifiant de personne ou d'appareil.</li>
+    <li><strong>Combien :</strong> chaque fonction est comptée au plus une fois par lancement (ou par session dans le navigateur). Rien n'est envoyé avant l'avis du premier lancement.</li>
+    <li><strong>Où :</strong> un compteur GoatCounter, un service de mesure d'audience sans cookie. Comme tout serveur, il reçoit l'adresse IP de la requête ; selon sa politique de confidentialité, il ne la conserve pas.</li>
+    <li><strong>Refuser :</strong> bouton « Refuser » de l'avis, ou à tout moment la case « Statistiques anonymes d'utilisation » du menu ⋯ (bureau et web). En ligne de commande : option <code>--sans-statistiques</code>, ou variable d'environnement <code>EXCEL2SUSO_STATISTIQUES=non</code> pour ne jamais rien envoyer. Le réglage « Do Not Track » du navigateur, la variable <code>DO_NOT_TRACK=1</code> et les intégrations continues (variable <code>CI</code>) valent refus.</li>
+    <li><strong>Site :</strong> les clics sur les liens de téléchargement du site sont comptés de la même façon (nom du fichier seulement), sans cookie.</li>
   </ul>
 
   <h3>Extension du navigateur</h3>
@@ -92,9 +103,10 @@
     <li>éditer, vérifier et enregistrer vos questionnaires ;</li>
     <li>vous connecter à votre compte Designer ou à votre serveur Headquarters ;</li>
     <li>envoyer, compiler ou importer un questionnaire ;</li>
-    <li>retrouver vos réglages et vos fichiers récents.</li>
+    <li>retrouver vos réglages et vos fichiers récents ;</li>
+    <li>sauf refus, compter de façon anonyme l'utilisation des fonctions, pour choisir les améliorations.</li>
   </ul>
-  <p>Aucune donnée ne sert à mesurer l'usage, à établir un profil ou à faire de la publicité.</p>
+  <p>Aucune donnée ne sert à établir un profil ou à faire de la publicité.</p>
 
   <h2 id="destinataires">4. Qui reçoit des données</h2>
   <table>
@@ -103,17 +115,18 @@
       <tr><td>Le Designer ou le serveur Headquarters que vous indiquez</td><td>Vos identifiants et le contenu du questionnaire envoyé ou demandé</td><td>Quand vous testez la connexion, envoyez, compilez ou importez</td></tr>
       <tr><td>Le serveur KoboToolbox que vous indiquez</td><td>Votre clé d'API ou vos identifiants, le formulaire XLSForm et ses fichiers joints (tables, images)</td><td>Quand vous affichez vos formulaires, envoyez, déployez ou récupérez un formulaire</td></tr>
       <tr><td>GitHub (hébergement du site et de l'application web)</td><td>Les données techniques de toute visite d'un site web, comme l'adresse IP et le navigateur</td><td>Au chargement du site ou de l'application</td></tr>
-      <tr><td>jsDelivr (diffusion de l'environnement Python du navigateur)</td><td>Les mêmes données techniques</td><td>Au premier chargement de l'application web, puis lors d'une mise à jour</td></tr>
+      <tr><td>GoatCounter (statistiques anonymes d'utilisation), sauf refus</td><td>Le nom d'une fonction, l'interface, la version, le système ou le navigateur ; comme pour toute requête, l'adresse IP</td><td>À la première utilisation de chaque fonction, au plus une fois par lancement</td></tr>
       <tr><td>Les dépôts de paquets (PyPI) et de modules de langue</td><td>Les mêmes données techniques</td><td>Seulement quand vous installez excel2suso ou un module de langue</td></tr>
     </tbody>
   </table>
-  <p>GitHub, jsDelivr et PyPI ne reçoivent jamais le contenu de vos questionnaires ni vos identifiants. Leur traitement des données techniques relève de leurs propres politiques de confidentialité. excel2suso ne vend, ne loue et ne partage aucune donnée.</p>
+  <p>L'environnement Python de l'application web (Pyodide) est servi par le site lui-même, vérifié par son empreinte : aucun autre service n'intervient à son chargement. GitHub, GoatCounter et PyPI ne reçoivent jamais le contenu de vos questionnaires ni vos identifiants. Leur traitement des données techniques relève de leurs propres politiques de confidentialité. excel2suso ne vend, ne loue et ne partage aucune donnée.</p>
 
   <h2 id="conservation">5. Où et combien de temps elles sont conservées</h2>
   <table>
     <thead><tr><th>Donnée</th><th>Emplacement</th><th>Durée</th></tr></thead>
     <tbody>
-      <tr><td>Réglages de l'application de bureau</td><td>Fichier <code>.excel2suso.json</code> dans votre dossier personnel (sans mot de passe)</td><td>Jusqu'à ce que vous le supprimiez</td></tr>
+      <tr><td>Réglages de l'application de bureau, dont votre choix pour les statistiques</td><td>Fichier <code>.excel2suso.json</code> dans votre dossier personnel (sans mot de passe)</td><td>Jusqu'à ce que vous le supprimiez</td></tr>
+      <tr><td>Comptes anonymes d'utilisation</td><td>Compteur GoatCounter</td><td>Selon les réglages du compteur ; aucun ne se rapporte à une personne</td></tr>
       <tr><td>Mot de passe du Designer, de Headquarters ou de KoboToolbox (case « Se souvenir du mot de passe » cochée)</td><td>Application de bureau : Gestionnaire d'identification de Windows, Trousseau de macOS ou Secret Service. Application web : stockage du navigateur (IndexedDB), chiffré</td><td>2 jours après sa dernière utilisation, ou dès que vous décochez la case</td></tr>
       <tr><td>Modules de traduction</td><td>Dossier <code>.excel2suso/langues</code></td><td>Jusqu'à leur désinstallation</td></tr>
       <tr><td>Réglages et questionnaires récents de l'application web</td><td>Stockage du navigateur (localStorage, IndexedDB), propre au site</td><td>Les huit derniers questionnaires, jusqu'à l'effacement des données du site</td></tr>
@@ -135,7 +148,8 @@
 
   <h2 id="droits">8. Vos droits et vos choix</h2>
   <ul>
-    <li><strong>Auprès de l'auteur :</strong> il ne détient aucune donnée vous concernant. Il n'a donc rien à vous communiquer, rectifier ou effacer.</li>
+    <li><strong>Auprès de l'auteur :</strong> il ne détient aucune donnée vous concernant, seulement des comptes anonymes de fonctions. Il n'a donc rien à vous communiquer, rectifier ou effacer.</li>
+    <li><strong>Statistiques :</strong> refusez-les à tout moment, comme indiqué <a href="#statistiques">plus haut</a>.</li>
     <li><strong>Auprès d'un serveur Survey Solutions :</strong> pour les données que vous y avez envoyées, adressez-vous à son exploitant. Vous disposez notamment des droits d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité, et pouvez saisir l'autorité de protection des données de votre pays (en France, la CNIL).</li>
     <li><strong>Sur votre poste :</strong> vous pouvez tout effacer à tout moment.
       <ul>
@@ -160,10 +174,10 @@
 <p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
 <div><h4>Produit</h4><ul><li><a href="index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="index.html#telecharger">Télécharger</a></li><li><a href="docs/notes-de-version.html">Notes de version</a></li></ul></div>
 <div><h4>Documentation</h4><ul><li><a href="docs/prise-en-main.html">Prise en main</a></li><li><a href="docs/questions.html">Référence du classeur</a></li><li><a href="docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="docs/depannage.html">Dépannage</a></li></ul></div>
-<div><h4>Ressources</h4><ul><li><a href="assistance.html">Assistance</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="assistance.html">Assistance</a></li><li><a href="chiffres.html">Chiffres d'utilisation</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></div>
 </div>
 <div class="bas"><span>excel2suso 2.1.1 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>
-<script src="assets/site.js?v=ed1f5fd72b" defer></script>
+<script src="assets/site.js?v=f322e70d43" defer></script>
 </body>
 </html>

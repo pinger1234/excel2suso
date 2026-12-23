@@ -101,4 +101,19 @@
       champ.focus();
     }
   });
+
+  // téléchargements comptés de façon anonyme (sans cookie ni identifiant), si un compteur est configuré
+  var compteur = document.documentElement.getAttribute("data-statistiques");
+  if (compteur && /^https:\/\//.test(compteur) && navigator.doNotTrack !== "1") {
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest && ev.target.closest("a[href]");
+      if (!a) return;
+      var lien = a.getAttribute("href");
+      var nom = /\/releases/.test(lien) ? "versions" : (lien.match(/([^\/?#]+\.(?:zip|whl))(?:$|[?#])/) || [])[1];
+      if (!nom) return;
+      var u = compteur + "/count?p=" + encodeURIComponent("/site/telechargement/" + nom) + "&t=" +
+        encodeURIComponent("Téléchargement") + "&e=true&rnd=" + Math.random().toString(36).slice(2);
+      try { if (!(navigator.sendBeacon && navigator.sendBeacon(u))) fetch(u, { mode: "no-cors", keepalive: true, credentials: "omit" }); } catch (e) { /* rien */ }
+    });
+  }
 })();

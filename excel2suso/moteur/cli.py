@@ -79,6 +79,9 @@ class LigneDeCommande:
                             "https://eu.kobotoolbox.org)")
         k.add_argument("--kobo-formulaire", metavar="UID", help="avec --vers-kobo : formulaire à remplacer")
         k.add_argument("--sans-deploiement", action="store_true", help="avec --vers-kobo : ne pas déployer")
+        ap.add_argument("--sans-statistiques", action="store_true",
+                        help="ne pas envoyer de statistiques anonymes d'utilisation pour cette commande "
+                             "(toujours : variable EXCEL2SUSO_STATISTIQUES=non)")
         t = ap.add_argument_group("traduction automatique hors ligne")
         t.add_argument("--traduire", metavar="LANGUE[,LANGUE]",
                        help="préremplir la feuille traductions puis remplir chaque ligne dans ces langues "
@@ -92,8 +95,39 @@ class LigneDeCommande:
         t.add_argument("--langues", action="store_true", help="lister les modèles de traduction installés")
         return ap
 
+    # -------------------------------------------------------------- statistiques anonymes
+    def _stat(self):
+        """Fonction utilisée, comptée de façon anonyme (voir moteur/statistiques.py). Avis affiché une fois."""
+        a = self.args
+        if a.sans_statistiques:
+            return
+        from . import statistiques
+        if not statistiques.actives():
+            return
+        try:
+            from excel2suso.interface.modeles.reglages import Reglages
+            reglages = Reglages.charger()
+        except Exception:  # noqa: BLE001
+            return
+        if reglages.get("statistiques") is False:
+            return
+        if not reglages.get("statistiques_avis_cli"):
+            print("Statistiques anonymes : " + statistiques.AVIS + " Pour refuser : variable "
+                  "EXCEL2SUSO_STATISTIQUES=non, ou option --sans-statistiques.\n", file=sys.stderr)
+            reglages["statistiques_avis_cli"] = True
+            reglages.enregistrer()
+        fonction = ("traduction_auto" if a.traduire else "modele" if a.modele else "import_pdf" if a.depuis_pdf
+                    else "conversion_xlsform" if a.depuis_odk else "import_designer" if a.depuis_designer
+                    else "import_kobo" if a.depuis_kobo else "import_headquarters" if a.depuis_headquarters
+                    else "compilation" if a.compiler and not (a.remplacer or a.ajouter) else "export_xlsform"
+                    if a.xlsform else "envoi_kobo" if a.vers_kobo else "apercu" if a.apercu is not None
+                    else "verification" if a.dry_run else "mise_a_jour_designer" if a.questionnaire_id else "envoi_designer")
+        statistiques.signaler(fonction, "cli", reglages)
+
     def executer(self):
         a = self.args
+        if a.excel and not (a.installer_langues or a.langues):
+            self._stat()
         if a.installer_langues or a.langues:
             return self._langues()
         if not a.excel:
@@ -432,4 +466,8 @@ def main(argv=None):
     for flux in (sys.stdout, sys.stderr):            # console Windows redirigée : pas d'erreur sur « → »
         if hasattr(flux, "reconfigure"):
             flux.reconfigure(errors="replace")
-    LigneDeCommande(argv).executer()
+    try:
+        LigneDeCommande(argv).executer()
+    finally:
+        from . import statistiques
+        statistiques.terminer()

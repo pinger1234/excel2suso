@@ -29,6 +29,49 @@
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
+  /* Statistiques anonymes d'utilisation (comme moteur/statistiques.py) : nom de la fonction, interface « web » et
+     version, une fois par session ; le navigateur ajoute son type et son système. Jamais le contenu d'un
+     questionnaire, une adresse de serveur ou un identifiant. Rien avant l'avis, rien après un refus. */
+  var Stats = (function () {
+    var meta = document.querySelector('meta[name="excel2suso-statistiques"]');
+    var adresse = meta && /^(https:\/\/|http:\/\/127\.0\.0\.1:)[^\s'"]+$/.test(meta.content) ? meta.content.replace(/\/$/, "") : "";   // 127.0.0.1 : tests
+    var deja = {};
+    var TITRES = { demarrage: "Lancement", nouveau: "Nouveau questionnaire", ouvrir: "Ouverture d'un classeur", exemple: "Questionnaire d'exemple",
+      modele: "Modèle Excel", apercu: "Aperçu interactif", envoi_designer: "Envoi au Designer", mise_a_jour_designer: "Mise à jour d'un questionnaire du Designer",
+      compilation: "Compilation", import_designer: "Import depuis le Designer", import_headquarters: "Récupération depuis Headquarters",
+      import_pdf: "Import d'un PDF", conversion_xlsform: "Conversion d'un formulaire ODK / KoboToolbox", export_xlsform: "Export en XLSForm",
+      envoi_kobo: "Envoi vers KoboToolbox", import_kobo: "Récupération depuis KoboToolbox", traduction_auto: "Traduction automatique" };
+    var AVIS = "excel2suso envoie des statistiques anonymes d'utilisation : le nom des fonctions utilisées (envoi au Designer, import, export…), l'interface, la version et le type de navigateur. Jamais le contenu ni le titre de vos questionnaires, ni vos adresses de serveur, identifiants ou mots de passe, ni aucun identifiant de personne ou d'appareil.";
+    function configure() { return !!adresse && navigator.doNotTrack !== "1"; }
+    function choix() { return R.get("statistiques", null); }        // null : avis pas encore montré
+    function url(fonction, version) {
+      var chemin = "/web/" + fonction + (fonction === "demarrage" && version ? "/" + version : "");
+      return adresse + "/count?p=" + encodeURIComponent(chemin) + "&t=" + encodeURIComponent(TITRES[fonction]) + "&e=true&rnd=" + Math.random().toString(36).slice(2);
+    }
+    function signaler(fonction) {
+      if (!configure() || choix() !== true || deja[fonction] || !TITRES[fonction]) return false;
+      deja[fonction] = true;
+      try { fetch(url(fonction, S.schema && S.schema.version), { mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, cache: "no-store" }).catch(function () {}); } catch (e) { /* rien */ }
+      return true;
+    }
+    function definir(actif) { R.set("statistiques", !!actif); if (actif) signaler("demarrage"); }
+    /* Avis au premier lancement : bandeau discret, sans blocage ; ignoré, il vaut accord (statistiques par défaut). */
+    function avis() {
+      if (!configure()) return;
+      if (choix() !== null) { signaler("demarrage"); return; }
+      if (document.querySelector("dialog[open]")) { setTimeout(avis, 1500); return; }     // après la visite guidée
+      var bandeau = h("div", { class: "bandeau-statistiques", role: "region", "aria-label": "Statistiques anonymes d'utilisation" },
+        h("div", {}, h("b", { texte: "Aidez à améliorer excel2suso. " }), AVIS + " Vous pouvez refuser maintenant ou à tout moment (menu ⋯)."),
+        h("div", { class: "ligne-boutons" },
+          bouton("Refuser", { rappel: function () { definir(false); bandeau.remove(); notifier("Aucune statistique ne sera envoyée."); } }),
+          bouton("D'accord", { principal: true, rappel: function () { bandeau.remove(); signaler("demarrage"); } })));
+      document.body.appendChild(bandeau);
+      R.set("statistiques", true);                        // sans réponse : accord ; le lancement attend 30 s
+      setTimeout(function () { if (choix() === true) signaler("demarrage"); }, 30000);
+    }
+    return { signaler: signaler, avis: avis, definir: definir, configure: configure, choix: choix, url: url, AVIS: AVIS };
+  })();
+
   // =================================================================== éléments (composants.py)
   function h(balise, attrs) {
     var el = document.createElement(balise);
@@ -101,6 +144,7 @@
   function construireMenu(elements) {
     var m = h("div", { class: "menu", role: "menu" });
     elements.forEach(function (e) {
+      if (!e) return;
       if (e === "-") { m.appendChild(h("hr")); return; }
       if (e.section) { m.appendChild(h("div", { class: "menu-section", texte: e.section })); return; }
       var b = h("button", { type: "button", role: "menuitem", title: e.info, disabled: e.desactive },
@@ -473,6 +517,7 @@
         return;
       }
       var url = URL.createObjectURL(new Blob([r.html], { type: "text/html" }));
+      Stats.signaler("apercu");
       if (onglet) onglet.location.href = url;
       else { var a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
       setTimeout(function () { URL.revokeObjectURL(url); }, 120000);
@@ -556,13 +601,13 @@
   function nouveau() {
     peutAbandonner().then(function (ok) {
       if (!ok) return;
-      Doc.op("nouveau").then(function () { nouveauDoc(); apresChargement("questions", "Nouveau questionnaire : ajoutez des questions avec « ＋ Ajouter »."); });
+      Doc.op("nouveau").then(function () { nouveauDoc(); Stats.signaler("nouveau"); apresChargement("questions", "Nouveau questionnaire : ajoutez des questions avec « ＋ Ajouter »."); });
     });
   }
   function exemple() {
     peutAbandonner().then(function (ok) {
       if (!ok) return;
-      Doc.op("exemple").then(function () { nouveauDoc(); apresChargement("questions", "Exemple chargé : parcourez les lignes pour voir chaque possibilité."); });
+      Doc.op("exemple").then(function () { nouveauDoc(); Stats.signaler("exemple"); apresChargement("questions", "Exemple chargé : parcourez les lignes pour voir chaque possibilité."); });
     });
   }
   function ouvrir(fichier) {
@@ -574,6 +619,7 @@
           .then(function (r) {
             nouveauDoc();
             if (r && r.converti) return apresConversion(r);
+            Stats.signaler("ouvrir");
             apresChargement("questions", "« " + f.name + " » ouvert.");
           })
           .catch(function (e) { if (!e.saisie) erreur("Ouverture impossible", "Impossible de lire ce fichier :\n" + e.message); });
@@ -595,6 +641,7 @@
   }
   function apresConversion(r) {
     var rap = r.rapport || {};
+    Stats.signaler("conversion_xlsform");
     ENVOI.mode = "nouveau"; ENVOI.titre = rap.titre_questionnaire || ""; ENVOI.variable = rap.variable_questionnaire || ""; ENVOI.variableAuto = !ENVOI.variable;
     apresChargement("questions", "Formulaire ODK / KoboToolbox converti : enregistrez le classeur (Ctrl+S), puis vérifiez les points signalés.");
     return dialogueRapport(rap);
@@ -653,7 +700,7 @@
       if (!choix) return;
       Moteur.appeler("session", { session: S.session, op: "modele", exemple: choix === "exemple" }).then(function (r) {
         var nom = choix === "exemple" ? "modele_questionnaire_exemple.xlsx" : "modele_questionnaire.xlsx";
-        telecharger(nom, r.fichier, XLSX);
+        telecharger(nom, r.fichier, XLSX); Stats.signaler("modele");
         notifier("Le modèle « " + nom + " » a été téléchargé : remplissez-le dans Excel, puis ouvrez-le ici.", false, 5000);
       }).catch(function (e) { erreur("Modèle", e.message); });
     });
@@ -1331,6 +1378,7 @@
         bOk.disabled = true; avancement.hidden = false; bArret.hidden = false; bAnnuler.disabled = true; api.dialogue._bloque = true;
         activite("actif", "Traduction en cours…");
         Doc.instantane().then(function (inst) {
+          Stats.signaler("traduction_auto");
           return Moteur.tache("traduire", { etat: inst.etat, source: source.value, cibles: cibles, ecraser: ecraser.checked }, function (t) {
             if (t.id) tacheId = t.id;
             if (t.max) { avancement.classList.remove("indeterminee"); avancement.firstChild.style.width = Math.round(100 * t.progres / t.max) + "%"; info.textContent = t.progres + "/" + t.max + " ligne(s)"; }
@@ -1632,6 +1680,7 @@
       if (comp) afficherCompilation(comp);
       if (t.ok) {
         memoire.apresConnexion();
+        Stats.signaler(E.mode === "nouveau" ? "envoi_designer" : "mise_a_jour_designer");
         E.etat = "✓ Envoi terminé."; notifier("Questionnaire envoyé au Designer 🎉\ufe0e");
         if (E.mode === "nouveau") choisirMode("remplacer");
         else if (E.mode === "remplacer") R.set("last_questionnaire", extraireId(qid.value));
@@ -1661,6 +1710,7 @@
       }).then(function (t) {
         var comp = (t.resultat || {}).compilation;
         if (!comp) throw new Error(t.erreur || "Compilation impossible");
+        Stats.signaler("compilation");
         afficherCompilation(comp);
         activite(comp.ok ? "ok" : "err", comp.ok ? "Compilation réussie." : comp.nb_erreurs + " erreur(s) de compilation à corriger.");
         notifierSysteme("Compilation terminée", comp.ok ? "Compilation réussie." : comp.nb_erreurs + " erreur(s) de compilation à corriger.");
@@ -1760,6 +1810,7 @@
           .then(function (t) {
             prog.fermer();
             if (t.ok !== false) memoireI.apresConnexion();
+            Stats.signaler("import_designer");
             return chargerImport(t, "questionnaire.xlsx", function () { R.set("last_questionnaire", qid); ENVOI.mode = "remplacer"; });
           }).catch(function (e) { prog.fermer(); erreur("Import impossible", e.message); });
       });
@@ -1806,7 +1857,7 @@
         var prog = dialogueProgression("questionnaire de Headquarters", "Connexion…");
         Moteur.tache("import/hq", demande, function (t) { if (t.max) prog.avancer(t.progres, t.max, "Lecture des éléments…"); })
           .then(function (t) {
-            prog.fermer();
+            prog.fermer(); Stats.signaler("import_headquarters");
             return chargerImport(t, (d.choix.variable || "questionnaire") + "_v" + d.choix.version + ".xlsx", function (r) {
               ENVOI.mode = "nouveau"; ENVOI.titre = (r.rapport && r.rapport.titre_questionnaire) || d.choix.titre || ""; ENVOI.variable = (r.rapport && r.rapport.variable_questionnaire) || d.choix.variable || ""; ENVOI.variableAuto = false;
             });
@@ -1892,7 +1943,7 @@
       if (!ok) return;
       Doc.op("exporter_xlsform", { titre: nomQuestionnaire(), variable: ENVOI.variable || "" }).then(function (r) {
         if (r.erreur) return erreur("Export impossible", r.erreur);
-        telecharger(r.nom, r.fichier, /\.zip$/.test(r.nom) ? "application/zip" : XLSX);
+        telecharger(r.nom, r.fichier, /\.zip$/.test(r.nom) ? "application/zip" : XLSX); Stats.signaler("export_xlsform");
         notifier(/\.zip$/.test(r.nom) ? "XLSForm téléchargé avec ses fichiers à joindre (zip)." : "XLSForm téléchargé.");
         return dialogueRemarques("Export en XLSForm", r.remarques || []);
       }).catch(function (e) { erreur("Export impossible", e.message); });
@@ -1925,7 +1976,7 @@
               else if (rep === "creer") envoyerKobo(Object.assign({}, d, { forcer: true }));
             });
           }
-          d.memoire.apresConnexion();
+          d.memoire.apresConnexion(); Stats.signaler("envoi_kobo");
           notifier("Formulaire envoyé à KoboToolbox" + (d.deployer ? " et déployé" : "") + ".");
           return dialogueRemarques("Envoyé vers KoboToolbox", r.remarques || [], r.lien);
         }).catch(function (e) { prog.fermer(); erreur("Envoi impossible", e.message); });
@@ -1943,7 +1994,7 @@
           .then(function (t) {
             prog.fermer();
             if (!t.resultat) throw new Error(t.erreur || "Récupération impossible");
-            d.memoire.apresConnexion();
+            d.memoire.apresConnexion(); Stats.signaler("import_kobo");
             return chargerImport(t, (d.formulaire.titre || "formulaire").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) + ".xlsx", function (r) {
               ENVOI.mode = "nouveau"; ENVOI.titre = (r.rapport && r.rapport.titre_questionnaire) || d.formulaire.titre || ""; ENVOI.variable = (r.rapport && r.rapport.variable_questionnaire) || ""; ENVOI.variableAuto = !ENVOI.variable;
             });
@@ -1961,7 +2012,7 @@
         var f = fs[0]; if (!f) return;
         var prog = dialogueProgression(f.name, "Ouverture du PDF");
         f.arrayBuffer().then(function (b) { return Moteur.tache("import/pdf", { fichier: b64(b) }, function (t) { if (t.max) prog.avancer(t.progres, t.max, "Lecture des pages…"); }); })
-          .then(function (t) { prog.fermer(); notifier("PDF importé : enregistrez le classeur (Ctrl+S) puis complétez les points signalés.", false, 5000); return chargerImport(t, f.name.replace(/\.pdf$/i, ".xlsx")); })
+          .then(function (t) { prog.fermer(); Stats.signaler("import_pdf"); notifier("PDF importé : enregistrez le classeur (Ctrl+S) puis complétez les points signalés.", false, 5000); return chargerImport(t, f.name.replace(/\.pdf$/i, ".xlsx")); })
           .catch(function (e) { prog.fermer(); erreur("Import impossible", e.message); });
       });
     });
@@ -2004,7 +2055,7 @@
     dialogue("À propos d'excel2suso", function (c, api) {
       c.appendChild(h("div", { style: { display: "flex", gap: "16px", alignItems: "center" } }, h("img", { src: "icone-192.png", alt: "", width: 64, height: 64, style: { borderRadius: "14px" } }),
         h("div", {}, etiquette("excel2suso", "grand-titre"), etiquette("Version " + (S.schema.version || ""), "aide"))));
-      c.appendChild(etiquette("Rédigez vos questionnaires Survey Solutions dans Excel ou dans excel2suso, vérifiez-les, puis envoyez-les au Designer. Vos identifiants ne servent qu'à vous connecter au Designer et ne sont jamais enregistrés par excel2suso. Aucune donnée n'est envoyée ailleurs.", "aide"));
+      c.appendChild(etiquette("Rédigez vos questionnaires Survey Solutions dans Excel ou dans excel2suso, vérifiez-les, puis envoyez-les au Designer. Vos identifiants ne servent qu'à vous connecter au serveur indiqué ; votre mot de passe n'est gardé, chiffré dans ce navigateur, que si vous cochez la case (2 jours au plus sans utilisation)." + (Stats.configure() ? " Statistiques anonymes d'utilisation : " + (Stats.choix() === false ? "refusées." : "envoyées (nom des fonctions utilisées seulement), refus possible dans le menu ⋯.") : " Aucune autre donnée n'est envoyée."), "aide"));
       c.appendChild(h("div", {}, h("a", { href: "https://pinger1234.github.io/excel2suso/", target: "_blank", rel: "noopener", texte: "Site et documentation" })));
       c.appendChild(etiquette("Moteur : " + (Moteur.etat.local === "pret" ? "dans le navigateur, hors ligne" : "serveur excel2suso-web") +
         "   ·   Liaison au Designer : " + ({ serveur: "serveur excel2suso-web", navigateur: "extension excel2suso " + Moteur.etat.extension }[Moteur.voieReseau()] || "extension à installer"), "aide-champ"));
@@ -2062,6 +2113,10 @@
       { texte: "Raccourcis clavier", action: aideRaccourcis },
       { texte: "Gestionnaire de langues…", action: function () { afficher("traductions"); S.pages.traductions.gestionnaire(); } },
       { texte: "Visite guidée", action: visite },
+      Stats.configure() ? { texte: (Stats.choix() === false ? "☐" : "☑") + "  Statistiques anonymes d'utilisation", info: Stats.AVIS, action: function () {
+        var actif = Stats.choix() === false; Stats.definir(actif);
+        notifier(actif ? "Statistiques anonymes envoyées. Merci !" : "Statistiques anonymes : plus rien n'est envoyé.");
+      } } : null,
       { texte: "À propos d'excel2suso", action: aPropos }
     ];
   }
@@ -2155,9 +2210,10 @@
       etape("Prêt", 100);
       setTimeout(function () { $("#demarrage").classList.add("fini"); setTimeout(function () { $("#demarrage").remove(); }, 400); }, 250);
       if (!R.get("visite_vue", false) && !b) setTimeout(visite, 700);
+      setTimeout(Stats.avis, 1500);
     });
   }).catch(function (e) {
     etape("Démarrage impossible : " + e.message, 100);
   });
-  window.excel2suso = { S: S, afficher: afficher, verifier: verifier, Doc: Doc, ENVOI: ENVOI };
+  window.excel2suso = { S: S, afficher: afficher, verifier: verifier, Doc: Doc, ENVOI: ENVOI, Stats: Stats };
 })();

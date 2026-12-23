@@ -1,0 +1,6 @@
+{
+  "_aide": "Compteur des statistiques anonymes d'utilisation (GoatCounter). goatcounter : adresse du compteur, par exemple https://CODE.goatcounter.com ; cle_api : clé d'API limitée à « Record pageviews » (application de bureau et ligne de commande) ; tableau : adresse publique du tableau de bord, si vous l'avez rendu public. Vide : aucune statistique n'est envoyée.",
+  "goatcounter": "",
+  "cle_api": "",
+  "tableau": ""
+}

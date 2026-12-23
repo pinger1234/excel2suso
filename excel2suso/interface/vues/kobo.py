@@ -193,6 +193,7 @@ class ActionsKobo:
             remarques, joints = exporter_xlsform(valide, chemin, titre, variable)
         except Exception as e:  # noqa: BLE001
             return erreur(self, "Export impossible", str(e))
+        self.stat("export_xlsform")
         self.notifier("XLSForm enregistré" + (f", avec {len(joints)} fichier(s) à joindre" if joints else "") + ".")
         dialogue_remarques(self, "Export en XLSForm", remarques)
 
@@ -231,6 +232,7 @@ class ActionsKobo:
                     self._lancer_kobo(c, valide, None, titre, variable, deployer, memoire, forcer=True)
                 return
             memoire.apres_connexion()
+            self.stat("envoi_kobo")
             self.notifier("Formulaire envoyé à KoboToolbox" + (" et déployé" if deployer else "") + ".")
             dialogue_remarques(self, "Envoyé vers KoboToolbox", r.get("remarques", []), r.get("lien"))
         self._fil_import.termine.connect(fini)
@@ -260,6 +262,7 @@ class ActionsKobo:
         def fini(projet, rapport):
             self._fin_fil_import()
             memoire.apres_connexion()
+            self.stat("import_kobo")
             import re
             nom = re.sub(r'[\\/:*?"<>|]+', " ", f["titre"])[:60].strip() or "formulaire"
             chemin = Path(dossier) / f"{nom}.xlsx"

@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <!-- Politique de sécurité : scripts, styles, polices et moteur viennent de l'application elle-même ; le hachage
      autorise le script de l'aperçu interactif (onglet ouvert par l'application). __APERCU__ est remplacé au service. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' '__APERCU__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="excel2suso-statistiques" content="__STATS__">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' '__APERCU__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' __STATS__; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>excel2suso</title>
 <meta name="description" content="excel2suso : rédigez vos questionnaires Survey Solutions, vérifiez-les en direct et envoyez-les au Designer, depuis le navigateur.">

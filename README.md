@@ -7,7 +7,7 @@ excel2suso crée et met à jour un questionnaire dans le **Designer de Survey So
 | `excel2suso/moteur/` | Le cœur d'excel2suso, sans interface : lecture du classeur, vérification, construction des commandes, dialogue avec le Designer |
 | `excel2suso/interface/` | Application de bureau d'excel2suso (PySide6 / Qt) |
 | `excel2suso/web/` | Application web (hors ligne via Pyodide) et serveur `excel2suso-web` |
-| `extension/` | Extension du navigateur : transmet les requêtes de l'application web au Designer et à Headquarters |
+| `extension/` | Extension du navigateur : transmet les requêtes de l'application web au Designer, à Headquarters et à KoboToolbox |
 | `pyproject.toml` | Description du paquet Python, pour l'installer avec pip |
 | `excel2suso.py`, `excel2suso_gui.py` | Lanceurs pour utiliser excel2suso sans l'installer, depuis ce dossier |
 | `modele_questionnaire.xlsx` + dossier `images/` | Le modèle avec un exemple complet, une feuille d'aide et les images de l'exemple |
@@ -395,6 +395,10 @@ La conversion reprend :
 
 Un rapport liste ce qui reste à compléter ou à vérifier. Détails : https://pinger1234.github.io/excel2suso/docs/odk-kobotoolbox.html
 
+### Vers KoboToolbox et ODK
+
+Dans l'autre sens, un questionnaire excel2suso (ou repris du Designer, de Headquarters ou d'un PDF) s'exporte en **XLSForm** (`--xlsform formulaire.xlsx`, ou menu **⋯ → Exporter en XLSForm**), s'envoie et se déploie sur **KoboToolbox** (`--vers-kobo`, ou **Envoyer vers KoboToolbox…**), et un formulaire de votre compte KoboToolbox se récupère avec ses fichiers joints (`--depuis-kobo UID`, `--depuis-kobo liste`, ou carte **Récupérer depuis KoboToolbox**). La clé d'API se donne dans `KOBO_TOKEN` en ligne de commande. La colonne `excel2suso_csharp` du XLSForm garde les expressions C# d'origine pour un aller-retour exact. Détails : https://pinger1234.github.io/excel2suso/docs/kobotoolbox.html
+
 Le modèle se remplit dans Excel, LibreOffice ou Google Sheets (en le téléchargeant ensuite en `.xlsx`), ou directement dans l'éditeur d'excel2suso. Il contient des listes déroulantes pour `type`, `portee`, `affichage`, `combobox`, `type_variable` et `exporter`.
 
 ---
@@ -411,6 +415,10 @@ excel2suso-web                 # ouvre http://localhost:8765 ; --port, --hote, -
 ```
 
 Le mot de passe est transmis à chaque demande et jamais enregistré ; le serveur écoute sur 127.0.0.1 par défaut et ne journalise pas les requêtes.
+
+### Statistiques anonymes d'utilisation
+
+Sauf refus, excel2suso compte quelles fonctions servent (nom de la fonction dans une liste fixe, interface, version, système), au plus une fois par lancement : jamais le contenu d'un questionnaire, une adresse de serveur ou un identifiant. Un avis s'affiche au premier lancement ; on refuse avec son bouton **Refuser**, la case du menu **⋯**, `--sans-statistiques` ou `EXCEL2SUSO_STATISTIQUES=non`. Le compteur (GoatCounter) se règle dans `excel2suso/moteur/ressources/statistiques.json` ; vide, rien n'est envoyé. Détails : https://pinger1234.github.io/excel2suso/docs/securite.html et https://pinger1234.github.io/excel2suso/chiffres.html
 
 ---
 

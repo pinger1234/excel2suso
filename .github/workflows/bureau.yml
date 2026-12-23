@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths: ["excel2suso/**", "tests/bureau_test.py", "tests/mise_a_jour_test.py", "tests/faux_*.py",
-            "tests/apercu_banc.py", ".github/workflows/bureau.yml"]
+            "tests/apercu_banc.py", "tests/statistiques_test.py", ".github/workflows/bureau.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,4 +23,6 @@ jobs:
       - name: Application de bureau (mot de passe, lien classeur-questionnaire, recherche)
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python tests/bureau_test.py
+        run: |
+          python tests/bureau_test.py
+          python tests/statistiques_test.py --sans-web

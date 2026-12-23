@@ -106,6 +106,7 @@ Voir [Vers KoboToolbox et ODK](kobotoolbox.html).
 | `SUSO_PASSWORD` | Mot de passe du Designer ou de Headquarters, pour un usage automatisé (sinon demandé au clavier) |
 | `SUSO_DESIGNER_LOGIN`, `SUSO_DESIGNER_PASSWORD`, `SUSO_DESIGNER_URL` | Identifiants du Designer pour compléter une récupération Headquarters |
 | `KOBO_TOKEN` | Clé d'API KoboToolbox (sinon `--login` et le mot de passe) |
+| `EXCEL2SUSO_STATISTIQUES` | `non` : ne jamais envoyer de statistiques anonymes d'utilisation (voir [Sécurité et confidentialité](securite.html#statistiques-anonymes-d-utilisation)) ; `--sans-statistiques` : pour une seule commande |
 | `KOBO_PASSWORD` | Mot de passe KoboToolbox avec `--login`, pour un usage automatisé (sinon demandé au clavier) |
 | `EXCEL2SUSO_LANGUES` | Dossier des modules de langue |
 | `EXCEL2SUSO_SANS_DEMARRAGE` | `1` : lancer l'application sans écran de démarrage |

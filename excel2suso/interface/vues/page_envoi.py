@@ -505,6 +505,7 @@ class PageEnvoi(QScrollArea):
             return
         if ok:
             self.memoriser.apres_connexion()
+            self.fenetre.stat("envoi_designer" if self.mode == "nouveau" else "mise_a_jour_designer")
             self._dernier_etat = "✓ Envoi terminé."
             self.fenetre.notifier("Questionnaire envoyé au Designer 🎉\ufe0e")
             if self.mode == "nouveau":
@@ -550,6 +551,7 @@ class PageEnvoi(QScrollArea):
 
     def _fin_compilation(self, resultat):
         self._liberer_compilation()
+        self.fenetre.stat("compilation")
         self._afficher_compilation(resultat)
         self.fenetre.activite_fin(resultat.ok, "Compilation terminée",
                                   "Compilation réussie." if resultat.ok

@@ -6,6 +6,10 @@ on:
   push:
     branches: [main]
     paths: ["site/**", "outils/site/**", "excel2suso/**", "docs/captures/**", "excel2suso/__init__.py", ".github/workflows/pages.yml"]
+  release:
+    types: [published]
+  schedule:
+    - cron: "41 4 * * 1"      # chaque lundi : chiffres de téléchargement à jour
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +30,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Génération du site et de la documentation
+        env:
+          GITHUB_TOKEN: ${{ github.token }}    # lecture des chiffres de téléchargement (API des versions)
         run: |
           pip install markdown pillow openpyxl
           python outils/site/generer.py

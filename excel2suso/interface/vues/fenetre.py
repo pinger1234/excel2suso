@@ -147,6 +147,38 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
             self.document.nouveau()
             self._apres_chargement()
             self.afficher("accueil")
+        QTimer.singleShot(1200, self._avis_statistiques)
+
+    # ================================================================= statistiques anonymes
+    def stat(self, fonction):
+        """Utilisation d'une fonction, comptée de façon anonyme (sauf refus) : voir moteur/statistiques.py."""
+        from excel2suso.moteur import statistiques
+        if self.reglages.get("statistiques") is not None:      # rien avant l'avis du premier lancement
+            statistiques.signaler(fonction, "bureau", self.reglages)
+
+    def _avis_statistiques(self):
+        from excel2suso.moteur import statistiques
+        if not statistiques.configuree() or statistiques.refus_environnement():
+            return
+        if self.reglages.get("statistiques") is None:
+            boite = QMessageBox(self)
+            boite.setWindowTitle("Statistiques anonymes d'utilisation")
+            boite.setText("Aidez à améliorer excel2suso")
+            boite.setInformativeText(statistiques.AVIS)
+            ok = boite.addButton("D'accord", QMessageBox.AcceptRole)
+            boite.addButton("Refuser", QMessageBox.RejectRole)
+            boite.setDefaultButton(ok)
+            boite.exec()
+            self.reglages["statistiques"] = boite.clickedButton() is ok
+            self.reglages.enregistrer()
+            if hasattr(self, "action_statistiques"):
+                self.action_statistiques.setChecked(self.reglages["statistiques"])
+        self.stat("demarrage")
+
+    def basculer_statistiques(self, actif):
+        self.reglages["statistiques"] = bool(actif)
+        self.reglages.enregistrer()
+        self.notifier("Statistiques anonymes : " + ("envoyées. Merci !" if actif else "plus rien n'est envoyé."))
 
     # ================================================================= construction
     def _barre_laterale(self):
@@ -261,6 +293,15 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
         menu.addAction("Raccourcis clavier", self.aide_raccourcis)
         menu.addAction("Gestionnaire de langues…", self.gestionnaire_langues)
         menu.addAction("Visite guidée", self.visite)
+        from excel2suso.moteur import statistiques
+        if statistiques.configuree():
+            self.action_statistiques = menu.addAction("Statistiques anonymes d'utilisation")
+            self.action_statistiques.setCheckable(True)
+            self.action_statistiques.setChecked(self.reglages.get("statistiques") is not False
+                                                and not statistiques.refus_environnement())
+            self.action_statistiques.setEnabled(not statistiques.refus_environnement())
+            self.action_statistiques.setToolTip(statistiques.AVIS)
+            self.action_statistiques.toggled.connect(self.basculer_statistiques)
         from ..modeles import association
         if association.disponible():
             self.action_association = menu.addAction("« Ouvrir avec excel2suso » sur les fichiers Excel",
@@ -447,6 +488,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
     def nouveau(self):
         if self._peut_abandonner():
             self._charger(self.document.nouveau)
+            self.stat("nouveau")
             self.afficher("questions")
             self.notifier("Nouveau questionnaire : ajoutez des questions avec « ＋ Ajouter ».")
 
@@ -455,6 +497,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
             dossier = Path(tempfile.gettempdir()) / "excel2suso_exemple"
             dossier.mkdir(exist_ok=True)
             if self._charger(lambda: self.document.exemple(dossier)):
+                self.stat("exemple")
                 self.afficher("questions")
                 self.notifier("Exemple chargé : parcourez les lignes pour voir chaque possibilité.")
 
@@ -467,6 +510,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
         if chemin and self._est_xlsform(chemin):
             return self.convertir_odk(chemin, verifie=True)
         if chemin and self._charger(lambda: self.document.ouvrir(chemin), chemin):
+            self.stat("ouvrir")
             self.afficher("questions")
             self.notifier(f"« {Path(chemin).name} » ouvert.")
 
@@ -499,6 +543,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
             return erreur(self, "Conversion impossible", f"Impossible de lire ce formulaire :\n{e}")
         QApplication.restoreOverrideCursor()
         self._apres_chargement()
+        self.stat("conversion_xlsform")
         self.afficher("questions")
         self.notifier("Formulaire ODK / KoboToolbox converti : enregistrez le classeur (Ctrl+S), puis vérifiez les "
                       "points signalés.", duree=5000)
@@ -567,6 +612,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
 
     def _import_termine(self, chemin, projet, rapport):
         self._fin_fil_import()
+        self.stat("import_pdf")
         self.document.charger_projet(projet)
         self.document.modifie = True
         self.document.chemin_suggere = str(Path(chemin).with_suffix(".xlsx"))
@@ -612,6 +658,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
 
     def _import_designer_termine(self, chemin, qid, projet, rapport):
         self._fin_fil_import()
+        self.stat("import_designer")
         self.document.charger_projet(projet)
         self.document.chemin = chemin
         self.document.rapport_import = rapport
@@ -660,6 +707,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
 
     def _import_hq_termine(self, chemin, projet, rapport):
         self._fin_fil_import()
+        self.stat("import_headquarters")
         self.document.charger_projet(projet)
         self.document.chemin = chemin
         self.document.rapport_import = rapport
@@ -697,6 +745,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
             erreur(self, "Aperçu", f"Impossible d'écrire l'aperçu : {e}")
             return
         webbrowser.open(chemin.as_uri())
+        self.stat("apercu")
         self.notifier("Aperçu ouvert dans le navigateur. Après une modification, cliquez de nouveau sur Aperçu (F5).",
                       duree=5000)
 
@@ -729,6 +778,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
         except Exception as e:  # noqa: BLE001
             erreur(self, "Modèle", str(e))
             return
+        self.stat("modele")
         suite = QMessageBox(self)
         suite.setWindowTitle("Modèle enregistré")
         suite.setText(f"Le modèle a été enregistré :\n{chemin}")

@@ -300,3 +300,7 @@ h2.section { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .recherche input:not(:placeholder-shown) ~ kbd { display: none; }
+/* chiffres d'utilisation */
+.chiffre-cle { font-size: 1.15rem; margin: 8px 0 18px; }
+.chiffre-cle b { font-size: 2.2rem; letter-spacing: -.02em; margin-right: 6px; }
+td.nombre { text-align: right; font-variant-numeric: tabular-nums; }

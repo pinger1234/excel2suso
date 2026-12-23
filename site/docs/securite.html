@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1e1b4b">
 <link rel="icon" type="image/png" sizes="32x32" href="../icone-32.png">
 <link rel="apple-touch-icon" href="../icone-180.png">
-<link rel="stylesheet" href="../assets/site.css?v=ed1f5fd72b">
+<link rel="stylesheet" href="../assets/site.css?v=f322e70d43">
 </head>
 <body>
 <a class="sr" href="#contenu">Aller au contenu</a>
@@ -59,13 +59,27 @@
 <td>Clé d'API ou identifiants, formulaire XLSForm et ses fichiers joints</td>
 </tr>
 <tr>
+<td>Le compteur de statistiques (GoatCounter), sauf refus</td>
+<td>Première utilisation de chaque fonction, au plus une fois par lancement</td>
+<td>Nom de la fonction, interface, version, système</td>
+</tr>
+<tr>
 <td>Aucune autre</td>
 <td>—</td>
 <td>—</td>
 </tr>
 </tbody>
 </table></div>
-<p>La traduction automatique s'exécute entièrement sur votre ordinateur. excel2suso n'envoie ni statistiques d'usage, ni rapport d'erreur, ni aucune donnée à son auteur ou à un tiers.</p>
+<p>La traduction automatique s'exécute entièrement sur votre ordinateur. excel2suso n'envoie ni rapport d'erreur, ni contenu de questionnaire, ni aucune donnée personnelle à son auteur ou à un tiers.</p>
+<h2 id="statistiques-anonymes-d-utilisation">Statistiques anonymes d'utilisation<a class="ancre" href="#statistiques-anonymes-d-utilisation" title="Lien vers cette section">#</a></h2>
+<p>Pour savoir quelles fonctions améliorer, excel2suso compte leur utilisation, sauf refus. Un avis s'affiche au premier lancement, et rien n'est envoyé avant.</p>
+<ul>
+<li><strong>Envoyé</strong> : le nom de la fonction, pris dans une liste fixe (voir <a href="../chiffres.html">Chiffres d'utilisation</a>), l'interface (bureau, web, ligne de commande), la version et la famille du système ou le type de navigateur.</li>
+<li><strong>Jamais envoyé</strong> : contenu, titre ou nom d'un questionnaire, adresse de serveur, identifiant, mot de passe, clé d'API, nom de fichier, identifiant de personne ou d'appareil. Une fonction hors de la liste est refusée par le code avant tout envoi.</li>
+<li><strong>Fréquence</strong> : chaque fonction au plus une fois par lancement.</li>
+<li><strong>Refuser</strong> : bouton <strong>Refuser</strong> de l'avis, ou case <strong>Statistiques anonymes d'utilisation</strong> du menu <strong>⋯</strong>. En ligne de commande : <code>--sans-statistiques</code>, ou <code>EXCEL2SUSO_STATISTIQUES=non</code> pour toujours. <code>DO_NOT_TRACK=1</code>, « Do Not Track » du navigateur et la variable <code>CI</code> valent refus.</li>
+<li><strong>Compteur</strong> : adresse indiquée dans <code>excel2suso/moteur/ressources/statistiques.json</code>. Une organisation peut utiliser son propre compteur avec la variable <code>EXCEL2SUSO_STATISTIQUES_CONFIG</code> (chemin d'un fichier de même forme). Sans compteur, rien n'est envoyé.</li>
+</ul>
 <h2 id="mots-de-passe">Mots de passe<a class="ancre" href="#mots-de-passe" title="Lien vers cette section">#</a></h2>
 <ul>
 <li>Le mot de passe n'est <strong>jamais</strong> écrit dans un fichier d'excel2suso. S'il est gardé (case « Se souvenir du mot de passe »), c'est chiffré, par le trousseau du système ou par le navigateur, et il est <strong>oublié après 2 jours sans utilisation</strong>.</li>
@@ -93,7 +107,7 @@
 <tbody>
 <tr>
 <td><code>.excel2suso.json</code> (dossier personnel)</td>
-<td>Adresse du Designer et de Headquarters, identifiant, fichiers récents, dernier questionnaire, thème ; jamais de mot de passe</td>
+<td>Adresse du Designer, de Headquarters et de KoboToolbox, identifiant, fichiers récents, dernier questionnaire, thème, choix pour les statistiques ; jamais de mot de passe</td>
 </tr>
 <tr>
 <td><code>.excel2suso/langues/</code> (dossier personnel)</td>
@@ -111,7 +125,7 @@
 <nav class="suite" aria-label="Pages voisines"><a href="depannage.html"><small>← Précédent</small>Dépannage</a><a class="apres" href="notes-de-version.html"><small>Suivant →</small>Notes de version</a></nav>
 <p class="meta">Documentation d'excel2suso 2.1.1</p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#echanges-reseau">Échanges réseau</a></li><li><a href="#mots-de-passe">Mots de passe</a></li><li><a href="#application-web-et-extension">Application web et extension</a></li><li><a href="#donnees-conservees-sur-le-poste">Données conservées sur le poste</a></li><li><a href="#donnees-des-enquetes">Données des enquêtes</a></li></ul></aside>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#echanges-reseau">Échanges réseau</a></li><li><a href="#statistiques-anonymes-d-utilisation">Statistiques anonymes d'utilisation</a></li><li><a href="#mots-de-passe">Mots de passe</a></li><li><a href="#application-web-et-extension">Application web et extension</a></li><li><a href="#donnees-conservees-sur-le-poste">Données conservées sur le poste</a></li><li><a href="#donnees-des-enquetes">Données des enquêtes</a></li></ul></aside>
 </div>
 </main>
 <footer class="pied"><div class="wrap">
@@ -120,10 +134,10 @@
 <p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
 <div><h4>Produit</h4><ul><li><a href="../index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="../index.html#telecharger">Télécharger</a></li><li><a href="../docs/notes-de-version.html">Notes de version</a></li></ul></div>
 <div><h4>Documentation</h4><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
-<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../confidentialite.html">Confidentialité</a></li></ul></div>
+<div><h4>Ressources</h4><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../chiffres.html">Chiffres d'utilisation</a></li><li><a href="../confidentialite.html">Confidentialité</a></li></ul></div>
 </div>
 <div class="bas"><span>excel2suso 2.1.1 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>
-<script src="../assets/site.js?v=ed1f5fd72b" defer></script>
+<script src="../assets/site.js?v=f322e70d43" defer></script>
 </body>
 </html>

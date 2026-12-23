@@ -46,5 +46,5 @@ include = ["excel2suso*"]
 
 [tool.setuptools.package-data]
 "excel2suso.interface" = ["ressources/*.png", "ressources/*.ico", "ressources/polices/*"]
-"excel2suso.moteur" = ["ressources/*.png", "ressources/*.js", "ressources/*.css"]
+"excel2suso.moteur" = ["ressources/*.png", "ressources/*.js", "ressources/*.css", "ressources/*.json"]
 "excel2suso.web" = ["static/*"]
