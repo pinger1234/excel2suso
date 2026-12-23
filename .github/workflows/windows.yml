@@ -32,7 +32,7 @@ jobs:
           dist\excel2suso\excel2suso_cli.exe essai.xlsx --modele
           dist\excel2suso\excel2suso_cli.exe essai.xlsx --dry-run
           dist\excel2suso\excel2suso_cli.exe --langues | findstr /C:"Moteur de traduction : pr"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: excel2suso-windows
           path: dist/excel2suso
@@ -43,7 +43,7 @@ jobs:
           MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
           MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
         run: windows/msix/construire_msix.ps1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: excel2suso-msix
           path: |
