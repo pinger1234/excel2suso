@@ -40,9 +40,10 @@ jobs:
           print("Aucune vulnérabilité corrigeable.")
           PY
       - name: "Pyodide et roues de l'application web, empreintes SHA-256"
-        run: python -m excel2suso.web.pyodide_local /tmp/pyodide
+        run: |
+          pip install -r requirements.txt
+          python -m excel2suso.web.pyodide_local /tmp/pyodide
       - name: Tests d'intrusion (extension et serveur)
         run: |
           node tests/extension_securite.mjs
-          pip install -r requirements.txt
           python tests/serveur_securite.py

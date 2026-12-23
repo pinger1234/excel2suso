@@ -38,6 +38,7 @@ jobs:
   essayer:
     needs: construire
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
         python: ["3.10", "3.13"]

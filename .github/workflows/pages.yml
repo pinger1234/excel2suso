@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Génération du site et de la documentation
         run: |
-          pip install markdown pillow
+          pip install markdown pillow openpyxl
           python outils/site/generer.py
           python -m excel2suso.web.pyodide_local site/app/pyodide   # Pyodide servi par le site, vérifié (SHA-256)
           pip wheel --no-deps -w site/telechargements .   # paquet pip servi par le site (installation, ligne de commande)
