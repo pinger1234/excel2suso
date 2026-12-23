@@ -52,7 +52,6 @@ dossier = Path(tempfile.mkdtemp())
 CONFIG = dossier / "statistiques.json"
 CONFIG.write_text(json.dumps({"goatcounter": "http://127.0.0.1:8793", "cle_api": "cle-test"}), encoding="utf-8")
 os.environ["EXCEL2SUSO_STATISTIQUES_CONFIG"] = str(CONFIG)
-os.environ["HOME"] = os.environ["USERPROFILE"] = str(dossier)          # réglages de test
 
 from excel2suso.moteur import statistiques as S  # noqa: E402
 
@@ -102,7 +101,7 @@ verifier("adresse non chiffrée refusée", S.configuree(), False)
 CONFIG.write_text(json.dumps({"goatcounter": "http://127.0.0.1:8793", "cle_api": "cle-test"}), encoding="utf-8")
 
 # ------------------------------------------------------------------ ligne de commande
-env = dict(os.environ, PYTHONPATH=RACINE)
+env = dict(os.environ, PYTHONPATH=RACINE, HOME=str(dossier), USERPROFILE=str(dossier))   # réglages de test
 classeur = str(dossier / "cli.xlsx")
 
 
