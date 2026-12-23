@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF import — excel2suso documentation</title>
+<meta name="description" content="For a questionnaire you cannot access in the Designer — received from a partner, for example — excel2suso converts its PDF export into a workbook.">
+<meta property="og:title" content="PDF import — excel2suso documentation">
+<meta property="og:description" content="For a questionnaire you cannot access in the Designer — received from a partner, for example — excel2suso converts its PDF export into a workbook.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/import-pdf.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/import-pdf.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html" class="actif" aria-current="page">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Reusing a questionnaire</span></div>
+<h1>PDF import</h1>
+<p class="resume">For a questionnaire you cannot access in the Designer — received from a partner, for example — excel2suso converts its PDF export into a workbook.</p>
+<h2 id="start-the-import">Start the import<a class="ancre" href="#start-the-import" title="Link to this section">#</a></h2>
+<p>The Designer exports a questionnaire as PDF (<strong>PDF</strong> button of the questionnaire list). excel2suso converts that export, in French or English:</p>
+<ul>
+<li><strong>Desktop app and web app</strong>: <strong>Import a Designer PDF</strong> card on the home page, the <strong>⋯</strong> menu, or drop the PDF on the window. In the web app, the PDF is read by the browser itself, without server or extension. On first use, the browser downloads the PDF reading modules (about 6 MB, connection needed), then keeps them for next times, even offline;</li>
+<li><strong>Command line</strong>: <code>excel2suso new_workbook.xlsx --depuis-pdf export.pdf</code>.</li>
+</ul>
+<h2 id="what-is-imported">What is imported<a class="ancre" href="#what-is-imported" title="Link to this section">#</a></h2>
+<p>Sections, subsections, rosters (size or fixed list), every kind of question, calculated variables, static texts, titles, instructions, conditions, validations and messages (with warnings), filters, critical questions, scope, complete category lists (PDF appendix) and special values.</p>
+<p><strong>Missing from the PDF, so not imported</strong>: variable labels, input masks, number of decimals, roster row title and display, static text formatting, images, translations, critical rules, lookup tables, and the content of macros.</p>
+<h2 id="the-report">The report<a class="ancre" href="#the-report" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Section, Content"><table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Counts</strong></td>
+<td>Sections, subsections, rosters, questions and variables, compared with the PDF's cover page</td>
+</tr>
+<tr>
+<td><strong>To complete</strong></td>
+<td>The content of macros, which the PDF does not print; the <code>macros</code> sheet is created with their names</td>
+</tr>
+<tr>
+<td><strong>Assumptions</strong></td>
+<td>Cascades attached from common codes; duplicate labels numbered; “Signature…” photo questions in signature mode</td>
+</tr>
+<tr>
+<td><strong>To review</strong></td>
+<td>The PDF's word breaks where excel2suso hesitated</td>
+</tr>
+</tbody>
+</table></div>
+<p>The report itself is written in French.</p>
+<div class="admonition tip">
+<p class="admonition-title">Prefer a more complete source</p>
+<p>When the questionnaire is accessible in a Designer or on a Headquarters server, prefer those imports: they bring back more items and make no assumptions.</p>
+</div>
+<nav class="suite" aria-label="Neighbouring pages"><a href="import-headquarters.html"><small>← Previous</small>Retrieval from Headquarters</a><a class="apres" href="odk-kobotoolbox.html"><small>Next →</small>ODK and KoboToolbox forms</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#start-the-import">Start the import</a></li><li><a href="#what-is-imported">What is imported</a></li><li><a href="#the-report">The report</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

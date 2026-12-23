@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command line — excel2suso documentation</title>
+<meta name="description" content="Every excel2suso operation is available on the command line, for automation, continuous integration or server work.">
+<meta property="og:title" content="Command line — excel2suso documentation">
+<meta property="og:description" content="Every excel2suso operation is available on the command line, for automation, continuous integration or server work.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/ligne-de-commande.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/ligne-de-commande.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html" class="actif" aria-current="page">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Reference</span></div>
+<h1>Command line</h1>
+<p class="resume">Every excel2suso operation is available on the command line, for automation, continuous integration or server work.</p>
+<h2 id="examples">Examples<a class="ancre" href="#examples" title="Link to this section">#</a></h2>
+<pre><code class="language-bash"># Generate the template (with the example, or blank)
+excel2suso questionnaire.xlsx --modele
+excel2suso questionnaire.xlsx --modele --vierge
+
+# Check without sending anything (commands are written to commandes.json)
+excel2suso questionnaire.xlsx --dry-run
+
+# Interactive preview, to open in a browser (questionnaire_apercu.html)
+excel2suso questionnaire.xlsx --apercu
+
+# Create a new questionnaire
+excel2suso questionnaire.xlsx --login MY_LOGIN \
+    --titre &quot;Household survey 2027&quot; --variable household_survey_2027
+
+# Update an existing questionnaire, without duplicates
+excel2suso questionnaire.xlsx --login MY_LOGIN \
+    --questionnaire-id 0f1e2d3c4b5a69788796a5b4c3d2e1f0 --remplacer
+
+# Compile only (errors linked to the workbook rows)
+excel2suso questionnaire.xlsx --login MY_LOGIN \
+    --questionnaire-id 0f1e2d3c4b5a69788796a5b4c3d2e1f0 --compiler
+
+# Reuse an existing questionnaire
+excel2suso new.xlsx --login MY_LOGIN --depuis-designer LINK_OR_ID
+excel2suso new.xlsx --depuis-headquarters https://server --login API_ACCOUNT --questionnaire ID
+excel2suso new.xlsx --depuis-pdf export.pdf
+excel2suso new.xlsx --depuis-odk kobo_form.xlsx
+excel2suso new.xlsx --depuis-kobo FORM_ID
+
+# KoboToolbox and ODK (API key in KOBO_TOKEN)
+excel2suso questionnaire.xlsx --xlsform xlsform_form.xlsx
+excel2suso questionnaire.xlsx --vers-kobo --titre &quot;Household survey 2027&quot;
+
+# Translate offline
+excel2suso questionnaire.xlsx --traduire English,Español
+</code></pre>
+<p>Without installation, replace <code>excel2suso</code> with <code>python excel2suso.py</code>; with the Windows executable, with <code>excel2suso_cli.exe</code>. Command-line messages are in French.</p>
+<h2 id="options">Options<a class="ancre" href="#options" title="Link to this section">#</a></h2>
+<h3 id="sending-to-the-designer">Sending to the Designer<a class="ancre" href="#sending-to-the-designer" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Option, Role"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--designer URL</code></td>
+<td>Designer address (Designer installed by your organisation)</td>
+</tr>
+<tr>
+<td><code>--login</code></td>
+<td>Username or e-mail of the Designer account</td>
+</tr>
+<tr>
+<td><code>--titre</code>, <code>--variable</code></td>
+<td>Title and variable of the new questionnaire</td>
+</tr>
+<tr>
+<td><code>--public</code></td>
+<td>Make the new questionnaire public</td>
+</tr>
+<tr>
+<td><code>--questionnaire-id ID</code></td>
+<td>Work on an existing questionnaire (link or ID), with <code>--remplacer</code> or <code>--ajouter</code></td>
+</tr>
+<tr>
+<td><code>--remplacer</code></td>
+<td>Delete the whole content, then recreate it from the file</td>
+</tr>
+<tr>
+<td><code>--ajouter</code></td>
+<td>Add the content at the end</td>
+</tr>
+<tr>
+<td><code>--compiler</code></td>
+<td>With <code>--questionnaire-id</code> only: compile without sending anything</td>
+</tr>
+<tr>
+<td><code>--sans-compilation</code></td>
+<td>Do not compile after sending</td>
+</tr>
+<tr>
+<td><code>--dry-run</code></td>
+<td>Check without sending</td>
+</tr>
+<tr>
+<td><code>--apercu [FILE.html]</code></td>
+<td>Check, then write the <a href="apercu.html">interactive preview</a> (default: <code>&lt;workbook&gt;_apercu.html</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="template-and-import">Template and import<a class="ancre" href="#template-and-import" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: Option, Role"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--modele</code></td>
+<td>Write the Excel template to the given file</td>
+</tr>
+<tr>
+<td><code>--vierge</code></td>
+<td>With <code>--modele</code>: template without the example</td>
+</tr>
+<tr>
+<td><code>--depuis-designer LINK</code></td>
+<td>Import a questionnaire from the Designer</td>
+</tr>
+<tr>
+<td><code>--depuis-headquarters URL</code></td>
+<td>Retrieve from Headquarters; without <code>--questionnaire</code>, lists the questionnaires</td>
+</tr>
+<tr>
+<td><code>--questionnaire ID[$VERSION]</code></td>
+<td>Questionnaire and version to retrieve (default: the latest)</td>
+</tr>
+<tr>
+<td><code>--espace NAME</code></td>
+<td>Headquarters workspace (default: <code>primary</code>)</td>
+</tr>
+<tr>
+<td><code>--depuis-pdf PDF</code></td>
+<td>Convert a questionnaire's PDF export</td>
+</tr>
+<tr>
+<td><code>--depuis-odk FORM</code></td>
+<td>Convert an ODK / KoboToolbox form (XLSForm <code>.xlsx</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="xlsform-and-kobotoolbox">XLSForm and KoboToolbox<a class="ancre" href="#xlsform-and-kobotoolbox" title="Link to this section">#</a></h3>
+<p>See <a href="kobotoolbox.html">To KoboToolbox and ODK</a>.</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 3: Option, Role"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--xlsform FORM.xlsx</code></td>
+<td>Export the workbook to XLSForm (tables and images written next to it)</td>
+</tr>
+<tr>
+<td><code>--vers-kobo</code></td>
+<td>Send the workbook to KoboToolbox and deploy it</td>
+</tr>
+<tr>
+<td><code>--kobo-formulaire UID</code></td>
+<td>With <code>--vers-kobo</code>: form to replace</td>
+</tr>
+<tr>
+<td><code>--sans-deploiement</code></td>
+<td>With <code>--vers-kobo</code>: do not deploy</td>
+</tr>
+<tr>
+<td><code>--depuis-kobo UID</code></td>
+<td>Retrieve a KoboToolbox form (ID or link); <code>--depuis-kobo liste</code> lists your forms</td>
+</tr>
+<tr>
+<td><code>--kobo URL</code></td>
+<td>KoboToolbox server (default: <code>https://kf.kobotoolbox.org</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="translation">Translation<a class="ancre" href="#translation" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 4: Option, Role"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--traduire LANGUAGES</code></td>
+<td>Prefill, then translate into these languages (e.g. <code>English,Español</code>) and save</td>
+</tr>
+<tr>
+<td><code>--langue-source CODE</code></td>
+<td>Questionnaire language (<code>fr</code>, <code>en</code>…); default: <code>langue_par_defaut</code>, otherwise <code>fr</code></td>
+</tr>
+<tr>
+<td><code>--ecraser-traductions</code></td>
+<td>Also replace translations already entered</td>
+</tr>
+<tr>
+<td><code>--installer-langues FILE…</code></td>
+<td>Install language modules, offline</td>
+</tr>
+<tr>
+<td><code>--langues</code></td>
+<td>List the installed modules</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="statistics">Statistics<a class="ancre" href="#statistics" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 5: Option, Role"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--sans-statistiques</code></td>
+<td>Send no anonymous usage statistics for this command</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="passwords-and-environment-variables">Passwords and environment variables<a class="ancre" href="#passwords-and-environment-variables" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 6: Variable, Use"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SUSO_PASSWORD</code></td>
+<td>Password of the Designer or Headquarters, for automated use (otherwise asked at the keyboard)</td>
+</tr>
+<tr>
+<td><code>SUSO_DESIGNER_LOGIN</code>, <code>SUSO_DESIGNER_PASSWORD</code>, <code>SUSO_DESIGNER_URL</code></td>
+<td>Designer credentials to complete a Headquarters retrieval</td>
+</tr>
+<tr>
+<td><code>KOBO_TOKEN</code></td>
+<td>KoboToolbox API key (otherwise <code>--login</code> and the password)</td>
+</tr>
+<tr>
+<td><code>KOBO_PASSWORD</code></td>
+<td>KoboToolbox password with <code>--login</code>, for automated use (otherwise asked at the keyboard)</td>
+</tr>
+<tr>
+<td><code>EXCEL2SUSO_STATISTIQUES</code></td>
+<td><code>non</code>: never send anonymous usage statistics (see <a href="securite.html#anonymous-usage-statistics">Security and privacy</a>)</td>
+</tr>
+<tr>
+<td><code>EXCEL2SUSO_LANGUE</code></td>
+<td><code>en</code>: interactive preview (and desktop app) in English</td>
+</tr>
+<tr>
+<td><code>EXCEL2SUSO_LANGUES</code></td>
+<td>Folder of the language modules</td>
+</tr>
+<tr>
+<td><code>EXCEL2SUSO_SANS_DEMARRAGE</code></td>
+<td><code>1</code>: start the app without the startup screen</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="exit-codes">Exit codes<a class="ancre" href="#exit-codes" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 7: Code, Meaning"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Success; compilation succeeded</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Error (invalid workbook, connection refused, sending interrupted)</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Sending succeeded, but the compilation reports errors</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="python-module">Python module<a class="ancre" href="#python-module" title="Link to this section">#</a></h2>
+<pre><code class="language-python">from excel2suso import Classeur, Validateur
+
+projet = Validateur(Classeur.lire(&quot;questionnaire.xlsx&quot;)).valider()
+</code></pre>
+<nav class="suite" aria-label="Neighbouring pages"><a href="odk-kobotoolbox.html"><small>← Previous</small>ODK and KoboToolbox forms</a><a class="apres" href="depannage.html"><small>Next →</small>Troubleshooting</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#examples">Examples</a></li><li><a href="#options">Options</a><ul><li><a href="#sending-to-the-designer">Sending to the Designer</a></li><li><a href="#template-and-import">Template and import</a></li><li><a href="#xlsform-and-kobotoolbox">XLSForm and KoboToolbox</a></li><li><a href="#translation">Translation</a></li><li><a href="#statistics">Statistics</a></li></ul></li><li><a href="#passwords-and-environment-variables">Passwords and environment variables</a></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#python-module">Python module</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

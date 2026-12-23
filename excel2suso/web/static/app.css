@@ -1,9 +1,9 @@
 /* excel2suso — application web : reprise fidèle du thème de l'application de bureau (interface/vues/theme.py). */
 :root {
   --fond: #f6f7fb; --surface: #ffffff; --surface2: #f1f3f8; --bord: #e3e6ee;
-  --texte: #1f2430; --texte2: #5b6475; --texte3: #8a93a6;
+  --texte: #1f2430; --texte2: #5b6475; --texte3: #646c7e;
   --accent: #4f46e5; --accent-survol: #4338ca; --accent-doux: #eef0ff;
-  --ok: #059669; --ok-doux: #e7f8f1; --err: #dc2626; --err-doux: #fdecec;
+  --ok: #047857; --ok-doux: #e7f8f1; --err: #dc2626; --err-doux: #fdecec;
   --avert: #d97706; --avert-doux: #fff6e5; --barre: #1e1b4b; --barre-texte: #c7c9f5;
   --barre-actif: #312e81; --selection: #e0e3ff;
   --mono: "x2s Icones", "Consolas", "Menlo", "DejaVu Sans Mono", monospace;
@@ -11,7 +11,7 @@
 }
 :root.sombre {
   --fond: #14161c; --surface: #1c1f27; --surface2: #242833; --bord: #2e3340;
-  --texte: #e7e9ef; --texte2: #a3aabb; --texte3: #6f778a;
+  --texte: #e7e9ef; --texte2: #a3aabb; --texte3: #9098ab;
   --accent: #818cf8; --accent-survol: #a5b4fc; --accent-doux: #272a4a;
   --ok: #34d399; --ok-doux: #15302a; --err: #f87171; --err-doux: #3a1d20;
   --avert: #fbbf24; --avert-doux: #3a2f14; --barre: #0e0f14; --barre-texte: #9aa0b4;
@@ -48,7 +48,7 @@ a { color: var(--accent); }
 .marque img { border-radius: 7px; border: 1px solid rgba(255,255,255,.35); }
 .sous-logo { color: var(--barre-texte); font-size: 11.3px; padding: 2px 18px 14px; }
 .navigation { flex: 1; overflow-y: auto; }
-.navigation .titre-nav { color: var(--texte3); font-size: 10px; font-weight: 700; padding: 14px 24px 4px; letter-spacing: .02em; }
+.navigation .titre-nav { color: var(--barre-texte); opacity: .85; font-size: 10px; font-weight: 700; padding: 14px 24px 4px; letter-spacing: .02em; }
 .navigation button { display: flex; align-items: center; gap: 0; width: calc(100% - 20px); margin: 1px 10px; padding: 9px 14px; border: 0; border-radius: 8px;
   background: transparent; color: var(--barre-texte); cursor: pointer; text-align: left; white-space: pre; }
 .navigation button:hover { background: rgba(255,255,255,.06); color: white; }
@@ -80,6 +80,8 @@ a { color: var(--accent); }
 .btn:disabled { color: var(--texte3); border-color: var(--bord); background: var(--surface2); cursor: default; }
 .btn.principal { background: var(--accent); color: white; border-color: transparent; font-weight: 600; }
 .btn.principal:hover:not(:disabled) { background: var(--accent-survol); color: white; }
+:root.sombre .btn.principal, :root.sombre .btn.principal:hover:not(:disabled) { color: #0e0f14; }   /* contraste ≥ 4,5:1 */
+:root.sombre .avis a, :root.sombre .reseau a { color: var(--accent-survol); }
 .btn.principal:disabled { background: var(--texte3); color: var(--surface); }
 .btn.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
 .plat { background: transparent; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; }
@@ -356,3 +358,8 @@ dialog .boutons { display: flex; gap: 8px; align-items: center; }
 .bandeau-statistiques { position: fixed; right: 18px; bottom: 18px; max-width: 520px; z-index: 55; background: var(--surface); color: var(--texte);
   border: 1px solid var(--bord); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: grid; gap: 10px; font-size: 13.5px; line-height: 1.45; }
 .bandeau-statistiques .ligne-boutons { justify-content: flex-end; }
+/* accessibilité */
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+h1.titre-page { margin: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.arbre:focus-visible { outline-offset: -2px; }

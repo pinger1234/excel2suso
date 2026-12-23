@@ -29,6 +29,13 @@ TEXTES = {
            "3": "Allowed servers, removable in one click",
            "4": "Publish to KoboToolbox, retrieve your forms"},
 }
+# libellés de l'application, qui suit la langue du navigateur
+LIBELLES = {
+    "fr": {"exemple": "Partir de l'exemple", "tester": "Tester la connexion", "kobo": "Envoyer vers KoboToolbox…",
+           "lister": "Afficher mes formulaires", "serveur": "Serveur KoboToolbox", "identifiant": "Identifiant KoboToolbox"},
+    "en": {"exemple": "Start from the example", "tester": "Test the connection", "kobo": "Send to KoboToolbox…",
+           "lister": "List my forms", "serveur": "KoboToolbox server", "identifiant": "KoboToolbox username"},
+}
 
 
 def police(taille, gras=False):
@@ -115,7 +122,8 @@ async def prendre(extension, url):
                 if await pg.evaluate("!!(window.excel2suso && excel2suso.S.schema)"):
                     break
                 await pg.wait_for_timeout(500)
-            await pg.click(".carte:has-text(\"Partir de l'exemple\")")
+            lib = LIBELLES[langue]
+            await pg.click(f'.carte:has-text("{lib["exemple"]}")')
             for _ in range(120):
                 if await pg.evaluate("excel2suso.S.vue && excel2suso.S.vue.questions.length > 20"):
                     break
@@ -125,7 +133,7 @@ async def prendre(extension, url):
             await pg.fill("#e-url", "http://127.0.0.1:8766")
             await pg.fill("#e-login", "moi")                       # compte du faux Designer
             await pg.fill("#e-mdp", "secret")
-            await pg.click("text=Tester la connexion")
+            await pg.click(f"text={lib['tester']}")
             await pg.wait_for_timeout(4000)
             await pg.screenshot(path=tmp / "app.png")
             sw = ctx.service_workers[0] if ctx.service_workers else await ctx.wait_for_event("serviceworker")
@@ -138,10 +146,10 @@ async def prendre(extension, url):
                 await e.wait_for_timeout(600)
                 await e.screenshot(path=tmp / f"{nom}.png")
                 await e.close()
-            await pg.click("button:has-text('Envoyer vers KoboToolbox…')")
-            await pg.wait_for_selector("dialog[open] >> text=Afficher mes formulaires")
-            await pg.fill("dialog[open] input[aria-label='Serveur KoboToolbox']", "https://kf.kobotoolbox.org")
-            await pg.fill("dialog[open] input[aria-label='Identifiant KoboToolbox']", "enqueteur")
+            await pg.click(f"button:has-text('{lib['kobo']}')")
+            await pg.wait_for_selector(f"dialog[open] >> text={lib['lister']}")
+            await pg.fill(f"dialog[open] input[aria-label='{lib['serveur']}']", "https://kf.kobotoolbox.org")
+            await pg.fill(f"dialog[open] input[aria-label='{lib['identifiant']}']", "enqueteur")
             await pg.wait_for_timeout(500)
             await pg.screenshot(path=tmp / "kobo.png")
             t = TEXTES[langue]

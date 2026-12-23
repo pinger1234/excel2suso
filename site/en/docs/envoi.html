@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sending to the Designer — excel2suso documentation</title>
+<meta name="description" content="Sending creates or updates the questionnaire in your Designer account, then runs its compilation. Errors come back linked to the workbook rows.">
+<meta property="og:title" content="Sending to the Designer — excel2suso documentation">
+<meta property="og:description" content="Sending creates or updates the questionnaire in your Designer account, then runs its compilation. Errors come back linked to the workbook rows.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/envoi.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/envoi.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html" class="actif" aria-current="page">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Using the app</span></div>
+<h1>Sending to the Designer</h1>
+<p class="resume">Sending creates or updates the questionnaire in your Designer account, then runs its compilation. Errors come back linked to the workbook rows.</p>
+<h2 id="connection">Connection<a class="ancre" href="#connection" title="Link to this section">#</a></h2>
+<p>Enter the Designer address (<code>https://designer.mysurvey.solutions</code>, or that of a Designer installed by your organisation), your username and your password. <strong>Test the connection</strong> checks the credentials without sending anything.</p>
+<ul>
+<li>The address and username are remembered.</li>
+<li>The password is <strong>never</strong> written to an excel2suso file. The <strong>Remember the password on this computer</strong> box (ticked by default) hands it to Windows Credential Manager, macOS Keychain or Secret Service; it is <strong>forgotten after 2 days without use</strong> and asked again afterwards. Each successful connection extends the deadline; unticking the box deletes it immediately. Same rule for Headquarters and KoboToolbox, in the desktop app as in the web app.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Two-factor authentication</p>
+<p>A Designer account protected by two-factor authentication or a captcha cannot be used by excel2suso.</p>
+</div>
+<h2 id="the-three-modes">The three modes<a class="ancre" href="#the-three-modes" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Mode, Effect, Sending the same file again"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Effect</th>
+<th>Sending the same file again</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>New questionnaire</strong></td>
+<td>Creates a questionnaire and fills it</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Update</strong></td>
+<td>Deletes the questionnaire's content, then recreates it from the file: sections, cover page, categories, macros, tables, translations</td>
+<td>Gives exactly the same questionnaire, <strong>without duplicates</strong></td>
+</tr>
+<tr>
+<td><strong>Add at the end</strong></td>
+<td>Adds the file's content; updates the categories, macros, tables, images and translations with the same name</td>
+<td>Creates duplicate questions</td>
+</tr>
+</tbody>
+</table></div>
+<p>No need to delete the old version before sending the new one:</p>
+<ul>
+<li><strong>Each workbook remembers its questionnaire.</strong> After the first sending, the workbook is linked to the questionnaire created: when you reopen it, the Send page switches by itself to <strong>Update</strong> on that questionnaire. Another workbook never takes that link by mistake.</li>
+<li><strong>Choose…</strong> opens the list of your Designer questionnaires (yours and those shared with you), with a <strong>search</strong> by title; no more copying the link.</li>
+<li><strong>No copy by mistake.</strong> In <strong>New questionnaire</strong> mode, if your account already has a questionnaire with the same title, excel2suso offers to <strong>update</strong> it rather than creating a second one.</li>
+<li><strong>No leftovers.</strong> After an update, excel2suso rereads the questionnaire and deletes everything that does not come from this sending (section, cover page item, categories, macro, table, translation, image or rule of a previous version); the log shows what was removed.</li>
+</ul>
+<p><strong>Update</strong> mode recreates everything at each sending. It is the only way to guarantee that the questionnaire matches the file exactly, including after changes made by hand in the Designer. Question identifiers stay stable from one sending to the next: a questionnaire already deployed on Headquarters recognises the same questions in the new version.</p>
+<div class="admonition warning">
+<p class="admonition-title">Manual changes</p>
+<p>Update mode erases what was changed by hand in the Designer. The Designer's history lets you go back to a previous version. Test scenarios are never deleted.</p>
+</div>
+<h2 id="how-sending-works">How sending works<a class="ancre" href="#how-sending-works" title="Link to this section">#</a></h2>
+<ol>
+<li><strong>Check</strong> of the workbook; sending is impossible while an error remains.</li>
+<li><strong>Sending the commands</strong>, in this order: images, category lists, macros, tables, critical rules, cover page, sections and questions, roster row titles, translations.</li>
+<li><strong>Automatic retry</strong>: a command interrupted by a network outage is retried up to four times (after 2, 5 then 15 seconds).</li>
+<li><strong>Compilation</strong> by the Designer, as with the COMPILE button.</li>
+</ol>
+<p>A progress bar and a log follow each step. <strong>Stop</strong> interrupts the sending between two commands; then run again in Update mode.</p>
+<h2 id="compilation-and-errors">Compilation and errors<a class="ancre" href="#compilation-and-errors" title="Link to this section">#</a></h2>
+<p>The final badge shows <strong>✓ Compilation succeeded</strong> or <strong>✗ N error(s)</strong>. Each error is placed in the problem panel, linked to the workbook row: a click takes you there. Fix it, send again in Update mode, and the compilation is run again.</p>
+<figure markdown="0"><img src="../../images/compilation.png" alt="A WB0017 compilation error linked to the question concerned." loading="lazy"><figcaption>A WB0017 compilation error linked to the question concerned.</figcaption></figure>
+
+<p><strong>⚙ Compile</strong> runs the compilation alone, without sending anything — useful after a change made in the Designer. <strong>↗ Open in the Designer</strong> opens the questionnaire in the browser.</p>
+<p>The Send page also offers <strong>Send to KoboToolbox…</strong> and <strong>Export to XLSForm…</strong>: see <a href="kobotoolbox.html">To KoboToolbox and ODK</a>.</p>
+<nav class="suite" aria-label="Neighbouring pages"><a href="apercu.html"><small>← Previous</small>Interactive preview</a><a class="apres" href="kobotoolbox.html"><small>Next →</small>To KoboToolbox and ODK</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#connection">Connection</a></li><li><a href="#the-three-modes">The three modes</a></li><li><a href="#how-sending-works">How sending works</a></li><li><a href="#compilation-and-errors">Compilation and errors</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

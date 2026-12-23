@@ -3,7 +3,7 @@ name: Application web
 on:
   push:
     branches: [main]
-    paths: ["excel2suso/**", "extension/**", "outils/site/**", "tests/web_navigateur.py", "tests/web_requetes.py", "tests/faux_*.py", "tests/xlsform_*.py", "tests/odk_corpus.py", "tests/kobo_test.py", "tests/statistiques_test.py", "tests/extension_securite.mjs", "tests/serveur_securite.py", "tests/completion_*", "tests/apercu_*", ".github/workflows/web.yml"]
+    paths: ["excel2suso/**", "extension/**", "outils/site/**", "tests/web_navigateur.py", "tests/web_requetes.py", "tests/faux_*.py", "tests/xlsform_*.py", "tests/odk_corpus.py", "tests/kobo_test.py", "tests/statistiques_test.py", "tests/langue_test.py", "tests/accessibilite_*.py", "outils/traduction/**", "tests/extension_securite.mjs", "tests/serveur_securite.py", "tests/completion_*", "tests/apercu_*", ".github/workflows/web.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,6 +46,14 @@ jobs:
           pip install "PySide6>=6.5"
           sudo apt-get install -y -qq libegl1 libxkbcommon0 >/dev/null
           python tests/statistiques_test.py
+      - name: Interface en anglais (catalogue, bureau, aperçu, application web)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python tests/langue_test.py http://localhost:8000/app/
+      - name: Accessibilité de l'application web (axe-core, thèmes clair et sombre)
+        run: |
+          npm install --no-save axe-core@4
+          python tests/accessibilite_web.py http://localhost:8000/app/
       - name: Autocomplétion (mêmes résultats en JavaScript et en Python)
         run: |
           node tests/completion_test.mjs

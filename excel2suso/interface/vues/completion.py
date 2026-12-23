@@ -93,6 +93,7 @@ class Completion(QObject):
         self.editeur, self.mode, self.fournisseur = editeur, mode, fournisseur
         self.ctx = None
         self.liste = QListWidget(editeur)
+        self.liste.setProperty("sans_traduction", True)           # noms de variables, macros, fonctions
         self.liste.setObjectName("completion")
         self.liste.setWindowFlags(Qt.ToolTip)                    # fenêtre flottante qui ne prend pas le clavier
         self.liste.setAttribute(Qt.WA_ShowWithoutActivating)

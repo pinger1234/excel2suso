@@ -1663,7 +1663,7 @@
     }
     function etat(b, act) {
       if (act === false) return { c: "off", t: "Désactivé" };
-      if (b.e) return { c: "err", t: b.e + " erreur" + (b.e > 1 ? "s" : "") };
+      if (b.e) return { c: "err", t: b.e + " " + (b.e > 1 ? "erreurs" : "erreur") };
       if (b.q && b.r === b.q) return { c: "ok", t: "Terminé" };
       if (b.r) return { c: "encours", t: "Commencé · " + b.r + "/" + b.q };
       return { c: "vide", t: b.q ? "Non commencé" : "Aucune question" };
@@ -1713,7 +1713,7 @@
       nav.lastChild.classList.add("ap-nav-fin");
       nav.appendChild(h("p", { class: "ap-note", texte: "Aperçu approximatif : la compilation et le Testeur du Designer restent la référence." }));
       const c = $("#ap-compteur");
-      if (c) c.textContent = repondues + " / " + total + " réponses" + (erreurs ? " · " + erreurs + " erreur" + (erreurs > 1 ? "s" : "") : "");
+      if (c) c.textContent = repondues + " / " + total + " réponses" + (erreurs ? " · " + erreurs + " " + (erreurs > 1 ? "erreurs" : "erreur") : "");
     }
 
     // ---- rendu des éléments
@@ -2136,7 +2136,8 @@
       const tout = { erreurs: [], avertissements: [], critiques: [], sansReponse: [], questions: 0, repondues: 0 };
       actives.forEach(function (i) {
         const b = bilans[i];
-        ["erreurs", "avertissements", "critiques", "sansReponse"].forEach(function (c) { tout[c] = tout[c].concat(b[c]); });
+        tout.erreurs = tout.erreurs.concat(b.erreurs); tout.avertissements = tout.avertissements.concat(b.avertissements);   // sans chaîne : l'aperçu anglais remplace les textes
+        tout.critiques = tout.critiques.concat(b.critiques); tout.sansReponse = tout.sansReponse.concat(b.sansReponse);
         tout.questions += b.questions; tout.repondues += b.repondues;
       });
       const regles = E.reglesEnEchec();

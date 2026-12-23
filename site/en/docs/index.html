@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview — excel2suso documentation</title>
+<meta name="description" content="excel2suso turns an Excel workbook into a Survey Solutions questionnaire. This documentation covers installation, workbook design, the desktop app, sending to the Designer, reusing existing questionnaires and translation.">
+<meta property="og:title" content="Overview — excel2suso documentation">
+<meta property="og:description" content="excel2suso turns an Excel workbook into a Survey Solutions questionnaire. This documentation covers installation, workbook design, the desktop app, sending to the Designer, reusing existing questionnaires and translation.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/index.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/index.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html" class="actif" aria-current="page">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Getting started</span></div>
+<h1>Overview</h1>
+<p class="resume">excel2suso turns an Excel workbook into a Survey Solutions questionnaire. This documentation covers installation, workbook design, the desktop app, sending to the Designer, reusing existing questionnaires and translation.</p>
+<h2 id="what-is-excel2suso">What is excel2suso?<a class="ancre" href="#what-is-excel2suso" title="Link to this section">#</a></h2>
+<p>excel2suso is a questionnaire design tool for <strong>Survey Solutions</strong>, the World Bank's computer-assisted data collection platform. You describe the questionnaire in a workbook — one row per question, one column per property — or directly in the excel2suso editor. excel2suso checks the content, creates the questionnaire in your <strong>Designer</strong> account, runs the compilation and links each error to the workbook row that caused it.</p>
+<p>The workbook covers a whole questionnaire: cover page, sections, subsections, rosters, every kind of question, calculated variables, static texts, category lists, macros, lookup tables, images, critical rules, settings, metadata and translations.</p>
+<figure markdown="0"><img src="../../images/verification.png" alt="The excel2suso main window: questionnaire tree, row form and problem panel." loading="lazy"><figcaption>The excel2suso main window: questionnaire tree, row form and problem panel.</figcaption></figure>
+
+<h2 id="who-is-it-for">Who is it for?<a class="ancre" href="#who-is-it-for" title="Link to this section">#</a></h2>
+<ul>
+<li><strong>Questionnaire designers</strong> who prefer writing and reviewing in a spreadsheet, working together on one file, or comparing two versions row by row.</li>
+<li><strong>Statistical institutes and project teams</strong> who reuse modules from one survey to the next and want a questionnaire reproducible from a source file.</li>
+<li><strong>Multilingual teams</strong> who must produce and maintain several translations.</li>
+<li><strong>Technical teams</strong> who automate the production or checking of questionnaires, with the command line and the Python module.</li>
+</ul>
+<h2 id="principles">Principles<a class="ancre" href="#principles" title="Link to this section">#</a></h2>
+<p><strong>The workbook is the reference.</strong> The Excel file is the single source of the questionnaire. In <em>Update</em> mode, the Designer content is entirely recreated from the file: what you see in the workbook is exactly what is in the Designer.</p>
+<p><strong>Check before sending.</strong> The workbook is checked before any connection: types, variable names, options, rosters, cascades, categories, tables, translations, and expression syntax. Each problem gives the sheet and the row.</p>
+<p><strong>Nothing goes through a third party.</strong> excel2suso runs on your computer and talks directly to the Designer or Headquarters server you specify. Machine translation runs entirely offline.</p>
+<p><strong>Stable identifiers.</strong> The internal identifiers of questions derive from the questionnaire and the variable name. A new version sent from the same workbook keeps the same identifiers, which preserves the continuity of data and test scenarios.</p>
+<h2 id="where-to-start">Where to start<a class="ancre" href="#where-to-start" title="Link to this section">#</a></h2>
+<div class="cartes-doc">
+<a href="installation.html"><b>Install excel2suso</b><span>Windows executable, pip package or source folder.</span></a>
+<a href="prise-en-main.html"><b>Getting started</b><span>A first questionnaire sent to the Designer in a few minutes.</span></a>
+<a href="classeur.html"><b>The workbook</b><span>Sheets, columns and their rules.</span></a>
+<a href="import-designer.html"><b>Start from an existing questionnaire</b><span>Import from the Designer, Headquarters, a PDF or an ODK / KoboToolbox form.</span></a>
+</div>
+
+<div class="admonition note">
+<p class="admonition-title">Workbook language</p>
+<p>The interface is available in English and French. The workbook format itself (sheet names, column names, values such as <code>choix_unique</code> or <code>oui</code>) stays in French, so that the same workbook works everywhere.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Unofficial tool</p>
+<p>The Designer does not offer questionnaire import to users. excel2suso therefore uses the internal programming interface used by the Designer web application. This interface is not publicly documented and may change with a Designer update. excel2suso is not affiliated with the World Bank.</p>
+</div>
+<nav class="suite" aria-label="Neighbouring pages"><a class="apres" href="installation.html"><small>Next →</small>Installation</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#what-is-excel2suso">What is excel2suso?</a></li><li><a href="#who-is-it-for">Who is it for?</a></li><li><a href="#principles">Principles</a></li><li><a href="#where-to-start">Where to start</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

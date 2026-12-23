@@ -152,6 +152,8 @@ class Gestionnaire(BaseHTTPRequestHandler):
         base = STATIQUE
         if chemin.startswith("polices/"):
             base, chemin = POLICES, chemin[len("polices/"):]
+        if chemin == "en.json":                              # catalogue anglais, partagé avec l'application de bureau
+            base = Path(__file__).resolve().parents[1] / "moteur" / "ressources"
         fichier = (base / chemin).resolve()
         if not str(fichier).startswith(str(base.resolve())) or not fichier.is_file():
             fichier = STATIQUE / "index.html"
@@ -161,12 +163,14 @@ class Gestionnaire(BaseHTTPRequestHandler):
         if fichier.name == "index.html":
             from excel2suso.moteur.apercu import Apercu
             from excel2suso.moteur import statistiques
-            corps = corps.replace(b"__APERCU__", Apercu.empreinte_script().encode())
+            corps = corps.replace(b"'__APERCU__'", Apercu.empreintes_csp().encode())
             corps = corps.replace(b"__STATS__", statistiques.configuration().get("goatcounter", "").encode())
         self.send_response(200)
         type_mime = mimetypes.guess_type(fichier.name)[0] or "application/octet-stream"
         if fichier.suffix == ".webmanifest":
             type_mime = "application/manifest+json"
+        if fichier.suffix == ".json":
+            type_mime = "application/json"
         self.send_header("Content-Type", type_mime + ("; charset=utf-8" if type_mime.startswith(("text/", "application/javascript")) else ""))
         self.send_header("Content-Length", str(len(corps)))
         self.send_header("Cache-Control", "no-cache")

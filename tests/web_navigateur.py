@@ -257,7 +257,7 @@ async def test_extension(p):
     faux_designer.start(8766)
     faux_headquarters.start(8797)
     profil = tempfile.mkdtemp(prefix="excel2suso-profil-")
-    ctx = await p.chromium.launch_persistent_context(profil, channel="chromium", headless=True, viewport={"width": 1440, "height": 900},
+    ctx = await p.chromium.launch_persistent_context(profil, channel="chromium", headless=True, viewport={"width": 1440, "height": 900}, locale="fr-FR",
                                                      args=[f"--disable-extensions-except={EXTENSION}", f"--load-extension={EXTENSION}"])
     appairages = []
 
@@ -427,7 +427,7 @@ async def main():
         else:
             options = {"executable_path": "/usr/bin/google-chrome", "args": ["--no-sandbox"]} if "--chrome" in sys.argv else {}
             nav = await p.chromium.launch(**options)
-            ctx = await nav.new_context(viewport={"width": 1440, "height": 900})
+            ctx = await nav.new_context(viewport={"width": 1440, "height": 900}, locale="fr-FR")
             await test_moteur(ctx, "--hors-ligne" in sys.argv)
             await nav.close()
         print("OK")

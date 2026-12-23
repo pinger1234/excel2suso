@@ -15,13 +15,16 @@ L'application web est l'application de bureau dans le navigateur : mêmes pages 
 | Autocomplétion des noms existants (variables, `$macros`, `%substitutions%`) | ✓ hors ligne | ✓ | ✓ |
 | Enregistrer le classeur, le projet complet (classeur et images), les modèles | ✓ hors ligne | ✓ | ✓ |
 | Préremplir les traductions, gestionnaire de langues | ✓ hors ligne | ✓ | ✓ |
-| Convertir un formulaire ODK / KoboToolbox | ✓ hors ligne | ✓ | ✓ |
+| Convertir un formulaire ODK / KoboToolbox, exporter en XLSForm | ✓ hors ligne | ✓ | ✓ |
 | Importer un PDF du Designer | ✓ (connexion à la première utilisation) | ✓ | ✓ |
 | Envoyer au Designer, compiler, tester la connexion | — | ✓ | ✓ |
 | Importer depuis le Designer, récupérer depuis Headquarters | — | ✓ | ✓ |
+| Envoyer vers KoboToolbox, récupérer depuis KoboToolbox | — | ✓ | ✓ |
 | Traduction automatique | — | — | ✓ |
 
 Les derniers questionnaires sont gardés dans le navigateur : ils apparaissent dans **Reprendre** sur l'accueil et dans **⋯ → Fichiers récents**. Le dernier est rouvert au démarrage, comme dans l'application de bureau.
+
+L'interface suit la langue du navigateur (français, sinon anglais) ; **⋯ → Langue de l'interface / Interface language** la change.
 
 ## Comment fonctionne le mode hors ligne
 

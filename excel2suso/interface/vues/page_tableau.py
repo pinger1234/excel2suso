@@ -54,7 +54,8 @@ class ModeleQtTableau(QAbstractTableModel):
         if role != Qt.DisplayRole:
             return None
         if orientation == Qt.Horizontal:
-            return self.tableau.libelle_colonne(section)
+            from ..i18n import tr
+            return tr(self.tableau.libelle_colonne(section))
         return ("⚠ " if section in self.erreurs else "") + str(section + 1)
 
     def flags(self, index):
@@ -391,6 +392,7 @@ class PageTables(PageTableau):
 
     def _outils_specifiques(self, barre):
         self.choix = QComboBox()
+        self.choix.setAccessibleName("Table affichée")
         self.choix.setMinimumWidth(160)
         self.choix.currentTextChanged.connect(self._table_choisie)
         barre.insertWidget(0, etiquette("Table :"))

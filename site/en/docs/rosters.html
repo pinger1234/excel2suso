@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosters — excel2suso documentation</title>
+<meta name="description" content="A roster repeats a group of questions for each member, plot, visit or any other item of a list.">
+<meta property="og:title" content="Rosters — excel2suso documentation">
+<meta property="og:description" content="A roster repeats a group of questions for each member, plot, visit or any other item of a list.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/rosters.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/rosters.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html" class="actif" aria-current="page">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Designing the questionnaire</span></div>
+<h1>Rosters</h1>
+<p class="resume">A roster repeats a group of questions for each member, plot, visit or any other item of a list.</p>
+<h2 id="open-and-close-a-roster">Open and close a roster<a class="ancre" href="#open-and-close-a-roster" title="Link to this section">#</a></h2>
+<p>A roster opens with a <code>roster</code> row and closes with a <code>fin</code> row. Every row between the two is repeated. Rosters can be nested: each <code>fin</code> closes the last open group.</p>
+<h2 id="roster-size">Roster size<a class="ancre" href="#roster-size" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Source, Column, Rows created"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Column</th>
+<th>Rows created</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>entier</code> question placed above</td>
+<td><code>taille_roster</code></td>
+<td>As many as the value entered</td>
+</tr>
+<tr>
+<td><code>choix_multiple</code> or <code>oui_non</code> question</td>
+<td><code>taille_roster</code></td>
+<td>One per ticked answer</td>
+</tr>
+<tr>
+<td><code>liste</code> question</td>
+<td><code>taille_roster</code></td>
+<td>One per item entered</td>
+</tr>
+<tr>
+<td>Fixed list</td>
+<td><code>liste_fixe</code></td>
+<td>One per item: <code>1=Breakfast; 2=Lunch; 3=Dinner</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="display">Display<a class="ancre" href="#display" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: affichage, Presentation"><table>
+<thead>
+<tr>
+<th><code>affichage</code></th>
+<th>Presentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sous_section</code></td>
+<td>Each row is a subgroup (default)</td>
+</tr>
+<tr>
+<td><code>plat</code></td>
+<td>The questions of every row are shown one after another</td>
+</tr>
+<tr>
+<td><code>tableau</code></td>
+<td>One table row per item</td>
+</tr>
+<tr>
+<td><code>matrice</code></td>
+<td>Matrix of choice questions</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="row-titles">Row titles<a class="ancre" href="#row-titles" title="Link to this section">#</a></h2>
+<p>For a roster sized by an integer, <code>titre_roster</code> names a question of the roster whose answer is the title of each row — for example <code>nom_membre</code>. The following questions can then use it as a substitution: <code>Age of %nom_membre%</code>.</p>
+<h2 id="example">Example<a class="ancre" href="#example" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 3: type, variable, texte, taille_roster, titre_roster"><table>
+<thead>
+<tr>
+<th>type</th>
+<th>variable</th>
+<th>texte</th>
+<th>taille_roster</th>
+<th>titre_roster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>entier</td>
+<td>taille_menage</td>
+<td>How many people live in this household?</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>roster</td>
+<td>membres</td>
+<td>Household members</td>
+<td>taille_menage</td>
+<td>nom_membre</td>
+</tr>
+<tr>
+<td>texte</td>
+<td>nom_membre</td>
+<td>Member's first name</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>entier</td>
+<td>age</td>
+<td>Age of %nom_membre%</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fin</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="suite" aria-label="Neighbouring pages"><a href="choix-et-listes.html"><small>← Previous</small>Answers and lists</a><a class="apres" href="expressions.html"><small>Next →</small>Expressions and logic</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#open-and-close-a-roster">Open and close a roster</a></li><li><a href="#roster-size">Roster size</a></li><li><a href="#display">Display</a></li><li><a href="#row-titles">Row titles</a></li><li><a href="#example">Example</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

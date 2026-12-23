@@ -45,6 +45,7 @@ class DialogueKobo(QDialog):
         self.login = QLineEdit(reglages.get("kobo_login", ""))
         self.mdp = QLineEdit()
         self.mdp.setEchoMode(QLineEdit.Password)
+        self.url.setAccessibleName("Serveur KoboToolbox")
         f.addRow("Serveur", self.url)
         f.addRow("Clé d'API", self.jeton)
         f.addRow("ou identifiant", self.login)

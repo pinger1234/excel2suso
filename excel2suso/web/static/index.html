@@ -43,7 +43,7 @@
     <header class="entete">
       <button type="button" class="plat grand b-menu-nav" id="b-menu-nav" aria-label="Menu de navigation" aria-expanded="false" title="Navigation">☰</button>
       <div class="textes">
-        <div class="titre-page" id="titre-page"></div>
+        <h1 class="titre-page" id="titre-page"></h1>
         <div class="nom-fichier" id="nom-fichier"></div>
       </div>
       <button type="button" class="puce neutre" id="puce" hidden></button>
@@ -66,7 +66,7 @@
     </section>
   </div>
 </div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <input type="file" id="fichier" accept=".xlsx,.zip" hidden>
 <script src="moteur.js"></script>
 <script src="completion.js"></script>

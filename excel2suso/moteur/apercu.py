@@ -32,9 +32,10 @@ def _version():
 class Apercu:
     """Page d'aperçu d'un questionnaire validé (ProjetValide)."""
 
-    def __init__(self, valide, titre=""):
+    def __init__(self, valide, titre="", langue="fr"):
         self.valide = valide
         self.titre = titre or "Questionnaire"
+        self.langue = langue if langue in ("fr", "en") else "fr"
         self._macros = {m["nom"].lower(): m["contenu"] for m in valide.macros}
         self._compteur = 0
 
@@ -136,7 +137,7 @@ class Apercu:
             t = r["type"]
             if t == "couverture":
                 n = {"id": self._compteur, "t": "section", "v": None, "couverture": True,
-                     "texte": "Couverture", "enfants": []}
+                     "texte": "Cover page" if self.langue == "en" else "Couverture", "enfants": []}
                 self._compteur += 1
                 sections.append(n)
                 pile = [n]
@@ -211,28 +212,46 @@ class Apercu:
         }
 
     # ------------------------------------------------------------------ page
+    @staticmethod
+    def script(langue="fr"):
+        """apercu.js ; en anglais, ses textes d'interface remplacés d'après ressources/apercu_en.json (le contenu du
+        questionnaire, lui, reste dans sa langue)."""
+        source = (RESSOURCES / "apercu.js").read_text(encoding="utf-8")
+        if langue != "en":
+            return source
+        chaines = json.loads((RESSOURCES / "apercu_en.json").read_text(encoding="utf-8"))["chaines"]
+        for fr, en in sorted(chaines.items(), key=lambda x: -len(x[0])):
+            source = source.replace(json.dumps(fr, ensure_ascii=False), json.dumps(en, ensure_ascii=False))
+        return source
+
     def html(self):
         modele = json.dumps(self.modele(), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-        script = (RESSOURCES / "apercu.js").read_text(encoding="utf-8")
+        script = self.script(self.langue)
         style = (RESSOURCES / "apercu.css").read_text(encoding="utf-8")
         titre = self.titre.replace("&", "&amp;").replace("<", "&lt;")
-        return ("<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n"
+        return (f"<!DOCTYPE html>\n<html lang=\"{self.langue}\">\n<head>\n<meta charset=\"utf-8\">\n"
                 "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-                f"<title>Aperçu — {titre}</title>\n"
+                f"<title>{'Preview' if self.langue == 'en' else 'Aperçu'} — {titre}</title>\n"
                 "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data: blob:; "
                 "style-src 'unsafe-inline'; script-src 'unsafe-inline'\">\n"
                 f"<style>\n{style}\n</style>\n</head>\n<body>\n"
-                "<noscript>L'aperçu a besoin de JavaScript.</noscript>\n"
+                + ("<noscript>The preview needs JavaScript.</noscript>\n" if self.langue == "en"
+                   else "<noscript>L'aperçu a besoin de JavaScript.</noscript>\n") +
                 f"<script type=\"application/json\" id=\"modele-apercu\">{modele}</script>\n"
                 f"<script>\n{script}\n</script>\n</body>\n</html>\n")
 
-    @staticmethod
-    def empreinte_script():
+    @classmethod
+    def empreinte_script(cls, langue="fr"):
         """Empreinte CSP (« sha256-… ») du script de la page d'aperçu : l'application web l'autorise ainsi."""
         import base64
         import hashlib
-        texte = "\n" + (RESSOURCES / "apercu.js").read_text(encoding="utf-8") + "\n"
+        texte = "\n" + cls.script(langue) + "\n"
         return "sha256-" + base64.b64encode(hashlib.sha256(texte.encode("utf-8")).digest()).decode()
+
+    @classmethod
+    def empreintes_csp(cls):
+        """« 'sha256-fr' 'sha256-en' » : les deux langues de l'aperçu, pour la politique de l'application web."""
+        return " ".join(f"'{cls.empreinte_script(l)}'" for l in ("fr", "en"))
 
     def ecrire(self, chemin):
         Path(chemin).write_text(self.html(), encoding="utf-8")

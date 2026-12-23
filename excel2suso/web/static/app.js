@@ -29,6 +29,104 @@
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
+  /* Langue de l'interface (comme interface/i18n.py) : les textes sont écrits en français ; en anglais, ils sont
+     remplacés à l'affichage d'après le catalogue en.json (textes exacts et motifs à parties variables {}).
+     Ce qui est saisi par l'utilisateur est marqué translate="no" et n'est pas touché. */
+  var Langue = (function () {
+    var code = R.get("langue_interface", null) || (/^fr/i.test(navigator.language || "fr") ? "fr" : "en");
+    if (["fr", "en"].indexOf(code) < 0) code = "fr";
+    var exact = {}, motifs = [], cache = {}, pret = null;
+    function echapper(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function remplir(modele, valeurs) {
+      var m = modele.split("{}"); if (m.length - 1 !== valeurs.length) return null;
+      var r = m[0]; for (var i = 0; i < valeurs.length; i++) r += valeurs[i] + m[i + 1]; return r;
+    }
+    function traduire(t, p) {
+      p = p || 0;
+      if (Object.prototype.hasOwnProperty.call(exact, t)) return exact[t];
+      var coeur = t.trim();
+      if (coeur !== t && Object.prototype.hasOwnProperty.call(exact, coeur)) return t.replace(coeur, exact[coeur]);
+      for (var i = 0; i < motifs.length; i++) {
+        var mo = motifs[i];
+        if (mo.indice && t.indexOf(mo.indice) < 0) continue;
+        var m = mo.rx.exec(t);
+        if (m) {
+          var v = m.slice(1).map(function (g) { return p < 3 ? traduire(g, p + 1) : g; });
+          var r = remplir(mo.en, v); if (r !== null) return r;
+        }
+      }
+      var s;
+      if (p < 3 && (s = /^([^\p{L}\p{N}\s]{1,3}\s+|\S{1,2}\s{2,})(\p{L}[\s\S]*)$/u.exec(t))) { var suite = traduire(s[2], p + 1); if (suite !== s[2]) return s[1] + suite; }
+      if (p < 3 && (s = /^(\p{L}[\s\S]*?)(\s+[^\p{L}\p{N}\s()]{1,3})$/u.exec(t))) { var deb = traduire(s[1], p + 1); if (deb !== s[1]) return deb + s[2]; }
+      if (p && t.indexOf(", ") >= 0) { var parts = t.split(", "), tp = parts.map(function (x) { return traduire(x, p + 1); }); if (tp.join("\u0001") !== parts.join("\u0001")) return tp.join(", "); }
+      if (p < 3 && t.length > 2 && t === t.toUpperCase() && t !== t.toLowerCase()) {
+        var f = t.charAt(0) + t.slice(1).toLowerCase(), tf = traduire(f, p + 1); if (tf !== f) return tf.toUpperCase();
+      }
+      if (p < 2 && t.indexOf("\n") >= 0) { var l = t.split("\n"), tl = l.map(function (x) { return x.trim() ? traduire(x, p + 1) : x; }); if (tl.join("\n") !== t) return tl.join("\n"); }
+      return t;
+    }
+    function T(t) {
+      if (code === "fr" || typeof t !== "string" || !t.trim()) return t;
+      if (Object.prototype.hasOwnProperty.call(cache, t)) return cache[t];
+      var r = cache[t] = traduire(t);
+      if (r === t && window.excel2susoManquants && /[a-zà-ÿ]{3}/i.test(t)) window.excel2susoManquants.add(t);   // tests
+      return r;
+    }
+    var ATTRIBUTS = ["title", "placeholder", "aria-label"];
+    function protege(n) { var e = n.nodeType === 1 ? n : n.parentElement; return !e || !!e.closest("[translate=no],script,style,textarea"); }
+    function texte(n) { if (!protege(n)) { var v = T(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } }
+    function attributs(e) {
+      if (e.closest && e.closest("[translate=no]")) return;
+      ATTRIBUTS.forEach(function (a) { var v = e.getAttribute && e.getAttribute(a); if (v) { var t = T(v); if (t !== v) e.setAttribute(a, t); } });
+      if (e.tagName === "INPUT" && (e.type === "button" || e.type === "submit") && e.value) e.value = T(e.value);
+    }
+    function parcourir(racine) {
+      if (racine.nodeType === 3) return texte(racine);
+      if (racine.nodeType !== 1 || protege(racine)) return;
+      attributs(racine);
+      var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      for (var n = w.nextNode(); n; n = w.nextNode()) { if (n.nodeType === 3) texte(n); else attributs(n); }
+    }
+    function charger() {
+      if (code === "fr") return Promise.resolve();
+      return fetch("en.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (c) {
+        exact = c.exact || {};
+        motifs = (c.motifs || []).map(function (m) {
+          var morceaux = m[0].split("{}");
+          return { longueur: m[0].length - 2 * (morceaux.length - 1), indice: morceaux.reduce(function (a, b) { return b.length > a.length ? b : a; }, ""),
+                   rx: new RegExp("^" + morceaux.map(echapper).join("([\\s\\S]+?)") + "$"), en: m[1] };
+        }).sort(function (a, b) { return b.longueur - a.longueur; });
+        document.documentElement.lang = "en";
+        parcourir(document.documentElement);
+        new MutationObserver(function (ms) {
+          ms.forEach(function (m) {
+            if (m.type === "characterData") texte(m.target);
+            else if (m.type === "attributes") attributs(m.target);
+            else m.addedNodes.forEach(parcourir);
+          });
+        }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTS });
+      }).catch(function () { code = "fr"; });
+    }
+    pret = charger();
+    return { code: function () { return code; }, T: T, pret: function () { return pret; },
+             changer: function (c) { R.set("langue_interface", c); location.reload(); } };
+  })();
+  var T = Langue.T;
+
+  /* Accessibilité : dans les formulaires « étiquette, champ », chaque champ reçoit le nom de son étiquette. */
+  function lierEtiquettes(racine) {
+    (racine.querySelectorAll ? racine.querySelectorAll(".formulaire-2col > label") : []).forEach(function (l) {
+      var c = l.nextElementSibling;
+      if (c && /^(INPUT|SELECT|TEXTAREA)$/.test(c.tagName) && !c.getAttribute("aria-label") && !l.htmlFor) {
+        if (!c.id) c.id = "champ-" + Math.random().toString(36).slice(2, 9);
+        l.htmlFor = c.id;
+      }
+    });
+  }
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) lierEtiquettes(n.parentNode || n); }); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
   /* Statistiques anonymes d'utilisation (comme moteur/statistiques.py) : nom de la fonction, interface « web » et
      version, une fois par session ; le navigateur ajoute son type et son système. Jamais le contenu d'un
      questionnaire, une adresse de serveur ou un identifiant. Rien avant l'avis, rien après un refus. */
@@ -280,7 +378,7 @@
     nom = nom || "questionnaire";
     var elements = [], libelle = null, courant = -1, visibles = [];
     var champ = h("input", { type: "search", placeholder: invite || "Rechercher un questionnaire (titre, variable, identifiant…)", "aria-label": "Rechercher dans la liste" });
-    var liste = h("ul", { class: "liste-recherche-items", role: "listbox", tabindex: "0", "aria-label": nom.charAt(0).toUpperCase() + nom.slice(1) + "s" });
+    var liste = h("ul", { class: "liste-recherche-items", translate: "no", role: "listbox", tabindex: "0", "aria-label": nom.charAt(0).toUpperCase() + nom.slice(1) + "s" });
     var compteur = etiquette("", "aide");
     function dessiner() {
       var mots = sansAccents(champ.value).split(/\s+/).filter(Boolean);
@@ -509,7 +607,7 @@
   function apercu() {
     var onglet = window.open("", "_blank");
     if (onglet) { try { onglet.document.title = "Aperçu…"; onglet.document.body.textContent = "Préparation de l'aperçu…"; } catch (e) { /* onglet d'une autre origine */ } }
-    return Doc.op("apercu").then(function (r) {
+    return Doc.op("apercu", { langue: Langue.code() }).then(function (r) {
       if (!r.html) {
         if (onglet) onglet.close();
         notifier(r.erreur || "Aperçu impossible.", true, 6000);
@@ -721,7 +819,7 @@
       var heure = new Date().getHours();
       salut.textContent = (heure >= 5 && heure < 18 ? "Bonjour" : "Bonsoir") + " — on reprend ?";
       l.slice(0, 5).forEach(function (b) {
-        recents.appendChild(h("button", { type: "button", class: "recent", title: b.nom, onclick: function () { reprendre(b.id); } },
+        recents.appendChild(h("button", { type: "button", class: "recent", translate: "no", title: b.nom, onclick: function () { reprendre(b.id); } },
           "📄\ufe0e   " + b.nom + "      " + dateRelative(b.date) + "   ·   " + (b.enregistre ? "enregistré" : "brouillon") + " dans ce navigateur"));
       });
     });
@@ -818,8 +916,8 @@
           el.appendChild(h("span", { class: "fin-txt", style: { marginLeft: (x + 4) + "px" }, texte: "└  fin du groupe" }));
         } else {
           el.appendChild(h("span", { class: "pastille", style: { marginLeft: x + "px", background: fondType(r.type), color: couleurType(r.type) }, texte: typeInfo(r.type).symbole }));
-          el.appendChild(h("span", { class: "txt", texte: r.texte }));
-          if (r.variable) el.appendChild(h("span", { class: "var", texte: r.variable }));
+          el.appendChild(h("span", { class: "txt", texte: r.texte, translate: "no" }));
+          if (r.variable) el.appendChild(h("span", { class: "var", texte: r.variable, translate: "no" }));
           if (err[i]) el.appendChild(h("span", { class: "point-err" }));
         }
         el.addEventListener("click", function () { choisir(i); });
@@ -1042,7 +1140,7 @@
     function t() { return S.vue.tableaux[cle]; }
     // --- outils propres à chaque page
     if (cle === "tables") {
-      var choix = h("select", { style: { width: "auto", minWidth: "160px" }, onchange: function () { Doc.op("table_choisir", { nom: choix.value }).then(function () { sel.i = 0; sel.j = 0; dessiner(); P.marquer(); }); } });
+      var choix = h("select", { "aria-label": "Table affichée", style: { width: "auto", minWidth: "160px" }, onchange: function () { Doc.op("table_choisir", { nom: choix.value }).then(function () { sel.i = 0; sel.j = 0; dessiner(); P.marquer(); }); } });
       var bGerer = bouton("Gérer ▾", { rappel: function () {
         ouvrirMenu([{ texte: "Nouvelle table…", action: nouvelleTable }, { texte: "Renommer…", action: renommerTable }, "-",
           { texte: "Ajouter une colonne…", action: ajouterColonne }, { texte: "Supprimer une colonne…", action: supprimerColonne }, "-",
@@ -1084,14 +1182,14 @@
       var table = h("table", { class: "grille" });
       var cols = h("colgroup", {}, h("col", { style: { width: "48px" } }), largeurs.map(function (l) { return h("col", { style: l ? { width: l + "px" } : { minWidth: "200px" } }); }));
       table.appendChild(cols);
-      table.appendChild(h("thead", {}, h("tr", {}, h("th", { class: "coin" }), T.colonnes.map(function (c, j) { return h("th", { title: T.cles[j], texte: c }); }))));
+      table.appendChild(h("thead", {}, h("tr", {}, h("th", { class: "coin", scope: "col" }, h("span", { class: "sr", texte: "N°" })), T.colonnes.map(function (c, j) { return h("th", { title: T.cles[j], texte: c, scope: "col" }); }))));
       var tb = h("tbody");
       T.lignes.forEach(function (ligne, i) {
         var tr = h("tr", { "data-i": i });
         tr.appendChild(h("td", { class: "num", texte: String(i + 1), onmousedown: function (e) { e.preventDefault(); choisirLigne(i, e.shiftKey); } }));
         ligne.forEach(function (v, j) {
           var ro = T.lecture_seule[j];
-          var inp = h("input", { type: "text", class: "cellule", readonly: ro, "data-i": i, "data-j": j, spellcheck: "false" });
+          var inp = h("input", { type: "text", class: "cellule", readonly: ro, "data-i": i, "data-j": j, spellcheck: "false", "aria-label": T.colonnes[j] + ", ligne " + (i + 1) });
           inp.value = v;
           inp.addEventListener("focus", function () { courante(i, j, false); });
           inp.addEventListener("input", function () {
@@ -1515,7 +1613,7 @@
     var puceContenu = h("span", { class: "puce neutre" }), bProblemes = bouton("Voir les problèmes", { rappel: montrerProblemes });
     c3.appendChild(h("div", { class: "ligne-boutons" }, puceContenu, h("span", { class: "espace" }), bProblemes));
     var resume = etiquette("", "aide"); c3.appendChild(resume);
-    var arbre = h("div", { class: "arbre" }); c3.appendChild(arbre);
+    var arbre = h("div", { class: "arbre", tabindex: "0", role: "region", "aria-label": "Contenu envoyé" }); c3.appendChild(arbre);
     col.appendChild(c3);
 
     // 4. envoi
@@ -1606,7 +1704,7 @@
           var t = q.type;
           if (t === "fin") { if (niveau > 1) niveau--; return; }
           if (t === "section" || t === "couverture") niveau = 0;
-          tb.appendChild(h("tr", {}, h("td", { style: { paddingLeft: (8 + niveau * 20) + "px" }, texte: (t === "section" || t === "couverture" ? "▾ " : "") + typeInfo(t).symbole + "  " + q.texte }), h("td", { class: "var", texte: q.variable })));
+          tb.appendChild(h("tr", { translate: "no" }, h("td", { style: { paddingLeft: (8 + niveau * 20) + "px" }, texte: (t === "section" || t === "couverture" ? "▾ " : "") + typeInfo(t).symbole + "  " + q.texte }), h("td", { class: "var", texte: q.variable })));
           if (t === "section" || t === "couverture") niveau = 1;
           else if (t === "sous_section" || t === "roster") niveau++;
         });
@@ -1875,7 +1973,10 @@
       return false;
     });
   }
-  function nomQuestionnaire() { return (ENVOI.titre || (S.vue && S.vue.entete && S.vue.entete.nom) || "Questionnaire").replace(/\.xlsx$/i, ""); }
+  function nomQuestionnaire() {
+    var nom = (ENVOI.titre || (S.vue && S.vue.entete && S.vue.entete.nom) || "Questionnaire").replace(/\.xlsx$/i, "");
+    return nom === "Nouveau questionnaire" ? T(nom) : nom;     // nom par défaut d'une page blanche : dans la langue de l'interface
+  }
   /* Connexion à KoboToolbox et choix d'un formulaire. mode : "envoi" ou "import". -> {connexion, formulaire, titre, deployer, memoire} */
   function dialogueKobo(mode) {
     return dialogue(mode === "envoi" ? "Envoyer vers KoboToolbox" : "Récupérer depuis KoboToolbox", function (c, api) {
@@ -2113,6 +2214,9 @@
       { texte: "Raccourcis clavier", action: aideRaccourcis },
       { texte: "Gestionnaire de langues…", action: function () { afficher("traductions"); S.pages.traductions.gestionnaire(); } },
       { texte: "Visite guidée", action: visite },
+      { texte: "Langue de l'interface / Interface language", sous: [
+        { texte: (Langue.code() === "fr" ? "✓ " : "   ") + "Français", action: function () { Langue.changer("fr"); } },
+        { texte: (Langue.code() === "en" ? "✓ " : "   ") + "English", action: function () { Langue.changer("en"); } }] },
       Stats.configure() ? { texte: (Stats.choix() === false ? "☐" : "☑") + "  Statistiques anonymes d'utilisation", info: Stats.AVIS, action: function () {
         var actif = Stats.choix() === false; Stats.definir(actif);
         notifier(actif ? "Statistiques anonymes envoyées. Merci !" : "Statistiques anonymes : plus rien n'est envoyé.");
@@ -2192,7 +2296,7 @@
   Moteur.ecouter(function (e) { if (e.local === "chargement" && $("#demarrage") && !$("#demarrage").classList.contains("fini")) etape(e.localTexte || "Préparation…", Math.max(5, e.localPourcent || 5)); });
   Moteur.demarrerLocal();
   etape("Préparation du moteur…", 5);
-  Moteur.sonderServeur().then(function () { return Moteur.pret(); }).then(function () {
+  Langue.pret().then(function () { return Moteur.sonderServeur(); }).then(function () { return Moteur.pret(); }).then(function () {
     etape("Chargement de l'interface…", 92);
     return Moteur.appeler("schema", {});
   }).then(function (schema) {
@@ -2215,5 +2319,5 @@
   }).catch(function (e) {
     etape("Démarrage impossible : " + e.message, 100);
   });
-  window.excel2suso = { S: S, afficher: afficher, verifier: verifier, Doc: Doc, ENVOI: ENVOI, Stats: Stats };
+  window.excel2suso = { S: S, afficher: afficher, verifier: verifier, Doc: Doc, ENVOI: ENVOI, Stats: Stats, Langue: Langue };
 })();

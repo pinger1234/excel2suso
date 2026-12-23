@@ -2,6 +2,9 @@
 (function () {
   "use strict";
   var racine = document.documentElement.getAttribute("data-racine") || "";
+  var en = document.documentElement.lang === "en";
+  var T = en ? { copier: "Copy", copie: "Copied ✓", aucun: "No results for “", fin: "”" }
+             : { copier: "Copier", copie: "Copié ✓", aucun: "Aucun résultat pour « ", fin: " »" };
 
   // menu principal sur petit écran
   var entete = document.querySelector(".entete");
@@ -28,11 +31,11 @@
   // bouton « Copier » sur les blocs de code
   document.querySelectorAll(".doc pre").forEach(function (pre) {
     var b = document.createElement("button");
-    b.type = "button"; b.className = "copier"; b.textContent = "Copier";
+    b.type = "button"; b.className = "copier"; b.textContent = T.copier;
     b.addEventListener("click", function () {
       var texte = pre.querySelector("code") ? pre.querySelector("code").innerText : pre.innerText;
       navigator.clipboard.writeText(texte.replace(/\n$/, "")).then(function () {
-        b.textContent = "Copié ✓"; setTimeout(function () { b.textContent = "Copier"; }, 1600);
+        b.textContent = T.copie; setTimeout(function () { b.textContent = T.copier; }, 1600);
       });
     });
     pre.appendChild(b);
@@ -59,7 +62,7 @@
   var index = null, choix = -1;
   function charger(fn) {
     if (index) return fn();
-    fetch(racine + "docs/recherche.json").then(function (r) { return r.json(); }).then(function (d) { index = d; fn(); })
+    fetch(racine + (en ? "en/docs/" : "docs/") + "recherche.json").then(function (r) { return r.json(); }).then(function (d) { index = d; fn(); })
       .catch(function () { index = []; fn(); });
   }
   function norm(t) { return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
@@ -78,7 +81,7 @@
     choix = -1;
     liste.innerHTML = trouves.length ? trouves.map(function (t) {
       return '<a href="' + racine + t.e.url + '">' + echapper(t.e.titre) + "<small>" + echapper(t.e.page) + "</small></a>";
-    }).join("") : '<div class="vide">Aucun résultat pour « ' + echapper(champ.value) + " »</div>";
+    }).join("") : '<div class="vide">' + T.aucun + echapper(champ.value) + T.fin + "</div>";
     liste.classList.add("ouvert");
   }
   champ.addEventListener("input", function () { charger(chercher); });

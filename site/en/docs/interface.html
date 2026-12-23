@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The desktop app — excel2suso documentation</title>
+<meta name="description" content="The desktop app brings questionnaire editing, continuous checking, sending to the Designer and translation together in one window.">
+<meta property="og:title" content="The desktop app — excel2suso documentation">
+<meta property="og:description" content="The desktop app brings questionnaire editing, continuous checking, sending to the Designer and translation together in one window.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/interface.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/interface.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html" class="actif" aria-current="page">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Using the app</span></div>
+<h1>The desktop app</h1>
+<p class="resume">The desktop app brings questionnaire editing, continuous checking, sending to the Designer and translation together in one window.</p>
+<h2 id="the-window">The window<a class="ancre" href="#the-window" title="Link to this section">#</a></h2>
+<figure markdown="0"><img src="../../images/verification.png" alt="The Questions page, with a reported problem and its suggested fix." loading="lazy"><figcaption>The Questions page, with a reported problem and its suggested fix.</figcaption></figure>
+
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Area, Content"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sidebar</strong></td>
+<td>Home, writing pages (Questions, Categories, Macros, Tables, Images, Critical rules, Translations) and Send; a ⚠ badge shows the number of problems on a page</td>
+</tr>
+<tr>
+<td><strong>Header</strong></td>
+<td>File name (• if not saved), status badge, undo ↶ / redo ↷, ▶ Preview, Save, ⋯ menu and Send →</td>
+</tr>
+<tr>
+<td><strong>Problem panel</strong></td>
+<td>Every error of the workbook and of the last compilation; a click goes to the row, <strong>F8</strong> goes to the next one</td>
+</tr>
+</tbody>
+</table></div>
+<p>The light or dark theme is chosen at the bottom of the sidebar. The interface language is chosen in <strong>⋯ → Langue de l'interface / Interface language</strong> (applied at the next launch).</p>
+<h2 id="startup-and-home-page">Startup and home page<a class="ancre" href="#startup-and-home-page" title="Link to this section">#</a></h2>
+<p>At launch, a startup screen shows the current step, then excel2suso reopens the last workbook used. On the very first launch, a three-screen guided tour presents the approach; it can be replayed with <strong>⋯ → Guided tour</strong>.</p>
+<p>The home page offers to <strong>resume</strong> the last five workbooks and nine starting points: new questionnaire, open a workbook, start from the example, download the Excel template, import from the Designer, retrieve from Headquarters, import a PDF, convert an ODK / KoboToolbox form and retrieve from KoboToolbox. An <code>.xlsx</code> workbook, an XLSForm form or a Designer PDF can also be dropped anywhere on the window: an ODK / KoboToolbox form is recognised and converted.</p>
+<h2 id="the-questions-page">The Questions page<a class="ancre" href="#the-questions-page" title="Link to this section">#</a></h2>
+<p>On the left, the questionnaire tree shows how groups nest; each type has its badge. On the right, the form is organised in cards — <em>Essentials</em>, <em>Answers</em>, <em>Roster</em>, <em>Logic</em>, <em>Presentation and export</em> — and only shows the fields useful for the row's type. Lists offer the possible values: questions that can size a roster, cascade parents, link targets, category lists, images.</p>
+<figure markdown="0"><img src="../../images/choix.png" alt="A single-choice question as a drop-down list, shown as a list up to 20 answers." loading="lazy"><figcaption>A single-choice question as a drop-down list, shown as a list up to 20 answers.</figcaption></figure>
+
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: Action, Command"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a row</td>
+<td><strong>＋ Add</strong> or Ctrl+N</td>
+</tr>
+<tr>
+<td>Duplicate</td>
+<td><strong>⧉ Duplicate</strong> or Ctrl+D (new variable: <code>age_2</code>…)</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><strong>🗑</strong> or Del</td>
+</tr>
+<tr>
+<td>Move</td>
+<td>Drag and drop, or Alt+↑ / Alt+↓</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Ctrl+F: text, variable, type, expression or option</td>
+</tr>
+<tr>
+<td>Insert an existing name</td>
+<td>Type the start of the name, <code>$</code> (macro) or <code>%</code> (substitution), or Ctrl+Space; see <a href="expressions.html#autocompletion-of-names">Expressions</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="table-pages">Table pages<a class="ancre" href="#table-pages" title="Link to this section">#</a></h2>
+<p>Categories, Macros, Tables, Images, Critical rules and Translations work like a spreadsheet: type directly or double-click to edit, <strong>Ctrl+V</strong> to paste cells copied in Excel (missing rows are added), <strong>Ctrl+C</strong>, <strong>Del</strong>, <strong>Ctrl+Enter</strong> for a new row. Rows in error are marked ⚠ with a message on hover.</p>
+<p>An empty page shows a short explanation and the first action to take.</p>
+<h2 id="undo-save">Undo, save<a class="ancre" href="#undo-save" title="Link to this section">#</a></h2>
+<ul>
+<li><strong>Ctrl+Z / Ctrl+Y</strong> undo and redo every change, on every page: typing, adding, pasting, prefilling, machine translation.</li>
+<li><strong>Ctrl+S</strong> saves, <strong>Ctrl+Shift+S</strong> saves as. A file open in Excel is reported.</li>
+<li>When quitting or changing file, excel2suso offers to save.</li>
+</ul>
+<h2 id="activity-and-notifications">Activity and notifications<a class="ancre" href="#activity-and-notifications" title="Link to this section">#</a></h2>
+<p>During a sending, a compilation or a translation, the header logo is animated; a click brings you back to the page concerned. At the end, a ✓ or ✗ badge shows for a few seconds. If the window is in the background, a system notification gives the result and the icon flashes in the taskbar.</p>
+<h2 id="accessibility">Accessibility<a class="ancre" href="#accessibility" title="Link to this section">#</a></h2>
+<p>Every field and button has a name read by screen readers (the label of its field, or the tooltip of an icon button), the keyboard reaches every control, and the colours meet the WCAG AA contrast ratio in both themes.</p>
+<h2 id="windows-integration">Windows integration<a class="ancre" href="#windows-integration" title="Link to this section">#</a></h2>
+<p><strong>⋯ → “Open with excel2suso” on Excel files</strong> adds this command to the right-click menu of <code>.xlsx</code> files, for your account only. Excel stays the default program; the same entry removes the command.</p>
+<h2 id="keyboard-shortcuts">Keyboard shortcuts<a class="ancre" href="#keyboard-shortcuts" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 3: Shortcut, Action"><table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+O / Ctrl+S / Ctrl+Shift+S</td>
+<td>Open / save / save as</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+N</td>
+<td>New questionnaire</td>
+</tr>
+<tr>
+<td>Ctrl+Z / Ctrl+Y</td>
+<td>Undo / redo</td>
+</tr>
+<tr>
+<td>Ctrl+1 … Ctrl+9</td>
+<td>Go to a page</td>
+</tr>
+<tr>
+<td>Ctrl+E</td>
+<td>Send page</td>
+</tr>
+<tr>
+<td>F5</td>
+<td><a href="apercu.html">Interactive preview</a></td>
+</tr>
+<tr>
+<td>F8</td>
+<td>Next problem</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Help and shortcuts</td>
+</tr>
+<tr>
+<td>Ctrl+N, Ctrl+D, Del, Alt+↑/↓, Ctrl+F</td>
+<td>Questions: add, duplicate, delete, move, search</td>
+</tr>
+<tr>
+<td>Ctrl+V, Ctrl+C, Del, Ctrl+Enter</td>
+<td>Tables: paste, copy, clear, new row</td>
+</tr>
+<tr>
+<td>Ctrl+Space, ↑/↓, Enter or Tab, Esc</td>
+<td>Typing: existing names, choose, insert, close</td>
+</tr>
+</tbody>
+</table></div>
+<p>The settings (Designer address, username, recent files, theme, interface language) are saved in <code>.excel2suso.json</code>, in your home folder.</p>
+<nav class="suite" aria-label="Neighbouring pages"><a href="application-web.html"><small>← Previous</small>The web app</a><a class="apres" href="apercu.html"><small>Next →</small>Interactive preview</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#the-window">The window</a></li><li><a href="#startup-and-home-page">Startup and home page</a></li><li><a href="#the-questions-page">The Questions page</a></li><li><a href="#table-pages">Table pages</a></li><li><a href="#undo-save">Undo, save</a></li><li><a href="#activity-and-notifications">Activity and notifications</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#windows-integration">Windows integration</a></li><li><a href="#keyboard-shortcuts">Keyboard shortcuts</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

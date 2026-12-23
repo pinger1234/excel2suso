@@ -409,7 +409,8 @@ class LigneDeCommande:
     def _apercu(self, projet):
         from .apercu import Apercu
         chemin = self.args.apercu or os.path.splitext(self.args.excel)[0] + "_apercu.html"
-        Apercu(projet, titre=os.path.splitext(os.path.basename(self.args.excel))[0]).ecrire(chemin)
+        Apercu(projet, titre=os.path.splitext(os.path.basename(self.args.excel))[0],
+               langue=os.environ.get("EXCEL2SUSO_LANGUE", "fr")).ecrire(chemin)
         print(f"Aperçu écrit : {chemin}  (ouvrez-le dans un navigateur ; rien n'a été envoyé)")
 
     def _verifier_options(self):

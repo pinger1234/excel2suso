@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expressions and logic — excel2suso documentation</title>
+<meta name="description" content="Enabling conditions, validations, calculated variables, filters, macros and critical rules are written in the Designer&#x27;s C# syntax. excel2suso reviews them before sending and links compilation errors to their row.">
+<meta property="og:title" content="Expressions and logic — excel2suso documentation">
+<meta property="og:description" content="Enabling conditions, validations, calculated variables, filters, macros and critical rules are written in the Designer&#x27;s C# syntax. excel2suso reviews them before sending and links compilation errors to their row.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/expressions.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/expressions.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html" class="actif" aria-current="page">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Designing the questionnaire</span></div>
+<h1>Expressions and logic</h1>
+<p class="resume">Enabling conditions, validations, calculated variables, filters, macros and critical rules are written in the Designer's C# syntax. excel2suso reviews them before sending and links compilation errors to their row.</p>
+<h2 id="where-expressions-are-written">Where expressions are written<a class="ancre" href="#where-expressions-are-written" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Column or sheet, Role, Example"><table>
+<thead>
+<tr>
+<th>Column or sheet</th>
+<th>Role</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>condition</code></td>
+<td>Enables the item when the expression is true</td>
+<td><code>age &gt;= 15</code></td>
+</tr>
+<tr>
+<td><code>validation</code></td>
+<td>Reports an error when the expression is false</td>
+<td><code>self &gt;= 0 &amp;&amp; self &lt;= 120</code></td>
+</tr>
+<tr>
+<td><code>expression</code> (<code>variable</code> type)</td>
+<td>Calculates a value</td>
+<td><code>membres.Count(x =&gt; x.age &gt;= 18)</code></td>
+</tr>
+<tr>
+<td><code>filtre</code></td>
+<td>Restricts the answers offered</td>
+<td><code>@optioncode &lt; 10</code></td>
+</tr>
+<tr>
+<td><code>macros</code> sheet</td>
+<td>Reusable fragment</td>
+<td><code>age &gt;= 18</code></td>
+</tr>
+<tr>
+<td><code>regles_critiques</code> sheet</td>
+<td>Blocks the submission of the interview</td>
+<td><code>nb_adultes &gt;= 1</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="autocompletion-of-names">Autocompletion of names<a class="ancre" href="#autocompletion-of-names" title="Link to this section">#</a></h2>
+<p>While you type, excel2suso offers the names that already exist in the questionnaire, in the desktop app as in the web app:</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: Where, What is offered, Trigger"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What is offered</th>
+<th>Trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Condition, validation, calculated variable expression, filter; macro content; critical rule expression</td>
+<td>Questions, rosters, calculated variables and lookup tables</td>
+<td>From the first letter of a name</td>
+</tr>
+<tr>
+<td>The same fields</td>
+<td>Macros</td>
+<td>After <code>$</code></td>
+</tr>
+<tr>
+<td>Text, instruction and validation message of a question; critical rule message</td>
+<td>Questions and calculated variables, and <code>rostertitle</code></td>
+<td>After <code>%</code>: the substitution is closed automatically (<code>%nom_membre%</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each name is followed by its type and the text of its question, or the content of the macro. Names that start with what you typed come first, then those that contain it (<code>mois</code> offers <code>age_mois</code>).</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 3: Key, Effect"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>↑ / ↓</td>
+<td>Choose a name</td>
+</tr>
+<tr>
+<td>Enter or Tab</td>
+<td>Insert the chosen name (a click inserts it too)</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>Close the list</td>
+</tr>
+<tr>
+<td>Ctrl+Space</td>
+<td>Open the list anywhere; in a text, inserts the full <code>%name%</code> substitution</td>
+</tr>
+</tbody>
+</table></div>
+<p>The list does not open inside a <code>"…"</code> string, after a dot (<code>membres.Count</code>), after <code>@</code> (<code>@optioncode</code>) or after a percentage (<code>50 %</code>). Sections, subsections and static texts are not offered: an expression cannot reference them.</p>
+<figure markdown="0"><img src="../../images/completion.png" alt="The enabling condition offers the names that start with “ag”, with their type and question text." loading="lazy"><figcaption>The enabling condition offers the names that start with “ag”, with their type and question text.</figcaption></figure>
+
+<h2 id="validations-and-messages">Validations and messages<a class="ancre" href="#validations-and-messages" title="Link to this section">#</a></h2>
+<p>A question can carry several validations: write <strong>one condition per line</strong> in the <code>validation</code> cell, and the matching message at the same position in <code>message_validation</code>. A message prefixed with <code>avertissement:</code> produces a warning, which the interviewer can ignore, instead of an error.</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 4: validation, message_validation"><table>
+<thead>
+<tr>
+<th>validation</th>
+<th>message_validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>self &gt;= 1</code><br><code>self &lt;= 30</code></td>
+<td>At least one person<br>avertissement: More than 30 people, please confirm</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="substitutions">Substitutions<a class="ancre" href="#substitutions" title="Link to this section">#</a></h2>
+<p>In a text, <code>%variable%</code> inserts the answer to a question or the value of a calculated variable: <code>How old is %nom_membre%?</code>. Substitutions are kept as is by machine translation.</p>
+<h2 id="macros">Macros<a class="ancre" href="#macros" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 5: nom, contenu, description"><table>
+<thead>
+<tr>
+<th>nom</th>
+<th>contenu</th>
+<th>description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>adulte_age</td>
+<td>age &gt;= 18</td>
+<td>Member aged 18 or over</td>
+</tr>
+</tbody>
+</table></div>
+<p>A macro is used in any expression as <code>$adulte_age</code>. It is replaced by its content at compilation.</p>
+<h2 id="critical-rules">Critical rules<a class="ancre" href="#critical-rules" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 6: nom, message, expression"><table>
+<thead>
+<tr>
+<th>nom</th>
+<th>message</th>
+<th>expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>chef_present</td>
+<td>The household must have at least one adult</td>
+<td>nb_adultes &gt;= 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the expression is false, the message is shown and the interview cannot be submitted. The name is optional; it is the key in the translations sheet.</p>
+<h2 id="checks-made-by-excel2suso">Checks made by excel2suso<a class="ancre" href="#checks-made-by-excel2suso" title="Link to this section">#</a></h2>
+<p>Before sending, each expression is reviewed:</p>
+<ul>
+<li>balanced quotes and brackets;</li>
+<li>unknown question and variable names, with a suggestion of the closest name (“did you mean <code>age_chef</code>?”);</li>
+<li>case errors in a name;</li>
+<li>missing <code>$name</code> macro;</li>
+<li>roster question used outside its roster.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Full check</p>
+<p>excel2suso is not a C# compiler. The Designer compilation, run automatically after each sending, remains the reference check; its errors are linked to the workbook rows.</p>
+</div>
+<nav class="suite" aria-label="Neighbouring pages"><a href="rosters.html"><small>← Previous</small>Rosters</a><a class="apres" href="medias-et-tables.html"><small>Next →</small>Images and lookup tables</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#where-expressions-are-written">Where expressions are written</a></li><li><a href="#autocompletion-of-names">Autocompletion of names</a></li><li><a href="#validations-and-messages">Validations and messages</a></li><li><a href="#substitutions">Substitutions</a></li><li><a href="#macros">Macros</a></li><li><a href="#critical-rules">Critical rules</a></li><li><a href="#checks-made-by-excel2suso">Checks made by excel2suso</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

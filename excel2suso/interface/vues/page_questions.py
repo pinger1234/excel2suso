@@ -11,6 +11,7 @@ from excel2suso.moteur.outils import est_oui, norm
 
 from ..modeles.champs import (AIDES_TYPES, CASES, CHAMPS, CHAMPS_VISIBLES, DESCRIPTIONS_COURTES, FAMILLES_TYPES,
                               SECTIONS_FORMULAIRE, SYMBOLES_TYPES, VALEURS_FIXES, couleur_type, libelle_type)
+from ..i18n import tr
 from ..modeles.completion import CHAMPS as CHAMPS_COMPLETION
 from .completion import Completion
 from .composants import Carte, EtatVide, bouton_plat, etiquette, raccourci
@@ -57,7 +58,7 @@ class DelegueQuestion(QStyledItemDelegate):
             f.setItalic(True)
             f.setPointSizeF(f.pointSizeF() * 0.9)
             painter.setFont(f)
-            painter.drawText(QRect(x + 4, r.top(), r.width(), r.height()), Qt.AlignVCenter, "└  fin du groupe")
+            painter.drawText(QRect(x + 4, r.top(), r.width(), r.height()), Qt.AlignVCenter, tr("└  fin du groupe"))
             painter.restore()
             return
         # pastille du type
@@ -112,6 +113,7 @@ class ListeQuestions(QListWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("listeQuestions")
+        self.setProperty("sans_traduction", True)            # textes des questions : tels quels
         self.setDragDropMode(QAbstractItemView.InternalMove)
         self.setDefaultDropAction(Qt.MoveAction)
         self.setDropIndicatorShown(True)
@@ -149,6 +151,7 @@ class ChampFormulaire:
         self.libelle.setStyleSheet("font-weight: 600;")
         self.aide = etiquette(" ".join(reste), "aideChamp", True) if reste else None
         self.widget = self._creer()
+        self.widget.setAccessibleName(premiere)              # lecteurs d'écran : le libellé du champ
 
     def _creer(self):
         g = self.genre
@@ -167,8 +170,10 @@ class ChampFormulaire:
             w.currentIndexChanged.connect(lambda _: self._signaler())
         elif g.startswith("liste_"):
             w = QComboBox()
+            w.setProperty("sans_traduction", True)              # noms de listes, de questions : tels quels
             w.setEditable(True)
             w.setInsertPolicy(QComboBox.NoInsert)
+            w.lineEdit().setProperty("sans_traduction", False)
             w.lineEdit().setPlaceholderText("Choisir ou saisir…")
             w.currentTextChanged.connect(lambda _: self._signaler())
         elif g.startswith("case"):

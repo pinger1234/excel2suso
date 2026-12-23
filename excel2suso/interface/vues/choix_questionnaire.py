@@ -34,6 +34,7 @@ class ListeRecherche(QWidget):
         self.recherche.textChanged.connect(self.filtrer)
         self.recherche.returnPressed.connect(self._entree)
         self.liste = QListWidget()
+        self.liste.setProperty("sans_traduction", True)          # titres des questionnaires : tels quels
         self.liste.setAccessibleName(nom.capitalize() + "s")
         self.liste.setMinimumHeight(220)
         self.liste.itemDoubleClicked.connect(lambda it: self.active.emit(it.data(Qt.UserRole)))

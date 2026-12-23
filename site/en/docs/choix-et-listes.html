@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers and lists — excel2suso documentation</title>
+<meta name="description" content="Choice questions, reusable category lists, drop-down lists, cascades and linked questions.">
+<meta property="og:title" content="Answers and lists — excel2suso documentation">
+<meta property="og:description" content="Choice questions, reusable category lists, drop-down lists, cascades and linked questions.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/choix-et-listes.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/choix-et-listes.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html" class="actif" aria-current="page">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Designing the questionnaire</span></div>
+<h1>Answers and lists</h1>
+<p class="resume">Choice questions, reusable category lists, drop-down lists, cascades and linked questions.</p>
+<h2 id="options-in-the-row">Options in the row<a class="ancre" href="#options-in-the-row" title="Link to this section">#</a></h2>
+<p>For a short list, write the options in the <code>modalites</code> column: <code>1=Yes; 2=No</code>. Values are integers; labels must not repeat within one list. For a label containing a <code>;</code>, write one option per line in the cell.</p>
+<h2 id="categories-sheet">categories sheet<a class="ancre" href="#categories-sheet" title="Link to this section">#</a></h2>
+<p>A long list, or one used by several questions, is declared once in the <code>categories</code> sheet, then called by its name in the question's <code>categories</code> column.</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: categorie, valeur, libelle, parent, image"><table>
+<thead>
+<tr>
+<th>categorie</th>
+<th>valeur</th>
+<th>libelle</th>
+<th>parent</th>
+<th>image</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>professions</td>
+<td>1</td>
+<td>Farmer</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>professions</td>
+<td>2</td>
+<td>Herder</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>communes</td>
+<td>11</td>
+<td>Commune A</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>toits</td>
+<td>1</td>
+<td>Metal sheet</td>
+<td></td>
+<td>toit_tole</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The <code>parent</code> column is filled for every row of a cascading list, or for none.</li>
+<li>The <code>image</code> column (optional) illustrates the answer with an image of the <code>images</code> sheet.</li>
+<li>In the app, pasting two “value, label” columns from Excel creates the rows; the list name is asked.</li>
+</ul>
+<h2 id="drop-down-lists">Drop-down lists<a class="ancre" href="#drop-down-lists" title="Link to this section">#</a></h2>
+<p><code>combobox</code> = <code>oui</code> shows a drop-down list with search, suited to long lists. For a single choice, <code>afficher_en_liste</code> = <code>oui</code> expands the whole list, and a threshold (for example <code>20</code>) only expands it while the number of possible answers stays below that threshold.</p>
+<h2 id="cascades">Cascades<a class="ancre" href="#cascades" title="Link to this section">#</a></h2>
+<p>A cascade restricts the answers of a question according to the answer of a parent question (for example the commune according to the region):</p>
+<ol>
+<li>Enter the variable of the parent question in <code>cascade_de</code>.</li>
+<li>Give each option its parent value: <code>11=Commune A|1; 12=Commune B|1; 21=Commune C|2</code>, or use the <code>parent</code> column of the <code>categories</code> sheet.</li>
+</ol>
+<p>For a cascade written in <code>modalites</code>, excel2suso creates a category list named <code>cat_&lt;variable&gt;</code> by itself.</p>
+<h2 id="linked-questions">Linked questions<a class="ancre" href="#linked-questions" title="Link to this section">#</a></h2>
+<p>A linked question offers the rows of a roster as answers: <code>liee_a</code> takes the roster's variable, or that of a question placed in the roster (its answers are then used as labels). A linked question has no options. The filter <code>@current.age &gt;= 15</code> restricts the rows offered.</p>
+<h2 id="filters">Filters<a class="ancre" href="#filters" title="Link to this section">#</a></h2>
+<p>The <code>filtre</code> column restricts the answers shown:</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: Case, Example"><table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Non-linked question, by code</td>
+<td><code>@optioncode &lt; 10</code></td>
+</tr>
+<tr>
+<td>Non-linked question, by other answers</td>
+<td><code>@optioncode != 3 \|\| age &gt;= 18</code></td>
+</tr>
+<tr>
+<td>Linked question, by roster row</td>
+<td><code>@current.age &gt;= 15</code></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="suite" aria-label="Neighbouring pages"><a href="questions.html"><small>← Previous</small>Questions sheet</a><a class="apres" href="rosters.html"><small>Next →</small>Rosters</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#options-in-the-row">Options in the row</a></li><li><a href="#categories-sheet">categories sheet</a></li><li><a href="#drop-down-lists">Drop-down lists</a></li><li><a href="#cascades">Cascades</a></li><li><a href="#linked-questions">Linked questions</a></li><li><a href="#filters">Filters</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

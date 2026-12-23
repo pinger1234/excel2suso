@@ -175,6 +175,32 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
                 self.action_statistiques.setChecked(self.reglages["statistiques"])
         self.stat("demarrage")
 
+    def changer_langue(self, code):
+        """Langue de l'interface : appliquée au prochain lancement (proposé tout de suite)."""
+        from .. import i18n
+        if code == i18n.LANGUE:
+            return
+        self.reglages["langue_interface"] = code
+        self.reglages.enregistrer()
+        boite = QMessageBox(self)
+        boite.setWindowTitle("Interface language" if code == "en" else "Langue de l'interface")
+        boite.setText("Restart excel2suso to switch to English." if code == "en"
+                      else "Relancez excel2suso pour passer en français.")
+        relancer = boite.addButton("Restart now" if code == "en" else "Relancer maintenant", QMessageBox.AcceptRole)
+        boite.addButton("Later" if code == "en" else "Plus tard", QMessageBox.RejectRole)
+        boite.exec()
+        if boite.clickedButton() is relancer and self._peut_abandonner():
+            import subprocess
+            import sys
+            if getattr(sys, "frozen", False):                      # exécutable Windows
+                argv = [sys.executable]
+            elif sys.argv[0].endswith(".py"):
+                argv = [sys.executable, sys.argv[0]]
+            else:                                                  # commande excel2suso-gui
+                argv = [sys.executable, "-c", "from excel2suso.interface import main; main()"]
+            subprocess.Popen(argv + ([self.document.chemin] if self.document.chemin else []))
+            QApplication.instance().quit()
+
     def basculer_statistiques(self, actif):
         self.reglages["statistiques"] = bool(actif)
         self.reglages.enregistrer()
@@ -259,6 +285,8 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
         lay.addWidget(self.b_enregistrer)
         plus = QToolButton()
         plus.setText("⋯")
+        plus.setAccessibleName("Menu")
+        plus.setToolTip("Menu")
         plus.setPopupMode(QToolButton.InstantPopup)
         plus.setCursor(Qt.PointingHandCursor)
         plus.setMenu(self._menu_fichier())
@@ -293,6 +321,12 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
         menu.addAction("Raccourcis clavier", self.aide_raccourcis)
         menu.addAction("Gestionnaire de langues…", self.gestionnaire_langues)
         menu.addAction("Visite guidée", self.visite)
+        from .. import i18n
+        langues = menu.addMenu("Langue de l'interface / Interface language")
+        for code, nom in i18n.LANGUES.items():
+            a = langues.addAction(nom, lambda c=code: self.changer_langue(c))
+            a.setCheckable(True)
+            a.setChecked(code == i18n.LANGUE)
         from excel2suso.moteur import statistiques
         if statistiques.configuree():
             self.action_statistiques = menu.addAction("Statistiques anonymes d'utilisation")
@@ -740,7 +774,8 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
             dossier.mkdir(exist_ok=True)
             nom = "".join(c if c.isalnum() or c in " ._-" else "_" for c in Path(self.document.nom).stem) or "questionnaire"
             chemin = dossier / f"{nom}.html"
-            Apercu(r.projet_valide, titre=Path(self.document.nom).stem).ecrire(chemin)
+            from .. import i18n
+            Apercu(r.projet_valide, titre=Path(self.document.nom).stem, langue=i18n.LANGUE).ecrire(chemin)
         except OSError as e:
             erreur(self, "Aperçu", f"Impossible d'écrire l'aperçu : {e}")
             return

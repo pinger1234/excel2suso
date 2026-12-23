@@ -3,15 +3,15 @@
 PALETTES = {
     "clair": {
         "fond": "#f6f7fb", "surface": "#ffffff", "surface2": "#f1f3f8", "bord": "#e3e6ee",
-        "texte": "#1f2430", "texte2": "#5b6475", "texte3": "#8a93a6",
+        "texte": "#1f2430", "texte2": "#5b6475", "texte3": "#646c7e", "sur_accent": "white",
         "accent": "#4f46e5", "accent_survol": "#4338ca", "accent_doux": "#eef0ff",
-        "ok": "#059669", "ok_doux": "#e7f8f1", "err": "#dc2626", "err_doux": "#fdecec",
+        "ok": "#047857", "ok_doux": "#e7f8f1", "err": "#dc2626", "err_doux": "#fdecec",
         "avert": "#d97706", "avert_doux": "#fff6e5", "barre": "#1e1b4b", "barre_texte": "#c7c9f5",
         "barre_actif": "#312e81", "selection": "#e0e3ff",
     },
     "sombre": {
         "fond": "#14161c", "surface": "#1c1f27", "surface2": "#242833", "bord": "#2e3340",
-        "texte": "#e7e9ef", "texte2": "#a3aabb", "texte3": "#6f778a",
+        "texte": "#e7e9ef", "texte2": "#a3aabb", "texte3": "#9098ab", "sur_accent": "#0e0f14",
         "accent": "#818cf8", "accent_survol": "#a5b4fc", "accent_doux": "#272a4a",
         "ok": "#34d399", "ok_doux": "#15302a", "err": "#f87171", "err_doux": "#3a1d20",
         "avert": "#fbbf24", "avert_doux": "#3a2f14", "barre": "#0e0f14", "barre_texte": "#9aa0b4",
@@ -109,8 +109,8 @@ QPushButton, QToolButton {{ background: {c['surface']}; border: 1px solid {c['bo
 QPushButton:hover, QToolButton:hover {{ border-color: {c['accent']}; color: {c['accent']}; }}
 QPushButton:pressed, QToolButton:pressed {{ background: {c['accent_doux']}; }}
 QPushButton:disabled, QToolButton:disabled {{ color: {c['texte3']}; border-color: {c['bord']}; background: {c['surface2']}; }}
-QPushButton#principal {{ background: {c['accent']}; color: white; border: none; font-weight: 600; }}
-QPushButton#principal:hover {{ background: {c['accent_survol']}; color: white; }}
+QPushButton#principal {{ background: {c['accent']}; color: {c['sur_accent']}; border: none; font-weight: 600; }}
+QPushButton#principal:hover {{ background: {c['accent_survol']}; color: {c['sur_accent']}; }}
 QPushButton#principal:disabled {{ background: {c['texte3']}; color: {c['surface']}; }}
 QPushButton#danger:hover {{ border-color: {c['err']}; color: {c['err']}; }}
 QToolButton#plat, QPushButton#plat {{ background: transparent; border: none; padding: 6px 8px; }}

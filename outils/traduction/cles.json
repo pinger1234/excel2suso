@@ -1,0 +1,5658 @@
+[
+{
+"cle": "{} — version {}\n    {} · {}",
+"ou": "excel2suso/interface/vues/choix_questionnaire.py:127"
+},
+{
+"cle": "Rechercher un questionnaire (titre, variable, identifiant…)",
+"ou": "excel2suso/interface/vues/choix_questionnaire.py:23"
+},
+{
+"cle": "{}\n    modifié le {}",
+"ou": "excel2suso/interface/vues/choix_questionnaire.py:122"
+},
+{
+"cle": "Rechercher dans la liste",
+"ou": "excel2suso/interface/vues/choix_questionnaire.py:33"
+},
+{
+"cle": "Choisir",
+"ou": "excel2suso/interface/vues/choix_questionnaire.py:111"
+},
+{
+"cle": "Annuler",
+"ou": "excel2suso/interface/vues/choix_questionnaire.py:110"
+},
+{
+"cle": "{} {}(s) sur {}",
+"ou": "excel2suso/interface/vues/choix_questionnaire.py:73"
+},
+{
+"cle": "Consolas",
+"ou": "excel2suso/interface/vues/completion.py:15"
+},
+{
+"cle": "Menlo",
+"ou": "excel2suso/interface/vues/completion.py:15"
+},
+{
+"cle": "DejaVu Sans Mono",
+"ou": "excel2suso/interface/vues/completion.py:15"
+},
+{
+"cle": "Noms existants",
+"ou": "excel2suso/interface/vues/completion.py:105"
+},
+{
+"cle": "Continuer",
+"ou": "excel2suso/interface/vues/composants.py:218"
+},
+{
+"cle": "Modifications non enregistrées",
+"ou": "excel2suso/interface/vues/composants.py:232"
+},
+{
+"cle": "Enregistrer les modifications de « {} » ?",
+"ou": "excel2suso/interface/vues/composants.py:233"
+},
+{
+"cle": "Sinon, elles seront perdues.",
+"ou": "excel2suso/interface/vues/composants.py:234"
+},
+{
+"cle": "Enregistrer",
+"ou": "excel2suso/interface/vues/composants.py:236"
+},
+{
+"cle": "Ne pas enregistrer",
+"ou": "excel2suso/interface/vues/composants.py:237"
+},
+{
+"cle": "Gardé 2 jours au plus si la case est cochée",
+"ou": "excel2suso/interface/vues/composants.py:273"
+},
+{
+"cle": "Jamais enregistré",
+"ou": "excel2suso/interface/vues/composants.py:275"
+},
+{
+"cle": "#FBBF24",
+"ou": "excel2suso/interface/vues/demarrage.py:13"
+},
+{
+"cle": "Logo excel2suso",
+"ou": "excel2suso/interface/vues/demarrage.py:35"
+},
+{
+"cle": "Rédigez",
+"ou": "excel2suso/interface/vues/demarrage.py:271"
+},
+{
+"cle": "Une ligne par question, ici ou dans Excel : sections, rosters, conditions, validations, listes de réponses, traductions. Le modèle Excel et l'exemple montrent toutes les possibilités.",
+"ou": "excel2suso/interface/vues/demarrage.py:271"
+},
+{
+"cle": "Vérifiez",
+"ou": "excel2suso/interface/vues/demarrage.py:273"
+},
+{
+"cle": "Chaque modification est vérifiée en direct. Les problèmes s'affichent en bas de la fenêtre, avec une suggestion quand un nom de question est mal écrit : un clic mène à la ligne.",
+"ou": "excel2suso/interface/vues/demarrage.py:273"
+},
+{
+"cle": "Envoyez",
+"ou": "excel2suso/interface/vues/demarrage.py:275"
+},
+{
+"cle": "excel2suso crée le questionnaire dans votre compte Designer, lance la compilation et rattache chaque erreur à la ligne du classeur. Vous corrigez, vous renvoyez.",
+"ou": "excel2suso/interface/vues/demarrage.py:275"
+},
+{
+"cle": "Questionnaires Survey Solutions\nrédigés dans Excel",
+"ou": "excel2suso/interface/vues/demarrage.py:74"
+},
+{
+"cle": "Démarrage…",
+"ou": "excel2suso/interface/vues/demarrage.py:81"
+},
+{
+"cle": "Version {}",
+"ou": "excel2suso/interface/vues/demarrage.py:91"
+},
+{
+"cle": "Prêt",
+"ou": "excel2suso/interface/vues/demarrage.py:116"
+},
+{
+"cle": "À propos d'excel2suso",
+"ou": "excel2suso/interface/vues/demarrage.py:139"
+},
+{
+"cle": "Rédigez vos questionnaires Survey Solutions dans Excel ou dans excel2suso, vérifiez-les, envoyez-les dans le Designer et récupérez ceux de Headquarters.\n\nexcel2suso ne communique qu'avec le Designer et le serveur Headquarters que vous indiquez. Aucune donnée n'est envoyée ailleurs.",
+"ou": "excel2suso/interface/vues/demarrage.py:158"
+},
+{
+"cle": "<a href=\"{}\">Site et téléchargements</a>   ·   <a href=\"{}docs/index.html\">Documentation</a>",
+"ou": "excel2suso/interface/vues/demarrage.py:165"
+},
+{
+"cle": "Bienvenue dans excel2suso",
+"ou": "excel2suso/interface/vues/demarrage.py:287"
+},
+{
+"cle": "Passer",
+"ou": "excel2suso/interface/vues/demarrage.py:328"
+},
+{
+"cle": "Précédent",
+"ou": "excel2suso/interface/vues/demarrage.py:331"
+},
+{
+"cle": "Suivant  →",
+"ou": "excel2suso/interface/vues/demarrage.py:332"
+},
+{
+"cle": "Questionnaire vierge",
+"ou": "excel2suso/interface/vues/demarrage.py:333"
+},
+{
+"cle": "Partir de l'exemple",
+"ou": "excel2suso/interface/vues/demarrage.py:334"
+},
+{
+"cle": "Fermer",
+"ou": "excel2suso/interface/vues/demarrage.py:173"
+},
+{
+"cle": "#FFFFFF",
+"ou": "excel2suso/interface/vues/demarrage.py:228"
+},
+{
+"cle": "Envoyer vers le Designer",
+"ou": "excel2suso/interface/vues/fenetre.py:43"
+},
+{
+"cle": "Accueil",
+"ou": "excel2suso/interface/vues/fenetre.py:30"
+},
+{
+"cle": "RÉDACTION",
+"ou": "excel2suso/interface/vues/fenetre.py:31"
+},
+{
+"cle": "Questions",
+"ou": "excel2suso/interface/vues/fenetre.py:32"
+},
+{
+"cle": "Catégories",
+"ou": "excel2suso/interface/vues/fenetre.py:33"
+},
+{
+"cle": "Macros",
+"ou": "excel2suso/interface/vues/fenetre.py:34"
+},
+{
+"cle": "Tables",
+"ou": "excel2suso/interface/vues/fenetre.py:35"
+},
+{
+"cle": "Images",
+"ou": "excel2suso/interface/vues/fenetre.py:36"
+},
+{
+"cle": "Règles critiques",
+"ou": "excel2suso/interface/vues/fenetre.py:37"
+},
+{
+"cle": "Traductions",
+"ou": "excel2suso/interface/vues/fenetre.py:38"
+},
+{
+"cle": "Envoyer",
+"ou": "excel2suso/interface/vues/fenetre.py:40"
+},
+{
+"cle": "Problèmes",
+"ou": "excel2suso/interface/vues/fenetre.py:57"
+},
+{
+"cle": "Annuler (Ctrl+Z)",
+"ou": "excel2suso/interface/vues/fenetre.py:276"
+},
+{
+"cle": "Rétablir (Ctrl+Y)",
+"ou": "excel2suso/interface/vues/fenetre.py:277"
+},
+{
+"cle": "▶︎  Aperçu",
+"ou": "excel2suso/interface/vues/fenetre.py:281"
+},
+{
+"cle": "💾︎  Enregistrer",
+"ou": "excel2suso/interface/vues/fenetre.py:284"
+},
+{
+"cle": "Menu",
+"ou": "excel2suso/interface/vues/fenetre.py:288"
+},
+{
+"cle": "Envoyer  →",
+"ou": "excel2suso/interface/vues/fenetre.py:294"
+},
+{
+"cle": "Nouveau questionnaire\tCtrl+Shift+N",
+"ou": "excel2suso/interface/vues/fenetre.py:301"
+},
+{
+"cle": "Ouvrir…\tCtrl+O",
+"ou": "excel2suso/interface/vues/fenetre.py:302"
+},
+{
+"cle": "Fichiers récents",
+"ou": "excel2suso/interface/vues/fenetre.py:303"
+},
+{
+"cle": "Enregistrer\tCtrl+S",
+"ou": "excel2suso/interface/vues/fenetre.py:306"
+},
+{
+"cle": "Enregistrer sous…\tCtrl+Shift+S",
+"ou": "excel2suso/interface/vues/fenetre.py:307"
+},
+{
+"cle": "Ouvrir dans Excel",
+"ou": "excel2suso/interface/vues/fenetre.py:308"
+},
+{
+"cle": "Importer depuis le Designer…",
+"ou": "excel2suso/interface/vues/fenetre.py:310"
+},
+{
+"cle": "Récupérer depuis Headquarters…",
+"ou": "excel2suso/interface/vues/fenetre.py:311"
+},
+{
+"cle": "Importer un PDF du Designer…",
+"ou": "excel2suso/interface/vues/fenetre.py:312"
+},
+{
+"cle": "Convertir un formulaire ODK / KoboToolbox…",
+"ou": "excel2suso/interface/vues/fenetre.py:313"
+},
+{
+"cle": "Récupérer depuis KoboToolbox…",
+"ou": "excel2suso/interface/vues/fenetre.py:314"
+},
+{
+"cle": "Exporter en XLSForm (KoboToolbox, ODK)…",
+"ou": "excel2suso/interface/vues/fenetre.py:315"
+},
+{
+"cle": "Envoyer vers KoboToolbox…",
+"ou": "excel2suso/interface/vues/fenetre.py:316"
+},
+{
+"cle": "Télécharger le modèle Excel…",
+"ou": "excel2suso/interface/vues/fenetre.py:318"
+},
+{
+"cle": "Thème clair / sombre",
+"ou": "excel2suso/interface/vues/fenetre.py:320"
+},
+{
+"cle": "Raccourcis clavier",
+"ou": "excel2suso/interface/vues/fenetre.py:321"
+},
+{
+"cle": "Gestionnaire de langues…",
+"ou": "excel2suso/interface/vues/fenetre.py:322"
+},
+{
+"cle": "Visite guidée",
+"ou": "excel2suso/interface/vues/fenetre.py:323"
+},
+{
+"cle": "Langue de l'interface / Interface language",
+"ou": "excel2suso/interface/vues/fenetre.py:325"
+},
+{
+"cle": "Quitter\tCtrl+Q",
+"ou": "excel2suso/interface/vues/fenetre.py:347"
+},
+{
+"cle": "Formulaire ODK / KoboToolbox converti : enregistrez le classeur (Ctrl+S), puis vérifiez les points signalés.",
+"ou": "excel2suso/interface/vues/fenetre.py:582"
+},
+{
+"cle": "Enregistré dans « {} ».",
+"ou": "excel2suso/interface/vues/fenetre.py:617"
+},
+{
+"cle": "Import impossible",
+"ou": "excel2suso/interface/vues/fenetre.py:645"
+},
+{
+"cle": "PDF importé : enregistrez le classeur (Ctrl+S) puis complétez les points signalés.",
+"ou": "excel2suso/interface/vues/fenetre.py:656"
+},
+{
+"cle": "questionnaire du Designer",
+"ou": "excel2suso/interface/vues/fenetre.py:681"
+},
+{
+"cle": "_v{}.xlsx",
+"ou": "excel2suso/interface/vues/fenetre.py:719"
+},
+{
+"cle": "questionnaire de Headquarters",
+"ou": "excel2suso/interface/vues/fenetre.py:733"
+},
+{
+"cle": "Aperçu ouvert dans le navigateur. Après une modification, cliquez de nouveau sur Aperçu (F5).",
+"ou": "excel2suso/interface/vues/fenetre.py:784"
+},
+{
+"cle": "Modifiez le fichier dans Excel et enregistrez : il sera rechargé ici automatiquement.",
+"ou": "excel2suso/interface/vues/fenetre.py:791"
+},
+{
+"cle": "Modèle Excel",
+"ou": "excel2suso/interface/vues/fenetre.py:796"
+},
+{
+"cle": "Quel modèle voulez-vous ?",
+"ou": "excel2suso/interface/vues/fenetre.py:797"
+},
+{
+"cle": "Le modèle contient toutes les feuilles, les listes déroulantes et une notice.",
+"ou": "excel2suso/interface/vues/fenetre.py:798"
+},
+{
+"cle": "Avec un exemple rempli",
+"ou": "excel2suso/interface/vues/fenetre.py:799"
+},
+{
+"cle": "Vierge",
+"ou": "excel2suso/interface/vues/fenetre.py:800"
+},
+{
+"cle": "Modèle enregistré",
+"ou": "excel2suso/interface/vues/fenetre.py:818"
+},
+{
+"cle": "Le modèle a été enregistré :\n{}",
+"ou": "excel2suso/interface/vues/fenetre.py:819"
+},
+{
+"cle": "Ouvrir ici",
+"ou": "excel2suso/interface/vues/fenetre.py:821"
+},
+{
+"cle": "Ctrl+O  ouvrir    ·    Ctrl+S  enregistrer    ·    Ctrl+Shift+S  enregistrer sous\nCtrl+Z / Ctrl+Y  annuler / rétablir\nCtrl+1 … Ctrl+9  changer de page    ·    Ctrl+E  envoyer\nF5  aperçu interactif    ·    F8  problème suivant\n\nPage Questions :\nCtrl+N  ajouter    ·    Ctrl+D  dupliquer    ·    Suppr  supprimer\nAlt+↑ / Alt+↓  déplacer    ·    Ctrl+F  rechercher    ·    glisser-déposer pour réordonner\n\nSaisie des expressions et des textes :\nCtrl+Espace  noms existants    ·    ↑ / ↓  choisir    ·    Entrée ou Tab  insérer    ·    Échap  fermer\n\nTableaux :\nCtrl+V  coller depuis Excel    ·    Ctrl+C  copier    ·    Suppr  effacer    ·    Ctrl+Entrée  nouvelle ligne",
+"ou": "excel2suso/interface/vues/fenetre.py:921"
+},
+{
+"cle": "F8 : problème suivant",
+"ou": "excel2suso/interface/vues/fenetre.py:60"
+},
+{
+"cle": "Masquer",
+"ou": "excel2suso/interface/vues/fenetre.py:61"
+},
+{
+"cle": "Problèmes ({})",
+"ou": "excel2suso/interface/vues/fenetre.py:73"
+},
+{
+"cle": "Statistiques anonymes d'utilisation",
+"ou": "excel2suso/interface/vues/fenetre.py:165"
+},
+{
+"cle": "Aidez à améliorer excel2suso",
+"ou": "excel2suso/interface/vues/fenetre.py:166"
+},
+{
+"cle": "D'accord",
+"ou": "excel2suso/interface/vues/fenetre.py:168"
+},
+{
+"cle": "Refuser",
+"ou": "excel2suso/interface/vues/fenetre.py:169"
+},
+{
+"cle": "Interface language",
+"ou": "excel2suso/interface/vues/fenetre.py:186"
+},
+{
+"cle": "Langue de l'interface",
+"ou": "excel2suso/interface/vues/fenetre.py:186"
+},
+{
+"cle": "Restart excel2suso to switch to English.",
+"ou": "excel2suso/interface/vues/fenetre.py:187"
+},
+{
+"cle": "Relancez excel2suso pour passer en français.",
+"ou": "excel2suso/interface/vues/fenetre.py:188"
+},
+{
+"cle": "Restart now",
+"ou": "excel2suso/interface/vues/fenetre.py:189"
+},
+{
+"cle": "Relancer maintenant",
+"ou": "excel2suso/interface/vues/fenetre.py:189"
+},
+{
+"cle": "Later",
+"ou": "excel2suso/interface/vues/fenetre.py:190"
+},
+{
+"cle": "Plus tard",
+"ou": "excel2suso/interface/vues/fenetre.py:190"
+},
+{
+"cle": "Statistiques anonymes : ",
+"ou": "excel2suso/interface/vues/fenetre.py:207"
+},
+{
+"cle": "Questionnaires Survey Solutions",
+"ou": "excel2suso/interface/vues/fenetre.py:225"
+},
+{
+"cle": "Tester le questionnaire comme sur la tablette, dans le navigateur (F5)",
+"ou": "excel2suso/interface/vues/fenetre.py:282"
+},
+{
+"cle": "Ctrl+S",
+"ou": "excel2suso/interface/vues/fenetre.py:284"
+},
+{
+"cle": "Envoyer vers le Designer (Ctrl+E)",
+"ou": "excel2suso/interface/vues/fenetre.py:295"
+},
+{
+"cle": "« Ouvrir avec excel2suso » sur les fichiers Excel",
+"ou": "excel2suso/interface/vues/fenetre.py:341"
+},
+{
+"cle": "Ctrl+Shift+S",
+"ou": "excel2suso/interface/vues/fenetre.py:360"
+},
+{
+"cle": "Ctrl+O",
+"ou": "excel2suso/interface/vues/fenetre.py:360"
+},
+{
+"cle": "Ctrl+Shift+N",
+"ou": "excel2suso/interface/vues/fenetre.py:361"
+},
+{
+"cle": "Ctrl+Z",
+"ou": "excel2suso/interface/vues/fenetre.py:361"
+},
+{
+"cle": "Ctrl+Y",
+"ou": "excel2suso/interface/vues/fenetre.py:361"
+},
+{
+"cle": "Ctrl+Shift+Z",
+"ou": "excel2suso/interface/vues/fenetre.py:362"
+},
+{
+"cle": "Ctrl+E",
+"ou": "excel2suso/interface/vues/fenetre.py:362"
+},
+{
+"cle": "Ctrl+Q",
+"ou": "excel2suso/interface/vues/fenetre.py:363"
+},
+{
+"cle": "Ctrl+{}",
+"ou": "excel2suso/interface/vues/fenetre.py:368"
+},
+{
+"cle": "☀   Thème clair",
+"ou": "excel2suso/interface/vues/fenetre.py:378"
+},
+{
+"cle": "☾   Thème sombre",
+"ou": "excel2suso/interface/vues/fenetre.py:378"
+},
+{
+"cle": "Vide",
+"ou": "excel2suso/interface/vues/fenetre.py:441"
+},
+{
+"cle": "Modification annulée.",
+"ou": "excel2suso/interface/vues/fenetre.py:489"
+},
+{
+"cle": "Modification rétablie.",
+"ou": "excel2suso/interface/vues/fenetre.py:493"
+},
+{
+"cle": "Nouveau questionnaire : ajoutez des questions avec « ＋ Ajouter ».",
+"ou": "excel2suso/interface/vues/fenetre.py:527"
+},
+{
+"cle": "« {} » ouvert.",
+"ou": "excel2suso/interface/vues/fenetre.py:549"
+},
+{
+"cle": "Enregistrer le classeur",
+"ou": "excel2suso/interface/vues/fenetre.py:596"
+},
+{
+"cle": "Classeurs Excel (*.xlsx)",
+"ou": "excel2suso/interface/vues/fenetre.py:597"
+},
+{
+"cle": "Enregistrer le classeur importé",
+"ou": "excel2suso/interface/vues/fenetre.py:672"
+},
+{
+"cle": "Lecture des éléments…",
+"ou": "excel2suso/interface/vues/fenetre.py:681"
+},
+{
+"cle": "Enregistrer le classeur récupéré",
+"ou": "excel2suso/interface/vues/fenetre.py:720"
+},
+{
+"cle": "Le questionnaire est vide : rien à prévisualiser.",
+"ou": "excel2suso/interface/vues/fenetre.py:765"
+},
+{
+"cle": "Corrigez d'abord les {} problème(s) : l'aperçu part d'un questionnaire valide.",
+"ou": "excel2suso/interface/vues/fenetre.py:769"
+},
+{
+"cle": "Enregistrer le modèle",
+"ou": "excel2suso/interface/vues/fenetre.py:807"
+},
+{
+"cle": "Fichier modifié",
+"ou": "excel2suso/interface/vues/fenetre.py:849"
+},
+{
+"cle": "« {} » a été modifié en dehors d'excel2suso.",
+"ou": "excel2suso/interface/vues/fenetre.py:850"
+},
+{
+"cle": "Recharger le fichier ? Vos modifications non enregistrées seront perdues.",
+"ou": "excel2suso/interface/vues/fenetre.py:851"
+},
+{
+"cle": "Recharger",
+"ou": "excel2suso/interface/vues/fenetre.py:852"
+},
+{
+"cle": "Garder ma version",
+"ou": "excel2suso/interface/vues/fenetre.py:853"
+},
+{
+"cle": "« {} » rechargé (modifié dans Excel).",
+"ou": "excel2suso/interface/vues/fenetre.py:861"
+},
+{
+"cle": "Envoi en cours",
+"ou": "excel2suso/interface/vues/fenetre.py:935"
+},
+{
+"cle": "Un envoi est en cours. Quitter quand même ?",
+"ou": "excel2suso/interface/vues/fenetre.py:935"
+},
+{
+"cle": " — dont {} de la compilation du Designer",
+"ou": "excel2suso/interface/vues/fenetre.py:73"
+},
+{
+"cle": "envoyées. Merci !",
+"ou": "excel2suso/interface/vues/fenetre.py:207"
+},
+{
+"cle": "plus rien n'est envoyé.",
+"ou": "excel2suso/interface/vues/fenetre.py:207"
+},
+{
+"cle": "Aucun problème : le questionnaire est prêt à être envoyé.",
+"ou": "excel2suso/interface/vues/fenetre.py:419"
+},
+{
+"cle": "✓ Prêt à envoyer",
+"ou": "excel2suso/interface/vues/fenetre.py:443"
+},
+{
+"cle": "⚠ {} problème(s)",
+"ou": "excel2suso/interface/vues/fenetre.py:445"
+},
+{
+"cle": " Cliquez sur une erreur pour aller à la ligne.",
+"ou": "excel2suso/interface/vues/fenetre.py:466"
+},
+{
+"cle": "   (non enregistré)",
+"ou": "excel2suso/interface/vues/fenetre.py:473"
+},
+{
+"cle": "Exemple chargé : parcourez les lignes pour voir chaque possibilité.",
+"ou": "excel2suso/interface/vues/fenetre.py:536"
+},
+{
+"cle": "Ouvrir un classeur",
+"ou": "excel2suso/interface/vues/fenetre.py:543"
+},
+{
+"cle": "Convertir un formulaire ODK / KoboToolbox",
+"ou": "excel2suso/interface/vues/fenetre.py:562"
+},
+{
+"cle": "Formulaires XLSForm (*.xlsx *.xls)",
+"ou": "excel2suso/interface/vues/fenetre.py:563"
+},
+{
+"cle": "Conversion impossible",
+"ou": "excel2suso/interface/vues/fenetre.py:574"
+},
+{
+"cle": "Impossible de lire ce formulaire :\n{}",
+"ou": "excel2suso/interface/vues/fenetre.py:577"
+},
+{
+"cle": "Enregistrement impossible",
+"ou": "excel2suso/interface/vues/fenetre.py:608"
+},
+{
+"cle": "« {} » est peut-être ouvert dans Excel : fermez-le puis réessayez.",
+"ou": "excel2suso/interface/vues/fenetre.py:609"
+},
+{
+"cle": "Importer l'export PDF d'un questionnaire",
+"ou": "excel2suso/interface/vues/fenetre.py:626"
+},
+{
+"cle": "PDF du Designer (*.pdf)",
+"ou": "excel2suso/interface/vues/fenetre.py:627"
+},
+{
+"cle": "Aperçu",
+"ou": "excel2suso/interface/vues/fenetre.py:780"
+},
+{
+"cle": "Impossible d'écrire l'aperçu : {}",
+"ou": "excel2suso/interface/vues/fenetre.py:780"
+},
+{
+"cle": "Modèle",
+"ou": "excel2suso/interface/vues/fenetre.py:814"
+},
+{
+"cle": "« Ouvrir avec excel2suso » retiré du menu des fichiers Excel.",
+"ou": "excel2suso/interface/vues/fenetre.py:907"
+},
+{
+"cle": "Clic droit sur un fichier .xlsx → « Ouvrir avec excel2suso ».",
+"ou": "excel2suso/interface/vues/fenetre.py:910"
+},
+{
+"cle": "Menu des fichiers Excel",
+"ou": "excel2suso/interface/vues/fenetre.py:912"
+},
+{
+"cle": "Modification impossible : {}",
+"ou": "excel2suso/interface/vues/fenetre.py:912"
+},
+{
+"cle": "from excel2suso.interface import main; main()",
+"ou": "excel2suso/interface/vues/fenetre.py:200"
+},
+{
+"cle": "(aucun)",
+"ou": "excel2suso/interface/vues/fenetre.py:354"
+},
+{
+"cle": " Le questionnaire est prêt à être testé.",
+"ou": "excel2suso/interface/vues/fenetre.py:468"
+},
+{
+"cle": "Ouverture impossible",
+"ou": "excel2suso/interface/vues/fenetre.py:515"
+},
+{
+"cle": "Impossible de lire ce fichier :\n{}",
+"ou": "excel2suso/interface/vues/fenetre.py:515"
+},
+{
+"cle": "Général",
+"ou": "excel2suso/interface/vues/fenetre.py:76"
+},
+{
+"cle": "Mes questionnaires du Designer",
+"ou": "excel2suso/interface/vues/import_pdf.py:157"
+},
+{
+"cle": "Les vôtres et ceux partagés avec vous, les plus récents d'abord.",
+"ou": "excel2suso/interface/vues/import_pdf.py:158"
+},
+{
+"cle": "Lecture des pages…",
+"ou": "excel2suso/interface/vues/import_pdf.py:37"
+},
+{
+"cle": "Analyse des questions…",
+"ou": "excel2suso/interface/vues/import_pdf.py:37"
+},
+{
+"cle": "Import du PDF",
+"ou": "excel2suso/interface/vues/import_pdf.py:39"
+},
+{
+"cle": "Lecture de « {} »…",
+"ou": "excel2suso/interface/vues/import_pdf.py:45"
+},
+{
+"cle": "Rapport d'import",
+"ou": "excel2suso/interface/vues/import_pdf.py:76"
+},
+{
+"cle": "Éléments importés : ",
+"ou": "excel2suso/interface/vues/import_pdf.py:87"
+},
+{
+"cle": "Renseignez l'adresse, l'identifiant et le mot de passe pour afficher vos questionnaires.",
+"ou": "excel2suso/interface/vues/import_pdf.py:143"
+},
+{
+"cle": "Aucun questionnaire dans ce compte Designer.",
+"ou": "excel2suso/interface/vues/import_pdf.py:154"
+},
+{
+"cle": "Importer depuis le Designer",
+"ou": "excel2suso/interface/vues/import_pdf.py:170"
+},
+{
+"cle": "Lien du questionnaire (…/q/details/…) ou identifiant",
+"ou": "excel2suso/interface/vues/import_pdf.py:184"
+},
+{
+"cle": "Questionnaire",
+"ou": "excel2suso/interface/vues/import_pdf.py:193"
+},
+{
+"cle": "Importer",
+"ou": "excel2suso/interface/vues/import_pdf.py:200"
+},
+{
+"cle": "Récupérer depuis Headquarters",
+"ou": "excel2suso/interface/vues/import_pdf.py:230"
+},
+{
+"cle": "Rechercher : titre, variable, version, identifiant…",
+"ou": "excel2suso/interface/vues/import_pdf.py:251"
+},
+{
+"cle": "Afficher les questionnaires",
+"ou": "excel2suso/interface/vues/import_pdf.py:259"
+},
+{
+"cle": "Récupérer",
+"ou": "excel2suso/interface/vues/import_pdf.py:268"
+},
+{
+"cle": "Connexion…",
+"ou": "excel2suso/interface/vues/import_pdf.py:48"
+},
+{
+"cle": "Ouverture du PDF",
+"ou": "excel2suso/interface/vues/import_pdf.py:48"
+},
+{
+"cle": "✓ Tous les éléments annoncés par le PDF ont été retrouvés.   ",
+"ou": "excel2suso/interface/vues/import_pdf.py:86"
+},
+{
+"cle": "✗ Des éléments manquent : voir « À revoir ».   ",
+"ou": "excel2suso/interface/vues/import_pdf.py:87"
+},
+{
+"cle": "À compléter avant l'envoi",
+"ou": "excel2suso/interface/vues/import_pdf.py:94"
+},
+{
+"cle": "Hypothèses à vérifier",
+"ou": "excel2suso/interface/vues/import_pdf.py:95"
+},
+{
+"cle": "À revoir",
+"ou": "excel2suso/interface/vues/import_pdf.py:96"
+},
+{
+"cle": "Rien à signaler.",
+"ou": "excel2suso/interface/vues/import_pdf.py:108"
+},
+{
+"cle": "Non repris : {}.",
+"ou": "excel2suso/interface/vues/import_pdf.py:110"
+},
+{
+"cle": "Copier le rapport",
+"ou": "excel2suso/interface/vues/import_pdf.py:113"
+},
+{
+"cle": "Compléter les macros",
+"ou": "excel2suso/interface/vues/import_pdf.py:116"
+},
+{
+"cle": "Importer un questionnaire du Designer",
+"ou": "excel2suso/interface/vues/import_pdf.py:175"
+},
+{
+"cle": "Tout le paramétrage est lu (macros, cascades, listes complètes, étiquettes, traductions, règles critiques, tables, images) et converti en classeur.",
+"ou": "excel2suso/interface/vues/import_pdf.py:176"
+},
+{
+"cle": "Adresse",
+"ou": "excel2suso/interface/vues/import_pdf.py:185"
+},
+{
+"cle": "Identifiant",
+"ou": "excel2suso/interface/vues/import_pdf.py:185"
+},
+{
+"cle": "Mot de passe",
+"ou": "excel2suso/interface/vues/import_pdf.py:185"
+},
+{
+"cle": "Choisir dans mes questionnaires…",
+"ou": "excel2suso/interface/vues/import_pdf.py:192"
+},
+{
+"cle": "Renseignez l'adresse, l'identifiant et le mot de passe.",
+"ou": "excel2suso/interface/vues/import_pdf.py:216"
+},
+{
+"cle": "Récupérer un questionnaire depuis Headquarters",
+"ou": "excel2suso/interface/vues/import_pdf.py:236"
+},
+{
+"cle": "Pour un questionnaire importé sur votre serveur Headquarters, même s'il n'est pas dans votre compte Designer. Avec un compte administrateur, tout est récupéré, traductions et images comprises ; un compte « utilisateur API » donne le questionnaire sans les traductions complètes ni les images. Si le questionnaire est aussi accessible dans votre Designer, les tables et images en pleine qualité en sont reprises automatiquement.",
+"ou": "excel2suso/interface/vues/import_pdf.py:237"
+},
+{
+"cle": "Adresse du serveur",
+"ou": "excel2suso/interface/vues/import_pdf.py:253"
+},
+{
+"cle": "Espace de travail",
+"ou": "excel2suso/interface/vues/import_pdf.py:253"
+},
+{
+"cle": "Identifiant API",
+"ou": "excel2suso/interface/vues/import_pdf.py:254"
+},
+{
+"cle": "Renseignez l'adresse du serveur, l'identifiant et le mot de passe.",
+"ou": "excel2suso/interface/vues/import_pdf.py:282"
+},
+{
+"cle": "Questionnaire importé",
+"ou": "excel2suso/interface/vues/import_pdf.py:81"
+},
+{
+"cle": "Lien ou identifiant du questionnaire non reconnu.",
+"ou": "excel2suso/interface/vues/import_pdf.py:218"
+},
+{
+"cle": "✓ {} questionnaire(s) et version(s) dans l'espace « {} ».",
+"ou": "excel2suso/interface/vues/import_pdf.py:292"
+},
+{
+"cle": "Aucun questionnaire dans cet espace.",
+"ou": "excel2suso/interface/vues/import_pdf.py:293"
+},
+{
+"cle": "Affichez les questionnaires puis choisissez-en un.",
+"ou": "excel2suso/interface/vues/import_pdf.py:309"
+},
+{
+"cle": " ✗ ({} annoncés)",
+"ou": "excel2suso/interface/vues/import_pdf.py:83"
+},
+{
+"cle": " · non déployé",
+"ou": "excel2suso/interface/vues/kobo.py:16"
+},
+{
+"cle": "Paramètres du compte → Sécurité → Clé d’API (ou laissez vide)",
+"ou": "excel2suso/interface/vues/kobo.py:44"
+},
+{
+"cle": "Serveur KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:48"
+},
+{
+"cle": "Serveur",
+"ou": "excel2suso/interface/vues/kobo.py:49"
+},
+{
+"cle": "Clé d'API",
+"ou": "excel2suso/interface/vues/kobo.py:50"
+},
+{
+"cle": "ou identifiant",
+"ou": "excel2suso/interface/vues/kobo.py:51"
+},
+{
+"cle": "et mot de passe",
+"ou": "excel2suso/interface/vues/kobo.py:52"
+},
+{
+"cle": "Afficher mes formulaires",
+"ou": "excel2suso/interface/vues/kobo.py:55"
+},
+{
+"cle": "Rechercher un formulaire (titre, identifiant, date)…",
+"ou": "excel2suso/interface/vues/kobo.py:74"
+},
+{
+"cle": "KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:159"
+},
+{
+"cle": "Export en XLSForm",
+"ou": "excel2suso/interface/vues/kobo.py:199"
+},
+{
+"cle": "Envoi vers KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:218"
+},
+{
+"cle": "Conversion en XLSForm, envoi et déploiement…",
+"ou": "excel2suso/interface/vues/kobo.py:218"
+},
+{
+"cle": "Dossier où enregistrer le formulaire et ses fichiers",
+"ou": "excel2suso/interface/vues/kobo.py:253"
+},
+{
+"cle": "Récupération depuis KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:259"
+},
+{
+"cle": "Téléchargement et conversion…",
+"ou": "excel2suso/interface/vues/kobo.py:259"
+},
+{
+"cle": "Envoyer vers KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:25"
+},
+{
+"cle": "Récupérer depuis KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:25"
+},
+{
+"cle": "Nouveau formulaire",
+"ou": "excel2suso/interface/vues/kobo.py:60"
+},
+{
+"cle": "Remplacer le formulaire choisi ci-dessous",
+"ou": "excel2suso/interface/vues/kobo.py:61"
+},
+{
+"cle": "Titre du formulaire",
+"ou": "excel2suso/interface/vues/kobo.py:69"
+},
+{
+"cle": "Déployer le formulaire (prêt pour la collecte)",
+"ou": "excel2suso/interface/vues/kobo.py:71"
+},
+{
+"cle": "Indiquez la clé d'API, ou l'identifiant et le mot de passe.",
+"ou": "excel2suso/interface/vues/kobo.py:98"
+},
+{
+"cle": "✓ {} formulaire(s).",
+"ou": "excel2suso/interface/vues/kobo.py:112"
+},
+{
+"cle": "Aucun formulaire.",
+"ou": "excel2suso/interface/vues/kobo.py:112"
+},
+{
+"cle": "À vérifier : ce qui n'a pas d'équivalent exact dans XLSForm.",
+"ou": "excel2suso/interface/vues/kobo.py:138"
+},
+{
+"cle": "Tout a été converti.",
+"ou": "excel2suso/interface/vues/kobo.py:139"
+},
+{
+"cle": "↗  Ouvrir dans KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:148"
+},
+{
+"cle": "Questionnaire à corriger",
+"ou": "excel2suso/interface/vues/kobo.py:170"
+},
+{
+"cle": "Corrigez d'abord les problèmes signalés.",
+"ou": "excel2suso/interface/vues/kobo.py:170"
+},
+{
+"cle": "Exporter en XLSForm (KoboToolbox, ODK)",
+"ou": "excel2suso/interface/vues/kobo.py:187"
+},
+{
+"cle": "Formulaires XLSForm (*.xlsx)",
+"ou": "excel2suso/interface/vues/kobo.py:188"
+},
+{
+"cle": "Envoyé vers KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:238"
+},
+{
+"cle": "Formulaire KoboToolbox récupéré et enregistré : {}",
+"ou": "excel2suso/interface/vues/kobo.py:279"
+},
+{
+"cle": "Le questionnaire est converti en XLSForm (le format de KoboToolbox et d'ODK), envoyé avec ses tables et images, puis déployé. Ce qui n'a pas d'équivalent est listé à la fin.",
+"ou": "excel2suso/interface/vues/kobo.py:32"
+},
+{
+"cle": "Le formulaire est téléchargé en XLSForm avec ses fichiers joints, puis converti en questionnaire Survey Solutions. Le rapport d'import liste ce qui reste à compléter.",
+"ou": "excel2suso/interface/vues/kobo.py:34"
+},
+{
+"cle": "Affichez vos formulaires puis choisissez-en un.",
+"ou": "excel2suso/interface/vues/kobo.py:123"
+},
+{
+"cle": "Export impossible",
+"ou": "excel2suso/interface/vues/kobo.py:196"
+},
+{
+"cle": "XLSForm enregistré",
+"ou": "excel2suso/interface/vues/kobo.py:198"
+},
+{
+"cle": "Formulaire déjà présent",
+"ou": "excel2suso/interface/vues/kobo.py:227"
+},
+{
+"cle": "Votre compte KoboToolbox a déjà un formulaire « {} ». Le remplacer au lieu d'en créer un second ?",
+"ou": "excel2suso/interface/vues/kobo.py:228"
+},
+{
+"cle": "Choisissez le formulaire à remplacer, ou cochez « Nouveau formulaire ».",
+"ou": "excel2suso/interface/vues/kobo.py:125"
+},
+{
+"cle": ", avec {} fichier(s) à joindre",
+"ou": "excel2suso/interface/vues/kobo.py:198"
+},
+{
+"cle": "Formulaire envoyé à KoboToolbox",
+"ou": "excel2suso/interface/vues/kobo.py:237"
+},
+{
+"cle": "{} ({}).xlsx",
+"ou": "excel2suso/interface/vues/kobo.py:272"
+},
+{
+"cle": "Indiquez le titre du nouveau formulaire.",
+"ou": "excel2suso/interface/vues/kobo.py:127"
+},
+{
+"cle": " et déployé",
+"ou": "excel2suso/interface/vues/kobo.py:237"
+},
+{
+"cle": "modifié le {}",
+"ou": "excel2suso/interface/vues/page_accueil.py:118"
+},
+{
+"cle": "Bonjour",
+"ou": "excel2suso/interface/vues/page_accueil.py:103"
+},
+{
+"cle": "Bonsoir",
+"ou": "excel2suso/interface/vues/page_accueil.py:103"
+},
+{
+"cle": "modifié aujourd'hui à {}",
+"ou": "excel2suso/interface/vues/page_accueil.py:115"
+},
+{
+"cle": "modifié hier à {}",
+"ou": "excel2suso/interface/vues/page_accueil.py:117"
+},
+{
+"cle": "Reprendre",
+"ou": "excel2suso/interface/vues/page_accueil.py:42"
+},
+{
+"cle": "Astuces",
+"ou": "excel2suso/interface/vues/page_accueil.py:74"
+},
+{
+"cle": "Glissez un classeur .xlsx, un formulaire ODK / KoboToolbox ou l'export PDF d'un questionnaire sur la fenêtre pour l'ouvrir.",
+"ou": "excel2suso/interface/vues/page_accueil.py:75"
+},
+{
+"cle": "Ctrl+Z / Ctrl+Y : annuler et rétablir, sur toutes les pages.",
+"ou": "excel2suso/interface/vues/page_accueil.py:77"
+},
+{
+"cle": "Dans la liste des questions : glissez-déposez pour réordonner, Ctrl+F pour chercher.",
+"ou": "excel2suso/interface/vues/page_accueil.py:78"
+},
+{
+"cle": "Dans les tableaux : copiez des cellules dans Excel puis Ctrl+V.",
+"ou": "excel2suso/interface/vues/page_accueil.py:79"
+},
+{
+"cle": "Les problèmes s'affichent en bas de la fenêtre : cliquez dessus pour aller à la ligne.",
+"ou": "excel2suso/interface/vues/page_accueil.py:80"
+},
+{
+"cle": "Rédigez votre questionnaire ici ou dans Excel, vérifiez-le en direct, puis envoyez-le au Designer de Survey Solutions en un clic.",
+"ou": "excel2suso/interface/vues/page_accueil.py:36"
+},
+{
+"cle": "Nouveau questionnaire",
+"ou": "excel2suso/interface/vues/page_accueil.py:51"
+},
+{
+"cle": "Une page blanche avec une première section.",
+"ou": "excel2suso/interface/vues/page_accueil.py:51"
+},
+{
+"cle": "Ouvrir un classeur…",
+"ou": "excel2suso/interface/vues/page_accueil.py:52"
+},
+{
+"cle": "Un fichier .xlsx rempli à partir du modèle (Ctrl+O).",
+"ou": "excel2suso/interface/vues/page_accueil.py:52"
+},
+{
+"cle": "Un questionnaire complet qui montre toutes les possibilités.",
+"ou": "excel2suso/interface/vues/page_accueil.py:53"
+},
+{
+"cle": "Télécharger le modèle Excel",
+"ou": "excel2suso/interface/vues/page_accueil.py:55"
+},
+{
+"cle": "Pour remplir le questionnaire dans Excel, puis l'ouvrir ici.",
+"ou": "excel2suso/interface/vues/page_accueil.py:55"
+},
+{
+"cle": "Lit tout un questionnaire existant de votre compte et le convertit en classeur, sans rien deviner.",
+"ou": "excel2suso/interface/vues/page_accueil.py:57"
+},
+{
+"cle": "Un questionnaire importé sur votre serveur Headquarters, même absent de votre compte Designer.",
+"ou": "excel2suso/interface/vues/page_accueil.py:59"
+},
+{
+"cle": "Pour un questionnaire auquel vous n'avez pas accès : conversion de son export PDF.",
+"ou": "excel2suso/interface/vues/page_accueil.py:61"
+},
+{
+"cle": "Un formulaire XLSForm (ODK, KoboToolbox, SurveyCTO…) converti en questionnaire Survey Solutions.",
+"ou": "excel2suso/interface/vues/page_accueil.py:63"
+},
+{
+"cle": "Un formulaire de votre compte KoboToolbox, avec ses fichiers joints, converti en questionnaire Survey Solutions.",
+"ou": "excel2suso/interface/vues/page_accueil.py:65"
+},
+{
+"cle": "{} — on reprend ?",
+"ou": "excel2suso/interface/vues/page_accueil.py:92"
+},
+{
+"cle": "Crée un questionnaire dans votre compte.",
+"ou": "excel2suso/interface/vues/page_envoi.py:19"
+},
+{
+"cle": "Mettre à jour",
+"ou": "excel2suso/interface/vues/page_envoi.py:20"
+},
+{
+"cle": "Remplace tout le contenu d'un questionnaire existant. Les scénarios de test sont conservés ; les identifiants restent les mêmes.",
+"ou": "excel2suso/interface/vues/page_envoi.py:20"
+},
+{
+"cle": "Ajouter à la fin",
+"ou": "excel2suso/interface/vues/page_envoi.py:22"
+},
+{
+"cle": "Ajoute les sections à un questionnaire existant ; les annexes de même nom sont mises à jour.",
+"ou": "excel2suso/interface/vues/page_envoi.py:22"
+},
+{
+"cle": "Nom d'utilisateur ou e-mail",
+"ou": "excel2suso/interface/vues/page_envoi.py:97"
+},
+{
+"cle": "Tester la connexion",
+"ou": "excel2suso/interface/vues/page_envoi.py:108"
+},
+{
+"cle": "Ex. : Enquête ménages 2027",
+"ou": "excel2suso/interface/vues/page_envoi.py:134"
+},
+{
+"cle": "proposée à partir du titre",
+"ou": "excel2suso/interface/vues/page_envoi.py:137"
+},
+{
+"cle": "Rendre le questionnaire public",
+"ou": "excel2suso/interface/vues/page_envoi.py:139"
+},
+{
+"cle": "Titre",
+"ou": "excel2suso/interface/vues/page_envoi.py:140"
+},
+{
+"cle": "Variable",
+"ou": "excel2suso/interface/vues/page_envoi.py:141"
+},
+{
+"cle": "Collez le lien du questionnaire (…/q/details/…) ou son identifiant",
+"ou": "excel2suso/interface/vues/page_envoi.py:149"
+},
+{
+"cle": "Voir les problèmes",
+"ou": "excel2suso/interface/vues/page_envoi.py:168"
+},
+{
+"cle": "🚀︎  Envoyer vers le Designer",
+"ou": "excel2suso/interface/vues/page_envoi.py:185"
+},
+{
+"cle": "Arrêter",
+"ou": "excel2suso/interface/vues/page_envoi.py:187"
+},
+{
+"cle": "↗  Ouvrir dans le Designer",
+"ou": "excel2suso/interface/vues/page_envoi.py:189"
+},
+{
+"cle": "⚙  Compiler",
+"ou": "excel2suso/interface/vues/page_envoi.py:191"
+},
+{
+"cle": "Le questionnaire contient des problèmes à corriger.",
+"ou": "excel2suso/interface/vues/page_envoi.py:268"
+},
+{
+"cle": "Indiquez le titre et la variable du nouveau questionnaire.",
+"ou": "excel2suso/interface/vues/page_envoi.py:272"
+},
+{
+"cle": "Indiquez le questionnaire à mettre à jour.",
+"ou": "excel2suso/interface/vues/page_envoi.py:274"
+},
+{
+"cle": "Questionnaire déjà présent",
+"ou": "excel2suso/interface/vues/page_envoi.py:349"
+},
+{
+"cle": "Le mettre à jour avec ce classeur évite d'avoir deux copies. Son contenu sera remplacé ; ses scénarios de test sont conservés.",
+"ou": "excel2suso/interface/vues/page_envoi.py:353"
+},
+{
+"cle": "Mettre à jour ce questionnaire",
+"ou": "excel2suso/interface/vues/page_envoi.py:355"
+},
+{
+"cle": "Créer un second questionnaire",
+"ou": "excel2suso/interface/vues/page_envoi.py:356"
+},
+{
+"cle": "Envoi en cours…",
+"ou": "excel2suso/interface/vues/page_envoi.py:445"
+},
+{
+"cle": "Un questionnaire de même titre existe déjà dans votre compte.",
+"ou": "excel2suso/interface/vues/page_envoi.py:502"
+},
+{
+"cle": "✓ Envoi terminé.",
+"ou": "excel2suso/interface/vues/page_envoi.py:509"
+},
+{
+"cle": "Compilation…",
+"ou": "excel2suso/interface/vues/page_envoi.py:536"
+},
+{
+"cle": "Compilation en cours…",
+"ou": "excel2suso/interface/vues/page_envoi.py:543"
+},
+{
+"cle": "Compilation terminée",
+"ou": "excel2suso/interface/vues/page_envoi.py:556"
+},
+{
+"cle": "✗ Compilation impossible",
+"ou": "excel2suso/interface/vues/page_envoi.py:562"
+},
+{
+"cle": "Compilation impossible",
+"ou": "excel2suso/interface/vues/page_envoi.py:563"
+},
+{
+"cle": "Connexion au Designer",
+"ou": "excel2suso/interface/vues/page_envoi.py:92"
+},
+{
+"cle": "Destination",
+"ou": "excel2suso/interface/vues/page_envoi.py:119"
+},
+{
+"cle": "Choisir…",
+"ou": "excel2suso/interface/vues/page_envoi.py:154"
+},
+{
+"cle": "Contenu envoyé",
+"ou": "excel2suso/interface/vues/page_envoi.py:163"
+},
+{
+"cle": "Élément",
+"ou": "excel2suso/interface/vues/page_envoi.py:174"
+},
+{
+"cle": "Envoi",
+"ou": "excel2suso/interface/vues/page_envoi.py:183"
+},
+{
+"cle": "Demande au Designer de compiler le questionnaire (comme le bouton COMPILE) et affiche les erreurs sur les lignes du classeur",
+"ou": "excel2suso/interface/vues/page_envoi.py:192"
+},
+{
+"cle": "Aussi :",
+"ou": "excel2suso/interface/vues/page_envoi.py:218"
+},
+{
+"cle": "Exporter en XLSForm…",
+"ou": "excel2suso/interface/vues/page_envoi.py:222"
+},
+{
+"cle": "✓ Prêt",
+"ou": "excel2suso/interface/vues/page_envoi.py:298"
+},
+{
+"cle": "Arrêt demandé : la commande en cours se termine…",
+"ou": "excel2suso/interface/vues/page_envoi.py:458"
+},
+{
+"cle": "<span style=\"color:{}\">{}</span>",
+"ou": "excel2suso/interface/vues/page_envoi.py:471"
+},
+{
+"cle": "Envoi suspendu",
+"ou": "excel2suso/interface/vues/page_envoi.py:501"
+},
+{
+"cle": "Un questionnaire de même titre existe déjà.",
+"ou": "excel2suso/interface/vues/page_envoi.py:501"
+},
+{
+"cle": "Questionnaire envoyé au Designer 🎉︎",
+"ou": "excel2suso/interface/vues/page_envoi.py:510"
+},
+{
+"cle": "Envoi arrêté. Le questionnaire est incomplet : relancez en mode « Mettre à jour ».",
+"ou": "excel2suso/interface/vues/page_envoi.py:516"
+},
+{
+"cle": "✗ L'envoi a échoué : voir le journal ci-dessous.",
+"ou": "excel2suso/interface/vues/page_envoi.py:518"
+},
+{
+"cle": "Questionnaire envoyé",
+"ou": "excel2suso/interface/vues/page_envoi.py:524"
+},
+{
+"cle": "Le questionnaire est dans le Designer.{}",
+"ou": "excel2suso/interface/vues/page_envoi.py:525"
+},
+{
+"cle": "Compilation réussie.",
+"ou": "excel2suso/interface/vues/page_envoi.py:557"
+},
+{
+"cle": "{} erreur(s) de compilation à corriger.",
+"ou": "excel2suso/interface/vues/page_envoi.py:558"
+},
+{
+"cle": "✓ Compilation réussie",
+"ou": "excel2suso/interface/vues/page_envoi.py:569"
+},
+{
+"cle": "✗ {} erreur(s) de compilation — voir les problèmes",
+"ou": "excel2suso/interface/vues/page_envoi.py:573"
+},
+{
+"cle": "Liste de vos questionnaires du Designer, avec recherche",
+"ou": "excel2suso/interface/vues/page_envoi.py:155"
+},
+{
+"cle": "Convertit le questionnaire en XLSForm, l'envoie sur votre compte KoboToolbox et le déploie",
+"ou": "excel2suso/interface/vues/page_envoi.py:220"
+},
+{
+"cle": "Enregistre un formulaire XLSForm (KoboToolbox, ODK, SurveyCTO…)",
+"ou": "excel2suso/interface/vues/page_envoi.py:223"
+},
+{
+"cle": "Tout est prêt.",
+"ou": "excel2suso/interface/vues/page_envoi.py:293"
+},
+{
+"cle": "✗ {} problème(s)",
+"ou": "excel2suso/interface/vues/page_envoi.py:304"
+},
+{
+"cle": "Votre compte Designer a déjà un questionnaire « {} »",
+"ou": "excel2suso/interface/vues/page_envoi.py:351"
+},
+{
+"cle": "Connecté",
+"ou": "excel2suso/interface/vues/page_envoi.py:406"
+},
+{
+"cle": "Échec",
+"ou": "excel2suso/interface/vues/page_envoi.py:406"
+},
+{
+"cle": "Mettre à jour le questionnaire",
+"ou": "excel2suso/interface/vues/page_envoi.py:421"
+},
+{
+"cle": "Tout le contenu actuel du questionnaire sera supprimé puis recréé à partir de ce classeur.\nLes scénarios de test sont conservés.",
+"ou": "excel2suso/interface/vues/page_envoi.py:422"
+},
+{
+"cle": "L'envoi a échoué : voir le journal.",
+"ou": "excel2suso/interface/vues/page_envoi.py:519"
+},
+{
+"cle": " Compilation réussie.",
+"ou": "excel2suso/interface/vues/page_envoi.py:522"
+},
+{
+"cle": " {} erreur(s) de compilation à corriger.",
+"ou": "excel2suso/interface/vues/page_envoi.py:523"
+},
+{
+"cle": "Envoi arrêté",
+"ou": "excel2suso/interface/vues/page_envoi.py:527"
+},
+{
+"cle": "Envoi échoué",
+"ou": "excel2suso/interface/vues/page_envoi.py:527"
+},
+{
+"cle": " — {} avertissement(s)",
+"ou": "excel2suso/interface/vues/page_envoi.py:569"
+},
+{
+"cle": "✓ identifiant reconnu",
+"ou": "excel2suso/interface/vues/page_envoi.py:283"
+},
+{
+"cle": "✗ lien non reconnu",
+"ou": "excel2suso/interface/vues/page_envoi.py:283"
+},
+{
+"cle": " (modifié le {})",
+"ou": "excel2suso/interface/vues/page_envoi.py:352"
+},
+{
+"cle": "Envoi en cours… {}/{}",
+"ou": "excel2suso/interface/vues/page_envoi.py:478"
+},
+{
+"cle": "{} question(s)",
+"ou": "excel2suso/interface/vues/page_questions.py:525"
+},
+{
+"cle": "Ligne supprimée.",
+"ou": "excel2suso/interface/vues/page_questions.py:628"
+},
+{
+"cle": "🔍︎  Rechercher (texte, variable, type)…",
+"ou": "excel2suso/interface/vues/page_questions.py:380"
+},
+{
+"cle": "＋  Ajouter",
+"ou": "excel2suso/interface/vues/page_questions.py:385"
+},
+{
+"cle": "Ajouter une ligne après la sélection (Ctrl+N)",
+"ou": "excel2suso/interface/vues/page_questions.py:391"
+},
+{
+"cle": "Dupliquer (Ctrl+D)",
+"ou": "excel2suso/interface/vues/page_questions.py:406"
+},
+{
+"cle": "Monter (Alt+↑)",
+"ou": "excel2suso/interface/vues/page_questions.py:407"
+},
+{
+"cle": "Descendre (Alt+↓)",
+"ou": "excel2suso/interface/vues/page_questions.py:408"
+},
+{
+"cle": "Supprimer (Suppr)",
+"ou": "excel2suso/interface/vues/page_questions.py:409"
+},
+{
+"cle": "Aucune ligne sélectionnée",
+"ou": "excel2suso/interface/vues/page_questions.py:422"
+},
+{
+"cle": "Choisissez une ligne dans la liste, ou ajoutez-en une avec « ＋ Ajouter ».",
+"ou": "excel2suso/interface/vues/page_questions.py:423"
+},
+{
+"cle": "＋  Ajouter après",
+"ou": "excel2suso/interface/vues/page_questions.py:480"
+},
+{
+"cle": "⧉  Dupliquer",
+"ou": "excel2suso/interface/vues/page_questions.py:483"
+},
+{
+"cle": "↑  Monter",
+"ou": "excel2suso/interface/vues/page_questions.py:484"
+},
+{
+"cle": "↓  Descendre",
+"ou": "excel2suso/interface/vues/page_questions.py:485"
+},
+{
+"cle": "🗑︎  Supprimer",
+"ou": "excel2suso/interface/vues/page_questions.py:487"
+},
+{
+"cle": "{} résultat(s) sur {}",
+"ou": "excel2suso/interface/vues/page_questions.py:527"
+},
+{
+"cle": "Ligne dupliquée.",
+"ou": "excel2suso/interface/vues/page_questions.py:604"
+},
+{
+"cle": "Groupe supprimé : pensez à supprimer aussi sa ligne « fin ».",
+"ou": "excel2suso/interface/vues/page_questions.py:630"
+},
+{
+"cle": "Ctrl+D",
+"ou": "excel2suso/interface/vues/page_questions.py:434"
+},
+{
+"cle": "Alt+Up",
+"ou": "excel2suso/interface/vues/page_questions.py:434"
+},
+{
+"cle": "Alt+Down",
+"ou": "excel2suso/interface/vues/page_questions.py:435"
+},
+{
+"cle": "Ctrl+N",
+"ou": "excel2suso/interface/vues/page_questions.py:435"
+},
+{
+"cle": "Ctrl+F",
+"ou": "excel2suso/interface/vues/page_questions.py:436"
+},
+{
+"cle": "  (Ctrl+Z pour annuler)",
+"ou": "excel2suso/interface/vues/page_questions.py:631"
+},
+{
+"cle": "└  fin du groupe",
+"ou": "excel2suso/interface/vues/page_questions.py:61"
+},
+{
+"cle": "(par défaut)",
+"ou": "excel2suso/interface/vues/page_questions.py:167"
+},
+{
+"cle": "<b>À corriger</b><br>",
+"ou": "excel2suso/interface/vues/page_questions.py:335"
+},
+{
+"cle": "Choisir ou saisir…",
+"ou": "excel2suso/interface/vues/page_questions.py:177"
+},
+{
+"cle": "<br>",
+"ou": "excel2suso/interface/vues/page_questions.py:335"
+},
+{
+"cle": "Listes de réponses réutilisables. Chaque ligne : nom de la liste, valeur, libellé, et pour une cascade la valeur parente. Indiquez le nom de la liste dans la colonne « Liste de catégories » des questions.",
+"ou": "excel2suso/interface/vues/page_tableau.py:306"
+},
+{
+"cle": "Macros : un nom et une expression C#. Utilisez-les dans les conditions et validations avec $nom.",
+"ou": "excel2suso/interface/vues/page_tableau.py:322"
+},
+{
+"cle": "Règles critiques : vérifiées sur l'entretien entier. Si l'expression est vraie, le message s'affiche et l'envoi peut être bloqué selon le réglage de l'enquête.",
+"ou": "excel2suso/interface/vues/page_tableau.py:327"
+},
+{
+"cle": "Images utilisables dans les textes statiques et les catégories. Le chemin peut être relatif au dossier du classeur.",
+"ou": "excel2suso/interface/vues/page_tableau.py:333"
+},
+{
+"cle": "Tables de correspondance (lookup tables), utilisables dans les expressions. La première colonne « rowcode » contient l'identifiant numérique de chaque ligne.",
+"ou": "excel2suso/interface/vues/page_tableau.py:387"
+},
+{
+"cle": "Une colonne par langue. « Préremplir » ajoute une ligne pour chaque texte traduisible du questionnaire (questions, modalités, catégories, messages…) ; « Traduire » remplit chaque ligne par traduction automatique, sans connexion. Laissez vide ce qui ne change pas.",
+"ou": "excel2suso/interface/vues/page_tableau.py:488"
+},
+{
+"cle": "Aucune ligne",
+"ou": "excel2suso/interface/vues/page_tableau.py:108"
+},
+{
+"cle": "Ajoutez une ligne ou collez des cellules copiées depuis Excel (Ctrl+V).",
+"ou": "excel2suso/interface/vues/page_tableau.py:108"
+},
+{
+"cle": "＋  Ajouter une ligne",
+"ou": "excel2suso/interface/vues/page_tableau.py:109"
+},
+{
+"cle": "Aucune liste de catégories",
+"ou": "excel2suso/interface/vues/page_tableau.py:308"
+},
+{
+"cle": "Collez « valeur, libellé » depuis Excel : le nom de la liste vous sera demandé.",
+"ou": "excel2suso/interface/vues/page_tableau.py:308"
+},
+{
+"cle": "Aucune macro",
+"ou": "excel2suso/interface/vues/page_tableau.py:323"
+},
+{
+"cle": "Une macro évite de répéter une même expression dans plusieurs conditions.",
+"ou": "excel2suso/interface/vues/page_tableau.py:323"
+},
+{
+"cle": "Aucune règle critique",
+"ou": "excel2suso/interface/vues/page_tableau.py:329"
+},
+{
+"cle": "Ajoutez une règle : nom, message et expression C#.",
+"ou": "excel2suso/interface/vues/page_tableau.py:329"
+},
+{
+"cle": "Aucune image",
+"ou": "excel2suso/interface/vues/page_tableau.py:335"
+},
+{
+"cle": "Ajoutez des images depuis votre ordinateur (PNG, JPG, GIF…).",
+"ou": "excel2suso/interface/vues/page_tableau.py:335"
+},
+{
+"cle": "🖼︎  Ajouter des images…",
+"ou": "excel2suso/interface/vues/page_tableau.py:336"
+},
+{
+"cle": "Images (*.png *.jpg *.jpeg *.gif *.bmp *.svg)",
+"ou": "excel2suso/interface/vues/page_tableau.py:366"
+},
+{
+"cle": "Aucune table",
+"ou": "excel2suso/interface/vues/page_tableau.py:389"
+},
+{
+"cle": "Créez une table, ou collez un tableau copié depuis Excel avec sa ligne d'en-têtes (rowcode…).",
+"ou": "excel2suso/interface/vues/page_tableau.py:389"
+},
+{
+"cle": "＋  Nouvelle table…",
+"ou": "excel2suso/interface/vues/page_tableau.py:391"
+},
+{
+"cle": "Aucune traduction",
+"ou": "excel2suso/interface/vues/page_tableau.py:491"
+},
+{
+"cle": "Ajoutez une langue, puis cliquez sur « Préremplir ».",
+"ou": "excel2suso/interface/vues/page_tableau.py:491"
+},
+{
+"cle": "🌐︎  Ajouter une langue…",
+"ou": "excel2suso/interface/vues/page_tableau.py:492"
+},
+{
+"cle": "Monter la ligne",
+"ou": "excel2suso/interface/vues/page_tableau.py:127"
+},
+{
+"cle": "Descendre la ligne",
+"ou": "excel2suso/interface/vues/page_tableau.py:128"
+},
+{
+"cle": "Supprimer les lignes sélectionnées",
+"ou": "excel2suso/interface/vues/page_tableau.py:129"
+},
+{
+"cle": "Ctrl+Return",
+"ou": "excel2suso/interface/vues/page_tableau.py:156"
+},
+{
+"cle": "{} ligne(s) copiée(s).",
+"ou": "excel2suso/interface/vues/page_tableau.py:287"
+},
+{
+"cle": "Changer le fichier…",
+"ou": "excel2suso/interface/vues/page_tableau.py:340"
+},
+{
+"cle": "Table affichée",
+"ou": "excel2suso/interface/vues/page_tableau.py:395"
+},
+{
+"cle": "Gérer ▾",
+"ou": "excel2suso/interface/vues/page_tableau.py:400"
+},
+{
+"cle": "Nouvelle table…",
+"ou": "excel2suso/interface/vues/page_tableau.py:402"
+},
+{
+"cle": "Renommer…",
+"ou": "excel2suso/interface/vues/page_tableau.py:403"
+},
+{
+"cle": "Ajouter une colonne…",
+"ou": "excel2suso/interface/vues/page_tableau.py:405"
+},
+{
+"cle": "Supprimer une colonne…",
+"ou": "excel2suso/interface/vues/page_tableau.py:406"
+},
+{
+"cle": "Supprimer la table",
+"ou": "excel2suso/interface/vues/page_tableau.py:408"
+},
+{
+"cle": "Nouvelle table",
+"ou": "excel2suso/interface/vues/page_tableau.py:441"
+},
+{
+"cle": "Nom de la table (lettres, chiffres, _) :",
+"ou": "excel2suso/interface/vues/page_tableau.py:441"
+},
+{
+"cle": "Renommer la table",
+"ou": "excel2suso/interface/vues/page_tableau.py:448"
+},
+{
+"cle": "Nouveau nom :",
+"ou": "excel2suso/interface/vues/page_tableau.py:448"
+},
+{
+"cle": "Nouvelle colonne",
+"ou": "excel2suso/interface/vues/page_tableau.py:459"
+},
+{
+"cle": "Nom de la colonne :",
+"ou": "excel2suso/interface/vues/page_tableau.py:459"
+},
+{
+"cle": "Supprimer une colonne",
+"ou": "excel2suso/interface/vues/page_tableau.py:467"
+},
+{
+"cle": "Nom de la colonne à supprimer :",
+"ou": "excel2suso/interface/vues/page_tableau.py:467"
+},
+{
+"cle": "Supprimer une langue",
+"ou": "excel2suso/interface/vues/page_tableau.py:525"
+},
+{
+"cle": "Langue à supprimer :",
+"ou": "excel2suso/interface/vues/page_tableau.py:525"
+},
+{
+"cle": " {} section(s), sous-section(s) ou texte(s) statique(s) ont reçu une variable pour être traduits.",
+"ou": "excel2suso/interface/vues/page_tableau.py:550"
+},
+{
+"cle": "Traduction en cours…",
+"ou": "excel2suso/interface/vues/page_tableau.py:577"
+},
+{
+"cle": "Traduction impossible",
+"ou": "excel2suso/interface/vues/page_tableau.py:588"
+},
+{
+"cle": "{} ligne(s) traduite(s) ({}). Relisez-les avant l'envoi.",
+"ou": "excel2suso/interface/vues/page_tableau.py:602"
+},
+{
+"cle": "Traduction terminée",
+"ou": "excel2suso/interface/vues/page_tableau.py:606"
+},
+{
+"cle": "＋  Ligne",
+"ou": "excel2suso/interface/vues/page_tableau.py:122"
+},
+{
+"cle": "📋︎  Coller depuis Excel",
+"ou": "excel2suso/interface/vues/page_tableau.py:123"
+},
+{
+"cle": "{} ligne(s) supprimée(s).  (Ctrl+Z pour annuler)",
+"ou": "excel2suso/interface/vues/page_tableau.py:267"
+},
+{
+"cle": "Le presse-papiers est vide : copiez d'abord des cellules dans Excel.",
+"ou": "excel2suso/interface/vues/page_tableau.py:292"
+},
+{
+"cle": "{} ligne(s) collée(s).",
+"ou": "excel2suso/interface/vues/page_tableau.py:298"
+},
+{
+"cle": "Nom de la liste",
+"ou": "excel2suso/interface/vues/page_tableau.py:313"
+},
+{
+"cle": "Ces lignes n'ont pas de nom de liste.\nNom de la liste de catégories :",
+"ou": "excel2suso/interface/vues/page_tableau.py:313"
+},
+{
+"cle": "Choisir l'image",
+"ou": "excel2suso/interface/vues/page_tableau.py:370"
+},
+{
+"cle": "Table :",
+"ou": "excel2suso/interface/vues/page_tableau.py:398"
+},
+{
+"cle": "Supprimer la table « {} » et son contenu ?",
+"ou": "excel2suso/interface/vues/page_tableau.py:454"
+},
+{
+"cle": "Supprimer",
+"ou": "excel2suso/interface/vues/page_tableau.py:455"
+},
+{
+"cle": "Créez d'abord une table, ou copiez aussi la ligne d'en-têtes (rowcode…).",
+"ou": "excel2suso/interface/vues/page_tableau.py:483"
+},
+{
+"cle": "⚙  Langues…",
+"ou": "excel2suso/interface/vues/page_tableau.py:496"
+},
+{
+"cle": "✨︎  Préremplir",
+"ou": "excel2suso/interface/vues/page_tableau.py:498"
+},
+{
+"cle": "🌍︎  Traduire",
+"ou": "excel2suso/interface/vues/page_tableau.py:500"
+},
+{
+"cle": "Supprimer la langue « {} » et ses traductions ?",
+"ou": "excel2suso/interface/vues/page_tableau.py:526"
+},
+{
+"cle": "Aucune langue prête : installez le pack de langues correspondant.",
+"ou": "excel2suso/interface/vues/page_tableau.py:570"
+},
+{
+"cle": "Ajouter une ligne après la sélection",
+"ou": "excel2suso/interface/vues/page_tableau.py:122"
+},
+{
+"cle": "Colle les cellules copiées dans Excel à partir de la cellule sélectionnée (Ctrl+V)",
+"ou": "excel2suso/interface/vues/page_tableau.py:124"
+},
+{
+"cle": "Fichier introuvable",
+"ou": "excel2suso/interface/vues/page_tableau.py:361"
+},
+{
+"cle": "Ajouter des images",
+"ou": "excel2suso/interface/vues/page_tableau.py:369"
+},
+{
+"cle": "{} image(s) ajoutée(s).",
+"ou": "excel2suso/interface/vues/page_tableau.py:377"
+},
+{
+"cle": "Table « {} » créée.",
+"ou": "excel2suso/interface/vues/page_tableau.py:443"
+},
+{
+"cle": "Table « {} » supprimée.  (Ctrl+Z pour annuler)",
+"ou": "excel2suso/interface/vues/page_tableau.py:456"
+},
+{
+"cle": "Nom de la table collée :",
+"ou": "excel2suso/interface/vues/page_tableau.py:475"
+},
+{
+"cle": "Gestionnaire de langues : langues du questionnaire et modules de traduction",
+"ou": "excel2suso/interface/vues/page_tableau.py:497"
+},
+{
+"cle": "Ajoute les textes traduisibles du questionnaire",
+"ou": "excel2suso/interface/vues/page_tableau.py:499"
+},
+{
+"cle": "Traduction automatique de chaque ligne, sans connexion",
+"ou": "excel2suso/interface/vues/page_tableau.py:501"
+},
+{
+"cle": "Langue « {} » ajoutée.",
+"ou": "excel2suso/interface/vues/page_tableau.py:520"
+},
+{
+"cle": "{} texte(s) ajouté(s) à traduire.",
+"ou": "excel2suso/interface/vues/page_tableau.py:552"
+},
+{
+"cle": "Tous les textes sont déjà présents.",
+"ou": "excel2suso/interface/vues/page_tableau.py:552"
+},
+{
+"cle": " (variables ou balises replacées).",
+"ou": "excel2suso/interface/vues/page_tableau.py:604"
+},
+{
+"cle": "<br>… et {} autre(s)",
+"ou": "excel2suso/interface/vues/page_tableau.py:223"
+},
+{
+"cle": "Remplacer la table",
+"ou": "excel2suso/interface/vues/page_tableau.py:478"
+},
+{
+"cle": "Remplacer tout le contenu de « {} » par le tableau collé ?",
+"ou": "excel2suso/interface/vues/page_tableau.py:478"
+},
+{
+"cle": "Remplacer",
+"ou": "excel2suso/interface/vues/page_tableau.py:479"
+},
+{
+"cle": "Corrigez d'abord les erreurs du questionnaire : ",
+"ou": "excel2suso/interface/vues/page_tableau.py:544"
+},
+{
+"cle": " À vérifier en priorité : ligne(s) {}",
+"ou": "excel2suso/interface/vues/page_tableau.py:603"
+},
+{
+"cle": "Installer des packs de langues",
+"ou": "excel2suso/interface/vues/traduction.py:28"
+},
+{
+"cle": "Packs de langues (*.argosmodel *.zip)",
+"ou": "excel2suso/interface/vues/traduction.py:29"
+},
+{
+"cle": "{} Mo",
+"ou": "excel2suso/interface/vues/traduction.py:280"
+},
+{
+"cle": "moteur absent",
+"ou": "excel2suso/interface/vues/traduction.py:19"
+},
+{
+"cle": "pack à installer : ",
+"ou": "excel2suso/interface/vues/traduction.py:22"
+},
+{
+"cle": "Installé : ",
+"ou": "excel2suso/interface/vues/traduction.py:40"
+},
+{
+"cle": "Ajouter une langue",
+"ou": "excel2suso/interface/vues/traduction.py:52"
+},
+{
+"cle": "ex. English, Español, Baoulé…",
+"ou": "excel2suso/interface/vues/traduction.py:70"
+},
+{
+"cle": "Traduire automatiquement",
+"ou": "excel2suso/interface/vues/traduction.py:120"
+},
+{
+"cle": "Remplacer aussi les traductions déjà saisies",
+"ou": "excel2suso/interface/vues/traduction.py:160"
+},
+{
+"cle": "Traduire",
+"ou": "excel2suso/interface/vues/traduction.py:168"
+},
+{
+"cle": "Traduction automatique",
+"ou": "excel2suso/interface/vues/traduction.py:238"
+},
+{
+"cle": "Préparation…",
+"ou": "excel2suso/interface/vues/traduction.py:245"
+},
+{
+"cle": "{} : {}/{} ligne(s)",
+"ou": "excel2suso/interface/vues/traduction.py:266"
+},
+{
+"cle": "Arrêt demandé : le lot en cours se termine…",
+"ou": "excel2suso/interface/vues/traduction.py:271"
+},
+{
+"cle": "Gestionnaire de langues",
+"ou": "excel2suso/interface/vues/traduction.py:291"
+},
+{
+"cle": "Langues du questionnaire",
+"ou": "excel2suso/interface/vues/traduction.py:328"
+},
+{
+"cle": "Modules de traduction (hors ligne)",
+"ou": "excel2suso/interface/vues/traduction.py:350"
+},
+{
+"cle": "prêt",
+"ou": "excel2suso/interface/vues/traduction.py:385"
+},
+{
+"cle": "Moteur de traduction : {}\nModules installés dans : {}  ·  {} module(s). Le français et les autres langues passent par l'anglais : français → anglais est toujours nécessaire.",
+"ou": "excel2suso/interface/vues/traduction.py:386"
+},
+{
+"cle": "Sélectionnez une langue dans la liste.",
+"ou": "excel2suso/interface/vues/traduction.py:394"
+},
+{
+"cle": "Sélectionnez un module dans la liste.",
+"ou": "excel2suso/interface/vues/traduction.py:401"
+},
+{
+"cle": "Langue d'origine : {} (paramètre langue_par_defaut).",
+"ou": "excel2suso/interface/vues/traduction.py:414"
+},
+{
+"cle": "Renommer la langue",
+"ou": "excel2suso/interface/vues/traduction.py:426"
+},
+{
+"cle": "Nouveau nom (vu par les enquêteurs) :",
+"ou": "excel2suso/interface/vues/traduction.py:426"
+},
+{
+"cle": "Supprimer un module",
+"ou": "excel2suso/interface/vues/traduction.py:459"
+},
+{
+"cle": "Supprimer le module {} → {} ({}) ?",
+"ou": "excel2suso/interface/vues/traduction.py:459"
+},
+{
+"cle": "{} lien(s) copié(s) : téléchargez-les sur un ordinateur connecté, puis « Installer des modules… » ici, sans connexion.",
+"ou": "excel2suso/interface/vues/traduction.py:485"
+},
+{
+"cle": "✓ prêt, hors ligne",
+"ou": "excel2suso/interface/vues/traduction.py:21"
+},
+{
+"cle": "Refusé : ",
+"ou": "excel2suso/interface/vues/traduction.py:43"
+},
+{
+"cle": "Langues proposées pour vos enquêtes. Celles marquées ✓ se traduisent automatiquement, sans connexion. Le nom choisi est celui que verront les enquêteurs : vous pouvez le modifier.",
+"ou": "excel2suso/interface/vues/traduction.py:60"
+},
+{
+"cle": "Nom de la langue",
+"ou": "excel2suso/interface/vues/traduction.py:68"
+},
+{
+"cle": "Installer des packs de langues…",
+"ou": "excel2suso/interface/vues/traduction.py:76"
+},
+{
+"cle": "Ajouter",
+"ou": "excel2suso/interface/vues/traduction.py:79"
+},
+{
+"cle": "Choisissez une langue dans la liste ou tapez son nom.",
+"ou": "excel2suso/interface/vues/traduction.py:109"
+},
+{
+"cle": "Traduire automatiquement, hors ligne",
+"ou": "excel2suso/interface/vues/traduction.py:126"
+},
+{
+"cle": "Chaque ligne de la feuille des traductions est remplie par la traduction automatique de son texte original. Les %variables%, balises et $macros sont conservées. Relisez le résultat : une traduction automatique est un premier jet.",
+"ou": "excel2suso/interface/vues/traduction.py:127"
+},
+{
+"cle": "Langue du questionnaire",
+"ou": "excel2suso/interface/vues/traduction.py:132"
+},
+{
+"cle": "(choisir la langue)",
+"ou": "excel2suso/interface/vues/traduction.py:149"
+},
+{
+"cle": "Traduction en cours, sans connexion…",
+"ou": "excel2suso/interface/vues/traduction.py:244"
+},
+{
+"cle": "Langue d'origine du questionnaire",
+"ou": "excel2suso/interface/vues/traduction.py:305"
+},
+{
+"cle": "Langue (nom vu par les enquêteurs)",
+"ou": "excel2suso/interface/vues/traduction.py:315"
+},
+{
+"cle": "Code",
+"ou": "excel2suso/interface/vues/traduction.py:315"
+},
+{
+"cle": "Lignes traduites",
+"ou": "excel2suso/interface/vues/traduction.py:315"
+},
+{
+"cle": "🌐︎  Ajouter…",
+"ou": "excel2suso/interface/vues/traduction.py:322"
+},
+{
+"cle": "Retirer…",
+"ou": "excel2suso/interface/vues/traduction.py:323"
+},
+{
+"cle": "🌍︎  Traduire…",
+"ou": "excel2suso/interface/vues/traduction.py:326"
+},
+{
+"cle": "Module",
+"ou": "excel2suso/interface/vues/traduction.py:337"
+},
+{
+"cle": "Version",
+"ou": "excel2suso/interface/vues/traduction.py:337"
+},
+{
+"cle": "Taille",
+"ou": "excel2suso/interface/vues/traduction.py:337"
+},
+{
+"cle": "Origine",
+"ou": "excel2suso/interface/vues/traduction.py:337"
+},
+{
+"cle": "Installer des modules…",
+"ou": "excel2suso/interface/vues/traduction.py:343"
+},
+{
+"cle": "Ouvrir le dossier",
+"ou": "excel2suso/interface/vues/traduction.py:345"
+},
+{
+"cle": "Copier les liens manquants",
+"ou": "excel2suso/interface/vues/traduction.py:347"
+},
+{
+"cle": "absent — ",
+"ou": "excel2suso/interface/vues/traduction.py:385"
+},
+{
+"cle": "Retirer une langue",
+"ou": "excel2suso/interface/vues/traduction.py:435"
+},
+{
+"cle": "Retirer la langue « {} » et ses traductions ?",
+"ou": "excel2suso/interface/vues/traduction.py:435"
+},
+{
+"cle": "Retirer",
+"ou": "excel2suso/interface/vues/traduction.py:436"
+},
+{
+"cle": "Ce module est fourni avec excel2suso (dossier « langues ») : supprimez-le depuis ce dossier.",
+"ou": "excel2suso/interface/vues/traduction.py:457"
+},
+{
+"cle": "Module {} supprimé.",
+"ou": "excel2suso/interface/vues/traduction.py:462"
+},
+{
+"cle": "Aucun module ne manque pour les langues du questionnaire.",
+"ou": "excel2suso/interface/vues/traduction.py:482"
+},
+{
+"cle": " (par l'anglais)",
+"ou": "excel2suso/interface/vues/traduction.py:21"
+},
+{
+"cle": "langue à préciser",
+"ou": "excel2suso/interface/vues/traduction.py:186"
+},
+{
+"cle": "Chargement du modèle {} → {}…",
+"ou": "excel2suso/interface/vues/traduction.py:224"
+},
+{
+"cle": "Liens de téléchargement des modules qui manquent pour vos langues",
+"ou": "excel2suso/interface/vues/traduction.py:348"
+},
+{
+"cle": "« {} » renommée « {} ».",
+"ou": "excel2suso/interface/vues/traduction.py:429"
+},
+{
+"cle": "« {} » retirée.",
+"ou": "excel2suso/interface/vues/traduction.py:437"
+},
+{
+"cle": "même langue que le questionnaire",
+"ou": "excel2suso/interface/vues/traduction.py:188"
+},
+{
+"cle": "(aucune langue : cliquez sur « Ajouter… »)",
+"ou": "excel2suso/interface/vues/traduction.py:376"
+},
+{
+"cle": "(aucun module installé)",
+"ou": "excel2suso/interface/vues/traduction.py:384"
+},
+{
+"cle": "Software\\Classes\\SystemFileAssociations\\.xlsx\\shell\\excel2suso",
+"ou": "excel2suso/interface/modeles/association.py:9"
+},
+{
+"cle": "Ouvrir avec excel2suso",
+"ou": "excel2suso/interface/modeles/association.py:10"
+},
+{
+"cle": "-c \"from excel2suso.interface import main; main()\" \"%1\"",
+"ou": "excel2suso/interface/modeles/association.py:24"
+},
+{
+"cle": "Icon",
+"ou": "excel2suso/interface/modeles/association.py:55"
+},
+{
+"cle": "\\command",
+"ou": "excel2suso/interface/modeles/association.py:63"
+},
+{
+"cle": "Page de couverture",
+"ou": "excel2suso/interface/modeles/champs.py:11"
+},
+{
+"cle": "Section",
+"ou": "excel2suso/interface/modeles/champs.py:11"
+},
+{
+"cle": "Sous-section",
+"ou": "excel2suso/interface/modeles/champs.py:11"
+},
+{
+"cle": "Roster",
+"ou": "excel2suso/interface/modeles/champs.py:12"
+},
+{
+"cle": "Fin de groupe",
+"ou": "excel2suso/interface/modeles/champs.py:12"
+},
+{
+"cle": "Texte",
+"ou": "excel2suso/interface/modeles/champs.py:13"
+},
+{
+"cle": "Entier",
+"ou": "excel2suso/interface/modeles/champs.py:13"
+},
+{
+"cle": "Décimal",
+"ou": "excel2suso/interface/modeles/champs.py:13"
+},
+{
+"cle": "Choix unique",
+"ou": "excel2suso/interface/modeles/champs.py:14"
+},
+{
+"cle": "Choix multiple",
+"ou": "excel2suso/interface/modeles/champs.py:14"
+},
+{
+"cle": "Oui / Non",
+"ou": "excel2suso/interface/modeles/champs.py:14"
+},
+{
+"cle": "Liste (texte)",
+"ou": "excel2suso/interface/modeles/champs.py:15"
+},
+{
+"cle": "Date",
+"ou": "excel2suso/interface/modeles/champs.py:15"
+},
+{
+"cle": "Géographie (carte)",
+"ou": "excel2suso/interface/modeles/champs.py:16"
+},
+{
+"cle": "Code-barres / QR",
+"ou": "excel2suso/interface/modeles/champs.py:16"
+},
+{
+"cle": "Photo / signature",
+"ou": "excel2suso/interface/modeles/champs.py:16"
+},
+{
+"cle": "Audio",
+"ou": "excel2suso/interface/modeles/champs.py:17"
+},
+{
+"cle": "Texte statique",
+"ou": "excel2suso/interface/modeles/champs.py:17"
+},
+{
+"cle": "Variable calculée",
+"ou": "excel2suso/interface/modeles/champs.py:18"
+},
+{
+"cle": "Les lignes suivantes vont dans la page de couverture du questionnaire (questions d'identification), jusqu'à la prochaine section.",
+"ou": "excel2suso/interface/modeles/champs.py:23"
+},
+{
+"cle": "Ouvre une nouvelle section (chapitre). Ferme les sous-sections et rosters ouverts.",
+"ou": "excel2suso/interface/modeles/champs.py:25"
+},
+{
+"cle": "Groupe de questions dans le groupe courant. Se termine par une ligne « Fin de groupe ».",
+"ou": "excel2suso/interface/modeles/champs.py:26"
+},
+{
+"cle": "Groupe répété : soit autant de fois que la réponse à la question « Taille du roster », soit une fois par élément de la « Liste fixe ». Se termine par une ligne « Fin de groupe ».",
+"ou": "excel2suso/interface/modeles/champs.py:27"
+},
+{
+"cle": "Ferme la dernière sous-section ou le dernier roster ouvert.",
+"ou": "excel2suso/interface/modeles/champs.py:29"
+},
+{
+"cle": "Question à réponse libre.",
+"ou": "excel2suso/interface/modeles/champs.py:30"
+},
+{
+"cle": "Question numérique (nombre entier).",
+"ou": "excel2suso/interface/modeles/champs.py:31"
+},
+{
+"cle": "Question numérique (nombre décimal).",
+"ou": "excel2suso/interface/modeles/champs.py:32"
+},
+{
+"cle": "Une seule réponse. Modalités ici, ou liste de l'onglet Catégories. « Combobox » pour les longues listes ; « Cascade de » pour filtrer selon une question parente (11=Paris|1).",
+"ou": "excel2suso/interface/modeles/champs.py:33"
+},
+{
+"cle": "Plusieurs réponses possibles. Modalités ici, ou liste de l'onglet Catégories. « Ordonné » enregistre l'ordre dans lequel les réponses sont cochées.",
+"ou": "excel2suso/interface/modeles/champs.py:35"
+},
+{
+"cle": "Une réponse Oui/Non pour chaque item de la liste.",
+"ou": "excel2suso/interface/modeles/champs.py:37"
+},
+{
+"cle": "L'enquêteur saisit une liste d'éléments (peut servir de taille à un roster).",
+"ou": "excel2suso/interface/modeles/champs.py:38"
+},
+{
+"cle": "Question date. « Heure actuelle » enregistre la date et l'heure de la tablette d'un simple appui.",
+"ou": "excel2suso/interface/modeles/champs.py:39"
+},
+{
+"cle": "Coordonnées GPS.",
+"ou": "excel2suso/interface/modeles/champs.py:40"
+},
+{
+"cle": "Tracé sur une carte : polygone (parcelle), ligne (trajet), point ou plusieurs points. Fonctionne seulement sur tablette (pas en entretien web) ; variable de 26 caractères au plus.",
+"ou": "excel2suso/interface/modeles/champs.py:41"
+},
+{
+"cle": "Lecture d'un code-barres ou d'un QR code avec l'appareil photo.",
+"ou": "excel2suso/interface/modeles/champs.py:43"
+},
+{
+"cle": "Prise d'une photo, ou d'une signature si « Signature » est cochée. Pas de validation possible.",
+"ou": "excel2suso/interface/modeles/champs.py:44"
+},
+{
+"cle": "Enregistrement sonore réalisé par l'enquêteur. Pas de validation possible.",
+"ou": "excel2suso/interface/modeles/champs.py:45"
+},
+{
+"cle": "Texte affiché à l'enquêteur, sans réponse. La clé sert seulement aux traductions.",
+"ou": "excel2suso/interface/modeles/champs.py:46"
+},
+{
+"cle": "Variable calculée à partir des réponses (non posée à l'enquêteur).",
+"ou": "excel2suso/interface/modeles/champs.py:47"
+},
+{
+"cle": "Inclure dans l'export des données",
+"ou": "excel2suso/interface/modeles/champs.py:102"
+},
+{
+"cle": "Liste déroulante avec recherche (longues listes)",
+"ou": "excel2suso/interface/modeles/champs.py:103"
+},
+{
+"cle": "Question critique (bloque l'envoi si elle est en erreur)",
+"ou": "excel2suso/interface/modeles/champs.py:104"
+},
+{
+"cle": "Enregistrer l'ordre dans lequel les réponses sont cochées",
+"ou": "excel2suso/interface/modeles/champs.py:105"
+},
+{
+"cle": "Afficher le séparateur des milliers (1 000 000)",
+"ou": "excel2suso/interface/modeles/champs.py:106"
+},
+{
+"cle": "Refuser les valeurs négatives",
+"ou": "excel2suso/interface/modeles/champs.py:107"
+},
+{
+"cle": "Enregistrer la date et l'heure de la tablette (un appui suffit)",
+"ou": "excel2suso/interface/modeles/champs.py:108"
+},
+{
+"cle": "Recueillir une signature au lieu d'une photo",
+"ou": "excel2suso/interface/modeles/champs.py:109"
+},
+{
+"cle": "Signaler les tracés qui se chevauchent entre lignes du roster",
+"ou": "excel2suso/interface/modeles/champs.py:110"
+},
+{
+"cle": "Masquer (au lieu de griser) quand la condition est fausse",
+"ou": "excel2suso/interface/modeles/champs.py:111"
+},
+{
+"cle": "Masquer l'instruction derrière un bouton",
+"ou": "excel2suso/interface/modeles/champs.py:112"
+},
+{
+"cle": "Questions d'identification",
+"ou": "excel2suso/interface/modeles/champs.py:202"
+},
+{
+"cle": "Nouveau chapitre",
+"ou": "excel2suso/interface/modeles/champs.py:202"
+},
+{
+"cle": "Groupe de questions",
+"ou": "excel2suso/interface/modeles/champs.py:202"
+},
+{
+"cle": "Groupe répété",
+"ou": "excel2suso/interface/modeles/champs.py:203"
+},
+{
+"cle": "Ferme le groupe ouvert",
+"ou": "excel2suso/interface/modeles/champs.py:203"
+},
+{
+"cle": "Réponse libre",
+"ou": "excel2suso/interface/modeles/champs.py:203"
+},
+{
+"cle": "Nombre entier",
+"ou": "excel2suso/interface/modeles/champs.py:203"
+},
+{
+"cle": "Nombre décimal",
+"ou": "excel2suso/interface/modeles/champs.py:204"
+},
+{
+"cle": "Une réponse",
+"ou": "excel2suso/interface/modeles/champs.py:204"
+},
+{
+"cle": "Plusieurs réponses",
+"ou": "excel2suso/interface/modeles/champs.py:204"
+},
+{
+"cle": "Oui/Non par item",
+"ou": "excel2suso/interface/modeles/champs.py:205"
+},
+{
+"cle": "Liste d'éléments saisis",
+"ou": "excel2suso/interface/modeles/champs.py:205"
+},
+{
+"cle": "Date ou heure actuelle",
+"ou": "excel2suso/interface/modeles/champs.py:205"
+},
+{
+"cle": "Coordonnées",
+"ou": "excel2suso/interface/modeles/champs.py:205"
+},
+{
+"cle": "Tracé sur une carte",
+"ou": "excel2suso/interface/modeles/champs.py:206"
+},
+{
+"cle": "Scan de code",
+"ou": "excel2suso/interface/modeles/champs.py:206"
+},
+{
+"cle": "Photo ou signature",
+"ou": "excel2suso/interface/modeles/champs.py:206"
+},
+{
+"cle": "Enregistrement sonore",
+"ou": "excel2suso/interface/modeles/champs.py:207"
+},
+{
+"cle": "Texte affiché",
+"ou": "excel2suso/interface/modeles/champs.py:208"
+},
+{
+"cle": "Calculée à partir des réponses",
+"ou": "excel2suso/interface/modeles/champs.py:208"
+},
+{
+"cle": "Type",
+"ou": "excel2suso/interface/modeles/champs.py:52"
+},
+{
+"cle": "Modalités\n(une par ligne : 1=Oui)",
+"ou": "excel2suso/interface/modeles/champs.py:55"
+},
+{
+"cle": "Liste de catégories",
+"ou": "excel2suso/interface/modeles/champs.py:56"
+},
+{
+"cle": "Combobox",
+"ou": "excel2suso/interface/modeles/champs.py:57"
+},
+{
+"cle": "Cascade de",
+"ou": "excel2suso/interface/modeles/champs.py:58"
+},
+{
+"cle": "Liée à",
+"ou": "excel2suso/interface/modeles/champs.py:59"
+},
+{
+"cle": "Filtre des réponses\n(@optioncode, ou @current si liée)",
+"ou": "excel2suso/interface/modeles/champs.py:60"
+},
+{
+"cle": "Ordre des réponses",
+"ou": "excel2suso/interface/modeles/champs.py:61"
+},
+{
+"cle": "Décimales (max.)",
+"ou": "excel2suso/interface/modeles/champs.py:62"
+},
+{
+"cle": "Séparateur",
+"ou": "excel2suso/interface/modeles/champs.py:63"
+},
+{
+"cle": "Valeurs",
+"ou": "excel2suso/interface/modeles/champs.py:64"
+},
+{
+"cle": "Heure actuelle",
+"ou": "excel2suso/interface/modeles/champs.py:65"
+},
+{
+"cle": "Date par défaut\n(AAAA-MM-JJ)",
+"ou": "excel2suso/interface/modeles/champs.py:66"
+},
+{
+"cle": "Signature",
+"ou": "excel2suso/interface/modeles/champs.py:67"
+},
+{
+"cle": "Géométrie",
+"ou": "excel2suso/interface/modeles/champs.py:68"
+},
+{
+"cle": "Mode de saisie",
+"ou": "excel2suso/interface/modeles/champs.py:69"
+},
+{
+"cle": "Chevauchement",
+"ou": "excel2suso/interface/modeles/champs.py:70"
+},
+{
+"cle": "Taille du roster",
+"ou": "excel2suso/interface/modeles/champs.py:71"
+},
+{
+"cle": "Liste fixe\n(une par ligne : 1=Lundi)",
+"ou": "excel2suso/interface/modeles/champs.py:72"
+},
+{
+"cle": "Affichage",
+"ou": "excel2suso/interface/modeles/champs.py:73"
+},
+{
+"cle": "Titre des lignes",
+"ou": "excel2suso/interface/modeles/champs.py:74"
+},
+{
+"cle": "Image",
+"ou": "excel2suso/interface/modeles/champs.py:75"
+},
+{
+"cle": "Expression",
+"ou": "excel2suso/interface/modeles/champs.py:76"
+},
+{
+"cle": "Type de la variable",
+"ou": "excel2suso/interface/modeles/champs.py:77"
+},
+{
+"cle": "Condition d'activation",
+"ou": "excel2suso/interface/modeles/champs.py:78"
+},
+{
+"cle": "Validation(s)\n(une par ligne)",
+"ou": "excel2suso/interface/modeles/champs.py:79"
+},
+{
+"cle": "Message(s)\n(« avertissement: »\npour un avertissement)",
+"ou": "excel2suso/interface/modeles/champs.py:80"
+},
+{
+"cle": "Valeurs spéciales\n(-99=Ne sait pas)",
+"ou": "excel2suso/interface/modeles/champs.py:81"
+},
+{
+"cle": "Instruction",
+"ou": "excel2suso/interface/modeles/champs.py:82"
+},
+{
+"cle": "Portée",
+"ou": "excel2suso/interface/modeles/champs.py:83"
+},
+{
+"cle": "Critique",
+"ou": "excel2suso/interface/modeles/champs.py:84"
+},
+{
+"cle": "Étiquette",
+"ou": "excel2suso/interface/modeles/champs.py:85"
+},
+{
+"cle": "Réponses max.",
+"ou": "excel2suso/interface/modeles/champs.py:86"
+},
+{
+"cle": "Masque de saisie",
+"ou": "excel2suso/interface/modeles/champs.py:87"
+},
+{
+"cle": "Export",
+"ou": "excel2suso/interface/modeles/champs.py:88"
+},
+{
+"cle": "Si désactivé",
+"ou": "excel2suso/interface/modeles/champs.py:89"
+},
+{
+"cle": "Instruction masquée",
+"ou": "excel2suso/interface/modeles/champs.py:90"
+},
+{
+"cle": "Afficher en liste\n(oui, ou seuil)",
+"ou": "excel2suso/interface/modeles/champs.py:91"
+},
+{
+"cle": "Essentiel",
+"ou": "excel2suso/interface/modeles/champs.py:178"
+},
+{
+"cle": "Réponses",
+"ou": "excel2suso/interface/modeles/champs.py:179"
+},
+{
+"cle": "Carte",
+"ou": "excel2suso/interface/modeles/champs.py:182"
+},
+{
+"cle": "Logique",
+"ou": "excel2suso/interface/modeles/champs.py:184"
+},
+{
+"cle": "Présentation et export",
+"ou": "excel2suso/interface/modeles/champs.py:185"
+},
+{
+"cle": "Structure",
+"ou": "excel2suso/interface/modeles/champs.py:190"
+},
+{
+"cle": "Autres",
+"ou": "excel2suso/interface/modeles/champs.py:193"
+},
+{
+"cle": "Titre de la ligne du roster",
+"ou": "excel2suso/interface/modeles/completion.py:27"
+},
+{
+"cle": "[A-Za-z0-9_]",
+"ou": "excel2suso/interface/modeles/completion.py:29"
+},
+{
+"cle": "[A-Za-z_][A-Za-z0-9_]*$",
+"ou": "excel2suso/interface/modeles/completion.py:30"
+},
+{
+"cle": "[A-Za-z0-9_]*",
+"ou": "excel2suso/interface/modeles/completion.py:31"
+},
+{
+"cle": "\\$([A-Za-z0-9_]*)$",
+"ou": "excel2suso/interface/modeles/completion.py:32"
+},
+{
+"cle": "%([A-Za-z_][A-Za-z0-9_]*)?$",
+"ou": "excel2suso/interface/modeles/completion.py:33"
+},
+{
+"cle": "Table de correspondance",
+"ou": "excel2suso/interface/modeles/completion.py:67"
+},
+{
+"cle": "(sans texte)",
+"ou": "excel2suso/interface/modeles/completion.py:62"
+},
+{
+"cle": "aucun fichier choisi",
+"ou": "excel2suso/interface/modeles/document.py:203"
+},
+{
+"cle": "Section 1",
+"ou": "excel2suso/interface/modeles/document.py:163"
+},
+{
+"cle": "Conversion en XLSForm…",
+"ou": "excel2suso/interface/modeles/envoi.py:161"
+},
+{
+"cle": "kobo_{}.xlsx",
+"ou": "excel2suso/interface/modeles/envoi.py:179"
+},
+{
+"cle": "Connexion réussie.",
+"ou": "excel2suso/interface/modeles/envoi.py:80"
+},
+{
+"cle": "KoboToolbox a renvoyé un classeur .xls ancien format : téléchargez le formulaire depuis KoboToolbox (XLS), enregistrez-le en .xlsx dans Excel, puis « Importer un XLSForm »",
+"ou": "excel2suso/interface/modeles/envoi.py:175"
+},
+{
+"cle": "Connexion au Designer…",
+"ou": "excel2suso/interface/modeles/envoi.py:27"
+},
+{
+"cle": "Connecté.",
+"ou": "excel2suso/interface/modeles/envoi.py:30"
+},
+{
+"cle": "Questionnaire créé : {}",
+"ou": "excel2suso/interface/modeles/envoi.py:41"
+},
+{
+"cle": "Envoi terminé. Compilation par le Designer…",
+"ou": "excel2suso/interface/modeles/envoi.py:58"
+},
+{
+"cle": "{} reprise(s) après une coupure réseau.",
+"ou": "excel2suso/interface/modeles/envoi.py:69"
+},
+{
+"cle": "Erreur : {}",
+"ou": "excel2suso/interface/modeles/envoi.py:72"
+},
+{
+"cle": "Votre compte a déjà un questionnaire « {} » : mettez-le à jour plutôt que d'en créer un second.",
+"ou": "excel2suso/interface/modeles/envoi.py:34"
+},
+{
+"cle": "{}/{} commandes envoyées",
+"ou": "excel2suso/interface/modeles/envoi.py:54"
+},
+{
+"cle": "Terminé. Ouvrez le questionnaire et lancez la compilation (COMPILE).",
+"ou": "excel2suso/interface/modeles/envoi.py:67"
+},
+{
+"cle": "Compilation impossible ({}) : lancez-la dans le Designer (COMPILE).",
+"ou": "excel2suso/interface/modeles/envoi.py:62"
+},
+{
+"cle": "([0-9a-fA-F]{32}|[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})",
+"ou": "excel2suso/interface/modeles/outils.py:20"
+},
+{
+"cle": "open \"{}\"",
+"ou": "excel2suso/interface/modeles/outils.py:39"
+},
+{
+"cle": "xdg-open \"{}\" >/dev/null 2>&1 &",
+"ou": "excel2suso/interface/modeles/outils.py:41"
+},
+{
+"cle": "fin du groupe",
+"ou": "excel2suso/interface/modeles/questions.py:57"
+},
+{
+"cle": "Liste",
+"ou": "excel2suso/interface/modeles/tableaux.py:23"
+},
+{
+"cle": "Libellé",
+"ou": "excel2suso/interface/modeles/tableaux.py:23"
+},
+{
+"cle": "Valeur",
+"ou": "excel2suso/interface/modeles/tableaux.py:23"
+},
+{
+"cle": "Parent",
+"ou": "excel2suso/interface/modeles/tableaux.py:23"
+},
+{
+"cle": "Nom",
+"ou": "excel2suso/interface/modeles/tableaux.py:24"
+},
+{
+"cle": "Contenu",
+"ou": "excel2suso/interface/modeles/tableaux.py:24"
+},
+{
+"cle": "Description",
+"ou": "excel2suso/interface/modeles/tableaux.py:24"
+},
+{
+"cle": "Fichier",
+"ou": "excel2suso/interface/modeles/tableaux.py:25"
+},
+{
+"cle": "Message",
+"ou": "excel2suso/interface/modeles/tableaux.py:25"
+},
+{
+"cle": "Texte original",
+"ou": "excel2suso/interface/modeles/tableaux.py:26"
+},
+{
+"cle": "[^A-Za-z0-9_]",
+"ou": "excel2suso/interface/modeles/tableaux.py:167"
+},
+{
+"cle": "Indiquez le nom de la langue.",
+"ou": "excel2suso/interface/modeles/tableaux.py:213"
+},
+{
+"cle": "La langue « {} » existe déjà.",
+"ou": "excel2suso/interface/modeles/tableaux.py:215"
+},
+{
+"cle": "Langue inconnue : « {} ».",
+"ou": "excel2suso/interface/modeles/tableaux.py:221"
+},
+{
+"cle": "Indiquez le nouveau nom de la langue.",
+"ou": "excel2suso/interface/modeles/tableaux.py:223"
+},
+{
+"cle": "Créez d'abord une table.",
+"ou": "excel2suso/interface/modeles/tableaux.py:314"
+},
+{
+"cle": "Nom invalide : une lettre puis des lettres, chiffres ou _ (25 caractères max).",
+"ou": "excel2suso/interface/modeles/tableaux.py:336"
+},
+{
+"cle": "La table « {} » existe déjà.",
+"ou": "excel2suso/interface/modeles/tableaux.py:338"
+},
+{
+"cle": "Nom de colonne invalide ou déjà utilisé.",
+"ou": "excel2suso/interface/modeles/tableaux.py:362"
+},
+{
+"cle": "Colonne inconnue (la colonne rowcode ne peut pas être supprimée).",
+"ou": "excel2suso/interface/modeles/tableaux.py:370"
+},
+{
+"cle": "[A-Za-z]\\w*",
+"ou": "excel2suso/interface/modeles/tableaux.py:130"
+},
+{
+"cle": "Indiquez le nom de la liste pour ces catégories.",
+"ou": "excel2suso/interface/modeles/tableaux.py:138"
+},
+{
+"cle": "(titre du questionnaire)",
+"ou": "excel2suso/interface/modeles/tableaux.py:254"
+},
+{
+"cle": "Indiquez le nom de la nouvelle table.",
+"ou": "excel2suso/interface/modeles/tableaux.py:383"
+},
+{
+"cle": "Se souvenir du mot de passe sur cet ordinateur (oublié après 2 jours sans utilisation)",
+"ou": "excel2suso/interface/modeles/trousseau.py:97"
+},
+{
+"cle": "Gardé chiffré par le système (Gestionnaire d'identification Windows, Trousseau macOS ou Secret Service), jamais dans un fichier d'excel2suso. Chaque connexion repousse l'échéance ; après 2 jours sans utilisation, il est effacé et redemandé.",
+"ou": "excel2suso/interface/modeles/trousseau.py:98"
+},
+{
+"cle": "ligne (\\d+)",
+"ou": "excel2suso/interface/modeles/verification.py:8"
+},
+{
+"cle": "feuille (categories|macros|traductions|images|regles_critiques|table_(\\w+))(?:, ligne (\\d+))?",
+"ou": "excel2suso/interface/modeles/verification.py:9"
+},
+{
+"cle": "Le questionnaire est vide : ajoutez une section, puis des questions.",
+"ou": "excel2suso/interface/modeles/verification.py:54"
+},
+{
+"cle": "{} problème(s) à corriger",
+"ou": "excel2suso/interface/modeles/verification.py:56"
+},
+{
+"cle": "Prêt à envoyer : {} section(s), {} question(s), {} variable(s) calculée(s)",
+"ou": "excel2suso/interface/modeles/verification.py:59"
+},
+{
+"cle": "L'interface graphique a besoin de PySide6 (Qt pour Python).\n\nInstallez-le une fois avec :\n    pip install PySide6\n\n(ou : python -m pip install PySide6)\n\nLa ligne de commande excel2suso.py fonctionne sans PySide6.",
+"ou": "excel2suso/interface/__init__.py:11"
+},
+{
+"cle": "Fusion",
+"ou": "excel2suso/interface/__init__.py:43"
+},
+{
+"cle": "Chargement de l'interface…",
+"ou": "excel2suso/interface/__init__.py:64"
+},
+{
+"cle": "Ouverture de {}…",
+"ou": "excel2suso/interface/__init__.py:70"
+},
+{
+"cle": "Préparation de l'espace de travail…",
+"ou": "excel2suso/interface/__init__.py:71"
+},
+{
+"cle": "PySide6 manquant",
+"ou": "excel2suso/interface/__init__.py:33"
+},
+{
+"cle": "Français",
+"ou": "excel2suso/interface/i18n.py:16"
+},
+{
+"cle": "English",
+"ou": "excel2suso/interface/i18n.py:16"
+},
+{
+"cle": "Español",
+"ou": "excel2suso/interface/vues_communes.py:4"
+},
+{
+"cle": "Português",
+"ou": "excel2suso/interface/vues_communes.py:4"
+},
+{
+"cle": "Português (Brasil)",
+"ou": "excel2suso/interface/vues_communes.py:4"
+},
+{
+"cle": "Kiswahili",
+"ou": "excel2suso/interface/vues_communes.py:5"
+},
+{
+"cle": "Bahasa Indonesia",
+"ou": "excel2suso/interface/vues_communes.py:6"
+},
+{
+"cle": "Türkçe",
+"ou": "excel2suso/interface/vues_communes.py:6"
+},
+{
+"cle": "Tiếng Việt",
+"ou": "excel2suso/interface/vues_communes.py:6"
+},
+{
+"cle": "Deutsch",
+"ou": "excel2suso/interface/vues_communes.py:7"
+},
+{
+"cle": "Italiano",
+"ou": "excel2suso/interface/vues_communes.py:7"
+},
+{
+"cle": "Nederlands",
+"ou": "excel2suso/interface/vues_communes.py:7"
+},
+{
+"cle": "Polski",
+"ou": "excel2suso/interface/vues_communes.py:8"
+},
+{
+"cle": "feuille images, ligne {}",
+"ou": "excel2suso/moteur/validation.py:78"
+},
+{
+"cle": "feuille categories, ligne {}",
+"ou": "excel2suso/moteur/validation.py:111"
+},
+{
+"cle": "feuille macros, ligne {}",
+"ou": "excel2suso/moteur/validation.py:168"
+},
+{
+"cle": "feuille regles_critiques, ligne {}",
+"ou": "excel2suso/moteur/validation.py:184"
+},
+{
+"cle": "choix_unique, choix_multiple ou oui_non",
+"ou": "excel2suso/moteur/validation.py:302"
+},
+{
+"cle": "choix_multiple ou oui_non",
+"ou": "excel2suso/moteur/validation.py:303"
+},
+{
+"cle": "entier ou decimal",
+"ou": "excel2suso/moteur/validation.py:305"
+},
+{
+"cle": "(pas aux sections, rosters, textes statiques ni variables)",
+"ou": "excel2suso/moteur/validation.py:313"
+},
+{
+"cle": "ainsi qu'aux sections, sous-sections, rosters et textes statiques",
+"ou": "excel2suso/moteur/validation.py:316"
+},
+{
+"cle": "SubSection",
+"ou": "excel2suso/moteur/validation.py:512"
+},
+{
+"cle": "un même nom est utilisé pour plusieurs macros/tables/listes de catégories",
+"ou": "excel2suso/moteur/validation.py:71"
+},
+{
+"cle": "la liste « {} »",
+"ou": "excel2suso/moteur/validation.py:147"
+},
+{
+"cle": "{} : type inconnu « {} »",
+"ou": "excel2suso/moteur/validation.py:268"
+},
+{
+"cle": "{} : la variable est obligatoire pour « {} »",
+"ou": "excel2suso/moteur/validation.py:273"
+},
+{
+"cle": "{} : nom de variable invalide « {} » (lettre puis lettres/chiffres/_, 32 caractères max)",
+"ou": "excel2suso/moteur/validation.py:275"
+},
+{
+"cle": "{} : la colonne « texte » est vide",
+"ou": "excel2suso/moteur/validation.py:278"
+},
+{
+"cle": "{} : seule une question choix_unique ou choix_multiple peut être liée",
+"ou": "excel2suso/moteur/validation.py:285"
+},
+{
+"cle": "{} : max_reponses doit être un nombre entier",
+"ou": "excel2suso/moteur/validation.py:293"
+},
+{
+"cle": "{} : portée inconnue « {} » (enqueteur, superviseur, cachee ou identification)",
+"ou": "excel2suso/moteur/validation.py:401"
+},
+{
+"cle": "{} : la portée ne s'applique qu'aux questions",
+"ou": "excel2suso/moteur/validation.py:405"
+},
+{
+"cle": "{} : une question « {} » ne peut pas être d'identification",
+"ou": "excel2suso/moteur/validation.py:407"
+},
+{
+"cle": "{} : seule une question peut être critique",
+"ou": "excel2suso/moteur/validation.py:410"
+},
+{
+"cle": "{} : plus de messages de validation ({}) que de conditions ({})",
+"ou": "excel2suso/moteur/validation.py:423"
+},
+{
+"cle": "Valeur invalide",
+"ou": "excel2suso/moteur/validation.py:426"
+},
+{
+"cle": "Warning",
+"ou": "excel2suso/moteur/validation.py:427"
+},
+{
+"cle": "Error",
+"ou": "excel2suso/moteur/validation.py:427"
+},
+{
+"cle": "{} : une image ne s'ajoute qu'à un texte statique (ou à une catégorie, dans la feuille categories)",
+"ou": "excel2suso/moteur/validation.py:435"
+},
+{
+"cle": "{} : les valeurs spéciales ne s'appliquent qu'aux questions entier ou decimal",
+"ou": "excel2suso/moteur/validation.py:444"
+},
+{
+"cle": "{} (valeurs_speciales)",
+"ou": "excel2suso/moteur/validation.py:446"
+},
+{
+"cle": "{} : une question liée n'a ni modalités, ni catégories, ni cascade, ni combobox",
+"ou": "excel2suso/moteur/validation.py:453"
+},
+{
+"cle": "{} : seule une question choix_unique peut être en cascade",
+"ou": "excel2suso/moteur/validation.py:455"
+},
+{
+"cle": "{} : une question oui_non ne peut pas être une combobox",
+"ou": "excel2suso/moteur/validation.py:457"
+},
+{
+"cle": "{} : donnez soit des modalités, soit une liste « categories », pas les deux",
+"ou": "excel2suso/moteur/validation.py:459"
+},
+{
+"cle": "les modalités",
+"ou": "excel2suso/moteur/validation.py:463"
+},
+{
+"cle": "modalités n°",
+"ou": "excel2suso/moteur/validation.py:463"
+},
+{
+"cle": "{} : en cascade, chaque modalité doit indiquer sa valeur parente (11=Paris|1)",
+"ou": "excel2suso/moteur/validation.py:480"
+},
+{
+"cle": "{} : la liste « {} » a des parents : indiquez « cascade_de »",
+"ou": "excel2suso/moteur/validation.py:482"
+},
+{
+"cle": "{} : une variable calculée a besoin d'une « expression »",
+"ou": "excel2suso/moteur/validation.py:487"
+},
+{
+"cle": "{} : type_variable inconnu « {} » (entier, decimal, booleen, date ou texte)",
+"ou": "excel2suso/moteur/validation.py:490"
+},
+{
+"cle": "{} : un roster a soit « taille_roster », soit « liste_fixe », pas les deux",
+"ou": "excel2suso/moteur/validation.py:497"
+},
+{
+"cle": "{} : affichage inconnu « {} » (sous_section, plat, tableau ou matrice)",
+"ou": "excel2suso/moteur/validation.py:510"
+},
+{
+"cle": "{} : cascade_de « {} » ne correspond à aucune question définie plus haut",
+"ou": "excel2suso/moteur/validation.py:578"
+},
+{
+"cle": ") portent le nom d'une liste de la feuille categories : renommez celle-ci",
+"ou": "excel2suso/moteur/validation.py:67"
+},
+{
+"cle": "{} : nom d'image invalide « {} » (lettre puis lettres/chiffres/_, 25 car. max)",
+"ou": "excel2suso/moteur/validation.py:81"
+},
+{
+"cle": "{} : image « {} » définie deux fois",
+"ou": "excel2suso/moteur/validation.py:84"
+},
+{
+"cle": "{} : chemin du fichier vide",
+"ou": "excel2suso/moteur/validation.py:86"
+},
+{
+"cle": "{} : enregistrez d'abord le classeur (le chemin « {} » est relatif à son dossier)",
+"ou": "excel2suso/moteur/validation.py:89"
+},
+{
+"cle": "{} : fichier introuvable « {} »",
+"ou": "excel2suso/moteur/validation.py:94"
+},
+{
+"cle": "{} : format non pris en charge ({})",
+"ou": "excel2suso/moteur/validation.py:97"
+},
+{
+"cle": "{} : nom de liste invalide « {} » (lettre puis lettres/chiffres/_, 25 car. max)",
+"ou": "excel2suso/moteur/validation.py:114"
+},
+{
+"cle": "{} : libellé vide",
+"ou": "excel2suso/moteur/validation.py:128"
+},
+{
+"cle": "feuille categories : la liste « {} » doit avoir au moins 2 catégories",
+"ou": "excel2suso/moteur/validation.py:139"
+},
+{
+"cle": "feuille categories : la liste « {} » mélange des lignes avec et sans parent",
+"ou": "excel2suso/moteur/validation.py:141"
+},
+{
+"cle": "{} : nom de macro invalide « {} »",
+"ou": "excel2suso/moteur/validation.py:171"
+},
+{
+"cle": "{} : macro « {} » définie deux fois",
+"ou": "excel2suso/moteur/validation.py:174"
+},
+{
+"cle": "{} : contenu vide",
+"ou": "excel2suso/moteur/validation.py:177"
+},
+{
+"cle": "{} : nom invalide « {} »",
+"ou": "excel2suso/moteur/validation.py:187"
+},
+{
+"cle": "{} : règle « {} » définie deux fois",
+"ou": "excel2suso/moteur/validation.py:190"
+},
+{
+"cle": "{} : message vide",
+"ou": "excel2suso/moteur/validation.py:193"
+},
+{
+"cle": "{} : expression vide",
+"ou": "excel2suso/moteur/validation.py:195"
+},
+{
+"cle": "{} : nom de table invalide « {} »",
+"ou": "excel2suso/moteur/validation.py:206"
+},
+{
+"cle": "{} : la première colonne doit s'appeler « rowcode »",
+"ou": "excel2suso/moteur/validation.py:210"
+},
+{
+"cle": "{} : il faut au moins une colonne de valeurs après rowcode",
+"ou": "excel2suso/moteur/validation.py:213"
+},
+{
+"cle": "{} : noms de colonnes invalides : {}",
+"ou": "excel2suso/moteur/validation.py:216"
+},
+{
+"cle": "{} : noms de colonnes en double",
+"ou": "excel2suso/moteur/validation.py:218"
+},
+{
+"cle": "{} : la table est vide",
+"ou": "excel2suso/moteur/validation.py:221"
+},
+{
+"cle": "{}, ligne {} : rowcode {} en double",
+"ou": "excel2suso/moteur/validation.py:237"
+},
+{
+"cle": "{} : « titre_roster » ne s'applique qu'à un roster",
+"ou": "excel2suso/moteur/validation.py:297"
+},
+{
+"cle": "feuille parametres : paramètre inconnu « {} » ({})",
+"ou": "excel2suso/moteur/validation.py:331"
+},
+{
+"cle": "{} : « {} » ne s'applique qu'aux questions {}",
+"ou": "excel2suso/moteur/validation.py:361"
+},
+{
+"cle": "{} : « decimales » doit être un nombre entier entre 1 et 15",
+"ou": "excel2suso/moteur/validation.py:365"
+},
+{
+"cle": "{} : « date_defaut » doit être au format AAAA-MM-JJ (ex. 2027-01-31)",
+"ou": "excel2suso/moteur/validation.py:372"
+},
+{
+"cle": "{} : « afficher_en_liste » ne s'applique qu'à une combobox (combobox = oui)",
+"ou": "excel2suso/moteur/validation.py:378"
+},
+{
+"cle": "{} : géométrie inconnue « {} » (polygone, ligne, point ou multipoint)",
+"ou": "excel2suso/moteur/validation.py:389"
+},
+{
+"cle": "{} : mode de saisie inconnu « {} » (manuel, automatique ou semi_automatique)",
+"ou": "excel2suso/moteur/validation.py:392"
+},
+{
+"cle": "Polygon",
+"ou": "excel2suso/moteur/validation.py:394"
+},
+{
+"cle": "Manual",
+"ou": "excel2suso/moteur/validation.py:394"
+},
+{
+"cle": "{} : le nom de variable d'une question géographie est limité à 26 caractères",
+"ou": "excel2suso/moteur/validation.py:396"
+},
+{
+"cle": "{} : image « {} » absente de la feuille images",
+"ou": "excel2suso/moteur/validation.py:438"
+},
+{
+"cle": " (modalites, modalité {})",
+"ou": "excel2suso/moteur/validation.py:463"
+},
+{
+"cle": "{} : la liste « {} » n'existe pas dans la feuille categories",
+"ou": "excel2suso/moteur/validation.py:469"
+},
+{
+"cle": "{} : il faut au moins 2 modalités",
+"ou": "excel2suso/moteur/validation.py:475"
+},
+{
+"cle": "{} : il faut au moins 1 item",
+"ou": "excel2suso/moteur/validation.py:477"
+},
+{
+"cle": "{} : un roster a besoin de « taille_roster » ou de « liste_fixe »",
+"ou": "excel2suso/moteur/validation.py:499"
+},
+{
+"cle": "{} (liste_fixe)",
+"ou": "excel2suso/moteur/validation.py:502"
+},
+{
+"cle": "{} : « titre_roster » n'est pas possible pour un roster à liste fixe",
+"ou": "excel2suso/moteur/validation.py:541"
+},
+{
+"cle": "{} : « {} » doit être une question choix_unique",
+"ou": "excel2suso/moteur/validation.py:581"
+},
+{
+"cle": "les listes créées automatiquement (",
+"ou": "excel2suso/moteur/validation.py:67"
+},
+{
+"cle": "{} : « {} » n'est pas une image valide : {}. Ouvrez-la et réenregistrez-la avec un logiciel d'images.",
+"ou": "excel2suso/moteur/validation.py:101"
+},
+{
+"cle": "{} : la valeur doit être un nombre entier",
+"ou": "excel2suso/moteur/validation.py:119"
+},
+{
+"cle": "{} : le parent doit être un nombre entier",
+"ou": "excel2suso/moteur/validation.py:125"
+},
+{
+"cle": "feuille categories, ligne {} : valeur {} en double dans « {} »",
+"ou": "excel2suso/moteur/validation.py:145"
+},
+{
+"cle": " ({} {}) ; le Designer refuse les doublons : rendez chaque libellé unique (ex. ajoutez le code)",
+"ou": "excel2suso/moteur/validation.py:161"
+},
+{
+"cle": "{}, ligne {} : rowcode doit être un entier",
+"ou": "excel2suso/moteur/validation.py:234"
+},
+{
+"cle": "{} : une validation ne s'applique pas à une ligne « {} »",
+"ou": "excel2suso/moteur/validation.py:417"
+},
+{
+"cle": "{} : une validation ne s'applique qu'aux questions et textes statiques",
+"ou": "excel2suso/moteur/validation.py:419"
+},
+{
+"cle": "{} : liste_fixe vide",
+"ou": "excel2suso/moteur/validation.py:504"
+},
+{
+"cle": "ligne {} : variable « {} » déjà utilisée ligne {}",
+"ou": "excel2suso/moteur/validation.py:520"
+},
+{
+"cle": "{} : taille_roster « {} » ne correspond à aucune question définie plus haut",
+"ou": "excel2suso/moteur/validation.py:532"
+},
+{
+"cle": "{} : liee_a « {} » ne correspond à aucune variable",
+"ou": "excel2suso/moteur/validation.py:547"
+},
+{
+"cle": "{} : libellé « {} » répété {} fois dans {}",
+"ou": "excel2suso/moteur/validation.py:159"
+},
+{
+"cle": "feuille parametres : masquer_si_desactive vaut « oui » ou « non »",
+"ou": "excel2suso/moteur/validation.py:334"
+},
+{
+"cle": "{} : « afficher_en_liste » vaut « oui » ou un nombre de réponses (seuil)",
+"ou": "excel2suso/moteur/validation.py:384"
+},
+{
+"cle": "{} : « {} » doit être une question entier, choix multiple, oui/non ou liste",
+"ou": "excel2suso/moteur/validation.py:535"
+},
+{
+"cle": "{} : on ne peut pas lier une question à « {} » (type {})",
+"ou": "excel2suso/moteur/validation.py:549"
+},
+{
+"cle": "{} : « %{}% » dans « {} » : la substitution respecte la casse, écrivez « %{}% »",
+"ou": "excel2suso/moteur/validation.py:569"
+},
+{
+"cle": "{} : « %{}% » dans « {} » ne correspond à aucune question ni variable calculée",
+"ou": "excel2suso/moteur/validation.py:572"
+},
+{
+"cle": "{} : valeurs parentes inconnues dans « {} » : ",
+"ou": "excel2suso/moteur/validation.py:586"
+},
+{
+"cle": " avec le même parent {}",
+"ou": "excel2suso/moteur/validation.py:160"
+},
+{
+"cle": "{}, ligne {} : « {} » n'est pas un nombre",
+"ou": "excel2suso/moteur/validation.py:246"
+},
+{
+"cle": "{} : « titre_roster » n'est possible que pour un roster dimensionné par une question entier",
+"ou": "excel2suso/moteur/validation.py:538"
+},
+{
+"cle": "feuille parametres : annee doit être une année (ex. 2027)",
+"ou": "excel2suso/moteur/validation.py:343"
+},
+{
+"cle": "feuille parametres : {} « {} » inconnu ({})",
+"ou": "excel2suso/moteur/validation.py:350"
+},
+{
+"cle": "excel2suso envoie des statistiques anonymes d'utilisation : le nom des fonctions utilisées (envoi au Designer, import, export…), l'interface, la version et le système. Jamais le contenu ni le titre de vos questionnaires, ni vos adresses de serveur, identifiants ou mots de passe, ni aucun identifiant de personne ou d'appareil. Vous pouvez refuser maintenant ou à tout moment.",
+"ou": "excel2suso/moteur/statistiques.py:150"
+},
+{
+"cle": "Lancement",
+"ou": "excel2suso/moteur/statistiques.py:24"
+},
+{
+"cle": "Ouverture d'un classeur",
+"ou": "excel2suso/moteur/statistiques.py:26"
+},
+{
+"cle": "Questionnaire d'exemple",
+"ou": "excel2suso/moteur/statistiques.py:27"
+},
+{
+"cle": "Aperçu interactif",
+"ou": "excel2suso/moteur/statistiques.py:29"
+},
+{
+"cle": "Envoi au Designer",
+"ou": "excel2suso/moteur/statistiques.py:30"
+},
+{
+"cle": "Mise à jour d'un questionnaire du Designer",
+"ou": "excel2suso/moteur/statistiques.py:31"
+},
+{
+"cle": "Compilation",
+"ou": "excel2suso/moteur/statistiques.py:32"
+},
+{
+"cle": "Import depuis le Designer",
+"ou": "excel2suso/moteur/statistiques.py:33"
+},
+{
+"cle": "Récupération depuis Headquarters",
+"ou": "excel2suso/moteur/statistiques.py:34"
+},
+{
+"cle": "Import d'un PDF",
+"ou": "excel2suso/moteur/statistiques.py:35"
+},
+{
+"cle": "Conversion d'un formulaire ODK / KoboToolbox",
+"ou": "excel2suso/moteur/statistiques.py:36"
+},
+{
+"cle": "Vérification seule (ligne de commande)",
+"ou": "excel2suso/moteur/statistiques.py:41"
+},
+{
+"cle": "Mozilla/5.0 ({}) excel2suso/{} ({})",
+"ou": "excel2suso/moteur/statistiques.py:104"
+},
+{
+"cle": "Linux",
+"ou": "excel2suso/moteur/statistiques.py:87"
+},
+{
+"cle": "Autre",
+"ou": "excel2suso/moteur/statistiques.py:87"
+},
+{
+"cle": "fonction ou interface inconnue : {} / {}",
+"ou": "excel2suso/moteur/statistiques.py:101"
+},
+{
+"cle": "Content-Type",
+"ou": "excel2suso/moteur/statistiques.py:110"
+},
+{
+"cle": "Bearer {}",
+"ou": "excel2suso/moteur/statistiques.py:112"
+},
+{
+"cle": "Windows",
+"ou": "excel2suso/moteur/statistiques.py:87"
+},
+{
+"cle": "Darwin",
+"ou": "excel2suso/moteur/statistiques.py:87"
+},
+{
+"cle": "Authorization",
+"ou": "excel2suso/moteur/statistiques.py:112"
+},
+{
+"cle": "Serveur global (kf.kobotoolbox.org)",
+"ou": "excel2suso/moteur/kobo.py:12"
+},
+{
+"cle": "Serveur européen (eu.kobotoolbox.org)",
+"ou": "excel2suso/moteur/kobo.py:13"
+},
+{
+"cle": "Token {}",
+"ou": "excel2suso/moteur/kobo.py:38"
+},
+{
+"cle": "{}/#/forms/{}/summary",
+"ou": "excel2suso/moteur/kobo.py:190"
+},
+{
+"cle": "téléchargement du formulaire",
+"ou": "excel2suso/moteur/kobo.py:105"
+},
+{
+"cle": "téléchargement du formulaire : KoboToolbox n'a pas renvoyé de classeur XLSForm",
+"ou": "excel2suso/moteur/kobo.py:106"
+},
+{
+"cle": "{}/api/v2/assets/{}/",
+"ou": "excel2suso/moteur/kobo.py:134"
+},
+{
+"cle": "Envoi du XLSForm à KoboToolbox…",
+"ou": "excel2suso/moteur/kobo.py:135"
+},
+{
+"cle": "Formulaire {} : {}",
+"ou": "excel2suso/moteur/kobo.py:141"
+},
+{
+"cle": "/api/v2/assets/{}/files/",
+"ou": "excel2suso/moteur/kobo.py:157"
+},
+{
+"cle": "envoi du fichier joint « {} »",
+"ou": "excel2suso/moteur/kobo.py:160"
+},
+{
+"cle": "Fichier joint : {}",
+"ou": "excel2suso/moteur/kobo.py:161"
+},
+{
+"cle": "déploiement",
+"ou": "excel2suso/moteur/kobo.py:186"
+},
+{
+"cle": "Formulaire déployé : prêt pour la collecte.",
+"ou": "excel2suso/moteur/kobo.py:187"
+},
+{
+"cle": "Accept",
+"ou": "excel2suso/moteur/kobo.py:31"
+},
+{
+"cle": "User-Agent",
+"ou": "excel2suso/moteur/kobo.py:31"
+},
+{
+"cle": "{} refusé(e) : jeton ou identifiants incorrects, ou droits insuffisants",
+"ou": "excel2suso/moteur/kobo.py:57"
+},
+{
+"cle": "{} : introuvable sur ce serveur",
+"ou": "excel2suso/moteur/kobo.py:59"
+},
+{
+"cle": "{} refusé(e) par KoboToolbox (HTTP {}) : {}",
+"ou": "excel2suso/moteur/kobo.py:66"
+},
+{
+"cle": "/api/v2/assets/{}.xls",
+"ou": "excel2suso/moteur/kobo.py:101"
+},
+{
+"cle": "/api/v2/assets/{}/",
+"ou": "excel2suso/moteur/kobo.py:101"
+},
+{
+"cle": "/api/v2/assets/{}/deployment/",
+"ou": "excel2suso/moteur/kobo.py:182"
+},
+{
+"cle": "indiquez le jeton d'API, ou l'identifiant et le mot de passe",
+"ou": "excel2suso/moteur/kobo.py:36"
+},
+{
+"cle": "KoboToolbox injoignable ({}) : {}",
+"ou": "excel2suso/moteur/kobo.py:49"
+},
+{
+"cle": "connexion : jeton d'API introuvable dans la réponse de KoboToolbox",
+"ou": "excel2suso/moteur/kobo.py:75"
+},
+{
+"cle": "import terminé sans identifiant de formulaire",
+"ou": "excel2suso/moteur/kobo.py:119"
+},
+{
+"cle": "KoboToolbox a refusé le XLSForm : {}",
+"ou": "excel2suso/moteur/kobo.py:123"
+},
+{
+"cle": "KoboToolbox n'a pas fini de traiter le XLSForm (délai dépassé)",
+"ou": "excel2suso/moteur/kobo.py:125"
+},
+{
+"cle": "envoi du formulaire",
+"ou": "excel2suso/moteur/kobo.py:139"
+},
+{
+"cle": "/api/v2/assets/{}/files/{}/",
+"ou": "excel2suso/moteur/kobo.py:156"
+},
+{
+"cle": "fichiers du formulaire",
+"ou": "excel2suso/moteur/kobo.py:167"
+},
+{
+"cle": "liste des formulaires",
+"ou": "excel2suso/moteur/kobo.py:84"
+},
+{
+"cle": "remplacé",
+"ou": "excel2suso/moteur/kobo.py:141"
+},
+{
+"cle": "créé",
+"ou": "excel2suso/moteur/kobo.py:141"
+},
+{
+"cle": "(sans titre)",
+"ou": "excel2suso/moteur/kobo.py:86"
+},
+{
+"cle": "/api/v2/imports/{}/",
+"ou": "excel2suso/moteur/kobo.py:111"
+},
+{
+"cle": "Designer injoignable après {} tentatives : {}",
+"ou": "excel2suso/moteur/designer.py:58"
+},
+{
+"cle": "CSRF-TOKEN-D",
+"ou": "excel2suso/moteur/designer.py:101"
+},
+{
+"cle": "/q/details/([0-9a-fA-F]{32}|[0-9a-fA-F-]{36})",
+"ou": "excel2suso/moteur/designer.py:112"
+},
+{
+"cle": "{}/translations/{}/",
+"ou": "excel2suso/moteur/designer.py:186"
+},
+{
+"cle": "Add",
+"ou": "excel2suso/moteur/designer.py:197"
+},
+{
+"cle": "already exists|exists|existe d[ée]j[àa]",
+"ou": "excel2suso/moteur/designer.py:198"
+},
+{
+"cle": "EditQuestion",
+"ou": "excel2suso/moteur/designer.py:240"
+},
+{
+"cle": "EditRoster",
+"ou": "excel2suso/moteur/designer.py:240"
+},
+{
+"cle": "EditGroup",
+"ou": "excel2suso/moteur/designer.py:241"
+},
+{
+"cle": "EditStaticText",
+"ou": "excel2suso/moteur/designer.py:241"
+},
+{
+"cle": "EditVariable",
+"ou": "excel2suso/moteur/designer.py:242"
+},
+{
+"cle": "api/questionnaire/{}/{}",
+"ou": "excel2suso/moteur/designer.py:247"
+},
+{
+"cle": "questionnaire/ExportOptions",
+"ou": "excel2suso/moteur/designer.py:257"
+},
+{
+"cle": "questionnaire/ExportLookupTable",
+"ou": "excel2suso/moteur/designer.py:262"
+},
+{
+"cle": "{}/attachments/{}/{}",
+"ou": "excel2suso/moteur/designer.py:265"
+},
+{
+"cle": "connexion refusée : vérifiez login/mot de passe. Si votre compte a la double authentification ou si le Designer demande un captcha, le script ne peut pas se connecter.",
+"ou": "excel2suso/moteur/designer.py:88"
+},
+{
+"cle": "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"",
+"ou": "excel2suso/moteur/designer.py:94"
+},
+{
+"cle": "value=\"([^\"]+)\"[^>]*name=\"__RequestVerificationToken\"",
+"ou": "excel2suso/moteur/designer.py:95"
+},
+{
+"cle": "jeton anti-CSRF introuvable dans la page du Designer",
+"ou": "excel2suso/moteur/designer.py:97"
+},
+{
+"cle": "X-CSRF-TOKEN",
+"ou": "excel2suso/moteur/designer.py:102"
+},
+{
+"cle": "class=\"[^\"]*(?:validation-summary|field-validation|error)[^\"]*\"[^>]*>([^<]+)<",
+"ou": "excel2suso/moteur/designer.py:114"
+},
+{
+"cle": "vous n'avez pas accès à ce questionnaire",
+"ou": "excel2suso/moteur/designer.py:156"
+},
+{
+"cle": "questionnaire introuvable : vérifiez son identifiant",
+"ou": "excel2suso/moteur/designer.py:158"
+},
+{
+"cle": "Delete",
+"ou": "excel2suso/moteur/designer.py:199"
+},
+{
+"cle": "not found|introuvable|does not exist|doesn't exist",
+"ou": "excel2suso/moteur/designer.py:200"
+},
+{
+"cle": "introuvable : {}",
+"ou": "excel2suso/moteur/designer.py:227"
+},
+{
+"cle": "lecture refusée (HTTP {}) : {}",
+"ou": "excel2suso/moteur/designer.py:229"
+},
+{
+"cle": "téléchargement refusé (HTTP {}) : {}",
+"ou": "excel2suso/moteur/designer.py:252"
+},
+{
+"cle": "image introuvable (HTTP {})",
+"ou": "excel2suso/moteur/designer.py:267"
+},
+{
+"cle": "{} refusé (HTTP {}) : {}",
+"ou": "excel2suso/moteur/designer.py:294"
+},
+{
+"cle": "Designer indisponible (HTTP {})",
+"ou": "excel2suso/moteur/designer.py:52"
+},
+{
+"cle": "Connexion interrompue ({}) : nouvelle tentative dans {} s…",
+"ou": "excel2suso/moteur/designer.py:56"
+},
+{
+"cle": "/Identity/Account/Login",
+"ou": "excel2suso/moteur/designer.py:79"
+},
+{
+"cle": "Title",
+"ou": "excel2suso/moteur/designer.py:110"
+},
+{
+"cle": "IsPublic",
+"ou": "excel2suso/moteur/designer.py:110"
+},
+{
+"cle": "__RequestVerificationToken",
+"ou": "excel2suso/moteur/designer.py:111"
+},
+{
+"cle": "création refusée par le Designer : ",
+"ou": "excel2suso/moteur/designer.py:116"
+},
+{
+"cle": "liste des questionnaires indisponible (HTTP {})",
+"ou": "excel2suso/moteur/designer.py:129"
+},
+{
+"cle": "Traduction « {} » : {} texte(s) de catégories n'ont pas trouvé leur feuille dans le modèle du Designer.",
+"ou": "excel2suso/moteur/designer.py:277"
+},
+{
+"cle": "Input.Email",
+"ou": "excel2suso/moteur/designer.py:82"
+},
+{
+"cle": "Input.Password",
+"ou": "excel2suso/moteur/designer.py:82"
+},
+{
+"cle": "Input.RememberMe",
+"ou": "excel2suso/moteur/designer.py:82"
+},
+{
+"cle": "HTTP {} sur {}",
+"ou": "excel2suso/moteur/designer.py:118"
+},
+{
+"cle": "AddMacro",
+"ou": "excel2suso/moteur/envoi.py:153"
+},
+{
+"cle": "AddLookupTable",
+"ou": "excel2suso/moteur/envoi.py:153"
+},
+{
+"cle": "AddCriticalRule",
+"ou": "excel2suso/moteur/envoi.py:154"
+},
+{
+"cle": "UpdateQuestionnaire",
+"ou": "excel2suso/moteur/envoi.py:99"
+},
+{
+"cle": "DeleteMacro",
+"ou": "excel2suso/moteur/envoi.py:146"
+},
+{
+"cle": "DeleteLookupTable",
+"ou": "excel2suso/moteur/envoi.py:147"
+},
+{
+"cle": "DeleteTranslation",
+"ou": "excel2suso/moteur/envoi.py:148"
+},
+{
+"cle": "DeleteCategories",
+"ou": "excel2suso/moteur/envoi.py:149"
+},
+{
+"cle": "DeleteAttachment",
+"ou": "excel2suso/moteur/envoi.py:150"
+},
+{
+"cle": "DeleteCriticalRule",
+"ou": "excel2suso/moteur/envoi.py:151"
+},
+{
+"cle": "Suppression de l'ancien contenu ({} élément(s))…",
+"ou": "excel2suso/moteur/envoi.py:55"
+},
+{
+"cle": "UpdateMetadata",
+"ou": "excel2suso/moteur/envoi.py:88"
+},
+{
+"cle": "Réglages du questionnaire (feuille parametres) non envoyés : titre ou variable inconnus.",
+"ou": "excel2suso/moteur/envoi.py:97"
+},
+{
+"cle": "AddGroup",
+"ou": "excel2suso/moteur/envoi.py:119"
+},
+{
+"cle": "DeleteGroup",
+"ou": "excel2suso/moteur/envoi.py:141"
+},
+{
+"cle": "Annulé après {}/{} commandes : le questionnaire est incomplet.",
+"ou": "excel2suso/moteur/envoi.py:59"
+},
+{
+"cle": "excel2suso (temporaire)",
+"ou": "excel2suso/moteur/envoi.py:119"
+},
+{
+"cle": "Question",
+"ou": "excel2suso/moteur/envoi.py:121"
+},
+{
+"cle": "DeleteQuestion",
+"ou": "excel2suso/moteur/envoi.py:127"
+},
+{
+"cle": "DeleteVariable",
+"ou": "excel2suso/moteur/envoi.py:128"
+},
+{
+"cle": "DeleteStaticText",
+"ou": "excel2suso/moteur/envoi.py:128"
+},
+{
+"cle": "Contrôle des restes impossible ({}).",
+"ou": "excel2suso/moteur/envoi.py:187"
+},
+{
+"cle": "Déjà présents dans le questionnaire, mis à jour : ",
+"ou": "excel2suso/moteur/envoi.py:248"
+},
+{
+"cle": "ligne Excel {}",
+"ou": "excel2suso/moteur/envoi.py:64"
+},
+{
+"cle": "Arrêt ({}) : {}\n{}/{} commandes passées.",
+"ou": "excel2suso/moteur/envoi.py:65"
+},
+{
+"cle": "La section temporaire « excel2suso (temporaire) » n'a pas pu être supprimée : supprimez-la dans le Designer.",
+"ou": "excel2suso/moteur/envoi.py:74"
+},
+{
+"cle": "section « {} »",
+"ou": "excel2suso/moteur/envoi.py:196"
+},
+{
+"cle": "Reste de l'ancienne version non supprimé ({}) : {}",
+"ou": "excel2suso/moteur/envoi.py:218"
+},
+{
+"cle": "{} reste(s) de l'ancienne version supprimé(s) : ",
+"ou": "excel2suso/moteur/envoi.py:221"
+},
+{
+"cle": "élément de la couverture",
+"ou": "excel2suso/moteur/envoi.py:203"
+},
+{
+"cle": "Macro",
+"ou": "excel2suso/moteur/compilation.py:10"
+},
+{
+"cle": "LookupTable",
+"ou": "excel2suso/moteur/compilation.py:10"
+},
+{
+"cle": "Attachment",
+"ou": "excel2suso/moteur/compilation.py:10"
+},
+{
+"cle": "Translation",
+"ou": "excel2suso/moteur/compilation.py:10"
+},
+{
+"cle": "Categories",
+"ou": "excel2suso/moteur/compilation.py:11"
+},
+{
+"cle": "CriticalRule",
+"ou": "excel2suso/moteur/compilation.py:11"
+},
+{
+"cle": "ValidationExpression",
+"ou": "excel2suso/moteur/compilation.py:12"
+},
+{
+"cle": "ValidationMessage",
+"ou": "excel2suso/moteur/compilation.py:12"
+},
+{
+"cle": "EnablingCondition",
+"ou": "excel2suso/moteur/compilation.py:13"
+},
+{
+"cle": "VariableName",
+"ou": "excel2suso/moteur/compilation.py:13"
+},
+{
+"cle": "Option",
+"ou": "excel2suso/moteur/compilation.py:13"
+},
+{
+"cle": "VariableContent",
+"ou": "excel2suso/moteur/compilation.py:14"
+},
+{
+"cle": "FixedRosterItem",
+"ou": "excel2suso/moteur/compilation.py:14"
+},
+{
+"cle": "OptionsFilter",
+"ou": "excel2suso/moteur/compilation.py:14"
+},
+{
+"cle": "AttachmentName",
+"ou": "excel2suso/moteur/compilation.py:15"
+},
+{
+"cle": "VariableLabel",
+"ou": "excel2suso/moteur/compilation.py:15"
+},
+{
+"cle": "Instructions",
+"ou": "excel2suso/moteur/compilation.py:15"
+},
+{
+"cle": "message de validation",
+"ou": "excel2suso/moteur/compilation.py:12"
+},
+{
+"cle": "modalités",
+"ou": "excel2suso/moteur/compilation.py:13"
+},
+{
+"cle": "liste fixe",
+"ou": "excel2suso/moteur/compilation.py:14"
+},
+{
+"cle": "étiquette",
+"ou": "excel2suso/moteur/compilation.py:15"
+},
+{
+"cle": "Compilation : {} erreur(s), {} avertissement(s).",
+"ou": "excel2suso/moteur/compilation.py:69"
+},
+{
+"cle": "feuille {} « {} »",
+"ou": "excel2suso/moteur/compilation.py:33"
+},
+{
+"cle": "Erreurs",
+"ou": "excel2suso/moteur/compilation.py:73"
+},
+{
+"cle": "Avertissements",
+"ou": "excel2suso/moteur/compilation.py:73"
+},
+{
+"cle": "None",
+"ou": "excel2suso/moteur/compilation.py:37"
+},
+{
+"cle": "Compilation réussie",
+"ou": "excel2suso/moteur/compilation.py:67"
+},
+{
+"cle": " ({} avertissement(s))",
+"ou": "excel2suso/moteur/compilation.py:67"
+},
+{
+"cle": "modalite:{}${}",
+"ou": "excel2suso/moteur/choix.py:44"
+},
+{
+"cle": "{} : « {} » n'existe pas pour « {} » (texte, instruction, validation:N, modalite:<valeur>, liste_fixe:<valeur>, valeur_speciale:<valeur>, message)",
+"ou": "excel2suso/moteur/traductions.py:138"
+},
+{
+"cle": "feuille traductions, ligne {}",
+"ou": "excel2suso/moteur/traductions.py:97"
+},
+{
+"cle": "{} : « {} » n'est ni une variable, ni une liste de catégories, ni une règle critique",
+"ou": "excel2suso/moteur/traductions.py:135"
+},
+{
+"cle": "{} : « {} » est une question liée : elle n'a pas de modalités à traduire",
+"ou": "excel2suso/moteur/traductions.py:137"
+},
+{
+"cle": "Translations",
+"ou": "excel2suso/moteur/traductions.py:208"
+},
+{
+"cle": "Entity Id",
+"ou": "excel2suso/moteur/traductions.py:230"
+},
+{
+"cle": "Index",
+"ou": "excel2suso/moteur/traductions.py:230"
+},
+{
+"cle": "DateTime",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Math",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Regex",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "System",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Convert",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "String",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Enumerable",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Int32",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Int64",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Double",
+"ou": "excel2suso/moteur/expressions.py:18"
+},
+{
+"cle": "Decimal",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "Guid",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "TimeSpan",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "CultureInfo",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "StringComparison",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "Array",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "Char",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "Boolean",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "Text",
+"ou": "excel2suso/moteur/expressions.py:19"
+},
+{
+"cle": "RegularExpressions",
+"ou": "excel2suso/moteur/expressions.py:20"
+},
+{
+"cle": "Linq",
+"ou": "excel2suso/moteur/expressions.py:20"
+},
+{
+"cle": "Globalization",
+"ou": "excel2suso/moteur/expressions.py:20"
+},
+{
+"cle": "DayOfWeek",
+"ou": "excel2suso/moteur/expressions.py:20"
+},
+{
+"cle": "Nullable",
+"ou": "excel2suso/moteur/expressions.py:20"
+},
+{
+"cle": "List",
+"ou": "excel2suso/moteur/expressions.py:20"
+},
+{
+"cle": "Dictionary",
+"ou": "excel2suso/moteur/expressions.py:20"
+},
+{
+"cle": "HashSet",
+"ou": "excel2suso/moteur/expressions.py:21"
+},
+{
+"cle": "Tuple",
+"ou": "excel2suso/moteur/expressions.py:21"
+},
+{
+"cle": "Environment",
+"ou": "excel2suso/moteur/expressions.py:21"
+},
+{
+"cle": "IsAnswered",
+"ou": "excel2suso/moteur/expressions.py:22"
+},
+{
+"cle": "InRange",
+"ou": "excel2suso/moteur/expressions.py:22"
+},
+{
+"cle": "InList",
+"ou": "excel2suso/moteur/expressions.py:22"
+},
+{
+"cle": "ContainsAny",
+"ou": "excel2suso/moteur/expressions.py:22"
+},
+{
+"cle": "ContainsAll",
+"ou": "excel2suso/moteur/expressions.py:22"
+},
+{
+"cle": "ContainsOnly",
+"ou": "excel2suso/moteur/expressions.py:22"
+},
+{
+"cle": "CountValue",
+"ou": "excel2suso/moteur/expressions.py:23"
+},
+{
+"cle": "GpsDistance",
+"ou": "excel2suso/moteur/expressions.py:23"
+},
+{
+"cle": "GpsDistanceKm",
+"ou": "excel2suso/moteur/expressions.py:23"
+},
+{
+"cle": "InRectangle",
+"ou": "excel2suso/moteur/expressions.py:23"
+},
+{
+"cle": "IsValidEmail",
+"ou": "excel2suso/moteur/expressions.py:23"
+},
+{
+"cle": "ConsistsOf",
+"ou": "excel2suso/moteur/expressions.py:23"
+},
+{
+"cle": "IsNumber",
+"ou": "excel2suso/moteur/expressions.py:24"
+},
+{
+"cle": "IsIntegerNumber",
+"ou": "excel2suso/moteur/expressions.py:24"
+},
+{
+"cle": "IsDate",
+"ou": "excel2suso/moteur/expressions.py:24"
+},
+{
+"cle": "IsMillitaryTime",
+"ou": "excel2suso/moteur/expressions.py:24"
+},
+{
+"cle": "IsAlphaLatin",
+"ou": "excel2suso/moteur/expressions.py:24"
+},
+{
+"cle": "FullYearsSince",
+"ou": "excel2suso/moteur/expressions.py:24"
+},
+{
+"cle": "YearsBetween",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Sum",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Count",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Any",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "All",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Max",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Min",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Average",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Where",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "Select",
+"ou": "excel2suso/moteur/expressions.py:25"
+},
+{
+"cle": "First",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "FirstOrDefault",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "Last",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "LastOrDefault",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "Contains",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "Length",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "Value",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "HasValue",
+"ou": "excel2suso/moteur/expressions.py:26"
+},
+{
+"cle": "ToString",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Year",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Month",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Day",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Now",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Today",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Accuracy",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Latitude",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Longitude",
+"ou": "excel2suso/moteur/expressions.py:27"
+},
+{
+"cle": "Altitude",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "Timestamp",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "Area",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "PointsCount",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "Yes",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "No",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "Missing",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "Item1",
+"ou": "excel2suso/moteur/expressions.py:28"
+},
+{
+"cle": "Item2",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Parse",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "IsMatch",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Round",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Floor",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Ceiling",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Abs",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Pow",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Sqrt",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "Trim",
+"ou": "excel2suso/moteur/expressions.py:29"
+},
+{
+"cle": "ToUpper",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "ToLower",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "StartsWith",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "EndsWith",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "Substring",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "Split",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "Replace",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "IndexOf",
+"ou": "excel2suso/moteur/expressions.py:30"
+},
+{
+"cle": "AddDays",
+"ou": "excel2suso/moteur/expressions.py:31"
+},
+{
+"cle": "AddMonths",
+"ou": "excel2suso/moteur/expressions.py:31"
+},
+{
+"cle": "AddYears",
+"ou": "excel2suso/moteur/expressions.py:31"
+},
+{
+"cle": "TotalDays",
+"ou": "excel2suso/moteur/expressions.py:31"
+},
+{
+"cle": "Days",
+"ou": "excel2suso/moteur/expressions.py:31"
+},
+{
+"cle": "GetValueOrDefault",
+"ou": "excel2suso/moteur/expressions.py:31"
+},
+{
+"cle": "ToArray",
+"ou": "excel2suso/moteur/expressions.py:31"
+},
+{
+"cle": "ToList",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "OrderBy",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "OrderByDescending",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "Distinct",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "Skip",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "Take",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "Concat",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "Join",
+"ou": "excel2suso/moteur/expressions.py:32"
+},
+{
+"cle": "IsNullOrEmpty",
+"ou": "excel2suso/moteur/expressions.py:33"
+},
+{
+"cle": "IsNullOrWhiteSpace",
+"ou": "excel2suso/moteur/expressions.py:33"
+},
+{
+"cle": "Format",
+"ou": "excel2suso/moteur/expressions.py:33"
+},
+{
+"cle": "Compare",
+"ou": "excel2suso/moteur/expressions.py:33"
+},
+{
+"cle": "Equals",
+"ou": "excel2suso/moteur/expressions.py:33"
+},
+{
+"cle": "Except",
+"ou": "excel2suso/moteur/expressions.py:33"
+},
+{
+"cle": "Intersect",
+"ou": "excel2suso/moteur/expressions.py:33"
+},
+{
+"cle": "Union",
+"ou": "excel2suso/moteur/expressions.py:34"
+},
+{
+"cle": "Aggregate",
+"ou": "excel2suso/moteur/expressions.py:34"
+},
+{
+"cle": "DistinctBy",
+"ou": "excel2suso/moteur/expressions.py:34"
+},
+{
+"cle": "GroupBy",
+"ou": "excel2suso/moteur/expressions.py:34"
+},
+{
+"cle": "SelectMany",
+"ou": "excel2suso/moteur/expressions.py:34"
+},
+{
+"cle": "Zip",
+"ou": "excel2suso/moteur/expressions.py:34"
+},
+{
+"cle": "SequenceEqual",
+"ou": "excel2suso/moteur/expressions.py:34"
+},
+{
+"cle": "guillemets non fermés",
+"ou": "excel2suso/moteur/expressions.py:50"
+},
+{
+"cle": "\\(?\\s*([A-Za-z_]\\w*(?:\\s*,\\s*[A-Za-z_]\\w*)*)\\s*\\)?\\s*=>",
+"ou": "excel2suso/moteur/expressions.py:71"
+},
+{
+"cle": "abstract as base bool break byte case catch char checked class const continue decimal default delegate\ndo double else enum event explicit extern false finally fixed float for foreach goto if implicit in int interface\ninternal is lock long namespace new null object operator out override params private protected public readonly ref\nreturn sbyte sealed short sizeof stackalloc static string struct switch this throw true try typeof uint ulong\nunchecked unsafe ushort using var virtual void volatile while and or not when let from where select orderby group by\ninto join on equals ascending descending nameof dynamic",
+"ou": "excel2suso/moteur/expressions.py:12"
+},
+{
+"cle": "« {} » non fermée",
+"ou": "excel2suso/moteur/expressions.py:61"
+},
+{
+"cle": "« {} » non fermé",
+"ou": "excel2suso/moteur/expressions.py:61"
+},
+{
+"cle": "{} : expression mal formée, {} : {}",
+"ou": "excel2suso/moteur/expressions.py:127"
+},
+{
+"cle": "{} : « {} » est dans le roster « {} » : hors de ce roster, passez par le roster (ex. {}.Any(x => x.{} …))",
+"ou": "excel2suso/moteur/expressions.py:158"
+},
+{
+"cle": "« {} » sans ouverture correspondante",
+"ou": "excel2suso/moteur/expressions.py:58"
+},
+{
+"cle": "macro « {} »",
+"ou": "excel2suso/moteur/expressions.py:119"
+},
+{
+"cle": "règle critique « {} »",
+"ou": "excel2suso/moteur/expressions.py:122"
+},
+{
+"cle": "{} : la macro « ${} » n'est pas définie dans la feuille macros",
+"ou": "excel2suso/moteur/expressions.py:131"
+},
+{
+"cle": "{} : « {} » : écrivez « {} » (la casse compte)",
+"ou": "excel2suso/moteur/expressions.py:143"
+},
+{
+"cle": "{} : « {} » ne correspond à aucune question, variable ou table",
+"ou": "excel2suso/moteur/expressions.py:146"
+},
+{
+"cle": "{} : écrivez « ${} » (la casse compte)",
+"ou": "excel2suso/moteur/expressions.py:133"
+},
+{
+"cle": " (vouliez-vous dire « {} » ?)",
+"ou": "excel2suso/moteur/expressions.py:147"
+},
+{
+"cle": "ligne {} ({})",
+"ou": "excel2suso/moteur/expressions.py:116"
+},
+{
+"cle": "{} : « {} » : la valeur parente (|…) n'est permise que pour une question en cascade",
+"ou": "excel2suso/moteur/outils.py:50"
+},
+{
+"cle": "{} : la valeur {} est utilisée deux fois",
+"ou": "excel2suso/moteur/outils.py:54"
+},
+{
+"cle": "{} : modalité illisible « {} » (format attendu : 1=Oui; 2=Non",
+"ou": "excel2suso/moteur/outils.py:46"
+},
+{
+"cle": " ; en cascade : 11=Paris|1",
+"ou": "excel2suso/moteur/outils.py:47"
+},
+{
+"cle": "liste(s) de catégories",
+"ou": "excel2suso/moteur/projet.py:96"
+},
+{
+"cle": "macro(s)",
+"ou": "excel2suso/moteur/projet.py:96"
+},
+{
+"cle": "table(s)",
+"ou": "excel2suso/moteur/projet.py:96"
+},
+{
+"cle": "image(s)",
+"ou": "excel2suso/moteur/projet.py:97"
+},
+{
+"cle": "règle(s) critique(s)",
+"ou": "excel2suso/moteur/projet.py:97"
+},
+{
+"cle": "traduction(s)",
+"ou": "excel2suso/moteur/projet.py:97"
+},
+{
+"cle": "use strict",
+"ou": "excel2suso/web/static/app.js:4"
+},
+{
+"cle": "[translate=no],script,style,textarea",
+"ou": "excel2suso/web/static/app.js:76"
+},
+{
+"cle": "[translate=no]",
+"ou": "excel2suso/web/static/app.js:79"
+},
+{
+"cle": ".formulaire-2col > label",
+"ou": "excel2suso/web/static/app.js:118"
+},
+{
+"cle": "meta[name=\"excel2suso-statistiques\"]",
+"ou": "excel2suso/web/static/app.js:134"
+},
+{
+"cle": "excel2suso envoie des statistiques anonymes d'utilisation : le nom des fonctions utilisées (envoi au Designer, import, export…), l'interface, la version et le type de navigateur. Jamais le contenu ni le titre de vos questionnaires, ni vos adresses de serveur, identifiants ou mots de passe, ni aucun identifiant de personne ou d'appareil.",
+"ou": "excel2suso/web/static/app.js:142"
+},
+{
+"cle": "{}/count?p={}&t={}&e=true&rnd={}",
+"ou": "excel2suso/web/static/app.js:147"
+},
+{
+"cle": "dialog[open]",
+"ou": "excel2suso/web/static/app.js:160"
+},
+{
+"cle": "Aidez à améliorer excel2suso. ",
+"ou": "excel2suso/web/static/app.js:162"
+},
+{
+"cle": "{} Vous pouvez refuser maintenant ou à tout moment (menu ⋯).",
+"ou": "excel2suso/web/static/app.js:162"
+},
+{
+"cle": "Aucune statistique ne sera envoyée.",
+"ou": "excel2suso/web/static/app.js:164"
+},
+{
+"cle": "carte carte-survol",
+"ou": "excel2suso/web/static/app.js:205"
+},
+{
+"cle": "aide description",
+"ou": "excel2suso/web/static/app.js:207"
+},
+{
+"cle": "button:not(:disabled)",
+"ou": "excel2suso/web/static/app.js:239"
+},
+{
+"cle": "ArrowDown",
+"ou": "excel2suso/web/static/app.js:260"
+},
+{
+"cle": "ArrowUp",
+"ou": "excel2suso/web/static/app.js:261"
+},
+{
+"cle": "Escape",
+"ou": "excel2suso/web/static/app.js:262"
+},
+{
+"cle": "input:not([type=checkbox]),select,textarea,.btn.principal",
+"ou": "excel2suso/web/static/app.js:282"
+},
+{
+"cle": "Enter",
+"ou": "excel2suso/web/static/app.js:293"
+},
+{
+"cle": "AES-GCM",
+"ou": "excel2suso/web/static/app.js:323"
+},
+{
+"cle": "Gardé chiffré dans ce navigateur, jamais envoyé ailleurs. Chaque connexion repousse l'échéance ; après 2 jours sans utilisation, il est effacé et redemandé.",
+"ou": "excel2suso/web/static/app.js:362"
+},
+{
+"cle": "Se souvenir du mot de passe sur cet appareil (oublié après 2 jours sans utilisation)",
+"ou": "excel2suso/web/static/app.js:363"
+},
+{
+"cle": "{} — version {}",
+"ou": "excel2suso/web/static/app.js:414"
+},
+{
+"cle": "liste de vos questionnaires",
+"ou": "excel2suso/web/static/app.js:418"
+},
+{
+"cle": "var(--err)",
+"ou": "excel2suso/web/static/app.js:444"
+},
+{
+"cle": "fr-FR",
+"ou": "excel2suso/web/static/app.js:526"
+},
+{
+"cle": "{} — excel2suso",
+"ou": "excel2suso/web/static/app.js:588"
+},
+{
+"cle": "(max-width: 760px)",
+"ou": "excel2suso/web/static/app.js:592"
+},
+{
+"cle": "Aperçu…",
+"ou": "excel2suso/web/static/app.js:609"
+},
+{
+"cle": "Préparation de l'aperçu…",
+"ou": "excel2suso/web/static/app.js:609"
+},
+{
+"cle": "Aperçu impossible.",
+"ou": "excel2suso/web/static/app.js:613"
+},
+{
+"cle": "Aperçu impossible : {}",
+"ou": "excel2suso/web/static/app.js:624"
+},
+{
+"cle": "Problèmes ({}){}",
+"ou": "excel2suso/web/static/app.js:646"
+},
+{
+"cle": "Vérification impossible : {}",
+"ou": "excel2suso/web/static/app.js:678"
+},
+{
+"cle": ".xlsx,.zip",
+"ou": "excel2suso/web/static/app.js:714"
+},
+{
+"cle": ".xlsx,.xls",
+"ou": "excel2suso/web/static/app.js:731"
+},
+{
+"cle": "Ce formulaire est au format Excel 97 (.xls) : ouvrez-le dans Excel et enregistrez-le au format .xlsx, puis recommencez.",
+"ou": "excel2suso/web/static/app.js:733"
+},
+{
+"cle": "Ce questionnaire n'est plus dans le navigateur.",
+"ou": "excel2suso/web/static/app.js:751"
+},
+{
+"cle": "Nouveau questionnaire.xlsx",
+"ou": "excel2suso/web/static/app.js:765"
+},
+{
+"cle": "Classeurs Excel",
+"ou": "excel2suso/web/static/app.js:767"
+},
+{
+"cle": "Nom du fichier :",
+"ou": "excel2suso/web/static/app.js:770"
+},
+{
+"cle": "Enregistré dans « {} ».{}",
+"ou": "excel2suso/web/static/app.js:780"
+},
+{
+"cle": "AbortError",
+"ou": "excel2suso/web/static/app.js:785"
+},
+{
+"cle": "Projet enregistré : « {} » (classeur et images).",
+"ou": "excel2suso/web/static/app.js:788"
+},
+{
+"cle": "Le modèle « {} » a été téléchargé : remplissez-le dans Excel, puis ouvrez-le ici.",
+"ou": "excel2suso/web/static/app.js:802"
+},
+{
+"cle": "📄︎   {}      {}   ·   {} dans ce navigateur",
+"ou": "excel2suso/web/static/app.js:823"
+},
+{
+"cle": "Une fois l'application chargée, l'édition et la vérification fonctionnent sans connexion.",
+"ou": "excel2suso/web/static/app.js:850"
+},
+{
+"cle": "Lignes du questionnaire",
+"ou": "excel2suso/web/static/app.js:877"
+},
+{
+"cle": "Glisser pour redimensionner",
+"ou": "excel2suso/web/static/app.js:883"
+},
+{
+"cle": ".depot-avant,.depot-apres",
+"ou": "excel2suso/web/static/app.js:929"
+},
+{
+"cle": "[data-i=\"{}\"]",
+"ou": "excel2suso/web/static/app.js:953"
+},
+{
+"cle": "btn retour-liste",
+"ou": "excel2suso/web/static/app.js:982"
+},
+{
+"cle": "←  Liste",
+"ou": "excel2suso/web/static/app.js:982"
+},
+{
+"cle": "À corriger",
+"ou": "excel2suso/web/static/app.js:1011"
+},
+{
+"cle": "Tab",
+"ou": "excel2suso/web/static/app.js:1046"
+},
+{
+"cle": "{}  (Ctrl+Z pour annuler)",
+"ou": "excel2suso/web/static/app.js:1089"
+},
+{
+"cle": "Une colonne par langue. « Préremplir » ajoute une ligne pour chaque texte traduisible du questionnaire (questions, modalités, catégories, messages…) ; « Traduire » remplit chaque ligne par traduction automatique. Laissez vide ce qui ne change pas.",
+"ou": "excel2suso/web/static/app.js:1119"
+},
+{
+"cle": "Traduction automatique de chaque ligne",
+"ou": "excel2suso/web/static/app.js:1163"
+},
+{
+"cle": "{}, ligne {}",
+"ou": "excel2suso/web/static/app.js:1192"
+},
+{
+"cle": "input[data-i=\"{}\"][data-j=\"{}\"]",
+"ou": "excel2suso/web/static/app.js:1210"
+},
+{
+"cle": "td.sel,td.courante",
+"ou": "excel2suso/web/static/app.js:1223"
+},
+{
+"cle": "tr[data-i=\"{}\"]",
+"ou": "excel2suso/web/static/app.js:1224"
+},
+{
+"cle": "td:not(.num)",
+"ou": "excel2suso/web/static/app.js:1224"
+},
+{
+"cle": "Sélectionnez une cellule puis Ctrl+V pour coller depuis Excel.",
+"ou": "excel2suso/web/static/app.js:1249"
+},
+{
+"cle": ".png,.jpg,.jpeg,.gif,.bmp,.svg",
+"ou": "excel2suso/web/static/app.js:1318"
+},
+{
+"cle": "data:{};base64,{}",
+"ou": "excel2suso/web/static/app.js:1338"
+},
+{
+"cle": "tbody tr",
+"ou": "excel2suso/web/static/app.js:1372"
+},
+{
+"cle": "… et {} autre(s)",
+"ou": "excel2suso/web/static/app.js:1380"
+},
+{
+"cle": "avec le serveur excel2suso-web",
+"ou": "excel2suso/web/static/app.js:1402"
+},
+{
+"cle": "✓ prêt, hors ligne (par l'anglais)",
+"ou": "excel2suso/web/static/app.js:1405"
+},
+{
+"cle": "{} → Anglais",
+"ou": "excel2suso/web/static/app.js:1407"
+},
+{
+"cle": "Anglais → {}",
+"ou": "excel2suso/web/static/app.js:1408"
+},
+{
+"cle": "pack à installer : {}",
+"ou": "excel2suso/web/static/app.js:1409"
+},
+{
+"cle": "auto 1fr auto",
+"ou": "excel2suso/web/static/app.js:1440"
+},
+{
+"cle": "6px 12px",
+"ou": "excel2suso/web/static/app.js:1440"
+},
+{
+"cle": "La traduction automatique s'exécute avec le serveur excel2suso-web et ses modules de langue (installés une fois, utilisés sans connexion). Dans le navigateur seul, saisissez les traductions ou collez-les depuis Excel.",
+"ou": "excel2suso/web/static/app.js:1455"
+},
+{
+"cle": "progression indeterminee",
+"ou": "excel2suso/web/static/app.js:1458"
+},
+{
+"cle": "taches/{}/arreter",
+"ou": "excel2suso/web/static/app.js:1460"
+},
+{
+"cle": "{}/{} ligne(s)",
+"ou": "excel2suso/web/static/app.js:1482"
+},
+{
+"cle": "{} ligne(s) traduite(s) ({}). Relisez-les avant l'envoi.{}",
+"ou": "excel2suso/web/static/app.js:1491"
+},
+{
+"cle": "var(--selection)",
+"ou": "excel2suso/web/static/app.js:1525"
+},
+{
+"cle": "Moteur de traduction : prêt (serveur excel2suso-web)  ·  {} module(s). Le français et les autres langues passent par l'anglais : français → anglais est toujours nécessaire.",
+"ou": "excel2suso/web/static/app.js:1550"
+},
+{
+"cle": "Moteur de traduction : absent. La traduction automatique s'exécute avec le serveur excel2suso-web ; ses modules s'installent une fois (excel2suso --installer-langues) puis servent sans connexion.",
+"ou": "excel2suso/web/static/app.js:1551"
+},
+{
+"cle": "puce neutre",
+"ou": "excel2suso/web/static/app.js:1589"
+},
+{
+"cle": "Télécharge un formulaire XLSForm (KoboToolbox, ODK, SurveyCTO…)",
+"ou": "excel2suso/web/static/app.js:1634"
+},
+{
+"cle": "Installez l'extension excel2suso pour joindre le Designer depuis le navigateur (voir ci-dessus).",
+"ou": "excel2suso/web/static/app.js:1658"
+},
+{
+"cle": "✓ Extension excel2suso {} : le navigateur joint directement le Designer, Headquarters et KoboToolbox. À la première connexion à une adresse, l'extension vous demande de l'autoriser.",
+"ou": "excel2suso/web/static/app.js:1678"
+},
+{
+"cle": "Extension présente, mais ce navigateur ne permet pas encore l'envoi direct : utilisez Chrome ou Edge à jour (version 137 ou plus).",
+"ou": "excel2suso/web/static/app.js:1679"
+},
+{
+"cle": "Préparation du moteur…",
+"ou": "excel2suso/web/static/app.js:1680"
+},
+{
+"cle": "Une étape avant le premier envoi : l'extension excel2suso. ",
+"ou": "excel2suso/web/static/app.js:1681"
+},
+{
+"cle": "Le Designer et Headquarters n'acceptent pas les requêtes envoyées par un autre site ; l'extension (Chrome, Edge) les transmet pour l'application, sans serveur. ",
+"ou": "excel2suso/web/static/app.js:1682"
+},
+{
+"cle": "Installer l'extension",
+"ou": "excel2suso/web/static/app.js:1683"
+},
+{
+"cle": "En savoir plus",
+"ou": "excel2suso/web/static/app.js:1684"
+},
+{
+"cle": "✗ Échec",
+"ou": "excel2suso/web/static/app.js:1724"
+},
+{
+"cle": "Votre compte Designer a déjà un questionnaire « {} »{}.",
+"ou": "excel2suso/web/static/app.js:1756"
+},
+{
+"cle": "L'envoi a échoué : voir le journal ci-dessous.",
+"ou": "excel2suso/web/static/app.js:1793"
+},
+{
+"cle": "✓ Compilation réussie{}",
+"ou": "excel2suso/web/static/app.js:1821"
+},
+{
+"cle": "{} Cliquez sur une erreur pour aller à la ligne.",
+"ou": "excel2suso/web/static/app.js:1826"
+},
+{
+"cle": "{} Le questionnaire est prêt à être testé.",
+"ou": "excel2suso/web/static/app.js:1827"
+},
+{
+"cle": "Import",
+"ou": "excel2suso/web/static/app.js:1838"
+},
+{
+"cle": "Rapport copié.",
+"ou": "excel2suso/web/static/app.js:1864"
+},
+{
+"cle": "Connexion impossible",
+"ou": "excel2suso/web/static/app.js:1871"
+},
+{
+"cle": "Pour joindre le Designer ou Headquarters depuis le navigateur, installez l'extension excel2suso (Chrome, Edge).\nLe Designer et Headquarters n'acceptent pas les requêtes venues d'un autre site : l'extension les transmet pour l'application.",
+"ou": "excel2suso/web/static/app.js:1871"
+},
+{
+"cle": "{}_v{}.xlsx",
+"ou": "excel2suso/web/static/app.js:1959"
+},
+{
+"cle": "Clé d'API KoboToolbox",
+"ou": "excel2suso/web/static/app.js:1988"
+},
+{
+"cle": "Identifiant KoboToolbox",
+"ou": "excel2suso/web/static/app.js:1989"
+},
+{
+"cle": "Mot de passe KoboToolbox",
+"ou": "excel2suso/web/static/app.js:1990"
+},
+{
+"cle": "XLSForm téléchargé avec ses fichiers à joindre (zip).",
+"ou": "excel2suso/web/static/app.js:2048"
+},
+{
+"cle": "XLSForm téléchargé.",
+"ou": "excel2suso/web/static/app.js:2048"
+},
+{
+"cle": "Votre compte KoboToolbox a déjà un formulaire « {} ».",
+"ou": "excel2suso/web/static/app.js:2070"
+},
+{
+"cle": "Le remplacer évite d'avoir deux copies ; s'il est déployé, il est redéployé dans sa nouvelle version.",
+"ou": "excel2suso/web/static/app.js:2071"
+},
+{
+"cle": "Créer un second formulaire",
+"ou": "excel2suso/web/static/app.js:2073"
+},
+{
+"cle": "Remplacer ce formulaire",
+"ou": "excel2suso/web/static/app.js:2074"
+},
+{
+"cle": "Formulaire envoyé à KoboToolbox{}.",
+"ou": "excel2suso/web/static/app.js:2081"
+},
+{
+"cle": "Envoi impossible",
+"ou": "excel2suso/web/static/app.js:2083"
+},
+{
+"cle": "formulaire KoboToolbox",
+"ou": "excel2suso/web/static/app.js:2093"
+},
+{
+"cle": "Téléchargement…",
+"ou": "excel2suso/web/static/app.js:2093"
+},
+{
+"cle": "Récupération impossible",
+"ou": "excel2suso/web/static/app.js:2097"
+},
+{
+"cle": "Le moteur de l'application n'est pas encore prêt : réessayez dans un instant.",
+"ou": "excel2suso/web/static/app.js:2109"
+},
+{
+"cle": "Notification",
+"ou": "excel2suso/web/static/app.js:2127"
+},
+{
+"cle": "Ctrl+O  ouvrir    ·    Ctrl+S  enregistrer    ·    Ctrl+Shift+S  enregistrer sous\n",
+"ou": "excel2suso/web/static/app.js:2141"
+},
+{
+"cle": "Rédigez vos questionnaires Survey Solutions dans Excel ou dans excel2suso, vérifiez-les, puis envoyez-les au Designer. Vos identifiants ne servent qu'à vous connecter au serveur indiqué ; votre mot de passe n'est gardé, chiffré dans ce navigateur, que si vous cochez la case (2 jours au plus sans utilisation).{}",
+"ou": "excel2suso/web/static/app.js:2159"
+},
+{
+"cle": "Site et documentation",
+"ou": "excel2suso/web/static/app.js:2160"
+},
+{
+"cle": "Moteur : {}   ·   Liaison au Designer : {}",
+"ou": "excel2suso/web/static/app.js:2161"
+},
+{
+"cle": "Une ligne par question, ici ou dans Excel : sections, rosters, conditions, validations, catégories, traductions… Le formulaire ne montre que les champs utiles au type choisi.",
+"ou": "excel2suso/web/static/app.js:2167"
+},
+{
+"cle": "Chaque modification est vérifiée en direct. Les problèmes s'affichent en bas de la fenêtre, avec la ligne à corriger et souvent une suggestion. F8 passe au problème suivant.",
+"ou": "excel2suso/web/static/app.js:2168"
+},
+{
+"cle": "Un clic sur « Envoyer » crée ou met à jour le questionnaire dans votre compte Designer, puis le compile : les erreurs du Designer reviennent sur vos lignes.",
+"ou": "excel2suso/web/static/app.js:2169"
+},
+{
+"cle": "← Précédent",
+"ou": "excel2suso/web/static/app.js:2176"
+},
+{
+"cle": "Suivant →",
+"ou": "excel2suso/web/static/app.js:2176"
+},
+{
+"cle": "Ouvrir…",
+"ou": "excel2suso/web/static/app.js:2196"
+},
+{
+"cle": "Enregistrer sous…",
+"ou": "excel2suso/web/static/app.js:2200"
+},
+{
+"cle": "Enregistrer le projet complet (.zip)…",
+"ou": "excel2suso/web/static/app.js:2201"
+},
+{
+"cle": "Le classeur et ses images, à rouvrir tel quel",
+"ou": "excel2suso/web/static/app.js:2201"
+},
+{
+"cle": "{}Français",
+"ou": "excel2suso/web/static/app.js:2218"
+},
+{
+"cle": "{}English",
+"ou": "excel2suso/web/static/app.js:2219"
+},
+{
+"cle": "{}  Statistiques anonymes d'utilisation",
+"ou": "excel2suso/web/static/app.js:2220"
+},
+{
+"cle": "Statistiques anonymes envoyées. Merci !",
+"ou": "excel2suso/web/static/app.js:2222"
+},
+{
+"cle": "Statistiques anonymes : plus rien n'est envoyé.",
+"ou": "excel2suso/web/static/app.js:2222"
+},
+{
+"cle": "Files",
+"ou": "excel2suso/web/static/app.js:2275"
+},
+{
+"cle": "Autorisez l'accès à {} dans la fenêtre de l'extension excel2suso.",
+"ou": "excel2suso/web/static/app.js:2289"
+},
+{
+"cle": "Démarrage impossible : {}",
+"ou": "excel2suso/web/static/app.js:2320"
+},
+{
+"cle": "Space",
+"ou": "excel2suso/web/static/completion.js:258"
+},
+{
+"cle": "PageDown",
+"ou": "excel2suso/web/static/completion.js:265"
+},
+{
+"cle": "PageUp",
+"ou": "excel2suso/web/static/completion.js:266"
+},
+{
+"cle": "Accès à {} refusé dans l'extension excel2suso.",
+"ou": "excel2suso/web/static/moteur.js:36"
+},
+{
+"cle": "Extension excel2suso absente : installez-la pour joindre le Designer et Headquarters.",
+"ou": "excel2suso/web/static/moteur.js:42"
+},
+{
+"cle": "Erreur {}",
+"ou": "excel2suso/web/static/moteur.js:91"
+},
+{
+"cle": "Le moteur hors ligne n'a pas pu démarrer : {}",
+"ou": "excel2suso/web/static/moteur.js:119"
+},
+{
+"cle": "taches/{}?depuis={}",
+"ou": "excel2suso/web/static/moteur.js:174"
+},
+{
+"cle": "{} : HTTP {}",
+"ou": "excel2suso/web/static/travailleur.js:36"
+},
+{
+"cle": "roue inconnue : {}",
+"ou": "excel2suso/web/static/travailleur.js:43"
+},
+{
+"cle": "Chargement de Python…",
+"ou": "excel2suso/web/static/travailleur.js:49"
+},
+{
+"cle": "Chargement d'openpyxl…",
+"ou": "excel2suso/web/static/travailleur.js:59"
+},
+{
+"cle": "Chargement du moteur d'excel2suso…",
+"ou": "excel2suso/web/static/travailleur.js:61"
+},
+{
+"cle": "import sys, types, json",
+"ou": "excel2suso/web/static/travailleur.js:66"
+},
+{
+"cle": "sys.path.insert(0, '/excel2suso_paquet')",
+"ou": "excel2suso/web/static/travailleur.js:67"
+},
+{
+"cle": "from excel2suso.web import requetes_navigateur as _requetes",
+"ou": "excel2suso/web/static/travailleur.js:68"
+},
+{
+"cle": "sys.modules['requests'] = _requetes",
+"ou": "excel2suso/web/static/travailleur.js:69"
+},
+{
+"cle": "_k = types.ModuleType('keyring')",
+"ou": "excel2suso/web/static/travailleur.js:70"
+},
+{
+"cle": "_k.get_password = lambda *a: None",
+"ou": "excel2suso/web/static/travailleur.js:71"
+},
+{
+"cle": "def _refus(*a, **k): raise RuntimeError('Trousseau indisponible dans le navigateur.')",
+"ou": "excel2suso/web/static/travailleur.js:72"
+},
+{
+"cle": "_k.set_password = _refus; _k.delete_password = _refus",
+"ou": "excel2suso/web/static/travailleur.js:73"
+},
+{
+"cle": "sys.modules['keyring'] = _k",
+"ou": "excel2suso/web/static/travailleur.js:74"
+},
+{
+"cle": "import js",
+"ou": "excel2suso/web/static/travailleur.js:75"
+},
+{
+"cle": "from pyodide.ffi import run_sync, can_run_sync",
+"ou": "excel2suso/web/static/travailleur.js:76"
+},
+{
+"cle": "def _transport(requete):",
+"ou": "excel2suso/web/static/travailleur.js:77"
+},
+{
+"cle": "    if not can_run_sync():",
+"ou": "excel2suso/web/static/travailleur.js:78"
+},
+{
+"cle": "    return json.loads(run_sync(js.excel2susoHttp(json.dumps(requete))))",
+"ou": "excel2suso/web/static/travailleur.js:80"
+},
+{
+"cle": "_requetes.definir_transport(_transport)",
+"ou": "excel2suso/web/static/travailleur.js:81"
+},
+{
+"cle": "from excel2suso.web.operations import moteur as _moteur",
+"ou": "excel2suso/web/static/travailleur.js:82"
+},
+{
+"cle": "from excel2suso.web import taches as _taches",
+"ou": "excel2suso/web/static/travailleur.js:83"
+},
+{
+"cle": "def appeler(nom, donnees):",
+"ou": "excel2suso/web/static/travailleur.js:84"
+},
+{
+"cle": "    return json.dumps(_moteur(nom, json.loads(donnees)), ensure_ascii=False)",
+"ou": "excel2suso/web/static/travailleur.js:85"
+},
+{
+"cle": "class _Arret:",
+"ou": "excel2suso/web/static/travailleur.js:86"
+},
+{
+"cle": "    def __init__(self, ident): self.ident = ident",
+"ou": "excel2suso/web/static/travailleur.js:87"
+},
+{
+"cle": "    def is_set(self): return bool(js.excel2susoArret(self.ident))",
+"ou": "excel2suso/web/static/travailleur.js:88"
+},
+{
+"cle": "    def set(self): pass",
+"ou": "excel2suso/web/static/travailleur.js:89"
+},
+{
+"cle": "class _Suivi:",
+"ou": "excel2suso/web/static/travailleur.js:90"
+},
+{
+"cle": "    def __init__(self, ident, rappel):",
+"ou": "excel2suso/web/static/travailleur.js:91"
+},
+{
+"cle": "        object.__setattr__(self, '_rappel', rappel)",
+"ou": "excel2suso/web/static/travailleur.js:92"
+},
+{
+"cle": "        object.__setattr__(self, 'arret', _Arret(ident))",
+"ou": "excel2suso/web/static/travailleur.js:93"
+},
+{
+"cle": "        for k, v in (('max', 0), ('progres', 0), ('ok', None)): object.__setattr__(self, k, v)",
+"ou": "excel2suso/web/static/travailleur.js:94"
+},
+{
+"cle": "    def __setattr__(self, k, v):",
+"ou": "excel2suso/web/static/travailleur.js:95"
+},
+{
+"cle": "        object.__setattr__(self, k, v)",
+"ou": "excel2suso/web/static/travailleur.js:96"
+},
+{
+"cle": "        if k in ('max', 'progres'): self._rappel(json.dumps({'max': self.max, 'progres': self.progres}))",
+"ou": "excel2suso/web/static/travailleur.js:97"
+},
+{
+"cle": "    def journal(self, texte, style=None):",
+"ou": "excel2suso/web/static/travailleur.js:98"
+},
+{
+"cle": "        self._rappel(json.dumps({'message': {'texte': str(texte), 'style': style}}, ensure_ascii=False))",
+"ou": "excel2suso/web/static/travailleur.js:99"
+},
+{
+"cle": "def tache(ident, nom, donnees, rappel):",
+"ou": "excel2suso/web/static/travailleur.js:100"
+},
+{
+"cle": "    t = _Suivi(ident, rappel)",
+"ou": "excel2suso/web/static/travailleur.js:101"
+},
+{
+"cle": "    d = json.loads(donnees)",
+"ou": "excel2suso/web/static/travailleur.js:102"
+},
+{
+"cle": "        if nom in _taches.COURTES:",
+"ou": "excel2suso/web/static/travailleur.js:104"
+},
+{
+"cle": "            return json.dumps({'fini': True, 'ok': True, 'resultat': _taches.COURTES[nom](d)}, ensure_ascii=False)",
+"ou": "excel2suso/web/static/travailleur.js:105"
+},
+{
+"cle": "        resultat = _taches.TACHES[nom](d, t)",
+"ou": "excel2suso/web/static/travailleur.js:106"
+},
+{
+"cle": "        return json.dumps({'fini': True, 'ok': True if t.ok is None else bool(t.ok), 'resultat': resultat}, ensure_ascii=False)",
+"ou": "excel2suso/web/static/travailleur.js:107"
+},
+{
+"cle": "    except Exception as e:",
+"ou": "excel2suso/web/static/travailleur.js:108"
+},
+{
+"cle": "        texte = str(e) or e.__class__.__name__",
+"ou": "excel2suso/web/static/travailleur.js:109"
+},
+{
+"cle": "        t.journal('Erreur : ' + texte, 'err')",
+"ou": "excel2suso/web/static/travailleur.js:110"
+},
+{
+"cle": "        return json.dumps({'fini': True, 'ok': False, 'erreur': texte, 'messages': getattr(e, 'messages', None)}, ensure_ascii=False)",
+"ou": "excel2suso/web/static/travailleur.js:111"
+},
+{
+"cle": "Moteur prêt",
+"ou": "excel2suso/web/static/travailleur.js:113"
+},
+{
+"cle": "from excel2suso.web import pont; pont.version()",
+"ou": "excel2suso/web/static/travailleur.js:114"
+},
+{
+"cle": "Préparation de la lecture des PDF (première utilisation)…",
+"ou": "excel2suso/web/static/travailleur.js:123"
+},
+{
+"cle": "Connexion nécessaire au premier chargement",
+"ou": "excel2suso/web/static/travailleur.js:146"
+},
+{
+"cle": "Pas de réponse de l'extension",
+"ou": "excel2suso/web/static/travailleur.js:153"
+},
+{
+"cle": "La lecture des PDF n'a pas pu être préparée : une connexion est nécessaire la première fois. ({})",
+"ou": "excel2suso/web/static/travailleur.js:165"
+},
+{
+"cle": "rédigés dans Excel",
+"ou": "excel2suso/web/static/index.html:25"
+},
+{
+"cle": "Navigation",
+"ou": "excel2suso/web/static/index.html:34"
+},
+{
+"cle": "⤓   Installer l'application",
+"ou": "excel2suso/web/static/index.html:38"
+},
+{
+"cle": "Menu de navigation",
+"ou": "excel2suso/web/static/index.html:44"
+},
+{
+"cle": "Hors ligne : l'édition et la vérification continuent ; l'envoi attend le retour de la connexion.",
+"ou": "excel2suso/web/static/index.html:51"
+},
+{
+"cle": "● Hors ligne",
+"ou": "excel2suso/web/static/index.html:51"
+},
+{
+"cle": "Tester le questionnaire comme sur la tablette (nouvel onglet)",
+"ou": "excel2suso/web/static/index.html:55"
+}
+]

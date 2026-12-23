@@ -138,7 +138,8 @@ CHAMPS_VISIBLES = {
 
 
 def libelle_type(t):
-    return LIBELLES_TYPES.get(t, t)
+    from ..i18n import tr
+    return tr(LIBELLES_TYPES.get(t, t))
 
 
 class ConversionLigne:

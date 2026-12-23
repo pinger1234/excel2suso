@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translating the questionnaire — excel2suso documentation</title>
+<meta name="description" content="Translations are kept in a dedicated sheet, one column per language. excel2suso prepares it, checks it and sends it in the Designer&#x27;s translation template.">
+<meta property="og:title" content="Translating the questionnaire — excel2suso documentation">
+<meta property="og:description" content="Translations are kept in a dedicated sheet, one column per language. excel2suso prepares it, checks it and sends it in the Designer&#x27;s translation template.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/traductions.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/traductions.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html" class="actif" aria-current="page">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Translating</span></div>
+<h1>Translating the questionnaire</h1>
+<p class="resume">Translations are kept in a dedicated sheet, one column per language. excel2suso prepares it, checks it and sends it in the Designer's translation template.</p>
+<h2 id="the-traductions-sheet">The traductions sheet<a class="ancre" href="#the-traductions-sheet" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: variable, element, original, English, Español"><table>
+<thead>
+<tr>
+<th>variable</th>
+<th>element</th>
+<th>original</th>
+<th>English</th>
+<th>Español</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td>titre</td>
+<td></td>
+<td>Household survey</td>
+<td>Encuesta de hogares</td>
+</tr>
+<tr>
+<td>sec_composition_du_menage</td>
+<td>texte</td>
+<td>Composition du ménage</td>
+<td>Household composition</td>
+<td>Composición del hogar</td>
+</tr>
+<tr>
+<td>taille_menage</td>
+<td>texte</td>
+<td>Combien de personnes…</td>
+<td>How many people…</td>
+<td>¿Cuántas personas…?</td>
+</tr>
+<tr>
+<td>taille_menage</td>
+<td>validation</td>
+<td>Entre 1 et 30 personnes</td>
+<td>Between 1 and 30 people</td>
+<td>Entre 1 y 30 personas</td>
+</tr>
+<tr>
+<td>sexe</td>
+<td>modalite:1</td>
+<td>Masculin</td>
+<td>Male</td>
+<td>Masculino</td>
+</tr>
+<tr>
+<td>professions</td>
+<td>modalite:1</td>
+<td>Agriculteur</td>
+<td>Farmer</td>
+<td>Agricultor</td>
+</tr>
+<tr>
+<td>chef_present</td>
+<td>message</td>
+<td>Le ménage doit…</td>
+<td>The household must…</td>
+<td>El hogar debe…</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>One column per language.</strong> The column name becomes the translation's name in the Designer, as interviewers will see it.</li>
+<li><strong><code>variable</code></strong>: a questionnaire variable, the name of a category list, the name of a critical rule, or nothing for the title.</li>
+<li><strong><code>original</code></strong> is informative; an <strong>empty cell</strong> shows the original text.</li>
+</ul>
+<h3 id="values-of-the-element-column">Values of the element column<a class="ancre" href="#values-of-the-element-column" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: element, Translated text"><table>
+<thead>
+<tr>
+<th>element</th>
+<th>Translated text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>texte</code></td>
+<td>Question label, group title or static text</td>
+</tr>
+<tr>
+<td><code>instruction</code></td>
+<td>Instruction for the interviewer</td>
+</tr>
+<tr>
+<td><code>validation</code>, <code>validation:2</code></td>
+<td>Message of the 1st, 2nd… validation</td>
+</tr>
+<tr>
+<td><code>modalite:&lt;value&gt;</code></td>
+<td>Option, including from a category list or a cascade; <code>modalite:11$1</code> if the same value exists under two parents</td>
+</tr>
+<tr>
+<td><code>liste_fixe:&lt;value&gt;</code></td>
+<td>Item of a roster's fixed list</td>
+</tr>
+<tr>
+<td><code>valeur_speciale:&lt;value&gt;</code></td>
+<td>Special value of a numeric question</td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td>Message of a critical rule</td>
+</tr>
+<tr>
+<td><code>titre</code></td>
+<td>Questionnaire title</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="prefill">Prefill<a class="ancre" href="#prefill" title="Link to this section">#</a></h2>
+<p>On the <strong>Translations</strong> page, <strong>✨ Prefill</strong> adds a row for each translatable text of the questionnaire — questions, instructions, validations, options, categories, fixed lists, special values, group titles, static texts and critical rule messages — with its original text. Existing rows are kept.</p>
+<figure markdown="0"><img src="../../images/traductions.png" alt="The Translations page: one row per text, one column per language." loading="lazy"><figcaption>The Translations page: one row per text, one column per language.</figcaption></figure>
+
+<h3 id="section-and-subsection-titles">Section and subsection titles<a class="ancre" href="#section-and-subsection-titles" title="Link to this section">#</a></h3>
+<p>A translation is attached to the item's variable. Sections, subsections and static texts without a variable get one when prefilling, taken from their title (<code>sec_composition_du_menage</code>, <code>ss_caracteristiques_du_logement</code>, <code>txt_…</code>). Their title then appears in the sheet like that of the questions. Imports from the Designer and Headquarters apply the same rule.</p>
+<h2 id="manage-languages">Manage languages<a class="ancre" href="#manage-languages" title="Link to this section">#</a></h2>
+<p>The <strong>language manager</strong> (<strong>⚙ Languages…</strong> on the Translations page, or <strong>⋯ → Language manager…</strong>) brings together:</p>
+<ul>
+<li>the questionnaire's <strong>original language</strong> (<code>langue_par_defaut</code> setting);</li>
+<li>for each language, its code, the number of translated rows and the state of machine translation;</li>
+<li>the <strong>Add</strong>, <strong>Rename</strong> (the column and its translations follow), <strong>Remove</strong> and <strong>Translate</strong> actions;</li>
+<li>the installed offline translation modules (<em>Modules</em> tab).</li>
+</ul>
+<figure class="etroite" markdown="0"><img src="../../images/langues_questionnaire.png" alt="The language manager: questionnaire languages and progress." loading="lazy"><figcaption>The language manager: questionnaire languages and progress.</figcaption></figure>
+
+<h2 id="sending-translations">Sending translations<a class="ancre" href="#sending-translations" title="Link to this section">#</a></h2>
+<p>Translations are sent last, in the translation template downloaded from the Designer, which also covers the category sheets. A translation that targets a missing item is reported before sending.</p>
+<nav class="suite" aria-label="Neighbouring pages"><a href="kobotoolbox.html"><small>← Previous</small>To KoboToolbox and ODK</a><a class="apres" href="traduction-automatique.html"><small>Next →</small>Offline machine translation</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#the-traductions-sheet">The traductions sheet</a><ul><li><a href="#values-of-the-element-column">Values of the element column</a></li></ul></li><li><a href="#prefill">Prefill</a><ul><li><a href="#section-and-subsection-titles">Section and subsection titles</a></li></ul></li><li><a href="#manage-languages">Manage languages</a></li><li><a href="#sending-translations">Sending translations</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

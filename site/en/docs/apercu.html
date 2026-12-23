@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive preview — excel2suso documentation</title>
+<meta name="description" content="Test the questionnaire as on the tablet, without sending it to the Designer: conditions, validations, substitutions, rosters and variables react to each answer.">
+<meta property="og:title" content="Interactive preview — excel2suso documentation">
+<meta property="og:description" content="Test the questionnaire as on the tablet, without sending it to the Designer: conditions, validations, substitutions, rosters and variables react to each answer.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/apercu.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/apercu.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html" class="actif" aria-current="page">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Using the app</span></div>
+<h1>Interactive preview</h1>
+<p class="resume">Test the questionnaire as on the tablet, without sending it to the Designer: conditions, validations, substitutions, rosters and variables react to each answer.</p>
+<p>The preview plays the role of the Designer's Web Tester, directly from the workbook. It opens in the browser, offline and without an account: nothing is sent.</p>
+<h2 id="open-the-preview">Open the preview<a class="ancre" href="#open-the-preview" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Where, How"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Desktop app</td>
+<td><strong>▶ Preview</strong> button of the header, or <strong>F5</strong></td>
+</tr>
+<tr>
+<td>Web app</td>
+<td><strong>▶ Preview</strong> button of the header: the preview opens in a new tab</td>
+</tr>
+<tr>
+<td>Command line</td>
+<td><code>excel2suso questionnaire.xlsx --apercu</code> writes <code>questionnaire_apercu.html</code> next to the workbook (<code>EXCEL2SUSO_LANGUE=en</code> for an English preview)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The preview starts from a valid questionnaire: if problems remain, the status badge shows them first. After a change to the workbook, open the preview again.</p>
+<p>The preview's interface follows the app's language; the questionnaire itself is shown in its own languages.</p>
+<p>The page produced is <strong>self-contained</strong>: a single HTML file, with the questionnaire's images. You can send it to a colleague or the field team for review: they just open it in a browser.</p>
+<h2 id="what-the-preview-does">What the preview does<a class="ancre" href="#what-the-preview-does" title="Link to this section">#</a></h2>
+<ul>
+<li><strong>Tester navigation</strong>: sections are on the left, with a status badge (green completed, blue started, red with errors, empty not started). As in the Designer's Tester, each subsection and each roster row opens on its own page, from a <strong>group button</strong> that shows its status. The breadcrumb, <strong>↑ Back</strong> and <strong>Next row</strong> let you move around, and the left bar expands the current path. A disabled section is greyed out, or hidden if it is “hidden if disabled”.</li>
+<li><strong>Every question type</strong>: text (with mask), numbers (decimals, thousands separator, special values), single and multiple choice (selection order, maximum, drop-down list with search), yes/no, list, date and timestamp, GPS, geography, barcode, photo, signature and audio.</li>
+<li><strong>GPS points taken from the device</strong>, as on the tablet: no manual entry. <strong>Record the device's position</strong> asks the browser for the position, which asks your permission the first time. Latitude, longitude, accuracy, altitude and time are recorded, and <strong>See on the map</strong> opens the point in OpenStreetMap. If access is denied or the position unavailable, a message explains how to allow location.</li>
+<li><strong>Conditions and validations</strong>, with the tablet's error and warning messages. <code>$name</code> macros are replaced by their content.</li>
+<li><strong>Substitutions</strong> <code>%variable%</code> and <code>%rostertitle%</code> in texts, instructions and messages, written as on the tablet: <code>YYYY-MM-DD</code> dates, numbers without separator, special value by its label, <code>yes|no</code> for a yes/no question, <code>True</code>/<code>False</code> for a boolean variable, <code>[...]</code> when the value is missing.</li>
+<li><strong>Survey Solutions functions</strong>, with the same results as on the tablet, edge cases included: <code>IsAnswered</code>, <code>InRange</code>, <code>InList</code>, <code>IsNoneOf</code>, <code>ContainsAny</code>, <code>ContainsAll</code>, <code>ContainsOnly</code>, <code>ContainsAnyOtherThan</code>, <code>CountValue</code>, <code>CountValues</code>, <code>FullYearsBetween</code> and <code>FullYearsSince</code> (−9999 if a date is missing, −9998 if they are reversed), <code>DaysBetweenDates</code>, <code>DaysInMonth</code>, <code>CenturyMonthCode</code>, <code>YearOfCmc</code>, <code>MonthOfCmc</code>, <code>IsDate</code>, <code>IsMilitaryTime</code>, <code>BracketIndexLeft</code>, <code>BracketIndexRight</code>, <code>Bmi</code>, <code>SelectKish1949</code>, <code>SelectKishIlo</code>, <code>GpsDistance</code>, <code>InRectangle</code>, <code>IsValidEmail</code>, <code>IsNumber</code>, <code>IsAlphaLatin</code>, <code>ConsistsOf</code>, <code>IsLike</code>, <code>Left</code>, <code>Right</code>, <code>IsSectionAnswered</code>, <code>EnabledQuestionsCount</code>, as well as <code>.Yes</code>, <code>.No</code>, <code>.Missing</code> and <code>[code]</code> of a yes/no question and <code>.Value</code>, <code>.Text</code> of a list.</li>
+<li><strong>Runtime errors handled as on the tablet</strong> (for example <code>.Value</code> on an unanswered question): the condition becomes false, the validation fails, the filtered option disappears and the variable stays empty.</li>
+<li><strong>Rosters</strong>: by number, multiple choice, yes/no, list or fixed list, nested or not, with their four displays (subsection, flat, table, matrix).</li>
+<li><strong>Calculated variables</strong>, recalculated with each answer. The <strong>Display</strong> menu shows them in the questionnaire.</li>
+<li><strong>Cascades, filters</strong> (<code>@optioncode</code>), <strong>questions linked</strong> to a roster, to a roster question or to a list (<code>@current</code>), and <strong>lookup tables</strong>.</li>
+<li><strong>Answers that became impossible are removed</strong>, as on the tablet: a commune that no longer matches the region, the rows of a roster whose size decreases, a choice excluded by a filter.</li>
+<li><strong>Translations</strong>: the language list, top right, switches the questionnaire to another language.</li>
+<li><strong>Complete</strong>: counters (answered and unanswered questions, errors, blocking points), then the list of unanswered critical questions, unmet critical rules, errors, warnings and unanswered questions. A click goes to the question. A note for the supervisor and the <strong>Complete the interview</strong> button finish the page, which refuses to complete while a blocking point remains.</li>
+<li><strong>HTML formatting</strong> of texts, limited to the tags the Designer keeps (<code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;font color&gt;</code>, <code>&lt;big&gt;</code>, <code>&lt;small&gt;</code>, <code>&lt;br&gt;</code>…).</li>
+</ul>
+<p>Supervisor questions and hidden questions do not appear, as for the interviewer; the <strong>Display</strong> menu shows them. Answers and the open page stay in the browser from one opening to the next; <strong>Start over</strong> clears the answers.</p>
+<h2 id="limits">Limits<a class="ancre" href="#limits" title="Link to this section">#</a></h2>
+<p>The preview evaluates C# expressions itself, without the Designer's compiler. It covers the common Survey Solutions and C# functions. An expression it cannot read is reported by <strong>⚠ Preview</strong> under the item, and the full list is in <strong>Complete</strong>.</p>
+<ul>
+<li>It is not a compilation: a questionnaire can display correctly in the preview and be refused by the Designer. Send it as a draft and compile it before the field.</li>
+<li>On a computer without GPS, the position comes from the network (Wi-Fi): it is only accurate to a few dozen metres, and accuracy or distance checks may show warnings.</li>
+<li>Geography is entered as measurements (area, length, number of points), without a map.</li>
+<li>Photo, signature and audio are simulated: nothing is recorded anywhere but in the browser.</li>
+<li>Read-only questions and preloading are not reproduced: every question is filled in by hand.</li>
+</ul>
+<nav class="suite" aria-label="Neighbouring pages"><a href="interface.html"><small>← Previous</small>The desktop app</a><a class="apres" href="envoi.html"><small>Next →</small>Sending to the Designer</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#open-the-preview">Open the preview</a></li><li><a href="#what-the-preview-does">What the preview does</a></li><li><a href="#limits">Limits</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

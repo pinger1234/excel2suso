@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The web app — excel2suso documentation</title>
+<meta name="description" content="excel2suso can also be used in the browser, with the same interface as the desktop app. Once loaded, the app edits and checks offline; with the excel2suso extension, it sends to the Designer by itself.">
+<meta property="og:title" content="The web app — excel2suso documentation">
+<meta property="og:description" content="excel2suso can also be used in the browser, with the same interface as the desktop app. Once loaded, the app edits and checks offline; with the excel2suso extension, it sends to the Designer by itself.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/application-web.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/application-web.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html" class="actif" aria-current="page">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Using the app</span></div>
+<h1>The web app</h1>
+<p class="resume">excel2suso can also be used in the browser, with the same interface as the desktop app. Once loaded, the app edits and checks offline; with the excel2suso extension, it sends to the Designer by itself.</p>
+<h2 id="in-short">In short<a class="ancre" href="#in-short" title="Link to this section">#</a></h2>
+<p>The web app is the desktop app in the browser: same pages (Home, Questions, Categories, Macros, Tables, Images, Critical rules, Translations, Send), same buttons, same shortcuts, same problem panel. It runs the same engine and the same document model. Open <a href="../../app/">the app</a>: the startup screen prepares the engine, then the connection can be cut.</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Feature, Browser only, With the excel2suso extension, With the excel2suso-web server"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Browser only</th>
+<th>With the excel2suso extension</th>
+<th>With the <code>excel2suso-web</code> server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create, open, edit, undo/redo, drag and drop</td>
+<td>✓ offline</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Continuous checking, problems linked to rows, <strong>F8</strong></td>
+<td>✓ offline</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><a href="apercu.html">Interactive preview</a> (new tab)</td>
+<td>✓ offline</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Autocompletion of existing names (variables, <code>$macros</code>, <code>%substitutions%</code>)</td>
+<td>✓ offline</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Save the workbook, the full project (workbook and images), the templates</td>
+<td>✓ offline</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Prefill translations, language manager</td>
+<td>✓ offline</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Convert an ODK / KoboToolbox form, export to XLSForm</td>
+<td>✓ offline</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Import a Designer PDF</td>
+<td>✓ (connection on first use)</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Send to the Designer, compile, test the connection</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Import from the Designer, retrieve from Headquarters</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Send to KoboToolbox, retrieve from KoboToolbox</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Machine translation</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table></div>
+<p>The latest questionnaires are kept in the browser: they appear in <strong>Resume</strong> on the home page and in <strong>⋯ → Recent files</strong>. The last one is reopened at startup, as in the desktop app.</p>
+<p>The interface follows the browser language (French, otherwise English); <strong>⋯ → Langue de l'interface / Interface language</strong> changes it.</p>
+<h2 id="how-offline-mode-works">How offline mode works<a class="ancre" href="#how-offline-mode-works" title="Link to this section">#</a></h2>
+<p>On the first visit, the browser downloads the app, the <strong>Pyodide</strong> Python environment (about 15 MB) and the excel2suso engine from this website, checks each file against its SHA-256 fingerprint, then keeps them thanks to a <em>service worker</em>. On later visits, everything is read from that cache: the app opens and checks the questionnaire even on a plane or in the field.</p>
+<p>The engine run in the browser is exactly the desktop app's: the same checking rules, the same messages, the same output workbook.</p>
+<p>Your work is saved continuously in the browser (draft). It is offered again when you reopen the app, but it does not replace saving: use <strong>Save</strong> (Ctrl+S) to get the <code>.xlsx</code> file, or <strong>⋯ → Save the full project (.zip)</strong> to keep the images too.</p>
+<div class="admonition note">
+<p class="admonition-title">Install the app</p>
+<p>In Chrome or Edge, the <strong>Install the app</strong> button of the sidebar adds excel2suso to your apps, with its own window and icon. It stays usable offline.</p>
+</div>
+<h2 id="sending-from-the-browser-the-excel2suso-extension">Sending from the browser: the excel2suso extension<a class="ancre" href="#sending-from-the-browser-the-excel2suso-extension" title="Link to this section">#</a></h2>
+<p>The Designer, Headquarters and KoboToolbox do not let a third-party website call them: they do not return the cross-origin permission (CORS), and the Designer's anti-forgery token is reserved for its own site. A web page alone therefore cannot send a questionnaire.</p>
+<p>The <a href="../../extension.html">excel2suso extension</a> removes this limit. Once installed in Chrome or Edge, the app sends, compiles, tests the connection and imports from the Designer and Headquarters, and publishes to KoboToolbox, without a desktop app or server. The browser's Python engine does all the work; the extension relays its requests to the addresses you have allowed only. The first connection to a server opens a permission window. Direct sending needs Chrome or Edge version 137 or later.</p>
+<h2 id="the-excel2suso-web-server-optional">The excel2suso-web server (optional)<a class="ancre" href="#the-excel2suso-web-server-optional" title="Link to this section">#</a></h2>
+<p>The <code>excel2suso-web</code> server is a small program that serves the app and relays requests to the Designer itself. It adds machine translation with the language modules. It runs on your computer, or on a server of your organisation.</p>
+<pre><code class="language-bash">pip install &quot;excel2suso[tout] @ https://pinger1234.github.io/excel2suso/telechargements/excel2suso-2.1.1-py3-none-any.whl&quot;
+excel2suso-web
+</code></pre>
+<p>The app opens at <code>http://localhost:8765</code>, with every feature. Options:</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: Option, Role"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--port 8765</code></td>
+<td>Listening port</td>
+</tr>
+<tr>
+<td><code>--hote 127.0.0.1</code></td>
+<td>Listening address; by default the server can only be reached from the computer</td>
+</tr>
+<tr>
+<td><code>--nom server.example.org</code></td>
+<td>Additional accepted host name, for a deployment in the organisation</td>
+</tr>
+<tr>
+<td><code>--sans-navigateur</code></td>
+<td>Do not open the browser at startup</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="security">Security<a class="ancre" href="#security" title="Link to this section">#</a></h2>
+<ul>
+<li>The password of the Designer, Headquarters or KoboToolbox is sent with each request; neither the extension nor the server saves it. If the <strong>Remember the password on this device</strong> box is ticked (default), the browser keeps it <strong>encrypted</strong> (AES-GCM, non-exportable key created by the browser) and <strong>forgets it after 2 days without use</strong>; each successful connection extends the deadline. Unticking the box deletes it immediately.</li>
+<li>The extension only accepts requests from the excel2suso app pages, and only reaches the allowed addresses.</li>
+<li>The server keeps no request log, refuses unknown host names and only accepts JSON requests, which blocks calls from other sites.</li>
+<li>Offline, your workbooks do not leave the browser.</li>
+</ul>
+<p>For a shared deployment, put the server behind an HTTPS proxy: the password must never travel in clear text.</p>
+<nav class="suite" aria-label="Neighbouring pages"><a href="parametres.html"><small>← Previous</small>Settings and metadata</a><a class="apres" href="interface.html"><small>Next →</small>The desktop app</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#in-short">In short</a></li><li><a href="#how-offline-mode-works">How offline mode works</a></li><li><a href="#sending-from-the-browser-the-excel2suso-extension">Sending from the browser: the excel2suso extension</a></li><li><a href="#the-excel2suso-web-server-optional">The excel2suso-web server (optional)</a></li><li><a href="#security">Security</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

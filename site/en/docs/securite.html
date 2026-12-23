@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security and privacy — excel2suso documentation</title>
+<meta name="description" content="excel2suso runs on your computer and only communicates with the Survey Solutions and KoboToolbox servers you specify. This page details the data handled and the network exchanges.">
+<meta property="og:title" content="Security and privacy — excel2suso documentation">
+<meta property="og:description" content="excel2suso runs on your computer and only communicates with the Survey Solutions and KoboToolbox servers you specify. This page details the data handled and the network exchanges.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/securite.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/securite.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html" class="actif" aria-current="page">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Reference</span></div>
+<h1>Security and privacy</h1>
+<p class="resume">excel2suso runs on your computer and only communicates with the Survey Solutions and KoboToolbox servers you specify. This page details the data handled and the network exchanges.</p>
+<h2 id="network-exchanges">Network exchanges<a class="ancre" href="#network-exchanges" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Destination, When, Content"><table>
+<thead>
+<tr>
+<th>Destination</th>
+<th>When</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Designer you specify</td>
+<td>Connection, sending, compilation, import</td>
+<td>Credentials, questionnaire content</td>
+</tr>
+<tr>
+<td>The Headquarters server you specify</td>
+<td>Retrieving a questionnaire</td>
+<td>Credentials, reading the questionnaire</td>
+</tr>
+<tr>
+<td>The KoboToolbox server you specify</td>
+<td>Sending, deploying or retrieving a form</td>
+<td>API key or credentials, XLSForm form and its attached files</td>
+</tr>
+<tr>
+<td>The statistics counter (GoatCounter), unless declined</td>
+<td>First use of each feature, at most once per launch</td>
+<td>Feature name, interface, version, system</td>
+</tr>
+<tr>
+<td>No other</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Machine translation runs entirely on your computer. excel2suso sends no error report, no questionnaire content and no personal data to its author or to a third party.</p>
+<h2 id="anonymous-usage-statistics">Anonymous usage statistics<a class="ancre" href="#anonymous-usage-statistics" title="Link to this section">#</a></h2>
+<p>To know which features to improve, excel2suso counts their use, unless you decline. A notice is shown at first launch, and nothing is sent before.</p>
+<ul>
+<li><strong>Sent</strong>: the feature name, taken from a fixed list (see <a href="../../chiffres.html">Usage figures</a>), the interface (desktop, web, command line), the version and the system family or browser type.</li>
+<li><strong>Never sent</strong>: content, title or name of a questionnaire, server address, username, password, API key, file name, person or device identifier. A feature outside the list is refused by the code before anything is sent.</li>
+<li><strong>Frequency</strong>: each feature at most once per launch.</li>
+<li><strong>Decline</strong>: <strong>Decline</strong> button of the notice, or the <strong>Anonymous usage statistics</strong> box of the <strong>⋯</strong> menu. On the command line: <code>--sans-statistiques</code>, or <code>EXCEL2SUSO_STATISTIQUES=non</code> for good. <code>DO_NOT_TRACK=1</code>, the browser's “Do Not Track” and the <code>CI</code> variable count as declining.</li>
+<li><strong>Counter</strong>: address given in <code>excel2suso/moteur/ressources/statistiques.json</code>. An organisation can use its own counter with the <code>EXCEL2SUSO_STATISTIQUES_CONFIG</code> variable (path of a file of the same form). Without a counter, nothing is sent.</li>
+</ul>
+<h2 id="passwords">Passwords<a class="ancre" href="#passwords" title="Link to this section">#</a></h2>
+<ul>
+<li>The password is <strong>never</strong> written to an excel2suso file. If it is kept (“Remember the password” box), it is encrypted, by the system keyring or by the browser, and <strong>forgotten after 2 days without use</strong>.</li>
+<li>Desktop app: it is handed to the <strong>system's secure keyring</strong> (Windows Credential Manager, macOS Keychain or Secret Service). Web app: it is encrypted (AES-GCM) with a key the browser creates and cannot export. Unticking the box deletes it immediately.</li>
+<li>On the command line, it is asked at the keyboard, or read from the <code>SUSO_PASSWORD</code> environment variable (<code>KOBO_PASSWORD</code> for KoboToolbox).</li>
+<li>The <strong>KoboToolbox API key</strong> is never kept: enter it each time, or give it on the command line in <code>KOBO_TOKEN</code>. The KoboToolbox password follows the same rule as the Designer's (2 days).</li>
+<li>Towards KoboToolbox, the extension does <strong>not</strong> send browser cookies: a KoboToolbox session open in another tab is not used, only the API key or username entered identifies you.</li>
+</ul>
+<h2 id="web-app-and-extension">Web app and extension<a class="ancre" href="#web-app-and-extension" title="Link to this section">#</a></h2>
+<ul>
+<li><strong>Verified Python in the browser</strong>: Pyodide and the wheels (openpyxl, pdfminer.six, pdfplumber) are served by the app's own website, never by a CDN at the time of use. Each file is compared with its SHA-256 fingerprint at deployment, by the <code>excel2suso-web</code> server and by the browser (<code>integrite.json</code> file); an altered file is refused.</li>
+<li><strong>Content Security Policy (CSP)</strong>: the app only runs its own scripts, only connects to its own address (and the statistics counter, if configured), and only allows the interactive preview's script, in French and English, identified by its fingerprint.</li>
+<li><strong>Extension</strong>: it only reaches the addresses you allow one by one. A local app (<code>excel2suso-web</code> on <code>localhost</code>) must be <strong>paired</strong> once: the “Pair a local app” window shows its address and port; another local page cannot use the extension. The extension button lists the allowed servers and paired apps, and removes them.</li>
+<li><strong>Published files</strong>: each release comes with <code>SHA256SUMS-windows.txt</code>, <code>SHA256SUMS-python.txt</code> and <code>SHA256SUMS-extension.txt</code>. Check, for example on Windows: <code>Get-FileHash excel2suso-windows.zip</code>; the value must be the one in the fingerprint file.</li>
+<li><strong>Report a vulnerability</strong>: see <a href="https://github.com/pinger1234/excel2suso/blob/main/SECURITY.md">SECURITY.md</a> (private report, no details in a public issue).</li>
+</ul>
+<h2 id="data-kept-on-the-computer">Data kept on the computer<a class="ancre" href="#data-kept-on-the-computer" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: File, Content"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.excel2suso.json</code> (home folder)</td>
+<td>Designer, Headquarters and KoboToolbox address, username, recent files, last questionnaire, theme, interface language, statistics choice; never a password</td>
+</tr>
+<tr>
+<td><code>.excel2suso/langues/</code> (home folder)</td>
+<td>Installed translation modules</td>
+</tr>
+<tr>
+<td>Your workbooks and the <code>images/</code> folder</td>
+<td>Where you choose</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="survey-data">Survey data<a class="ancre" href="#survey-data" title="Link to this section">#</a></h2>
+<p>excel2suso is for designing questionnaires. It neither collects nor processes survey answers, which Survey Solutions collects on the interviewers' tablets.</p>
+<p>See also the <a href="../../confidentialite.html">privacy policy</a> (in French).</p>
+<nav class="suite" aria-label="Neighbouring pages"><a href="depannage.html"><small>← Previous</small>Troubleshooting</a><a class="apres" href="notes-de-version.html"><small>Next →</small>Release notes</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#network-exchanges">Network exchanges</a></li><li><a href="#anonymous-usage-statistics">Anonymous usage statistics</a></li><li><a href="#passwords">Passwords</a></li><li><a href="#web-app-and-extension">Web app and extension</a></li><li><a href="#data-kept-on-the-computer">Data kept on the computer</a></li><li><a href="#survey-data">Survey data</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

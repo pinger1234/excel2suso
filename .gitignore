@@ -15,3 +15,5 @@ site/telechargements/
 
 # Pyodide préparé au déploiement (python -m excel2suso.web.pyodide_local)
 site/app/pyodide/
+node_modules/
+apercu_fin.png

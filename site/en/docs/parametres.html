@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings and metadata — excel2suso documentation</title>
+<meta name="description" content="The optional parametres sheet holds the questionnaire&#x27;s general settings and the metadata shown in the Designer.">
+<meta property="og:title" content="Settings and metadata — excel2suso documentation">
+<meta property="og:description" content="The optional parametres sheet holds the questionnaire&#x27;s general settings and the metadata shown in the Designer.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/parametres.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/parametres.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html" class="actif" aria-current="page">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Designing the questionnaire</span></div>
+<h1>Settings and metadata</h1>
+<p class="resume">The optional parametres sheet holds the questionnaire's general settings and the metadata shown in the Designer.</p>
+<h2 id="format">Format<a class="ancre" href="#format" title="Link to this section">#</a></h2>
+<p>Two columns, <code>parametre</code> and <code>valeur</code>, one row per setting. Missing settings are not changed in the Designer. Imports from the Designer and Headquarters fill this sheet.</p>
+<h2 id="settings">Settings<a class="ancre" href="#settings" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: parametre, valeur, Effect"><table>
+<thead>
+<tr>
+<th>parametre</th>
+<th>valeur</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>masquer_si_desactive</code></td>
+<td><code>oui</code></td>
+<td>Every disabled item is hidden, not greyed out, in the whole questionnaire</td>
+</tr>
+<tr>
+<td><code>langue_par_defaut</code></td>
+<td>e.g. <code>English</code></td>
+<td>Name of the original language, shown next to the translations</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="metadata">Metadata<a class="ancre" href="#metadata" title="Link to this section">#</a></h2>
+<p>They match the Designer's <strong>Settings → Metadata</strong> window.</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: parametre, Content"><table>
+<thead>
+<tr>
+<th>parametre</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sous_titre</code></td>
+<td>Questionnaire subtitle</td>
+</tr>
+<tr>
+<td><code>type_etude</code></td>
+<td>Study type, for example <code>HouseholdSurvey</code>, <code>LaborForceSurvey</code>, <code>AgriculturalSurvey</code>, <code>PopulationAndHousingCensus</code></td>
+</tr>
+<tr>
+<td><code>version</code>, <code>notes_version</code></td>
+<td>Version and version notes</td>
+</tr>
+<tr>
+<td><code>nature_donnees</code></td>
+<td>Kind of data</td>
+</tr>
+<tr>
+<td><code>pays</code>, <code>annee</code>, <code>langue</code></td>
+<td>Country, year (4 digits), survey language</td>
+</tr>
+<tr>
+<td><code>couverture</code>, <code>univers</code>, <code>unite_analyse</code></td>
+<td>Geographic coverage, universe, unit of analysis</td>
+</tr>
+<tr>
+<td><code>investigateur_principal</code>, <code>financement</code>, <code>consultant</code></td>
+<td>People responsible for the survey</td>
+</tr>
+<tr>
+<td><code>mode_collecte</code></td>
+<td><code>Capi</code>, <code>Cati</code>, <code>FaceToFace</code>, <code>Mail</code>, <code>FocusGroup</code>, <code>Internet</code> or <code>Other</code></td>
+</tr>
+<tr>
+<td><code>notes</code>, <code>mots_cles</code></td>
+<td>Free notes and keywords</td>
+</tr>
+</tbody>
+</table></div>
+<p>An unknown key, or an invalid study type, collection mode or year is reported before sending.</p>
+<nav class="suite" aria-label="Neighbouring pages"><a href="medias-et-tables.html"><small>← Previous</small>Images and lookup tables</a><a class="apres" href="application-web.html"><small>Next →</small>The web app</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#format">Format</a></li><li><a href="#settings">Settings</a></li><li><a href="#metadata">Metadata</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

@@ -285,7 +285,7 @@ class Session:
             return {"erreur": f"Corrigez d'abord les {len(r.problemes)} problème(s) : l'aperçu part d'un questionnaire "
                               "valide.", "problemes": True, "_sans_vue": True}
         titre = os.path.splitext(self.document.nom or "questionnaire")[0]
-        return {"html": Apercu(r.projet_valide, titre=titre).html(), "_sans_vue": True}
+        return {"html": Apercu(r.projet_valide, titre=titre, langue=a.get("langue") or "fr").html(), "_sans_vue": True}
 
     def op_exporter_xlsform(self, a):
         """XLSForm (KoboToolbox, ODK) : un .xlsx, ou un .zip avec les tables et images à joindre au formulaire."""

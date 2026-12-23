@@ -44,6 +44,13 @@ def main():
     icone = Path(__file__).resolve().parent / "ressources" / "icone.png"
     if icone.exists():
         app.setWindowIcon(QIcon(str(icone)))
+    # langue de l'interface (réglage, sinon celle du système ; EXCEL2SUSO_LANGUE=en|fr pour l'imposer)
+    from . import i18n
+    from .modeles import Reglages
+    i18n.installer(os.environ.get("EXCEL2SUSO_LANGUE") or Reglages.charger().get("langue_interface")
+                   or i18n.langue_systeme())
+    from . import accessibilite
+    accessibilite.installer()                    # noms lisibles par les lecteurs d'écran
     # symboles de l'interface : polices embarquées, les mêmes que l'application web (aspect identique partout)
     from .vues.theme import police_application
     app.setFont(police_application())

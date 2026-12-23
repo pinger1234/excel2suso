@@ -184,7 +184,7 @@ if "--sans-web" not in sys.argv:
     async def navigateur():
         async with async_playwright() as p:
             nav = await p.chromium.launch()
-            pg = await (await nav.new_context(viewport={"width": 1440, "height": 900})).new_page()
+            pg = await (await nav.new_context(viewport={"width": 1440, "height": 900}, locale="fr-FR")).new_page()
             erreurs = []
             pg.on("pageerror", lambda e: erreurs.append(str(e)))
             await pg.add_init_script("if (!localStorage.getItem('excel2suso-reglages')) "

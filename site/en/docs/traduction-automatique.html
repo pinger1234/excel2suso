@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline machine translation — excel2suso documentation</title>
+<meta name="description" content="excel2suso translates each row of the translations sheet on your computer, offline and without any online service, from free models installed once and for all.">
+<meta property="og:title" content="Offline machine translation — excel2suso documentation">
+<meta property="og:description" content="excel2suso translates each row of the translations sheet on your computer, offline and without any online service, from free models installed once and for all.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/traduction-automatique.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/traduction-automatique.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html" class="actif" aria-current="page">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Translating</span></div>
+<h1>Offline machine translation</h1>
+<p class="resume">excel2suso translates each row of the translations sheet on your computer, offline and without any online service, from free models installed once and for all.</p>
+<h2 id="principle">Principle<a class="ancre" href="#principle" title="Link to this section">#</a></h2>
+<p>Machine translation uses the free models of the Argos Translate project, run locally by CTranslate2 and SentencePiece. No text leaves the computer. Each module translates from one language to another; French and the other languages go through English (French → English → Spanish, for example).</p>
+<h2 id="translate">Translate<a class="ancre" href="#translate" title="Link to this section">#</a></h2>
+<ol>
+<li>On the <strong>Translations</strong> page, add the languages you want (<strong>🌐 Add a language…</strong>).</li>
+<li>Click <strong>🌍 Translate</strong>. If the sheet is empty, it is prefilled first.</li>
+<li>Check the questionnaire language and tick the columns to fill. Each language shows “ready, offline” or the missing module.</li>
+<li>Start the translation. It runs in the background; <strong>Stop</strong> interrupts it after the current batch.</li>
+</ol>
+<figure class="etroite" markdown="0"><img src="../../images/traduire.png" alt="Choosing languages: Spanish is translated through English." loading="lazy"><figcaption>Choosing languages: Spanish is translated through English.</figcaption></figure>
+
+<p>Cells already filled are kept, unless you tick <strong>Also replace translations already entered</strong>. The whole translation forms a single undo step (Ctrl+Z).</p>
+<figure markdown="0"><img src="../../images/traductions_auto.png" alt="English and Spanish translations filled automatically, offline." loading="lazy"><figcaption>English and Spanish translations filled automatically, offline.</figcaption></figure>
+
+<h3 id="what-is-preserved">What is preserved<a class="ancre" href="#what-is-preserved" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Item, Example"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Substitutions</td>
+<td><code>%nom_membre%</code></td>
+</tr>
+<tr>
+<td>Formatting tags</td>
+<td><code>&lt;b&gt;Important:&lt;/b&gt;</code></td>
+</tr>
+<tr>
+<td>Macros</td>
+<td><code>$adulte</code></td>
+</tr>
+<tr>
+<td>Answer codes</td>
+<td><code>@optioncode</code></td>
+</tr>
+<tr>
+<td>Lines and sentences</td>
+<td>Line breaks and sentence splitting are respected</td>
+</tr>
+</tbody>
+</table></div>
+<p>If a protected item could not be placed automatically, the row is translated piece by piece and flagged “to check”; at the end of the translation, the selection goes to the first of those rows.</p>
+<div class="admonition warning">
+<p class="admonition-title">Review is essential</p>
+<p>A machine translation is a first draft. Have each language reviewed by a speaker, in particular technical terms, place names and short labels, before any deployment.</p>
+</div>
+<h2 id="languages-offered">Languages offered<a class="ancre" href="#languages-offered" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: Language, Name shown, Module from English"><table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Name shown</th>
+<th>Module from English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English</td>
+<td>English</td>
+<td><code>fr_en</code> (from French)</td>
+</tr>
+<tr>
+<td>Spanish</td>
+<td>Español</td>
+<td><code>en_es</code></td>
+</tr>
+<tr>
+<td>Portuguese</td>
+<td>Português</td>
+<td><code>en_pt</code> (Brazil: <code>en_pb</code>)</td>
+</tr>
+<tr>
+<td>Arabic</td>
+<td>العربية</td>
+<td><code>en_ar</code></td>
+</tr>
+<tr>
+<td>Swahili</td>
+<td>Kiswahili</td>
+<td><code>en_sw</code></td>
+</tr>
+<tr>
+<td>Russian</td>
+<td>Русский</td>
+<td><code>en_ru</code></td>
+</tr>
+<tr>
+<td>Persian</td>
+<td>فارسی</td>
+<td><code>en_fa</code></td>
+</tr>
+<tr>
+<td>Urdu</td>
+<td>اردو</td>
+<td><code>en_ur</code></td>
+</tr>
+<tr>
+<td>Hindi</td>
+<td>हिन्दी</td>
+<td><code>en_hi</code></td>
+</tr>
+<tr>
+<td>Bengali</td>
+<td>বাংলা</td>
+<td><code>en_bn</code></td>
+</tr>
+<tr>
+<td>Turkish</td>
+<td>Türkçe</td>
+<td><code>en_tr</code></td>
+</tr>
+<tr>
+<td>Ukrainian</td>
+<td>Українська</td>
+<td><code>en_uk</code></td>
+</tr>
+<tr>
+<td>Vietnamese</td>
+<td>Tiếng Việt</td>
+<td><code>en_vi</code></td>
+</tr>
+<tr>
+<td>Chinese</td>
+<td>中文</td>
+<td><code>en_zh</code></td>
+</tr>
+<tr>
+<td>German, Italian, Dutch</td>
+<td>Deutsch, Italiano, Nederlands</td>
+<td><code>en_de</code>, <code>en_it</code>, <code>en_nl</code></td>
+</tr>
+<tr>
+<td>Thai, Japanese, Korean</td>
+<td>ไทย, 日本語, 한국어</td>
+<td><code>en_th</code>, <code>en_ja</code>, <code>en_ko</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A language missing from this list (national or local language, for example) is added by typing its name; it is then translated by hand.</p>
+<h2 id="install-the-language-modules">Install the language modules<a class="ancre" href="#install-the-language-modules" title="Link to this section">#</a></h2>
+<p>Modules are downloaded <strong>once</strong>, from any connected computer, then installed offline (a USB stick is enough).</p>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 3: Package, Content, Size"><table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Content</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>excel2suso-langues-essentielles.zip</code></td>
+<td>French ↔ English, then Spanish, Portuguese, Arabic and Swahili</td>
+<td>≈ 450 MB</td>
+</tr>
+<tr>
+<td><code>excel2suso-langues-toutes</code></td>
+<td>The 22 modules</td>
+<td>≈ 2.1 GB</td>
+</tr>
+<tr>
+<td><code>translate-xx_yy-*.argosmodel</code></td>
+<td>A single module</td>
+<td>65 to 200 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a questionnaire in French, the <strong>French → English</strong> module is always needed, plus one <strong>English → language</strong> module per language wanted.</p>
+<p><strong>Installation</strong>, as you prefer:</p>
+<ul>
+<li><strong>Language manager → Modules → Install modules…</strong>, then select the <code>.argosmodel</code> files or the zip;</li>
+<li><strong>Windows version</strong>: copy the files into a <code>langues</code> folder next to <code>excel2suso.exe</code> (available to every account of the computer);</li>
+<li><strong>Command line</strong>: <code>excel2suso --installer-langues FOLDER_OR_FILES</code>.</li>
+</ul>
+<figure class="etroite" markdown="0"><img src="../../images/langues_modules.png" alt="Installed modules, their version, size and origin." loading="lazy"><figcaption>Installed modules, their version, size and origin.</figcaption></figure>
+
+<p>The <strong>Copy the missing links</strong> button copies the download address of the modules missing for the questionnaire's languages.</p>
+<h2 id="on-the-command-line">On the command line<a class="ancre" href="#on-the-command-line" title="Link to this section">#</a></h2>
+<pre><code class="language-bash">excel2suso --installer-langues excel2suso-langues-essentielles.zip
+excel2suso --langues                                  # installed modules
+excel2suso survey.xlsx --traduire English,Español      # prefills, translates, saves
+excel2suso survey.xlsx --traduire English --ecraser-traductions --langue-source fr
+</code></pre>
+<p>Modules installed from excel2suso are stored in <code>.excel2suso/langues</code>, in your home folder; the <code>EXCEL2SUSO_LANGUES</code> environment variable chooses another one.</p>
+<nav class="suite" aria-label="Neighbouring pages"><a href="traductions.html"><small>← Previous</small>Translating the questionnaire</a><a class="apres" href="import-designer.html"><small>Next →</small>Import from the Designer</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#principle">Principle</a></li><li><a href="#translate">Translate</a><ul><li><a href="#what-is-preserved">What is preserved</a></li></ul></li><li><a href="#languages-offered">Languages offered</a></li><li><a href="#install-the-language-modules">Install the language modules</a></li><li><a href="#on-the-command-line">On the command line</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

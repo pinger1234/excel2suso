@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbook structure — excel2suso documentation</title>
+<meta name="description" content="An excel2suso questionnaire is an .xlsx workbook with a few sheets. Only the questions sheet is required; the others are added as needed.">
+<meta property="og:title" content="Workbook structure — excel2suso documentation">
+<meta property="og:description" content="An excel2suso questionnaire is an .xlsx workbook with a few sheets. Only the questions sheet is required; the others are added as needed.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/classeur.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/classeur.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html" class="actif" aria-current="page">Workbook structure</a><a href="questions.html">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Designing the questionnaire</span></div>
+<h1>Workbook structure</h1>
+<p class="resume">An excel2suso questionnaire is an .xlsx workbook with a few sheets. Only the questions sheet is required; the others are added as needed.</p>
+<h2 id="the-sheets">The sheets<a class="ancre" href="#the-sheets" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Sheet, Content, Required"><table>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>Content</th>
+<th>Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>questions</code></td>
+<td>Structure and questions, one row per item</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td>Reusable answer lists, with optional parent and image</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>macros</code></td>
+<td>Reusable expression fragments (<code>$name</code>)</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>regles_critiques</code></td>
+<td>Rules checked on the whole interview</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>images</code></td>
+<td>Images, sounds, videos and PDFs attached to the questionnaire</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>table_&lt;name&gt;</code></td>
+<td>One sheet per lookup table</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>traductions</code></td>
+<td>Translated texts, one column per language</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>parametres</code></td>
+<td>Questionnaire settings and metadata</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>aide</code></td>
+<td>Reminder of the columns, logo and template version; ignored when reading</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<div class="admonition note">
+<p class="admonition-title">Sheet and column names</p>
+<p>Sheet names, column names and fixed values (<code>choix_unique</code>, <code>oui</code>, <code>enqueteur</code>…) are in French, whatever the interface language: the same workbook works everywhere. The English interface shows their meaning.</p>
+</div>
+<h2 id="general-rules">General rules<a class="ancre" href="#general-rules" title="Link to this section">#</a></h2>
+<ul>
+<li>The <strong>first row</strong> of each sheet holds the headers. Their order does not matter; case and accents are ignored.</li>
+<li><strong>Empty rows</strong> are ignored.</li>
+<li><strong>Lists</strong> (options, special values, validations) are separated by <code>;</code>, or one per line in the cell — which allows a <code>;</code> in a label.</li>
+<li><strong>Variable names</strong> start with a letter, contain only letters, digits and <code>_</code>, are at most 32 characters long and are unique in the questionnaire.</li>
+</ul>
+<h2 id="get-the-template">Get the template<a class="ancre" href="#get-the-template" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: From, How"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The app</td>
+<td><strong>Download the Excel template</strong> card on the home page, or the <strong>⋯</strong> menu; with the example or blank</td>
+</tr>
+<tr>
+<td>The command line</td>
+<td><code>excel2suso my_file.xlsx --modele</code> (add <code>--vierge</code> for an empty template)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The template with the example also creates, next to the workbook, the <code>images/</code> folder used by the example. It has drop-down lists for the fixed-value columns (<code>type</code>, <code>portee</code>, <code>affichage</code>, <code>combobox</code>, <code>type_variable</code>, <code>exporter</code>, yes/no boxes).</p>
+<h2 id="edit-the-workbook">Edit the workbook<a class="ancre" href="#edit-the-workbook" title="Link to this section">#</a></h2>
+<p>Three ways of working, freely combined:</p>
+<ul>
+<li><strong>In the excel2suso editor</strong>, which only shows the useful fields and checks continuously.</li>
+<li><strong>In Excel, LibreOffice or Google Sheets</strong> (then download the file as <code>.xlsx</code>).</li>
+<li><strong>Both at once</strong>: <strong>⋯ → Open in Excel</strong>. When you come back to excel2suso, the file is reloaded automatically; if both sides were changed, excel2suso asks which version to keep.</li>
+</ul>
+<h2 id="reference-pages">Reference pages<a class="ancre" href="#reference-pages" title="Link to this section">#</a></h2>
+<div class="cartes-doc">
+<a href="questions.html"><b>Questions sheet</b><span>Row types and columns.</span></a>
+<a href="choix-et-listes.html"><b>Answers and lists</b><span>Options, categories, cascades, links.</span></a>
+<a href="rosters.html"><b>Rosters</b><span>Size, display, row title.</span></a>
+<a href="expressions.html"><b>Expressions</b><span>Conditions, validations, macros, critical rules.</span></a>
+<a href="medias-et-tables.html"><b>Images and tables</b><span>Attached files and lookup tables.</span></a>
+<a href="parametres.html"><b>Settings and metadata</b><span>parametres sheet.</span></a>
+</div>
+<nav class="suite" aria-label="Neighbouring pages"><a href="prise-en-main.html"><small>← Previous</small>Getting started</a><a class="apres" href="questions.html"><small>Next →</small>Questions sheet</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#the-sheets">The sheets</a></li><li><a href="#general-rules">General rules</a></li><li><a href="#get-the-template">Get the template</a></li><li><a href="#edit-the-workbook">Edit the workbook</a></li><li><a href="#reference-pages">Reference pages</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

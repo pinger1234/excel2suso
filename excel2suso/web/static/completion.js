@@ -250,6 +250,7 @@ var Completion = (function () {
      du champ : quand la liste est ouverte, ↑ ↓ Entrée Tab Échap lui reviennent. fournisseur() rend les éléments. */
   function attacher(champ, mode, fournisseur) {
     var etat = { champ: champ, mode: mode, fournisseur: fournisseur, ctx: null, index: 0, insertion: false };
+    champ.setAttribute("role", "combobox");            // aria-expanded n'est permis que sur un combobox
     champ.setAttribute("aria-autocomplete", "list");
     champ.setAttribute("aria-expanded", "false");
     champ.addEventListener("keydown", function (e) {

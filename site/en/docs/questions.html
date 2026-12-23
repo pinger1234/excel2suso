@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" data-racine="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions sheet — excel2suso documentation</title>
+<meta name="description" content="The questions sheet describes the structure and content of the questionnaire, top to bottom, one row per item. This page is the complete reference of row types and columns.">
+<meta property="og:title" content="Questions sheet — excel2suso documentation">
+<meta property="og:description" content="The questions sheet describes the structure and content of the questionnaire, top to bottom, one row per item. This page is the complete reference of row types and columns.">
+<meta property="og:image" content="../../icone-512.png">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icone-32.png">
+<link rel="apple-touch-icon" href="../../icone-180.png">
+<link rel="stylesheet" href="../../assets/site.css?v=e95a75cd9a">
+<link rel="alternate" hreflang="fr" href="../../docs/questions.html">
+</head>
+<body>
+<a class="sr" href="#contenu">Skip to content</a>
+<header class="entete"><div class="wrap">
+<a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<nav class="nav" aria-label="Main navigation"><a href="../../index.html#fonctionnalites">Features</a><a href="../../index.html#fonctionnement">How it works</a><a href="../../app/">Web app</a><a href="../../en/docs/index.html" class="actif">Documentation</a><a href="../../index.html#telecharger">Download</a><a href="../../assistance.html">Support</a></nav>
+<div class="droite"><a class="langue-site" href="../../docs/questions.html" hreflang="fr" lang="fr">Français</a><a class="btn primaire petit" href="https://github.com/pinger1234/excel2suso/releases/latest">Download</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+</div></header>
+<main id="contenu">
+<div class="doc-cadre">
+<aside class="barre-doc" aria-label="Documentation">
+<div class="recherche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="recherche" type="search" placeholder="Search…" autocomplete="off" aria-label="Search the documentation"><kbd>Ctrl K</kbd>
+<div id="resultats" class="resultats" role="listbox"></div></div>
+<div class="groupe-doc"><h2>Getting started</h2><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="prise-en-main.html">Getting started</a></div><div class="groupe-doc"><h2>Designing the questionnaire</h2><a href="classeur.html">Workbook structure</a><a href="questions.html" class="actif" aria-current="page">Questions sheet</a><a href="choix-et-listes.html">Answers and lists</a><a href="rosters.html">Rosters</a><a href="expressions.html">Expressions and logic</a><a href="medias-et-tables.html">Images and lookup tables</a><a href="parametres.html">Settings and metadata</a></div><div class="groupe-doc"><h2>Using the app</h2><a href="application-web.html">The web app</a><a href="interface.html">The desktop app</a><a href="apercu.html">Interactive preview</a><a href="envoi.html">Sending to the Designer</a><a href="kobotoolbox.html">To KoboToolbox and ODK</a></div><div class="groupe-doc"><h2>Translating</h2><a href="traductions.html">Translating the questionnaire</a><a href="traduction-automatique.html">Offline machine translation</a></div><div class="groupe-doc"><h2>Reusing a questionnaire</h2><a href="import-designer.html">Import from the Designer</a><a href="import-headquarters.html">Retrieval from Headquarters</a><a href="import-pdf.html">PDF import</a><a href="odk-kobotoolbox.html">ODK and KoboToolbox forms</a></div><div class="groupe-doc"><h2>Reference</h2><a href="ligne-de-commande.html">Command line</a><a href="depannage.html">Troubleshooting</a><a href="securite.html">Security and privacy</a><a href="notes-de-version.html">Release notes</a></div>
+</aside>
+<article class="doc">
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Documentation contents</button>
+<div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Designing the questionnaire</span></div>
+<h1>Questions sheet</h1>
+<p class="resume">The questions sheet describes the structure and content of the questionnaire, top to bottom, one row per item. This page is the complete reference of row types and columns.</p>
+<h2 id="row-types">Row types<a class="ancre" href="#row-types" title="Link to this section">#</a></h2>
+<h3 id="structure">Structure<a class="ancre" href="#structure" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 1: Type, Effect"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>couverture</code></td>
+<td>The following rows go to the <strong>cover page</strong> (identification questions), up to the next section</td>
+</tr>
+<tr>
+<td><code>section</code></td>
+<td>New section; closes every open group</td>
+</tr>
+<tr>
+<td><code>sous_section</code></td>
+<td>Subgroup within the current group; closed by <code>fin</code></td>
+</tr>
+<tr>
+<td><code>roster</code></td>
+<td>Roster within the current group; closed by <code>fin</code> (see <a href="rosters.html">Rosters</a>)</td>
+</tr>
+<tr>
+<td><code>fin</code></td>
+<td>Closes the last open subsection or roster</td>
+</tr>
+<tr>
+<td><code>texte_statique</code></td>
+<td>Text shown without an answer, with an optional image</td>
+</tr>
+<tr>
+<td><code>variable</code></td>
+<td>Calculated variable, placed in the current group</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="questions">Questions<a class="ancre" href="#questions" title="Link to this section">#</a></h3>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 2: Type, Question created"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Question created</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>texte</code></td>
+<td>Free text, with an optional input mask</td>
+</tr>
+<tr>
+<td><code>entier</code>, <code>decimal</code></td>
+<td>Numeric</td>
+</tr>
+<tr>
+<td><code>choix_unique</code></td>
+<td>Single choice (buttons, drop-down list, cascade, link)</td>
+</tr>
+<tr>
+<td><code>choix_multiple</code></td>
+<td>Multiple choice</td>
+</tr>
+<tr>
+<td><code>oui_non</code></td>
+<td>Multiple choice shown as Yes / No for each item</td>
+</tr>
+<tr>
+<td><code>liste</code></td>
+<td>List: the interviewer enters several items</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>Date, or timestamp with <code>heure_actuelle</code></td>
+</tr>
+<tr>
+<td><code>gps</code></td>
+<td>Geographic coordinates</td>
+</tr>
+<tr>
+<td><code>geographie</code></td>
+<td>Drawing on a map (polygon, line, point, multipoint); tablet only, variable of 26 characters at most</td>
+</tr>
+<tr>
+<td><code>code_barres</code></td>
+<td>Barcode or QR code scan</td>
+</tr>
+<tr>
+<td><code>photo</code></td>
+<td>Photo, or signature with <code>signature</code> = <code>oui</code>; no validation</td>
+</tr>
+<tr>
+<td><code>audio</code></td>
+<td>Sound recording; no validation</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="common-columns">Common columns<a class="ancre" href="#common-columns" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 3: Column, Applies to, Role"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Applies to</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>all</td>
+<td>Row type</td>
+</tr>
+<tr>
+<td><code>variable</code></td>
+<td>questions, rosters, variables (required); sections, subsections, static texts (optional)</td>
+<td>Unique name; for a group or a static text, it is the key of the translations</td>
+</tr>
+<tr>
+<td><code>texte</code></td>
+<td>all but <code>fin</code>, <code>variable</code>, <code>couverture</code></td>
+<td>Question label, group title or text content; <code>%variable%</code> inserts an answer</td>
+</tr>
+<tr>
+<td><code>condition</code></td>
+<td>all</td>
+<td>Enabling condition, for example <code>age &gt;= 15</code></td>
+</tr>
+<tr>
+<td><code>validation</code>, <code>message_validation</code></td>
+<td>questions, static texts</td>
+<td>Validation conditions and messages, one per line; prefix a message with <code>avertissement:</code> for a mere warning</td>
+</tr>
+<tr>
+<td><code>instruction</code></td>
+<td>questions</td>
+<td>Instruction for the interviewer</td>
+</tr>
+<tr>
+<td><code>portee</code></td>
+<td>questions</td>
+<td><code>enqueteur</code> (default), <code>superviseur</code>, <code>cachee</code> or <code>identification</code></td>
+</tr>
+<tr>
+<td><code>critique</code></td>
+<td>questions</td>
+<td><code>oui</code>: the interview cannot be submitted if the question has an error</td>
+</tr>
+<tr>
+<td><code>etiquette</code></td>
+<td>questions, variables</td>
+<td>Variable label for the export</td>
+</tr>
+<tr>
+<td><code>masquer_si_desactive</code></td>
+<td>questions, groups, rosters, static texts</td>
+<td><code>oui</code>: the item is hidden, not greyed out, when its condition is false</td>
+</tr>
+<tr>
+<td><code>masquer_instructions</code></td>
+<td>questions</td>
+<td><code>oui</code>: the instruction is folded behind a button</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="columns-by-type">Columns by type<a class="ancre" href="#columns-by-type" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 4: Column, Applies to, Role"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Applies to</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modalites</code></td>
+<td>choices</td>
+<td><code>1=Yes; 2=No</code>, or one option per line; in a cascade: <code>11=Commune A\|1</code></td>
+</tr>
+<tr>
+<td><code>categories</code></td>
+<td>choices</td>
+<td>Name of a list of the <code>categories</code> sheet, instead of <code>modalites</code></td>
+</tr>
+<tr>
+<td><code>combobox</code></td>
+<td>single or multiple choice</td>
+<td><code>oui</code>: drop-down list with search</td>
+</tr>
+<tr>
+<td><code>afficher_en_liste</code></td>
+<td>single choice with <code>combobox</code></td>
+<td><code>oui</code>, or a threshold: the list is shown in full while there are fewer answers than the threshold</td>
+</tr>
+<tr>
+<td><code>cascade_de</code></td>
+<td>single choice</td>
+<td>Variable of the parent question</td>
+</tr>
+<tr>
+<td><code>liee_a</code></td>
+<td>single or multiple choice</td>
+<td>Roster or roster question whose rows are used as answers</td>
+</tr>
+<tr>
+<td><code>filtre</code></td>
+<td>choices</td>
+<td>Answer filter: <code>@optioncode &lt; 10</code>, or <code>@current.age &gt;= 15</code> for a linked question</td>
+</tr>
+<tr>
+<td><code>ordonne</code></td>
+<td>multiple choice, yes/no</td>
+<td><code>oui</code>: records the selection order</td>
+</tr>
+<tr>
+<td><code>max_reponses</code></td>
+<td>multiple choice, yes/no, list</td>
+<td>Maximum number of answers or items</td>
+</tr>
+<tr>
+<td><code>valeurs_speciales</code></td>
+<td>integer, decimal</td>
+<td>Special codes: <code>-99=Don't know; -98=Refused</code></td>
+</tr>
+<tr>
+<td><code>decimales</code></td>
+<td>decimal</td>
+<td>Digits after the decimal point, from 1 to 15</td>
+</tr>
+<tr>
+<td><code>separateur_milliers</code></td>
+<td>integer, decimal</td>
+<td><code>oui</code>: shows the thousands separator</td>
+</tr>
+<tr>
+<td><code>non_negatif</code></td>
+<td>integer, decimal</td>
+<td><code>oui</code>: refuses negative values</td>
+</tr>
+<tr>
+<td><code>masque</code></td>
+<td>text</td>
+<td>Input mask, for example <code>##-##-##</code></td>
+</tr>
+<tr>
+<td><code>heure_actuelle</code></td>
+<td>date</td>
+<td><code>oui</code>: records the tablet's date and time with one tap</td>
+</tr>
+<tr>
+<td><code>date_defaut</code></td>
+<td>date</td>
+<td>Default suggested date, <code>YYYY-MM-DD</code></td>
+</tr>
+<tr>
+<td><code>signature</code></td>
+<td>photo</td>
+<td><code>oui</code>: collects a signature</td>
+</tr>
+<tr>
+<td><code>geometrie</code></td>
+<td>geography</td>
+<td><code>polygone</code> (default), <code>ligne</code>, <code>point</code> or <code>multipoint</code></td>
+</tr>
+<tr>
+<td><code>mode_saisie</code></td>
+<td>geography</td>
+<td><code>manuel</code> (default), <code>automatique</code> or <code>semi_automatique</code></td>
+</tr>
+<tr>
+<td><code>chevauchement</code></td>
+<td>geography</td>
+<td><code>oui</code>: flags drawings that overlap between roster rows</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td>static text</td>
+<td>Name of an image of the <code>images</code> sheet</td>
+</tr>
+<tr>
+<td><code>expression</code></td>
+<td>variable</td>
+<td>Formula, for example <code>membres.Count(x =&gt; x.age &gt;= 18)</code></td>
+</tr>
+<tr>
+<td><code>type_variable</code></td>
+<td>variable</td>
+<td><code>entier</code>, <code>decimal</code>, <code>booleen</code> (default), <code>date</code> or <code>texte</code></td>
+</tr>
+<tr>
+<td><code>exporter</code></td>
+<td>variable</td>
+<td><code>non</code>: excludes the variable from the export</td>
+</tr>
+<tr>
+<td><code>taille_roster</code>, <code>liste_fixe</code>, <code>affichage</code>, <code>titre_roster</code></td>
+<td>roster</td>
+<td>See <a href="rosters.html">Rosters</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="question-scope">Question scope<a class="ancre" href="#question-scope" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 5: portee, Effect"><table>
+<thead>
+<tr>
+<th><code>portee</code></th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enqueteur</code></td>
+<td>Asked by the interviewer (default)</td>
+</tr>
+<tr>
+<td><code>superviseur</code></td>
+<td>Filled in by the supervisor</td>
+</tr>
+<tr>
+<td><code>cachee</code></td>
+<td>Not shown, filled in by preloading</td>
+</tr>
+<tr>
+<td><code>identification</code></td>
+<td>Identification question, preloaded on the assignment; possible for text, integer, decimal, single choice, date and GPS</td>
+</tr>
+</tbody>
+</table></div>
+<div class="admonition tip">
+<p class="admonition-title">Cover page</p>
+<p>The questions placed below a <code>couverture</code> row automatically become identification questions. This is the recommended method with recent Designer versions.</p>
+</div>
+<h2 id="example">Example<a class="ancre" href="#example" title="Link to this section">#</a></h2>
+<div class="tableau" tabindex="0" role="region" aria-label="Table 6: type, variable, texte, modalites, condition"><table>
+<thead>
+<tr>
+<th>type</th>
+<th>variable</th>
+<th>texte</th>
+<th>modalites</th>
+<th>condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>couverture</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>texte</td>
+<td>nom_village</td>
+<td>Village name</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>section</td>
+<td>s_menage</td>
+<td>Household composition</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>entier</td>
+<td>taille_menage</td>
+<td>How many people live in this household?</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>roster</td>
+<td>membres</td>
+<td>Household members</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>texte</td>
+<td>nom_membre</td>
+<td>Member's name</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>choix_unique</td>
+<td>sexe</td>
+<td>Sex of %nom_membre%</td>
+<td>1=Male; 2=Female</td>
+<td></td>
+</tr>
+<tr>
+<td>entier</td>
+<td>age</td>
+<td>Age of %nom_membre%</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>fin</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<nav class="suite" aria-label="Neighbouring pages"><a href="classeur.html"><small>← Previous</small>Workbook structure</a><a class="apres" href="choix-et-listes.html"><small>Next →</small>Answers and lists</a></nav>
+<p class="meta">excel2suso documentation 2.1.1</p>
+</article>
+<aside class="sommaire" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#row-types">Row types</a><ul><li><a href="#structure">Structure</a></li><li><a href="#questions">Questions</a></li></ul></li><li><a href="#common-columns">Common columns</a></li><li><a href="#columns-by-type">Columns by type</a></li><li><a href="#question-scope">Question scope</a></li><li><a href="#example">Example</a></li></ul></aside>
+</div>
+</main>
+<footer class="pied"><div class="wrap">
+<div class="colonnes">
+<div><a class="marque" href="../../index.html"><img src="../../icone-180.png" alt="" width="30" height="30">excel2suso</a>
+<p style="max-width:330px;margin:14px 0 0">Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, compilation and offline translation.</p></div>
+<div><h2>Product</h2><ul><li><a href="../../index.html#fonctionnalites">Features</a></li><li><a href="../../index.html#telecharger">Download</a></li><li><a href="../../en/docs/notes-de-version.html">Release notes</a></li></ul></div>
+<div><h2>Documentation</h2><ul><li><a href="../../en/docs/prise-en-main.html">Getting started</a></li><li><a href="../../en/docs/questions.html">Workbook reference</a></li><li><a href="../../en/docs/ligne-de-commande.html">Command line</a></li><li><a href="../../en/docs/depannage.html">Troubleshooting</a></li></ul></div>
+<div><h2>Resources</h2><ul><li><a href="../../assistance.html">Support</a></li><li><a href="../../chiffres.html">Usage figures</a></li><li><a href="../../confidentialite.html">Privacy</a></li></ul></div>
+</div>
+<div class="bas"><span>excel2suso 2.1.1 — independent tool for Survey Solutions, not affiliated with the World Bank.</span><span>Survey Solutions is a product of the World Bank.</span></div>
+</div></footer>
+<script src="../../assets/site.js?v=e95a75cd9a" defer></script>
+</body>
+</html>

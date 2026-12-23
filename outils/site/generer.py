@@ -46,6 +46,53 @@ NAVIGATION = [
     ("Référence", ["ligne-de-commande", "depannage", "securite", "notes-de-version"]),
 ]
 
+# documentation anglaise : mêmes pages (docs/en/<page>.md), publiées sous site/en/docs/
+GROUPES_EN = {
+    "Démarrer": "Getting started", "Concevoir le questionnaire": "Designing the questionnaire",
+    "Utiliser l'application": "Using the app", "Traduire": "Translating",
+    "Reprendre un questionnaire": "Reusing a questionnaire", "Référence": "Reference",
+}
+TEXTES = {
+    "fr": {
+        "nav": [("Fonctionnalités", "index.html#fonctionnalites"), ("Comment ça marche", "index.html#fonctionnement"),
+                ("Application web", "app/"), ("Documentation", "docs/index.html"), ("Télécharger", "index.html#telecharger"),
+                ("Assistance", "assistance.html")],
+        "navigation": "Navigation principale", "telecharger": "Télécharger", "menu": "Menu",
+        "contenu": "Aller au contenu", "autre": ("English", "en"),
+        "slogan": "Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, "
+                  "compilation et traduction hors ligne.",
+        "produit": "Produit", "fonctionnalites": "Fonctionnalités", "notes": "Notes de version", "doc": "Documentation",
+        "prise": "Prise en main", "reference": "Référence du classeur", "cli": "Ligne de commande", "depannage": "Dépannage",
+        "ressources": "Ressources", "assistance": "Assistance", "chiffres": "Chiffres d'utilisation",
+        "confidentialite": "Confidentialité",
+        "bas": "outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.",
+        "bas2": "Survey Solutions est un produit de la Banque mondiale.",
+        "permalien": "Lien vers cette section", "rechercher": "Rechercher…",
+        "rechercher_aria": "Rechercher dans la documentation", "sommaire_doc": "☰ Sommaire de la documentation",
+        "voisines": "Pages voisines", "precedent": "← Précédent", "suivant": "Suivant →",
+        "meta": "Documentation d'excel2suso", "sur_page": "Sur cette page", "tableau": "Tableau", "titre": "Documentation excel2suso",
+    },
+    "en": {
+        "nav": [("Features", "index.html#fonctionnalites"), ("How it works", "index.html#fonctionnement"),
+                ("Web app", "app/"), ("Documentation", "en/docs/index.html"), ("Download", "index.html#telecharger"),
+                ("Support", "assistance.html")],
+        "navigation": "Main navigation", "telecharger": "Download", "menu": "Menu",
+        "contenu": "Skip to content", "autre": ("Français", "fr"),
+        "slogan": "Design Survey Solutions questionnaires in Excel: checking, sending to the Designer, "
+                  "compilation and offline translation.",
+        "produit": "Product", "fonctionnalites": "Features", "notes": "Release notes", "doc": "Documentation",
+        "prise": "Getting started", "reference": "Workbook reference", "cli": "Command line", "depannage": "Troubleshooting",
+        "ressources": "Resources", "assistance": "Support", "chiffres": "Usage figures", "confidentialite": "Privacy",
+        "bas": "independent tool for Survey Solutions, not affiliated with the World Bank.",
+        "bas2": "Survey Solutions is a product of the World Bank.",
+        "permalien": "Link to this section", "rechercher": "Search…",
+        "rechercher_aria": "Search the documentation", "sommaire_doc": "☰ Documentation contents",
+        "voisines": "Neighbouring pages", "precedent": "← Previous", "suivant": "Next →",
+        "meta": "excel2suso documentation", "sur_page": "On this page", "tableau": "Table", "titre": "excel2suso documentation",
+    },
+}
+DOCS = {"fr": "docs/", "en": "en/docs/"}
+
 ICONES = {
     "github": '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>',
     "menu": '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
@@ -174,6 +221,18 @@ def lire_md(fichier):
     return meta, texte
 
 
+def envelopper_tableaux(corps, nom):
+    """Tableaux défilants : région nommée et atteignable au clavier (nom unique : numéro et colonnes)."""
+    compteur = iter(range(1, 1000))
+
+    def region(m):
+        entetes = [nettoyer(re.sub(r"<[^>]+>", "", c)) for c in re.findall(r"<th[^>]*>(.*?)</th>", m.group(0), re.S)]
+        libelle = f"{nom} {next(compteur)}" + (" : " if nom == "Tableau" else ": ") + ", ".join(e for e in entetes if e)
+        return (f'<div class="tableau" tabindex="0" role="region" aria-label="{html.escape(libelle)}">'
+                + m.group(0) + "</div>")
+    return re.sub(r"<table>.*?</table>", region, corps, flags=re.S)
+
+
 def captures(texte, prefixe):
     def figure(m):
         parties = [p.strip() for p in m.group(1).split("|")]
@@ -184,36 +243,43 @@ def captures(texte, prefixe):
     return re.sub(r"^::capture (.+)$", figure, texte, flags=re.M)
 
 
-def entete(racine, actif=""):
-    liens = [("Fonctionnalités", f"{racine}index.html#fonctionnalites"), ("Comment ça marche", f"{racine}index.html#fonctionnement"),
-             ("Application web", f"{racine}app/"), ("Documentation", f"{racine}docs/index.html"), ("Télécharger", f"{racine}index.html#telecharger"),
-             ("Assistance", f"{racine}assistance.html")]
+def entete(racine, actif="", langue="fr", autre=None):
+    t = TEXTES[langue]
+    liens = [(n, racine + u) for n, u in t["nav"]]
     actifs = {n: ' class="actif"' if n == actif else "" for n, _ in liens}
     nav = "".join(f'<a href="{u}"{actifs[n]}>{n}</a>' for n, u in liens)
+    nom, code = t["autre"]
+    if autre is None:                                  # page sans équivalent : accueil de l'autre documentation
+        autre = racine + DOCS[code] + "index.html"
+    bascule = f'<a class="langue-site" href="{autre}" hreflang="{code}" lang="{code}">{nom}</a>'
     return f"""<header class="entete"><div class="wrap">
 <a class="marque" href="{racine}index.html"><img src="{racine}icone-180.png" alt="" width="30" height="30">excel2suso</a>
-<nav class="nav" aria-label="Navigation principale">{nav}</nav>
-<div class="droite"><a class="btn primaire petit" href="{VERSIONS}">Télécharger</a>
-<button class="icone-lien menu-mobile" type="button" aria-label="Menu" aria-expanded="false" style="border:0;background:none;cursor:pointer">{ICONES['menu']}</button></div>
+<nav class="nav" aria-label="{t['navigation']}">{nav}</nav>
+<div class="droite">{bascule}<a class="btn primaire petit" href="{VERSIONS}">{t['telecharger']}</a>
+<button class="icone-lien menu-mobile" type="button" aria-label="{t['menu']}" aria-expanded="false" style="border:0;background:none;cursor:pointer">{ICONES['menu']}</button></div>
 </div></header>"""
 
 
-def pied(racine):
+def pied(racine, langue="fr"):
+    t, d = TEXTES[langue], racine + DOCS[langue]
     return f"""<footer class="pied"><div class="wrap">
 <div class="colonnes">
 <div><a class="marque" href="{racine}index.html"><img src="{racine}icone-180.png" alt="" width="30" height="30">excel2suso</a>
-<p style="max-width:330px;margin:14px 0 0">Conception de questionnaires Survey Solutions depuis Excel : vérification, envoi au Designer, compilation et traduction hors ligne.</p></div>
-<div><h4>Produit</h4><ul><li><a href="{racine}index.html#fonctionnalites">Fonctionnalités</a></li><li><a href="{racine}index.html#telecharger">Télécharger</a></li><li><a href="{racine}docs/notes-de-version.html">Notes de version</a></li></ul></div>
-<div><h4>Documentation</h4><ul><li><a href="{racine}docs/prise-en-main.html">Prise en main</a></li><li><a href="{racine}docs/questions.html">Référence du classeur</a></li><li><a href="{racine}docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="{racine}docs/depannage.html">Dépannage</a></li></ul></div>
-<div><h4>Ressources</h4><ul><li><a href="{racine}assistance.html">Assistance</a></li><li><a href="{racine}chiffres.html">Chiffres d'utilisation</a></li><li><a href="{racine}confidentialite.html">Confidentialité</a></li></ul></div>
+<p style="max-width:330px;margin:14px 0 0">{t['slogan']}</p></div>
+<div><h2>{t['produit']}</h2><ul><li><a href="{racine}index.html#fonctionnalites">{t['fonctionnalites']}</a></li><li><a href="{racine}index.html#telecharger">{t['telecharger']}</a></li><li><a href="{d}notes-de-version.html">{t['notes']}</a></li></ul></div>
+<div><h2>{t['doc']}</h2><ul><li><a href="{d}prise-en-main.html">{t['prise']}</a></li><li><a href="{d}questions.html">{t['reference']}</a></li><li><a href="{d}ligne-de-commande.html">{t['cli']}</a></li><li><a href="{d}depannage.html">{t['depannage']}</a></li></ul></div>
+<div><h2>{t['ressources']}</h2><ul><li><a href="{racine}assistance.html">{t['assistance']}</a></li><li><a href="{racine}chiffres.html">{t['chiffres']}</a></li><li><a href="{racine}confidentialite.html">{t['confidentialite']}</a></li></ul></div>
 </div>
-<div class="bas"><span>excel2suso {__version__} — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+<div class="bas"><span>excel2suso {__version__} — {t['bas']}</span><span>{t['bas2']}</span></div>
 </div></footer>"""
 
 
-def page(titre, description, corps, racine="", actif="", classe_corps=""):
+def page(titre, description, corps, racine="", actif="", classe_corps="", langue="fr", autre=None):
+    alternatives = ""
+    if autre:                                          # page traduite : liens hreflang
+        alternatives = f'\n<link rel="alternate" hreflang="{TEXTES[langue]["autre"][1]}" href="{autre}">'
     return f"""<!DOCTYPE html>
-<html lang="fr" data-racine="{racine}"{f' data-statistiques="{STATS["goatcounter"]}"' if STATS.get("goatcounter") else ""}>
+<html lang="{langue}" data-racine="{racine}"{f' data-statistiques="{STATS["goatcounter"]}"' if STATS.get("goatcounter") else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -225,15 +291,15 @@ def page(titre, description, corps, racine="", actif="", classe_corps=""):
 <meta name="theme-color" content="#1e1b4b">
 <link rel="icon" type="image/png" sizes="32x32" href="{racine}icone-32.png">
 <link rel="apple-touch-icon" href="{racine}icone-180.png">
-<link rel="stylesheet" href="{racine}assets/site.css?v={EMPREINTE}">
+<link rel="stylesheet" href="{racine}assets/site.css?v={EMPREINTE}">{alternatives}
 </head>
 <body{f' class="{classe_corps}"' if classe_corps else ''}>
-<a class="sr" href="#contenu">Aller au contenu</a>
-{entete(racine, actif)}
+<a class="sr" href="#contenu">{TEXTES[langue]["contenu"]}</a>
+{entete(racine, actif, langue, autre)}
 <main id="contenu">
 {corps}
 </main>
-{pied(racine)}
+{pied(racine, langue)}
 <script src="{racine}assets/site.js?v={EMPREINTE}" defer></script>
 </body>
 </html>
@@ -241,69 +307,75 @@ def page(titre, description, corps, racine="", actif="", classe_corps=""):
 
 
 # ------------------------------------------------------------------ documentation
-def documentation():
+def documentation(langue="fr"):
+    t = TEXTES[langue]
+    source = SOURCES / "docs" if langue == "fr" else SOURCES / "docs" / langue
+    sortie = SORTIE / DOCS[langue]
+    racine = "../" * DOCS[langue].count("/")
+    autre_doc = racine + DOCS[t["autre"][1]]
+    groupes = (lambda g: g) if langue == "fr" else GROUPES_EN.get
     ordre = [slug for _, slugs in NAVIGATION for slug in slugs]
     pages, index_recherche = {}, []
     for slug in ordre:
-        meta, texte = lire_md(SOURCES / "docs" / f"{slug}.md")
+        meta, texte = lire_md(source / f"{slug}.md")
         texte = texte.replace("{{version}}", __version__)
         md = markdown.Markdown(extensions=["tables", "fenced_code", "admonition", "md_in_html", "attr_list", "sane_lists",
                                            "toc"],
                                extension_configs={"toc": {"slugify": lambda v, _s: ancre(v), "toc_depth": "2-3",
                                                           "permalink": "#", "permalink_class": "ancre",
-                                                          "permalink_title": "Lien vers cette section"}})
-        corps = md.convert(captures(texte, "../"))
-        corps = corps.replace("<table>", '<div class="tableau"><table>').replace("</table>", "</table></div>")
+                                                          "permalink_title": t["permalien"]}})
+        corps = md.convert(captures(texte, racine))
+        corps = envelopper_tableaux(corps, t["tableau"])
         pages[slug] = (meta, corps, md.toc_tokens)
         # recherche : une entrée par page, puis par titre de section
         sections = re.split(r"^(#{2,3}) (.+)$", texte, flags=re.M)
-        index_recherche.append({"titre": meta["titre"], "page": "Documentation", "url": f"docs/{slug}.html",
+        index_recherche.append({"titre": meta["titre"], "page": "Documentation", "url": f"{DOCS[langue]}{slug}.html",
                                 "texte": nettoyer(meta.get("resume", "") + " " + sections[0])})
         jetons = [t for t in aplatir(md.toc_tokens)]
         for k in range(1, len(sections), 3):
             nom, contenu = sections[k + 1].strip(), sections[k + 2] if k + 2 < len(sections) else ""
             ident = next((t["id"] for t in jetons if t["name"] == nom or ancre(t["name"]) == ancre(nom)), ancre(nom))
-            index_recherche.append({"titre": nom, "page": meta["titre"], "url": f"docs/{slug}.html#{ident}",
+            index_recherche.append({"titre": nom, "page": meta["titre"], "url": f"{DOCS[langue]}{slug}.html#{ident}",
                                     "texte": nettoyer(contenu)[:600]})
-    (SORTIE / "docs").mkdir(parents=True, exist_ok=True)
+    sortie.mkdir(parents=True, exist_ok=True)
     for k, slug in enumerate(ordre):
         meta, corps, toc = pages[slug]
-        groupe = next(g for g, s in NAVIGATION if slug in s)
+        groupe = groupes(next(g for g, s in NAVIGATION if slug in s))
         avant = ordre[k - 1] if k > 0 else None
         apres = ordre[k + 1] if k + 1 < len(ordre) else None
         barre = "".join(
-            f'<div class="groupe-doc"><h5>{g}</h5>' + "".join(
+            f'<div class="groupe-doc"><h2>{groupes(g)}</h2>' + "".join(
                 f'<a href="{s}.html"{ACTIF if s == slug else ""}>{pages[s][0]["titre"]}</a>'
                 for s in slugs) + "</div>" for g, slugs in NAVIGATION)
         sommaire = "".join(f'<li><a href="#{t["id"]}">{t["name"]}</a>' + (
             "<ul>" + "".join(f'<li><a href="#{e["id"]}">{e["name"]}</a></li>' for e in t["children"]) + "</ul>"
             if t["children"] else "") + "</li>" for t in toc)
-        suite = '<nav class="suite" aria-label="Pages voisines">'
+        suite = f'<nav class="suite" aria-label="{t["voisines"]}">'
         if avant:
-            suite += f'<a href="{avant}.html"><small>← Précédent</small>{pages[avant][0]["titre"]}</a>'
+            suite += f'<a href="{avant}.html"><small>{t["precedent"]}</small>{pages[avant][0]["titre"]}</a>'
         if apres:
-            suite += f'<a class="apres" href="{apres}.html"><small>Suivant →</small>{pages[apres][0]["titre"]}</a>'
+            suite += f'<a class="apres" href="{apres}.html"><small>{t["suivant"]}</small>{pages[apres][0]["titre"]}</a>'
         suite += "</nav>"
         contenu = f"""<div class="doc-cadre">
 <aside class="barre-doc" aria-label="Documentation">
-<div class="recherche">{ICONES['loupe']}<input id="recherche" type="search" placeholder="Rechercher…" autocomplete="off" aria-label="Rechercher dans la documentation"><kbd>Ctrl K</kbd>
+<div class="recherche">{ICONES['loupe']}<input id="recherche" type="search" placeholder="{t['rechercher']}" autocomplete="off" aria-label="{t['rechercher_aria']}"><kbd>Ctrl K</kbd>
 <div id="resultats" class="resultats" role="listbox"></div></div>
 {barre}
 </aside>
 <article class="doc">
-<button class="btn petit bouton-barre" type="button" aria-expanded="false">☰ Sommaire de la documentation</button>
+<button class="btn petit bouton-barre" type="button" aria-expanded="false">{t['sommaire_doc']}</button>
 <div class="fil"><a href="index.html">Documentation</a><span>/</span><span>{groupe}</span></div>
 <h1>{meta['titre']}</h1>
 <p class="resume">{meta.get('resume', '')}</p>
 {corps}
 {suite}
-<p class="meta">Documentation d'excel2suso {__version__}</p>
+<p class="meta">{t['meta']} {__version__}</p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page">{'<h5>Sur cette page</h5><ul>' + sommaire + '</ul>' if sommaire else ''}</aside>
+<aside class="sommaire" aria-label="{t['sur_page']}">{f"<h2>{t['sur_page']}</h2><ul>" + sommaire + '</ul>' if sommaire else ''}</aside>
 </div>"""
-        (SORTIE / "docs" / f"{slug}.html").write_text(
-            page(f"{meta['titre']} — Documentation excel2suso", meta.get("resume", ""), contenu, racine="../",
-                 actif="Documentation"), encoding="utf-8")
+        (sortie / f"{slug}.html").write_text(
+            page(f"{meta['titre']} — {t['titre']}", meta.get("resume", ""), contenu, racine=racine,
+                 actif="Documentation", langue=langue, autre=f"{autre_doc}{slug}.html"), encoding="utf-8")
     return index_recherche
 
 
@@ -367,15 +439,21 @@ def application_web():
     shutil.rmtree(dest, ignore_errors=True)
     shutil.copytree(RACINE / "excel2suso" / "web" / "static", dest)
     shutil.copytree(RACINE / "excel2suso" / "interface" / "ressources" / "polices", dest / "polices")
+    shutil.copy(RACINE / "excel2suso" / "moteur" / "ressources" / "en.json", dest / "en.json")   # interface en anglais
     sw = dest / "sw.js"
     sw.write_text(sw.read_text(encoding="utf-8").replace("__VERSION__", __version__), encoding="utf-8")
     # politique de sécurité : empreinte du script de l'aperçu (même calcul que Apercu.empreinte_script)
     import base64
     import hashlib
-    script = "\n" + (RACINE / "excel2suso" / "moteur" / "ressources" / "apercu.js").read_text(encoding="utf-8") + "\n"
-    empreinte = "sha256-" + base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
+    source = (RACINE / "excel2suso" / "moteur" / "ressources" / "apercu.js").read_text(encoding="utf-8")
+    chaines = json.loads((RACINE / "excel2suso" / "moteur" / "ressources" / "apercu_en.json").read_text(encoding="utf-8"))["chaines"]
+    anglais = source                                   # même calcul que Apercu.script("en")
+    for fr, en in sorted(chaines.items(), key=lambda x: -len(x[0])):
+        anglais = anglais.replace(json.dumps(fr, ensure_ascii=False), json.dumps(en, ensure_ascii=False))
+    empreintes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(("\n" + s + "\n").encode("utf-8")).digest()).decode() + "'"
+                          for s in (source, anglais))
     index = dest / "index.html"
-    index.write_text(index.read_text(encoding="utf-8").replace("__APERCU__", empreinte)
+    index.write_text(index.read_text(encoding="utf-8").replace("'__APERCU__'", empreintes)
                      .replace("__STATS__", STATS.get("goatcounter", "")), encoding="utf-8")
     sys.path.insert(0, str(RACINE))
     import importlib.util
@@ -399,17 +477,20 @@ def application_web():
 
 def main():
     SORTIE.mkdir(exist_ok=True)
-    for ancien in ("docs", "assets"):
+    for ancien in ("docs", "assets", "en"):
         shutil.rmtree(SORTIE / ancien, ignore_errors=True)
     shutil.copytree(SOURCES / "assets", SORTIE / "assets")
     images()
     application_web()
     index_recherche = documentation()
+    index_anglais = documentation("en")
     pages_simples(index_recherche)
     page_chiffres(index_recherche)
     (SORTIE / "docs" / "recherche.json").write_text(json.dumps(index_recherche, ensure_ascii=False), encoding="utf-8")
+    (SORTIE / "en" / "docs" / "recherche.json").write_text(json.dumps(index_anglais, ensure_ascii=False),
+                                                            encoding="utf-8")
     (SORTIE / ".nojekyll").write_text("", encoding="utf-8")
-    n = len(list((SORTIE / "docs").glob("*.html")))
+    n = len(list((SORTIE / "docs").glob("*.html"))) + len(list((SORTIE / "en" / "docs").glob("*.html")))
     print(f"Site généré dans {SORTIE} : {n} pages de documentation, {len(index_recherche)} entrées de recherche.")
 
 

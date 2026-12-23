@@ -1,7 +1,7 @@
 /* excel2suso — site et documentation. Généré dans site/ par outils/site/generer.py */
 :root {
   --bg: #fbfbfd; --bg-2: #f4f5fa; --surface: #ffffff; --surface-2: #f8f8fc;
-  --ink: #0f1222; --ink-2: #2b2f45; --muted: #5d6178; --faint: #8a8ea3;
+  --ink: #0f1222; --ink-2: #2b2f45; --muted: #5d6178; --faint: #666b82;
   --line: rgba(17, 20, 45, .08); --line-2: rgba(17, 20, 45, .13);
   --brand: #4f46e5; --brand-ink: #3730a3; --brand-soft: #eef0ff; --brand-glow: rgba(99, 102, 241, .18);
   --night: #1e1b4b; --amber: #f5a524; --amber-soft: #fff5e1; --green: #12805c; --green-soft: #e6f6ef;
@@ -52,6 +52,8 @@ a:hover { color: var(--brand-ink); }
 .nav a { color: var(--muted); font-size: 14.5px; font-weight: 500; padding: 7px 12px; border-radius: 9px; }
 .nav a:hover, .nav a.actif { color: var(--ink); background: var(--bg-2); }
 .entete .droite { display: flex; align-items: center; gap: 10px; }
+.langue-site { color: var(--muted); font-size: 14px; font-weight: 500; padding: 7px 10px; border-radius: 9px; }
+.langue-site:hover { color: var(--ink); background: var(--bg-2); }
 .icone-lien { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center;
               color: var(--muted); border-radius: 9px; }
 .icone-lien:hover { color: var(--ink); background: var(--bg-2); }
@@ -183,7 +185,7 @@ h2.section { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing
 /* ---------------------------------------------------------------- pied de page */
 .pied { border-top: 1px solid var(--line); padding: 56px 0 40px; margin-top: 40px; color: var(--muted); font-size: 14.5px; }
 .pied .colonnes { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 32px; }
-.pied h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink); margin: 4px 0 14px; }
+.pied h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink); margin: 4px 0 14px; }
 .pied ul { list-style: none; padding: 0; margin: 0; } .pied li { margin: 7px 0; }
 .pied a { color: var(--muted); } .pied a:hover { color: var(--ink); }
 .pied .bas { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 13px; color: var(--faint);
@@ -208,7 +210,7 @@ h2.section { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing
 .resultats a:hover, .resultats a.choisi { background: var(--brand-soft); }
 .resultats .vide { padding: 12px; color: var(--muted); font-size: 14px; }
 .groupe-doc { margin: 0 0 22px; }
-.groupe-doc h5 { margin: 0 0 6px; padding: 0 10px; font-size: 12px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
+.groupe-doc h2 { margin: 0 0 6px; padding: 0 10px; font-size: 12px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
 .groupe-doc a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--muted); font-size: 14.5px; }
 .groupe-doc a:hover { color: var(--ink); background: var(--bg-2); }
 .groupe-doc a.actif { color: var(--brand); background: var(--brand-soft); font-weight: 600; }
@@ -263,9 +265,10 @@ h2.section { font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing
 .suite a:hover { border-color: var(--brand); }
 .suite small { display: block; color: var(--faint); font-size: 12.5px; margin-bottom: 3px; }
 .suite .apres { text-align: right; grid-column: 2; }
+.doc p a:not(.ancre), .doc li a, .doc td a, .pied p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 .doc .meta { margin-top: 28px; font-size: 13px; color: var(--faint); }
 .sommaire { position: sticky; top: 64px; padding: 44px 0; height: calc(100vh - 64px); overflow-y: auto; font-size: 13.5px; }
-.sommaire h5 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
+.sommaire h2 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); }
 .sommaire ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line); }
 .sommaire li a { display: block; padding: 4px 0 4px 14px; color: var(--muted); margin-left: -1px; border-left: 1px solid transparent; line-height: 1.4; }
 .sommaire li li a { padding-left: 26px; font-size: 13px; }
