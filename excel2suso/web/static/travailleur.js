@@ -7,7 +7,10 @@
                     {http, requete} quand le moteur doit joindre le Designer ou Headquarters (relayé par la page
                     vers l'extension excel2suso, seule à pouvoir le faire depuis le navigateur). */
 "use strict";
-var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+// Pyodide et les roues viennent du dossier « pyodide/ » de l'application elle-même (préparé au déploiement du site,
+// ou servi par excel2suso-web), chaque fichier vérifié par son empreinte SHA-256 (integrite.json ; paquets : pyodide-lock.json).
+var PYODIDE = new URL("pyodide/", self.location.href).href;
+var INTEGRITE = null;
 var py = null, pret = null, nHttp = 0, attentesHttp = {}, arrets = {};
 var file = Promise.resolve();      // les appels au moteur Python passent un par un
 
@@ -23,13 +26,38 @@ self.excel2susoHttp = function (requeteJson) {
 };
 self.excel2susoArret = function (id) { return !!arrets[id]; };
 
+function sri(hex) {          // empreinte hexadécimale -> attribut d'intégrité « sha256-base64 »
+  var s = ""; for (var i = 0; i < hex.length; i += 2) s += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+  return "sha256-" + btoa(s);
+}
+async function chargerVerifie(chemin, hex) {
+  // fetch avec « integrity » : le navigateur refuse la réponse si son empreinte diffère
+  var r = await fetch(PYODIDE + chemin, { integrity: sri(hex) });
+  if (!r.ok) throw new Error(chemin + " : HTTP " + r.status);
+  return r.arrayBuffer();
+}
+async function installerRoues(noms) {
+  // roues pures (sans code compilé) : vérifiées puis décompressées dans site-packages, sans micropip
+  for (var nom of noms) {
+    var info = INTEGRITE.roues[nom];
+    if (!info) throw new Error("roue inconnue : " + nom);
+    py.unpackArchive(await chargerVerifie("roues/" + nom, info.sha256), "wheel");
+  }
+}
+
 async function demarrer() {
   etape("Chargement de Python…", 10);
-  importScripts(PYODIDE + "pyodide.js");
-  py = await loadPyodide({ indexURL: PYODIDE });
+  INTEGRITE = await (await fetch("integrite.json", { cache: "no-cache" }).catch(function () { return caches.match("integrite.json"); })).json();
+  var F = INTEGRITE.pyodide.fichiers;
+  // le chargeur et le verrou (qui contient l'empreinte de chaque paquet) sont vérifiés avant usage ;
+  // les autres fichiers de base sont vérifiés en amont (déploiement ou excel2suso-web) et préchargés ici avec contrôle
+  var chargeur = await chargerVerifie("pyodide.js", F["pyodide.js"]);
+  var verrou = await chargerVerifie("pyodide-lock.json", F["pyodide-lock.json"]);
+  await Promise.all(["pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip"].map(function (n) { return chargerVerifie(n, F[n]); }));
+  importScripts(URL.createObjectURL(new Blob([chargeur], { type: "text/javascript" })));
+  py = await loadPyodide({ indexURL: PYODIDE, lockFileURL: URL.createObjectURL(new Blob([verrou], { type: "application/json" })) });
   etape("Chargement d'openpyxl…", 55);
-  try { await py.loadPackage(["openpyxl"]); }
-  catch (e) { await py.loadPackage("micropip"); await py.pyimport("micropip").install("openpyxl"); }
+  await installerRoues(["et_xmlfile-2.0.0-py3-none-any.whl", "openpyxl-3.1.5-py2.py3-none-any.whl"]);
   etape("Chargement du moteur d'excel2suso…", 80);
   var reponse = await fetch("moteur.zip", { cache: "no-cache" }).catch(function () { return caches.match("moteur.zip"); });
   if (!reponse || !reponse.ok) reponse = await caches.match("moteur.zip");
@@ -94,11 +122,8 @@ function chargerPdf(id) {
   if (!pdfPret) {
     postMessage({ id: id, suivi: { message: { texte: "Préparation de la lecture des PDF (première utilisation)…", style: null } } });
     pdfPret = (async function () {
-      await py.loadPackage(["micropip", "cryptography"]);
-      var micropip = py.pyimport("micropip");
-      await micropip.install(["charset-normalizer", "pdfminer.six==20260107"]);
-      await micropip.install.callKwargs("pdfplumber==0.11.10", { deps: false });
-      micropip.destroy();
+      await py.loadPackage(["cryptography", "charset-normalizer"]);      // empreintes du verrou de Pyodide
+      await installerRoues(["pdfminer_six-20260107-py3-none-any.whl", "pdfplumber-0.11.10-py3-none-any.whl"]);
     })();
     pdfPret.catch(function () { pdfPret = null; });
   }

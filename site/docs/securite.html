@@ -64,8 +64,16 @@
 <h2 id="mots-de-passe">Mots de passe<a class="ancre" href="#mots-de-passe" title="Lien vers cette section">#</a></h2>
 <ul>
 <li>Le mot de passe n'est <strong>jamais</strong> écrit dans un fichier d'excel2suso. S'il est gardé (case « Se souvenir du mot de passe »), c'est chiffré, par le trousseau du système ou par le navigateur, et il est <strong>oublié après 2 jours sans utilisation</strong>.</li>
-<li>Sur demande, il est confié au <strong>trousseau sécurisé du système</strong> : Gestionnaire d'identification Windows ou Trousseau macOS. Décocher la case l'en retire.</li>
+<li>Application de bureau : il est confié au <strong>trousseau sécurisé du système</strong> (Gestionnaire d'identification Windows, Trousseau macOS ou Secret Service). Application web : il est chiffré (AES-GCM) avec une clé que le navigateur crée et ne peut pas exporter. Décocher la case l'efface aussitôt.</li>
 <li>En ligne de commande, il est demandé au clavier, ou lu dans la variable d'environnement <code>SUSO_PASSWORD</code>.</li>
+</ul>
+<h2 id="application-web-et-extension">Application web et extension<a class="ancre" href="#application-web-et-extension" title="Lien vers cette section">#</a></h2>
+<ul>
+<li><strong>Python dans le navigateur vérifié</strong> : Pyodide et les roues (openpyxl, pdfminer.six, pdfplumber) sont servis par le site de l'application lui-même, jamais par un CDN au moment de l'usage. Chaque fichier est comparé à son empreinte SHA-256 au déploiement, par le serveur <code>excel2suso-web</code> et par le navigateur (fichier <code>integrite.json</code>) ; un fichier altéré est refusé.</li>
+<li><strong>Politique de sécurité du contenu (CSP)</strong> : l'application n'exécute que ses propres scripts, ne joint que sa propre adresse, et n'autorise que le script de l'aperçu interactif, désigné par son empreinte.</li>
+<li><strong>Extension</strong> : elle ne joint que les adresses que vous autorisez une à une. Une application locale (<code>excel2suso-web</code> sur <code>localhost</code>) doit être <strong>appairée</strong> une fois : la fenêtre « Appairer une application locale » indique son adresse et son port ; une autre page locale ne peut pas utiliser l'extension. Le bouton de l'extension liste les applications appairées et permet de les retirer.</li>
+<li><strong>Fichiers publiés</strong> : chaque version est accompagnée de <code>SHA256SUMS-windows.txt</code> et <code>SHA256SUMS-python.txt</code>. Vérifiez par exemple sous Windows : <code>Get-FileHash excel2suso-windows.zip</code> ; la valeur doit être celle du fichier d'empreintes.</li>
+<li><strong>Signaler une faille</strong> : voir <a href="https://github.com/pinger1234/excel2suso/blob/main/SECURITY.md">SECURITY.md</a> (signalement privé, sans détail dans une issue publique).</li>
 </ul>
 <h2 id="donnees-conservees-sur-le-poste">Données conservées sur le poste<a class="ancre" href="#donnees-conservees-sur-le-poste" title="Lien vers cette section">#</a></h2>
 <div class="tableau"><table>
@@ -96,7 +104,7 @@
 <nav class="suite" aria-label="Pages voisines"><a href="depannage.html"><small>← Précédent</small>Dépannage</a><a class="apres" href="notes-de-version.html"><small>Suivant →</small>Notes de version</a></nav>
 <p class="meta">Documentation d'excel2suso 2.1.1</p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#echanges-reseau">Échanges réseau</a></li><li><a href="#mots-de-passe">Mots de passe</a></li><li><a href="#donnees-conservees-sur-le-poste">Données conservées sur le poste</a></li><li><a href="#donnees-des-enquetes">Données des enquêtes</a></li></ul></aside>
+<aside class="sommaire" aria-label="Sur cette page"><h5>Sur cette page</h5><ul><li><a href="#echanges-reseau">Échanges réseau</a></li><li><a href="#mots-de-passe">Mots de passe</a></li><li><a href="#application-web-et-extension">Application web et extension</a></li><li><a href="#donnees-conservees-sur-le-poste">Données conservées sur le poste</a></li><li><a href="#donnees-des-enquetes">Données des enquêtes</a></li></ul></aside>
 </div>
 </main>
 <footer class="pied"><div class="wrap">

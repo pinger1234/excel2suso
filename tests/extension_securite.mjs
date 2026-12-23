@@ -25,9 +25,11 @@ function vrai(nom, condition) {
 /* --- API navigateur simulée. L'état (permissions accordées, cookies, réponse réseau) est pilotable par test. --- */
 function environnement(options = {}) {
   const accordees = new Set(options.permissions || []);     // motifs d'hôte déjà autorisés par l'utilisateur
-  const journal = { fetch: [], popups: [] };
+  const journal = { fetch: [], popups: [], ecouteurs: [] };
+  const stockage = { applis: options.applis || {} };
   const api = {
-    runtime: { id: "EXT", getURL: (p) => "chrome-extension://EXT/" + p, onMessage: { addListener() {} } },
+    runtime: { id: "EXT", getURL: (p) => "chrome-extension://EXT/" + p, onMessage: { addListener(f) { journal.ecouteurs.push(f); } } },
+    storage: { local: { get: (k) => Promise.resolve({ [k]: stockage[k] }), set: (o) => { Object.assign(stockage, o); return Promise.resolve(); } } },
     webRequest: { onBeforeRedirect: { addListener() {} } },
     windows: { create: (o) => journal.popups.push(o) },
     permissions: {
@@ -51,7 +53,12 @@ function environnement(options = {}) {
     "browser", "chrome", "fetch", "console",
     source + "\n;return { origineAppli, requete, autorise, motif };");
   const ext = charger(api, api, fetchSimule, console);
-  return { ext, api, journal, accordees };
+  // message envoyé à l'extension comme par une page (via le relais) ou par une fenêtre de l'extension
+  const envoyer = (m, expediteur) => new Promise((resoudre) => {
+    const asynchrone = journal.ecouteurs[0](m, expediteur, resoudre);
+    if (asynchrone !== true) resoudre(undefined);
+  });
+  return { ext, api, journal, accordees, stockage, envoyer };
 }
 
 /* ======================= 1. Qui peut faire parler l'extension (origineAppli) ======================= */
@@ -117,6 +124,44 @@ await (async () => {
   });
   const r = await ext.requete({ methode: "GET", url: "https://designer.mysurvey.solutions/x", entetes: {} });
   vrai("adresse autorisée : réponse transmise", r.statut === 200 && atob(r.corps) === "bonjour");
+})();
+
+/* ======================= 6. Applications locales : appairage obligatoire (une par adresse et port) ======================= */
+await (async () => {
+  const { journal, envoyer, stockage } = environnement({
+    permissions: ["http://127.0.0.1/*"], reponse: { status: 200, corps: "ok", url: "http://127.0.0.1:8766/x" },
+  });
+  const page = (o) => ({ origin: o, url: o + "/", tab: { id: 1 } });
+  const demande = { type: "http", donnees: { methode: "GET", url: "http://127.0.0.1:8766/x", entetes: {} } };
+  // page locale inconnue : fenêtre d'appairage, et rien ne part tant que l'utilisateur n'a pas répondu
+  const enAttente = envoyer(demande, page("http://localhost:3000"));
+  await new Promise((r) => setTimeout(r, 10));
+  vrai("page locale non appairée : fenêtre d'appairage ouverte", journal.popups.some((p) => p.url.includes("appairer.html")));
+  vrai("page locale non appairée : aucune requête partie avant la réponse", journal.fetch.length === 0);
+  // refus de l'utilisateur
+  await envoyer({ type: "appairage", origine: "http://localhost:3000", accordee: false },
+                { id: "EXT", url: "chrome-extension://EXT/appairer.html#x" });
+  const refus = await enAttente;
+  vrai("appairage refusé : requête rejetée", refus && refus.appli_refusee && journal.fetch.length === 0);
+  // une page ne peut pas s'appairer elle-même en imitant la fenêtre de l'extension
+  await envoyer({ type: "appairage", origine: "http://localhost:3000", accordee: true }, page("http://localhost:3000"));
+  vrai("une page ne peut pas s'approuver elle-même", !stockage.applis["http://localhost:3000"]);
+  // acceptation : la requête part, un jeton est attribué
+  const accepte = envoyer(demande, page("http://localhost:8765"));
+  await new Promise((r) => setTimeout(r, 10));
+  await envoyer({ type: "appairage", origine: "http://localhost:8765", accordee: true },
+                { id: "EXT", url: "chrome-extension://EXT/appairer.html#x" });
+  const r = await accepte;
+  vrai("appairage accepté : la requête est transmise", r && r.statut === 200 && journal.fetch.length === 1);
+  vrai("appairage accepté : jeton propre à l'application", /^[0-9a-f]{32}$/.test(stockage.applis["http://localhost:8765"].jeton));
+  // autre port : nouvelle demande
+  const popups = journal.popups.length;
+  envoyer(demande, page("http://localhost:9999"));
+  await new Promise((r) => setTimeout(r, 10));
+  vrai("autre port : nouvel appairage demandé", journal.popups.length === popups + 1);
+  // le site de l'application n'a pas besoin d'être appairé
+  const site = await envoyer(demande, { origin: "https://pinger1234.github.io", url: "https://pinger1234.github.io/excel2suso/app/", tab: { id: 2 } });
+  vrai("site de l'application : pas d'appairage", site && site.statut === 200);
 })();
 
 console.log(`\n${cas - echecs}/${cas} vérifications passées.`);

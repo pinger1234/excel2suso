@@ -226,6 +226,14 @@ class Apercu:
                 f"<script type=\"application/json\" id=\"modele-apercu\">{modele}</script>\n"
                 f"<script>\n{script}\n</script>\n</body>\n</html>\n")
 
+    @staticmethod
+    def empreinte_script():
+        """Empreinte CSP (« sha256-… ») du script de la page d'aperçu : l'application web l'autorise ainsi."""
+        import base64
+        import hashlib
+        texte = "\n" + (RESSOURCES / "apercu.js").read_text(encoding="utf-8") + "\n"
+        return "sha256-" + base64.b64encode(hashlib.sha256(texte.encode("utf-8")).digest()).decode()
+
     def ecrire(self, chemin):
         Path(chemin).write_text(self.html(), encoding="utf-8")
         return chemin

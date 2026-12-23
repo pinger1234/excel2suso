@@ -32,6 +32,15 @@ async def attendre_texte(pg, selecteur, attendu, delai=90):
     raise SystemExit(f"« {attendu} » attendu dans {selecteur}, obtenu « {await pg.inner_text(selecteur)} »")
 
 
+async def attendre_vrai(pg, expression, timeout=30000):
+    """Comme wait_for_function, sans eval dans la page (interdit par sa politique de sécurité, CSP)."""
+    for _ in range(max(1, timeout // 250)):
+        if await pg.evaluate(f"() => !!({expression})"):
+            return
+        await pg.wait_for_timeout(250)
+    raise SystemExit(f"condition jamais vraie : {expression}")
+
+
 async def ouvrir(pg, url):
     await pg.goto(url)
     await pg.wait_for_selector("#fenetre:not([hidden])", timeout=240000)
@@ -44,7 +53,7 @@ async def ouvrir(pg, url):
 async def exemple(pg):
     await pg.evaluate("excel2suso.afficher('accueil')")
     await pg.click("text=Partir de l'exemple")
-    await pg.wait_for_function("excel2suso.S.vue.questions.length > 30 && excel2suso.S.page === 'questions'", timeout=120000)
+    await attendre_vrai(pg, "excel2suso.S.vue.questions.length > 30 && excel2suso.S.page === 'questions'", timeout=120000)
     await pg.wait_for_timeout(800)
     print("exemple :", await attendre_texte(pg, "#puce", "Prêt à envoyer"))
 
@@ -163,7 +172,7 @@ async def test_completion(pg):
     # enregistré dans le document : la ligne est relue depuis le moteur
     await pg.click(f".ligne-q[data-i='{i - 1}']")
     await pg.click(f".ligne-q[data-i='{i}']")
-    await pg.wait_for_function("document.querySelector('#c-condition') && document.querySelector('#c-condition').value === 'age > 3'")
+    await attendre_vrai(pg, "document.querySelector('#c-condition') && document.querySelector('#c-condition').value === 'age > 3'")
     assert (await pg.input_value("#c-texte")).endswith("(%nom_membre% 50 %"), await pg.input_value("#c-texte")
     # page Macros : la cellule « contenu » propose les variables ; Entrée insère sans quitter la cellule
     await pg.evaluate("excel2suso.afficher('macros')")
@@ -250,6 +259,14 @@ async def test_extension(p):
     profil = tempfile.mkdtemp(prefix="excel2suso-profil-")
     ctx = await p.chromium.launch_persistent_context(profil, channel="chromium", headless=True, viewport={"width": 1440, "height": 900},
                                                      args=[f"--disable-extensions-except={EXTENSION}", f"--load-extension={EXTENSION}"])
+    appairages = []
+
+    async def fenetre_extension(nouvelle):     # application locale : l'utilisateur l'appaire une fois
+        await nouvelle.wait_for_load_state()
+        if "appairer.html" in nouvelle.url:
+            appairages.append(nouvelle.url)
+            await nouvelle.click("#oui")
+    ctx.on("page", lambda nouvelle: asyncio.ensure_future(fenetre_extension(nouvelle)))
     pg = await ctx.new_page()
     p._extension_pages = [pg]
     erreurs = []
@@ -269,6 +286,9 @@ async def test_extension(p):
     await pg.fill("#e-mdp", "secret")
     await pg.click("text=Tester la connexion")
     print("connexion :", await attendre_texte(pg, ".envoi", "Connecté", 60))
+    if await pg.evaluate("Moteur.voieReseau()") == "navigateur":      # l'extension joint le Designer
+        print("appairage de l'application locale :", len(appairages), "fois")
+        assert len(appairages) == 1, appairages
     await pg.fill("input[placeholder='Ex. : Enquête ménages 2027']", "Enquête navigateur")
     await pg.click("button:has-text('Envoyer vers le Designer')")
     print("envoi :", (await attendre_texte(pg, ".journal", "Compilation réussie", 240))[-120:].replace("\n", " | "))
@@ -300,7 +320,7 @@ async def test_extension(p):
     await pg.reload()
     await attendre_texte(pg, "body", "Accueil")
     await pg.evaluate("excel2suso.afficher('envoi')")
-    await pg.wait_for_function("document.querySelector('#e-mdp') && document.querySelector('#e-mdp').value === 'secret'", timeout=20000)
+    await attendre_vrai(pg, "document.querySelector('#e-mdp') && document.querySelector('#e-mdp').value === 'secret'", timeout=20000)
     print("mot de passe gardé : prérempli après rechargement")
     await pg.evaluate("""() => new Promise(ok => { const r = indexedDB.open('excel2suso-secrets', 1); r.onsuccess = () => {
         const db = r.result, tx = db.transaction('mdp', 'readwrite'), st = tx.objectStore('mdp'), c = st.openCursor();

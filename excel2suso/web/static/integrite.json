@@ -1,0 +1,43 @@
+{
+ "_": "Empreintes SHA-256 de tout ce que l'application web charge pour exécuter Python : vérifiées au déploiement (site), par le serveur excel2suso-web et par le navigateur. Modifier ce fichier à chaque mise à jour de Pyodide ou d'une roue.",
+ "pyodide": {
+  "version": "0.27.7",
+  "npm": "https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz",
+  "cdn": "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
+  "fichiers": {
+   "pyodide.js": "b4cb23a53aba19c221659b9fb40a2f18281d685691dc06647fb0afd0681baf98",
+   "pyodide-lock.json": "9c45b916001a750f4102fc287494f3eab215909c7535c626a20db80fd6333e2c",
+   "pyodide.asm.js": "6b4c90de5b7172873f04f21884d0e9d2274e305fe32116558fe3e4fbe3618d51",
+   "pyodide.asm.wasm": "a50dd1843f805a0b7c45b61037ee0d7b26dfe85efe0e18ef95a34ad24e401f5f",
+   "python_stdlib.zip": "16611534726e5d8ac2bd8f926410b2dcb8d6f49aa24913463533b457a2115c16"
+  },
+  "paquets": [
+   "micropip",
+   "packaging",
+   "cryptography",
+   "cffi",
+   "pycparser",
+   "openssl",
+   "six",
+   "charset-normalizer"
+  ]
+ },
+ "roues": {
+  "et_xmlfile-2.0.0-py3-none-any.whl": {
+   "url": "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl",
+   "sha256": "7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa"
+  },
+  "openpyxl-3.1.5-py2.py3-none-any.whl": {
+   "url": "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl",
+   "sha256": "5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3079dc79de2"
+  },
+  "pdfminer_six-20260107-py3-none-any.whl": {
+   "url": "https://files.pythonhosted.org/packages/20/8b/28c4eaec9d6b036a52cb44720408f26b1a143ca9bce76cc19e8f5de00ab4/pdfminer_six-20260107-py3-none-any.whl",
+   "sha256": "366585ba97e80dffa8f00cebe303d2f381884d8637af4ce422f1df3ef38111a9"
+  },
+  "pdfplumber-0.11.10-py3-none-any.whl": {
+   "url": "https://files.pythonhosted.org/packages/a2/9a/07d658e1e7fad860f1c541ab941348125dbdab773be3a0afaf32361866c7/pdfplumber-0.11.10-py3-none-any.whl",
+   "sha256": "7741ea81bf165b474b153e6789d10d18e06b6ddcf3ec84289c3ef2fed6802580"
+  }
+ }
+}

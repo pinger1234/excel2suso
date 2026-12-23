@@ -2,7 +2,7 @@
    visite, si bien que l'application s'ouvre et fonctionne ensuite sans connexion. */
 "use strict";
 var VERSION = "excel2suso-web-__VERSION__";
-var COQUILLE = ["./", "index.html", "app.css", "app.js", "moteur.js", "completion.js", "travailleur.js", "moteur.zip",
+var COQUILLE = ["./", "index.html", "app.css", "app.js", "moteur.js", "completion.js", "travailleur.js", "moteur.zip", "integrite.json",
                 "manifest.webmanifest", "icone-192.png", "icone-512.png", "icone-masquable.png", "favicon.png",
                 "polices/icones.css", "polices/x2s-icones-1.ttf", "polices/x2s-icones-2.ttf", "polices/x2s-icones-3.ttf",
                 "polices/x2s-icones-4.ttf", "polices/x2s-icones-5.ttf"];
@@ -25,10 +25,12 @@ self.addEventListener("fetch", function (ev) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.pathname.indexOf("/api/") >= 0) return;                     // serveur : jamais de cache
-  if (url.href.indexOf(PYODIDE) === 0 || url.hostname === "files.pythonhosted.org") {
+  var local = url.origin === self.location.origin && url.pathname.indexOf("/pyodide/") >= 0;
+  if (local || url.href.indexOf(PYODIDE) === 0 || url.hostname === "files.pythonhosted.org") {
     // Pyodide et paquets : immuables, gardés après le premier téléchargement
     ev.respondWith(caches.open(CACHE_PYODIDE).then(function (c) {
       return c.match(req).then(function (r) {
+        // la requête garde son attribut « integrity » : une réponse altérée est refusée, donc jamais mise en cache
         return r || fetch(req).then(function (rep) { if (rep.ok) c.put(req, rep.clone()); return rep; });
       });
     }));

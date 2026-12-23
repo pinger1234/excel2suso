@@ -20,6 +20,8 @@ jobs:
           pip install markdown pillow playwright openpyxl
           python -m playwright install --with-deps chromium
           python outils/site/generer.py
+      - name: Pyodide et roues sur le site, vérifiés par leur empreinte SHA-256
+        run: python -m excel2suso.web.pyodide_local site/app/pyodide
       - name: Application seule (Pyodide), puis hors ligne
         run: |
           (cd site && python -m http.server 8000 >/dev/null 2>&1 &)

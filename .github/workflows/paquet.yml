@@ -25,6 +25,8 @@ jobs:
         with:
           name: paquet-python
           path: dist/*
+      - name: Empreintes SHA-256 des fichiers publiés
+        run: cd dist && sha256sum *.whl *.tar.gz | tee SHA256SUMS-python.txt
       - name: Publication de la version
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
@@ -32,6 +34,7 @@ jobs:
           files: |
             dist/*.whl
             dist/*.tar.gz
+            dist/SHA256SUMS-python.txt
   essayer:
     needs: construire
     strategy:

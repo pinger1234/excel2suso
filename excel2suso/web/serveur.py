@@ -110,6 +110,21 @@ class Gestionnaire(BaseHTTPRequestHandler):
     def _erreur(self, message, statut=400):
         self._json({"erreur": message}, statut)
 
+    def _pyodide(self, nom):
+        """Fichier de Pyodide ou roue, vérifié par son empreinte (téléchargé une fois, puis en cache)."""
+        from . import pyodide_local
+        try:
+            corps = pyodide_local.fichier(nom)
+        except pyodide_local.ErreurIntegrite as e:
+            return self._erreur(str(e), 404 if "inconnu" in str(e) else 502)
+        self.send_response(200)
+        types = {".js": "text/javascript", ".json": "application/json", ".wasm": "application/wasm"}
+        self.send_header("Content-Type", types.get(Path(nom).suffix, "application/octet-stream"))
+        self.send_header("Content-Length", str(len(corps)))
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+        self.end_headers()
+        self.wfile.write(corps)
+
     def do_GET(self):  # noqa: N802
         if not self._hote_ok():
             return self._erreur("Hôte non autorisé.", 403)
@@ -132,6 +147,8 @@ class Gestionnaire(BaseHTTPRequestHandler):
         chemin = url.path.lstrip("/") or "index.html"
         if chemin.startswith("app/"):
             chemin = chemin[4:] or "index.html"
+        if chemin.startswith("pyodide/"):
+            return self._pyodide(chemin[len("pyodide/"):])
         base = STATIQUE
         if chemin.startswith("polices/"):
             base, chemin = POLICES, chemin[len("polices/"):]
@@ -141,6 +158,9 @@ class Gestionnaire(BaseHTTPRequestHandler):
         corps = fichier.read_bytes()
         if fichier.name == "sw.js":
             corps = corps.replace(b"__VERSION__", pont.version().encode())
+        if fichier.name == "index.html":
+            from excel2suso.moteur.apercu import Apercu
+            corps = corps.replace(b"__APERCU__", Apercu.empreinte_script().encode())
         self.send_response(200)
         type_mime = mimetypes.guess_type(fichier.name)[0] or "application/octet-stream"
         if fichier.suffix == ".webmanifest":

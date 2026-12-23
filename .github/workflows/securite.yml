@@ -1,0 +1,48 @@
+# Sécurité : vulnérabilités connues des dépendances (pip-audit), empreintes de Pyodide et des roues,
+# tests d'intrusion de l'extension et du serveur. Chaque semaine et à chaque changement de dépendance.
+name: Sécurité
+on:
+  push:
+    branches: [main]
+    paths: ["requirements.txt", "pyproject.toml", "excel2suso/web/static/integrite.json", "extension/**",
+            "excel2suso/web/serveur.py", "tests/extension_securite.mjs", "tests/serveur_securite.py",
+            ".github/workflows/securite.yml"]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Vulnérabilités connues des dépendances (pip-audit)
+        # échec si une vulnérabilité a déjà un correctif publié ; les autres sont seulement signalées
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt --progress-spinner off -f json -o audit.json || true
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("audit.json"))
+          deps = d["dependencies"] if isinstance(d, dict) else d
+          corrigeables = []
+          for p in deps:
+              for v in p.get("vulns", []):
+                  print(f"{p['name']} {p['version']} : {v['id']} (correctif : {', '.join(v.get('fix_versions') or []) or 'aucun encore'})")
+                  if v.get("fix_versions"):
+                      corrigeables.append(v["id"])
+          if corrigeables:
+              sys.exit("Vulnérabilités avec correctif disponible : " + ", ".join(corrigeables) + " — relever la version minimale.")
+          print("Aucune vulnérabilité corrigeable.")
+          PY
+      - name: Pyodide et roues de l'application web : empreintes SHA-256
+        run: python -m excel2suso.web.pyodide_local /tmp/pyodide
+      - name: Tests d'intrusion (extension et serveur)
+        run: |
+          node tests/extension_securite.mjs
+          pip install -r requirements.txt
+          python tests/serveur_securite.py

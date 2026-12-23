@@ -16,8 +16,16 @@ La traduction automatique s'exécute entièrement sur votre ordinateur. excel2su
 ## Mots de passe
 
 - Le mot de passe n'est **jamais** écrit dans un fichier d'excel2suso. S'il est gardé (case « Se souvenir du mot de passe »), c'est chiffré, par le trousseau du système ou par le navigateur, et il est **oublié après 2 jours sans utilisation**.
-- Sur demande, il est confié au **trousseau sécurisé du système** : Gestionnaire d'identification Windows ou Trousseau macOS. Décocher la case l'en retire.
+- Application de bureau : il est confié au **trousseau sécurisé du système** (Gestionnaire d'identification Windows, Trousseau macOS ou Secret Service). Application web : il est chiffré (AES-GCM) avec une clé que le navigateur crée et ne peut pas exporter. Décocher la case l'efface aussitôt.
 - En ligne de commande, il est demandé au clavier, ou lu dans la variable d'environnement `SUSO_PASSWORD`.
+
+## Application web et extension
+
+- **Python dans le navigateur vérifié** : Pyodide et les roues (openpyxl, pdfminer.six, pdfplumber) sont servis par le site de l'application lui-même, jamais par un CDN au moment de l'usage. Chaque fichier est comparé à son empreinte SHA-256 au déploiement, par le serveur `excel2suso-web` et par le navigateur (fichier `integrite.json`) ; un fichier altéré est refusé.
+- **Politique de sécurité du contenu (CSP)** : l'application n'exécute que ses propres scripts, ne joint que sa propre adresse, et n'autorise que le script de l'aperçu interactif, désigné par son empreinte.
+- **Extension** : elle ne joint que les adresses que vous autorisez une à une. Une application locale (`excel2suso-web` sur `localhost`) doit être **appairée** une fois : la fenêtre « Appairer une application locale » indique son adresse et son port ; une autre page locale ne peut pas utiliser l'extension. Le bouton de l'extension liste les applications appairées et permet de les retirer.
+- **Fichiers publiés** : chaque version est accompagnée de `SHA256SUMS-windows.txt` et `SHA256SUMS-python.txt`. Vérifiez par exemple sous Windows : `Get-FileHash excel2suso-windows.zip` ; la valeur doit être celle du fichier d'empreintes.
+- **Signaler une faille** : voir [SECURITY.md](https://github.com/pinger1234/excel2suso/blob/main/SECURITY.md) (signalement privé, sans détail dans une issue publique).
 
 ## Données conservées sur le poste
 

@@ -265,6 +265,13 @@ def application_web():
     shutil.copytree(RACINE / "excel2suso" / "interface" / "ressources" / "polices", dest / "polices")
     sw = dest / "sw.js"
     sw.write_text(sw.read_text(encoding="utf-8").replace("__VERSION__", __version__), encoding="utf-8")
+    # politique de sécurité : empreinte du script de l'aperçu (même calcul que Apercu.empreinte_script)
+    import base64
+    import hashlib
+    script = "\n" + (RACINE / "excel2suso" / "moteur" / "ressources" / "apercu.js").read_text(encoding="utf-8") + "\n"
+    empreinte = "sha256-" + base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
+    index = dest / "index.html"
+    index.write_text(index.read_text(encoding="utf-8").replace("__APERCU__", empreinte), encoding="utf-8")
     sys.path.insert(0, str(RACINE))
     import importlib.util
     spec = importlib.util.spec_from_file_location("_zip_moteur", RACINE / "excel2suso" / "web" / "empaquetage.py")

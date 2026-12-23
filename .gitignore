@@ -12,3 +12,6 @@ site/app/
 site/extension/
 /web_*.png
 site/telechargements/
+
+# Pyodide préparé au déploiement (python -m excel2suso.web.pyodide_local)
+site/app/pyodide/
