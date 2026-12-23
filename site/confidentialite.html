@@ -32,7 +32,7 @@
     <li><strong>Aucune collecte par l'auteur.</strong> excel2suso n'envoie rien à son auteur : ni compte, ni statistiques d'usage, ni rapport d'erreur, ni publicité, ni pisteur.</li>
     <li><strong>Vos données restent chez vous.</strong> Questionnaires, réglages et brouillons sont conservés sur votre ordinateur ou dans votre navigateur.</li>
     <li><strong>Un seul destinataire : votre serveur Survey Solutions.</strong> Le contenu d'un questionnaire ne part que vers le Designer ou le serveur Headquarters dont vous indiquez l'adresse, et seulement quand vous le demandez.</li>
-    <li><strong>Votre mot de passe n'est jamais enregistré</strong>, sauf si vous le confiez vous-même au trousseau sécurisé de votre système (application de bureau).</li>
+    <li><strong>Votre mot de passe n'est jamais écrit en clair.</strong> Si la case « Se souvenir du mot de passe » est cochée, il est gardé chiffré sur votre appareil et <strong>oublié après 2 jours sans utilisation</strong>.</li>
   </ul></div>
 
   <h2 id="sommaire">Sommaire</h2>
@@ -68,7 +68,7 @@
     <li><strong>Vos questionnaires</strong> sont édités et vérifiés dans votre navigateur, par le moteur d'excel2suso qui s'y exécute. Ils ne sont pas envoyés au site qui héberge l'application.</li>
     <li><strong>Les fichiers que vous ouvrez ou enregistrez</strong> passent directement de votre ordinateur au navigateur, et inversement.</li>
     <li><strong>Vos réglages</strong> (adresses des serveurs, identifiant, thème, dernier questionnaire) et <strong>vos questionnaires récents</strong> (au plus huit, avec leurs images) sont gardés dans le stockage de votre navigateur, pour les rouvrir et travailler sans connexion.</li>
-    <li><strong>Votre mot de passe</strong> reste en mémoire le temps de la session. Il n'est jamais écrit dans le stockage du navigateur.</li>
+    <li><strong>Votre mot de passe</strong> reste en mémoire le temps de la session. Si la case « Se souvenir du mot de passe » est cochée, il est aussi gardé dans ce navigateur, chiffré (AES-GCM) avec une clé que le navigateur crée et ne peut pas exporter, puis effacé après 2 jours sans utilisation. Il n'est jamais envoyé ailleurs qu'au serveur que vous indiquez.</li>
   </ul>
 
   <h3>Extension du navigateur</h3>
@@ -113,7 +113,7 @@
     <thead><tr><th>Donnée</th><th>Emplacement</th><th>Durée</th></tr></thead>
     <tbody>
       <tr><td>Réglages de l'application de bureau</td><td>Fichier <code>.excel2suso.json</code> dans votre dossier personnel (sans mot de passe)</td><td>Jusqu'à ce que vous le supprimiez</td></tr>
-      <tr><td>Mot de passe (si vous cochez « Mémoriser le mot de passe dans le trousseau sécurisé du système »)</td><td>Gestionnaire d'identification de Windows ou Trousseau de macOS</td><td>Jusqu'à ce que vous décochiez la case</td></tr>
+      <tr><td>Mot de passe du Designer ou de Headquarters (case « Se souvenir du mot de passe » cochée)</td><td>Application de bureau : Gestionnaire d'identification de Windows, Trousseau de macOS ou Secret Service. Application web : stockage du navigateur (IndexedDB), chiffré</td><td>2 jours après sa dernière utilisation, ou dès que vous décochez la case</td></tr>
       <tr><td>Modules de traduction</td><td>Dossier <code>.excel2suso/langues</code></td><td>Jusqu'à leur désinstallation</td></tr>
       <tr><td>Réglages et questionnaires récents de l'application web</td><td>Stockage du navigateur (localStorage, IndexedDB), propre au site</td><td>Les huit derniers questionnaires, jusqu'à l'effacement des données du site</td></tr>
       <tr><td>Application web hors ligne</td><td>Cache du navigateur (service worker)</td><td>Jusqu'à la prochaine mise à jour ou à l'effacement des données du site</td></tr>

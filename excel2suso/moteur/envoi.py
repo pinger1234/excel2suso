@@ -26,6 +26,8 @@ class Envoi:
         self.progression = progression or (lambda k, n: None)
         self.annule = annule or (lambda: False)
         self.journal = journal or getattr(client, "journal", None) or (lambda message: None)
+        self.restes_supprimes = 0
+        self._temporaire = None
         if journal:
             client.journal = journal
 
@@ -63,6 +65,8 @@ class Envoi:
                 raise ErreurDesigner(f"Arrêt ({ou}) : {e}\n{k}/{total} commandes passées.") from None
             k += 1
             self.progression(k, total)
+        if self.mode in ("nouveau", "remplacer"):
+            self._balayer_restes(etapes, couverture)
         for etape in apres:   # suppression de la section temporaire : sans gravité si elle échoue
             try:
                 self.client.executer(etape)
@@ -111,7 +115,7 @@ class Envoi:
         """Étapes qui vident le questionnaire (sauf la page de couverture elle-même et les scénarios).
 
         Une section temporaire est créée d'abord : le Designer refuse de supprimer la dernière section."""
-        temporaire = str(uuid.uuid4())
+        temporaire = self._temporaire = str(uuid.uuid4())
         avant = [self._etape("AddGroup", groupId=temporaire, title="excel2suso (temporaire)", variableName=None,
                              condition="", hideIfDisabled=False, isRoster=False, rosterSizeQuestionId=None,
                              rosterSizeSource="Question", fixedRosterTitles=None, rosterTitleQuestionId=None,
@@ -136,6 +140,86 @@ class Envoi:
                 avant.append(self._etape(type_, **{champ: lire_cle(x, champ_id)}))
         apres = [self._etape("DeleteGroup", groupId=temporaire)]
         return avant, apres
+
+    # ------------------------------------------------------------ restes de l'ancienne version
+    ANNEXES = {   # clé de la description du Designer -> (champ de l'identifiant, commande, champ de la commande)
+        "macros": ("itemId", "DeleteMacro", "macroId"),
+        "lookupTables": ("itemId", "DeleteLookupTable", "lookupTableId"),
+        "translations": ("translationId", "DeleteTranslation", "translationId"),
+        "categories": ("categoriesId", "DeleteCategories", "categoriesId"),
+        "attachments": ("attachmentId", "DeleteAttachment", "attachmentId"),
+        "criticalityConditions": ("id", "DeleteCriticalRule", "id"),
+    }
+    ENVOIS = {"AddMacro": ("macros", "macroId"), "AddLookupTable": ("lookupTables", "lookupTableId"),
+              "AddCriticalRule": ("criticalityConditions", "id"), "categories": ("categories", "categoriesId"),
+              "translation": ("translations", "translationId"), "attachment": ("attachments", "attachmentId"),
+              "updateLookupTable": ("lookupTables", "lookupTableId")}
+
+    @staticmethod
+    def _n(identifiant):
+        return str(identifiant or "").replace("-", "").lower()
+
+    def _envoyes(self, etapes, couverture):
+        """Identifiants créés par cet envoi : sections, éléments de la couverture, annexes."""
+        sections, couv = set(), set()
+        annexes = {cle: set() for cle in self.ANNEXES}
+        cle_couv = self._n(couverture)
+        for e in etapes:
+            c = e.commande
+            parent = c.get("parentGroupId", c.get("parentId"))
+            ident = c.get("groupId") or c.get("questionId") or c.get("entityId")
+            if e.type == "AddGroup" and not parent:
+                sections.add(self._n(c["groupId"]))
+            elif cle_couv and ident and self._n(parent) == cle_couv and e.type.startswith("Add"):
+                couv.add(self._n(ident))
+            genre = self.ENVOIS.get(e.envoi["endpoint"] if e.envoi else e.type)
+            if genre and c.get(genre[1]):
+                annexes[genre[0]].add(self._n(c[genre[1]]))
+        return sections, couv, annexes
+
+    def _balayer_restes(self, etapes, couverture):
+        """Après l'envoi, relit le questionnaire et supprime ce qui n'a pas été envoyé cette fois : sections,
+        éléments de la couverture et annexes d'une version précédente qui auraient échappé au nettoyage
+        (le questionnaire ne garde ainsi ni doublon ni reste, sans qu'il faille le supprimer à la main)."""
+        try:
+            infos = self.client.infos(self.qid)
+        except ErreurDesigner as e:
+            self.journal(f"Contrôle des restes impossible ({e}).")
+            return
+        sections, couv, annexes = self._envoyes(etapes, couverture)
+        temporaire = self._n(self._temporaire)
+        restes = []
+        for c in lire_cle(infos, "chapters", defaut=[]) or []:
+            cid = self._n(lire_cle(c, "itemId"))
+            if not lire_cle(c, "isCover") and cid not in sections and cid != temporaire:
+                restes.append((self._etape("DeleteGroup", groupId=lire_cle(c, "itemId")),
+                               f"section « {lire_cle(c, 'title') or cid} »"))
+        if couverture:
+            suppression = {"group": ("DeleteGroup", "groupId"), "question": ("DeleteQuestion", "questionId"),
+                           "variable": ("DeleteVariable", "entityId"), "static": ("DeleteStaticText", "entityId")}
+            for genre, eid in self.client.elements_de_section(self.qid_guid, couverture):
+                if self._n(eid) not in couv:
+                    type_, champ = suppression[genre]
+                    restes.append((self._etape(type_, **{champ: eid}), "élément de la couverture"))
+        for cle, (champ_id, type_, champ) in self.ANNEXES.items():
+            for x in lire_cle(infos, cle, defaut=[]) or []:
+                xid = lire_cle(x, champ_id)
+                if xid and self._n(xid) not in annexes[cle]:
+                    nom = lire_cle(x, "name") or lire_cle(x, "message") or xid
+                    restes.append((self._etape(type_, **{champ: xid}), f"« {nom} »"))
+        if not restes:
+            return
+        supprimes = []
+        for etape, quoi in restes:
+            try:
+                self.client.executer(etape)
+                supprimes.append(quoi)
+            except ErreurDesigner as e:
+                self.journal(f"Reste de l'ancienne version non supprimé ({quoi}) : {e}")
+        self.restes_supprimes = len(supprimes)
+        if supprimes:
+            self.journal(f"{len(supprimes)} reste(s) de l'ancienne version supprimé(s) : " + ", ".join(supprimes[:8])
+                         + (" …" if len(supprimes) > 8 else ""))
 
     @staticmethod
     def _annexes_existantes(infos):

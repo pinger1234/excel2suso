@@ -159,7 +159,7 @@ excel2suso-web
 </table></div>
 <h2 id="securite">Sécurité<a class="ancre" href="#securite" title="Lien vers cette section">#</a></h2>
 <ul>
-<li>Le mot de passe du Designer est transmis avec chaque demande et n'est <strong>jamais enregistré</strong>, ni par le navigateur, ni par l'extension, ni par le serveur. Seuls l'adresse du Designer et l'identifiant sont mémorisés dans le navigateur.</li>
+<li>Le mot de passe du Designer et de Headquarters est transmis avec chaque demande ; ni l'extension ni le serveur ne l'enregistrent. Si la case <strong>Se souvenir du mot de passe sur cet appareil</strong> est cochée (par défaut), le navigateur le garde <strong>chiffré</strong> (AES-GCM, clé non exportable créée par le navigateur) et l'<strong>oublie après 2 jours sans utilisation</strong> ; chaque connexion réussie repousse l'échéance. Décocher la case l'efface aussitôt.</li>
 <li>L'extension n'accepte que les demandes des pages de l'application excel2suso, et ne joint que les adresses autorisées.</li>
 <li>Le serveur n'écrit aucun journal des requêtes, refuse les noms d'hôte inconnus et n'accepte que des requêtes JSON, ce qui bloque les appels venus d'autres sites.</li>
 <li>Hors ligne, vos classeurs ne quittent pas le navigateur.</li>

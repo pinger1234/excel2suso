@@ -168,10 +168,8 @@ class Gestionnaire(BaseHTTPRequestHandler):
         try:
             if chemin.startswith("/api/moteur/"):
                 return self._json(_moteur(chemin.rsplit("/", 1)[-1], d))
-            if chemin == "/api/connexion":
-                return self._json(taches.connexion(d))
-            if chemin == "/api/hq/lister":
-                return self._json(taches.lister_hq(d))
+            if chemin[len("/api/"):] in taches.COURTES:
+                return self._json(taches.COURTES[chemin[len("/api/"):]](d))
             nom = chemin[len("/api/"):]
             if nom in taches.TACHES:
                 fonction = taches.TACHES[nom]

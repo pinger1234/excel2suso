@@ -339,7 +339,7 @@ Pour un questionnaire **importé sur votre serveur Headquarters**, même s'il n'
 
   `--espace NOM` choisit un autre espace de travail.
 
-**Compte à utiliser** : de préférence un compte **administrateur** du serveur ; à défaut un compte **utilisateur API** de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API). Les comptes superviseur, enquêteur ou observateur n'ont pas accès à ces API. Le mot de passe n'est jamais enregistré.
+**Compte à utiliser** : de préférence un compte **administrateur** du serveur ; à défaut un compte **utilisateur API** de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API). Les comptes superviseur, enquêteur ou observateur n'ont pas accès à ces API. Le mot de passe est gardé chiffré 2 jours au plus après sa dernière utilisation si la case **Se souvenir du mot de passe** est cochée. Le champ **Rechercher** filtre la liste des questionnaires.
 
 **Ce qui est repris dans tous les cas** : sections, rosters, toutes les sortes de questions et leurs options, conditions, validations (avec leur gravité), instructions, étiquettes, masques, cascades, liaisons, listes de réponses complètes, listes de catégories réutilisables, variables calculées, textes statiques, macros avec leur contenu, règles critiques, et la traduction des textes des questions et des réponses.
 
@@ -493,7 +493,7 @@ Les lignes en erreur sont surlignées : leur numéro porte ⚠, et le message s'
 
 La page se remplit en quatre étapes numérotées.
 
-1. **Connexion** : adresse du Designer, identifiant et mot de passe. **Tester la connexion** vérifie les identifiants sans rien envoyer. L'adresse et l'identifiant sont mémorisés. Le mot de passe n'est **jamais** écrit dans un fichier d'excel2suso ; si le module `keyring` est installé, la case **Mémoriser le mot de passe dans le trousseau sécurisé du système** le confie au Gestionnaire d'identification Windows (ou au Trousseau macOS). Décocher la case l'en retire au prochain envoi.
+1. **Connexion** : adresse du Designer, identifiant et mot de passe. **Tester la connexion** vérifie les identifiants sans rien envoyer. L'adresse et l'identifiant sont mémorisés. Le mot de passe n'est **jamais** écrit dans un fichier d'excel2suso ; si le module `keyring` est installé, la case **Se souvenir du mot de passe sur cet ordinateur** (cochée par défaut) le confie au Gestionnaire d'identification Windows, au Trousseau macOS ou au Secret Service. Il est **oublié après 2 jours sans utilisation** (chaque connexion réussie repousse l'échéance) ; décocher la case l'efface aussitôt.
 2. **Destination** : trois cartes à choisir.
    - **Nouveau questionnaire** : titre et variable. La variable est proposée à partir du titre.
    - **Mettre à jour** : remplace le contenu ; une confirmation est demandée.

@@ -15,7 +15,7 @@ La traduction automatique s'exécute entièrement sur votre ordinateur. excel2su
 
 ## Mots de passe
 
-- Le mot de passe n'est **jamais** écrit dans un fichier d'excel2suso.
+- Le mot de passe n'est **jamais** écrit dans un fichier d'excel2suso. S'il est gardé (case « Se souvenir du mot de passe »), c'est chiffré, par le trousseau du système ou par le navigateur, et il est **oublié après 2 jours sans utilisation**.
 - Sur demande, il est confié au **trousseau sécurisé du système** : Gestionnaire d'identification Windows ou Trousseau macOS. Décocher la case l'en retire.
 - En ligne de commande, il est demandé au clavier, ou lu dans la variable d'environnement `SUSO_PASSWORD`.
 

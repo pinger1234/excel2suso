@@ -1,0 +1,26 @@
+# Application de bureau sans écran (Qt « offscreen ») et mise à jour d'un questionnaire, avec le faux Designer
+# et le faux Headquarters : mot de passe gardé 2 jours, classeur lié à son questionnaire, recherche, aucun doublon.
+name: Application de bureau
+on:
+  push:
+    branches: [main]
+    paths: ["excel2suso/**", "tests/bureau_test.py", "tests/mise_a_jour_test.py", "tests/faux_*.py",
+            "tests/apercu_banc.py", ".github/workflows/bureau.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bureau:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[tout]"
+      - name: Mise à jour d'un questionnaire (aucun doublon, aucun reste)
+        run: python tests/mise_a_jour_test.py
+      - name: Application de bureau (mot de passe, lien classeur-questionnaire, recherche)
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python tests/bureau_test.py

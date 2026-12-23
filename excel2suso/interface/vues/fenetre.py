@@ -598,8 +598,10 @@ class FenetrePrincipale(QMainWindow):
         self._fil_import = FilImport(lambda progression: importer_depuis_designer(url, login, mdp, qid, dossier,
                                                                                   progression))
         self._fil_import.avancement.connect(self._progression.avancer)
-        self._fil_import.termine.connect(lambda projet, rapport: self._import_designer_termine(chemin, qid, projet,
-                                                                                               rapport))
+        memoire = dialogue.memoire
+        self._fil_import.termine.connect(lambda projet, rapport: (memoire.apres_connexion(),
+                                                                  self._import_designer_termine(chemin, qid, projet,
+                                                                                                rapport)))
         self._fil_import.echec.connect(self._import_echoue)
         self._fil_import.start()
         self._progression.show()
@@ -611,8 +613,7 @@ class FenetrePrincipale(QMainWindow):
         self.document.rapport_import = rapport
         self._ecrire(chemin)
         self._apres_chargement()
-        self.reglages["last_questionnaire"] = qid
-        self.reglages.enregistrer()
+        self.pages["envoi"]._lier(qid)          # ce classeur met désormais à jour ce questionnaire
         self.pages["envoi"].qid.setText(qid)
         self.pages["envoi"].choisir_mode("remplacer")
         self.afficher("questions")

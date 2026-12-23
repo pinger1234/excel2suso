@@ -118,6 +118,37 @@ class ClientDesigner:
                                     or f"HTTP {r.status_code} sur {r.url}"))
         return m.group(1)
 
+    def questionnaires(self, recherche="", maximum=500):
+        """Questionnaires du compte (les siens et ceux partagés avec lui), les plus récents d'abord, filtrés par
+        le titre : [{"id", "titre", "date", "proprietaire"}]. Même liste que celle de Headquarters à l'import."""
+        sortie, page, taille = [], 1, 128
+        while len(sortie) < maximum:
+            r = self._get(f"{self.url}/api/hq/v3/questionnaires", headers={"Accept": "application/json"},
+                          params={"filter": recherche or "", "sortOrder": "", "pageIndex": page, "pageSize": taille})
+            if r.status_code != 200:
+                raise ErreurDesigner(f"liste des questionnaires indisponible (HTTP {r.status_code})")
+            j = r.json()
+            items = lire_cle(j, "items", defaut=[]) or []
+            for x in items:
+                sortie.append({"id": str(lire_cle(x, "id") or "").replace("-", ""), "titre": lire_cle(x, "title") or "",
+                               "date": (lire_cle(x, "lastModifiedDate", "lastEntryDate") or "")[:16].replace("T", " "),
+                               "proprietaire": lire_cle(x, "ownerName") or ""})
+            total = lire_cle(j, "totalCount", defaut=len(sortie)) or 0
+            if not items or page * taille >= total:
+                break
+            page += 1
+        sortie.sort(key=lambda q: q["date"], reverse=True)
+        return sortie[:maximum]
+
+    def homonymes(self, titre):
+        """Questionnaires du compte qui portent déjà ce titre (casse et espaces ignorés)."""
+        cle = " ".join((titre or "").split()).lower()
+        try:
+            return [q for q in self.questionnaires(" ".join((titre or "").split()))
+                    if " ".join(q["titre"].split()).lower() == cle]
+        except ErreurDesigner:
+            return []
+
     def infos(self, qid):
         """Description du questionnaire : sections, macros, tables, traductions, catégories, images, règles."""
         r = self._get(f"{self.url}/api/questionnaire/get/{qid}", headers={"Accept": "application/json"})

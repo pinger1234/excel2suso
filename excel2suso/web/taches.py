@@ -21,6 +21,15 @@ def lister_hq(d):
     return {"questionnaires": lister_headquarters(d["url"], d.get("espace") or "primary", d["login"], d["mdp"])}
 
 
+def lister_designer(d):
+    from excel2suso.interface.modeles.envoi import lister_designer as lister
+    return {"questionnaires": lister(d["url"], d["login"], d["mdp"], d.get("recherche", ""))}
+
+
+# appels courts (réponse immédiate, sans suivi) : serveur excel2suso-web et moteur du navigateur
+COURTES = {"connexion": connexion, "hq/lister": lister_hq, "designer/lister": lister_designer}
+
+
 def _projet_valide(d, esp):
     from excel2suso.moteur.validation import Validateur
     return Validateur(pont.projet_depuis_etat(d["etat"], esp.dossier)).valider()
@@ -39,14 +48,14 @@ def envoi(d, t):
                 t.max = v[0]
             elif genre == "progress":
                 t.progres = v[0]
-            elif genre in ("qid", "link"):
+            elif genre in ("qid", "link", "homonymes"):
                 infos[genre] = v[0]
             elif genre == "compilation":
                 infos["compilation"] = pont.compilation_json(v[0], d["etat"], esp.dossier)
             elif genre == "done":
-                t.ok = bool(v[0])
+                t.ok = None if v[0] is None else bool(v[0])     # None : envoi suspendu (homonyme)
         cible = {"mode": d.get("mode", "nouveau"), "title": d.get("titre", ""), "variable": d.get("variable", ""),
-                 "public": bool(d.get("public")), "qid": d.get("qid", "")}
+                 "public": bool(d.get("public")), "qid": d.get("qid", ""), "forcer": bool(d.get("forcer"))}
         ProcessusEnvoi(d["url"], d["login"], d["mdp"], cible, valide, poster, annule=t.arret.is_set,
                        compiler=d.get("compiler", True)).executer()
         return infos

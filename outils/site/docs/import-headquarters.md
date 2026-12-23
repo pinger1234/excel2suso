@@ -28,7 +28,7 @@ excel2suso enquete.xlsx --depuis-headquarters https://monserveur.mysurvey.soluti
 
 ## Compte à utiliser
 
-De préférence un compte **administrateur** du serveur ; à défaut, un compte **utilisateur API** de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API). Les comptes superviseur, enquêteur et observateur n'ont pas accès aux interfaces nécessaires. Le mot de passe n'est jamais enregistré.
+De préférence un compte **administrateur** du serveur ; à défaut, un compte **utilisateur API** de l'espace de travail (Headquarters → Équipes et rôles → Utilisateurs API). Les comptes superviseur, enquêteur et observateur n'ont pas accès aux interfaces nécessaires. Le mot de passe est gardé chiffré 2 jours au plus après sa dernière utilisation si la case **Se souvenir du mot de passe** est cochée, jamais sinon. Le champ **Rechercher** filtre la liste des questionnaires (titre, variable, version, identifiant ; accents et majuscules ignorés).
 
 !!! note "Aucune connexion de tablette"
     excel2suso utilise uniquement les interfaces publiques et le site de Headquarters. Il ne se fait jamais passer pour une tablette d'enquêteur ou de superviseur.

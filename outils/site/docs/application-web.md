@@ -60,7 +60,7 @@ L'application s'ouvre à l'adresse `http://localhost:8765`, avec toutes les fonc
 
 ## Sécurité
 
-- Le mot de passe du Designer est transmis avec chaque demande et n'est **jamais enregistré**, ni par le navigateur, ni par l'extension, ni par le serveur. Seuls l'adresse du Designer et l'identifiant sont mémorisés dans le navigateur.
+- Le mot de passe du Designer et de Headquarters est transmis avec chaque demande ; ni l'extension ni le serveur ne l'enregistrent. Si la case **Se souvenir du mot de passe sur cet appareil** est cochée (par défaut), le navigateur le garde **chiffré** (AES-GCM, clé non exportable créée par le navigateur) et l'**oublie après 2 jours sans utilisation** ; chaque connexion réussie repousse l'échéance. Décocher la case l'efface aussitôt.
 - L'extension n'accepte que les demandes des pages de l'application excel2suso, et ne joint que les adresses autorisées.
 - Le serveur n'écrit aucun journal des requêtes, refuse les noms d'hôte inconnus et n'accepte que des requêtes JSON, ce qui bloque les appels venus d'autres sites.
 - Hors ligne, vos classeurs ne quittent pas le navigateur.

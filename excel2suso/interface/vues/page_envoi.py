@@ -13,7 +13,7 @@ from excel2suso.moteur.constantes import DESIGNER_URL
 from ..modeles.champs import SYMBOLES_TYPES
 from ..modeles.envoi import ProcessusEnvoi, compiler_seul, tester_connexion
 from ..modeles.outils import extraire_id_questionnaire, suggerer_variable
-from .composants import Carte, CarteCliquable, Puce, bouton, confirmer, etiquette
+from .composants import Carte, CarteCliquable, CaseMemoire, Puce, bouton, confirmer, etiquette
 
 MODES = [
     ("nouveau", "✚", "Nouveau questionnaire", "Crée un questionnaire dans votre compte."),
@@ -102,16 +102,7 @@ class PageEnvoi(QScrollArea):
         formulaire.addRow("Identifiant", self.login)
         formulaire.addRow("Mot de passe", self.mdp)
         carte.corps.addLayout(formulaire)
-        from ..modeles import trousseau
-        self.memoriser = QCheckBox("Mémoriser le mot de passe dans le trousseau sécurisé du système")
-        self.memoriser.setToolTip("Gestionnaire d'identification Windows (ou Trousseau macOS). "
-                                  "Le mot de passe n'est jamais écrit dans un fichier d'excel2suso.")
-        self.memoriser.setVisible(trousseau.disponible())
-        memorise = trousseau.lire(self.url.text().strip(), self.login.text().strip())
-        if memorise:
-            self.mdp.setText(memorise)
-            self.memoriser.setChecked(True)
-        self.mdp.setPlaceholderText("Jamais enregistré" if not trousseau.disponible() else "")
+        self.memoriser = CaseMemoire(reglages, self.url, self.login, self.mdp)
         carte.corps.addWidget(self.memoriser)
         ligne = QHBoxLayout()
         self.b_tester = bouton("Tester la connexion", rappel=self.tester)
@@ -154,12 +145,14 @@ class PageEnvoi(QScrollArea):
         self.zone_existant = QWidget()
         fe = QFormLayout(self.zone_existant)
         fe.setContentsMargins(0, 8, 0, 0)
-        self.qid = QLineEdit(reglages.get("last_questionnaire", ""))
+        self.qid = QLineEdit()
         self.qid.setPlaceholderText("Collez le lien du questionnaire (…/q/details/…) ou son identifiant")
         self.qid.textChanged.connect(self._maj_etat)
         self.puce_qid = Puce()
         ligne_qid = QHBoxLayout()
         ligne_qid.addWidget(self.qid, 1)
+        ligne_qid.addWidget(bouton("Choisir…", rappel=self.choisir_questionnaire,
+                                   info="Liste de vos questionnaires du Designer, avec recherche"))
         ligne_qid.addWidget(self.puce_qid)
         fe.addRow("Questionnaire", ligne_qid)
         carte.corps.addWidget(self.zone_existant)
@@ -227,7 +220,9 @@ class PageEnvoi(QScrollArea):
         for champ in (self.url, self.login, self.mdp, self.titre_q, self.variable_q):
             champ.textChanged.connect(self._maj_etat)
         self.mdp.returnPressed.connect(self.envoyer)
-        self.choisir_mode("remplacer" if self.qid.text() else "nouveau")
+        self._classeur = None
+        self._homonymes = None
+        self.choisir_mode("nouveau")
 
     @staticmethod
     def _titre_etape(numero, titre):
@@ -303,8 +298,64 @@ class PageEnvoi(QScrollArea):
         if not self.titre_q.text() and self.fenetre.document.chemin:
             self.titre_q.setText(Path(self.fenetre.document.chemin).stem.replace("_", " "))
             self._titre_modifie(self.titre_q.text())
+        cle = self._cle_classeur()
+        if cle != self._classeur:          # autre classeur : son propre questionnaire du Designer
+            self._classeur = cle
+            lie = (self.fenetre.reglages.get("questionnaires_lies") or {}).get(cle or "")
+            self.qid.setText(lie or "")
+            self.choisir_mode("remplacer" if lie else "nouveau")
         self._remplir_arbre(rapport)
         self._maj_etat()
+
+    # ------------------------------------------------------------ questionnaire lié au classeur
+    def _cle_classeur(self):
+        chemin = getattr(self.fenetre.document, "chemin", None)
+        return str(Path(chemin).resolve()) if chemin else None
+
+    def _lier(self, qid):
+        """Retient le questionnaire du Designer de ce classeur : les envois suivants le mettent à jour."""
+        cle = self._cle_classeur()
+        if not (cle and qid):
+            return
+        lies = dict(self.fenetre.reglages.get("questionnaires_lies") or {})
+        lies[cle] = qid
+        if len(lies) > 200:
+            lies = dict(list(lies.items())[-200:])
+        self.fenetre.reglages["questionnaires_lies"] = lies
+        self.fenetre.reglages["last_questionnaire"] = qid
+        self.fenetre.reglages.enregistrer()
+
+    def choisir_questionnaire(self):
+        from .import_pdf import choisir_dans_designer
+        q = choisir_dans_designer(self, self.url.text().strip(), self.login.text().strip(), self.mdp.text(),
+                                  self.etat_envoi)
+        if q:
+            self.qid.setText(q["id"])
+
+    def _proposer_homonyme(self, memes):
+        """Un questionnaire du compte porte déjà ce titre : le mettre à jour, en créer un second, ou rien."""
+        from PySide6.QtWidgets import QMessageBox
+        q = memes[0]
+        boite = QMessageBox(self)
+        boite.setWindowTitle("Questionnaire déjà présent")
+        boite.setIcon(QMessageBox.Question)
+        boite.setText(f"Votre compte Designer a déjà un questionnaire « {q['titre']} »"
+                      + (f" (modifié le {q['date']})" if q.get("date") else "") + ".")
+        boite.setInformativeText("Le mettre à jour avec ce classeur évite d'avoir deux copies. "
+                                 "Son contenu sera remplacé ; ses scénarios de test sont conservés.")
+        b_maj = boite.addButton("Mettre à jour ce questionnaire", QMessageBox.AcceptRole)
+        b_creer = boite.addButton("Créer un second questionnaire", QMessageBox.DestructiveRole)
+        boite.addButton("Annuler", QMessageBox.RejectRole)
+        boite.setDefaultButton(b_maj)
+        boite.exec()
+        if boite.clickedButton() is b_maj:
+            self.qid.setText(q["id"])
+            self.choisir_mode("remplacer")
+            self._lancer({"mode": "remplacer", "qid": q["id"]})
+        elif boite.clickedButton() is b_creer:
+            self._lancer({"mode": "nouveau", "title": self.titre_q.text().strip(),
+                          "variable": self.variable_q.text().strip(), "public": self.public.isChecked(),
+                          "forcer": True})
 
     def _remplir_arbre(self, rapport):
         self.arbre.clear()
@@ -341,6 +392,8 @@ class PageEnvoi(QScrollArea):
         self.fil_test.start()
 
     def _resultat_test(self, ok, message):
+        if ok:
+            self.memoriser.apres_connexion()
         self.puce_connexion.definir(("✓ " if ok else "✗ ") + ("Connecté" if ok else "Échec"), "ok" if ok else "err")
         self.puce_connexion.setToolTip(message)
         if not ok:
@@ -364,13 +417,16 @@ class PageEnvoi(QScrollArea):
         reglages["designer"] = self.url.text().strip()
         reglages["login"] = self.login.text().strip()
         reglages.enregistrer()
-        self._trousseau()
         cible = {"mode": self.mode}
         if self.mode == "nouveau":
             cible.update(title=self.titre_q.text().strip(), variable=self.variable_q.text().strip(),
                          public=self.public.isChecked())
         else:
             cible["qid"] = self._qid()
+        self._lancer(cible)
+
+    def _lancer(self, cible):
+        self._homonymes = None
         self.journal.clear()
         self.journal.show()
         self.progression.setRange(0, 0)       # indéterminée jusqu'au nombre de commandes
@@ -415,8 +471,9 @@ class PageEnvoi(QScrollArea):
             self.lien = message[1]
         elif genre == "qid":
             self.qid.setText(message[1])
-            self.fenetre.reglages["last_questionnaire"] = message[1]
-            self.fenetre.reglages.enregistrer()
+            self._lier(message[1])
+        elif genre == "homonymes":
+            self._homonymes = message[1]
         elif genre == "compilation":
             self._compilation_envoi = message[1]
             self._afficher_compilation(message[1])
@@ -431,14 +488,20 @@ class PageEnvoi(QScrollArea):
         self.b_annuler.hide()
         self.progression.hide()
         self.b_ouvrir.setVisible(bool(self.lien))
+        if ok is None and self._homonymes:
+            self.fenetre.activite_fin(True, "Envoi suspendu", "Un questionnaire de même titre existe déjà.")
+            self._dernier_etat = "Un questionnaire de même titre existe déjà dans votre compte."
+            self._maj_etat()
+            self._proposer_homonyme(self._homonymes)
+            return
         if ok:
+            self.memoriser.apres_connexion()
             self._dernier_etat = "✓ Envoi terminé."
             self.fenetre.notifier("Questionnaire envoyé au Designer 🎉\ufe0e")
             if self.mode == "nouveau":
                 self.choisir_mode("remplacer")   # les envois suivants mettent à jour ce questionnaire
             elif self.mode == "remplacer":
-                self.fenetre.reglages["last_questionnaire"] = self._qid()
-                self.fenetre.reglages.enregistrer()
+                self._lier(self._qid())
         elif annule:
             self._dernier_etat = "Envoi arrêté. Le questionnaire est incomplet : relancez en mode « Mettre à jour »."
         else:
@@ -454,16 +517,6 @@ class PageEnvoi(QScrollArea):
             self.fenetre.activite_fin(False, "Envoi arrêté" if annule else "Envoi échoué",
                                       self._dernier_etat.lstrip("✗ "))
         self._maj_etat()
-
-    def _trousseau(self):
-        from ..modeles import trousseau
-        if not trousseau.disponible():
-            return
-        url, login = self.url.text().strip(), self.login.text().strip()
-        if self.memoriser.isChecked() and self.mdp.text():
-            trousseau.memoriser(url, login, self.mdp.text())
-        elif not self.memoriser.isChecked():
-            trousseau.oublier(url, login)
 
     # ------------------------------------------------------------ compilation
     def compiler(self):

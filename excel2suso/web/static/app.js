@@ -153,6 +153,141 @@
       setTimeout(function () { entree.select(); }, 0);
     }, 420);
   }
+  /* Mot de passe du Designer et de Headquarters gardé sur cet appareil, oublié après 2 jours sans utilisation :
+     chiffré (AES-GCM) avec une clé que le navigateur crée et range dans IndexedDB sans pouvoir l'exporter.
+     Chaque connexion réussie repousse l'échéance ; l'utilisateur peut décocher la case pour ne rien garder. */
+  var Secrets = (function () {
+    var DUREE = 2 * 24 * 3600 * 1000, BASE = "excel2suso-secrets";
+    var dispo = !!(window.indexedDB && window.crypto && crypto.subtle && window.isSecureContext);
+    function ouvrir() {
+      return new Promise(function (ok, ko) {
+        var r = indexedDB.open(BASE, 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore("cles"); r.result.createObjectStore("mdp"); };
+        r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); };
+      });
+    }
+    function op(magasin, mode, f) {
+      return ouvrir().then(function (db) {
+        return new Promise(function (ok, ko) {
+          var tx = db.transaction(magasin, mode), req = f(tx.objectStore(magasin));
+          tx.oncomplete = function () { db.close(); ok(req && req.result); };
+          tx.onerror = function () { db.close(); ko(tx.error); };
+        });
+      });
+    }
+    function cle() {
+      return op("cles", "readonly", function (st) { return st.get("aes"); }).then(function (k) {
+        if (k) return k;
+        return crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]).then(function (k2) {
+          return op("cles", "readwrite", function (st) { st.put(k2, "aes"); }).then(function () { return k2; });
+        });
+      });
+    }
+    function id(service, url, login) { return service + "|" + String(url || "").replace(/\/+$/, "") + "|" + login; }
+    function oublier(service, url, login) { return dispo ? op("mdp", "readwrite", function (st) { st.delete(id(service, url, login)); }).catch(function () {}) : Promise.resolve(); }
+    function garder(service, url, login, mdp) {
+      if (!dispo || !url || !login || !mdp) return Promise.resolve(false);
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return cle().then(function (c) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, c, new TextEncoder().encode(mdp)); })
+        .then(function (data) { return op("mdp", "readwrite", function (st) { st.put({ iv: iv, data: data, dernier: Date.now() }, id(service, url, login)); }); })
+        .then(function () { return true; }, function () { return false; });
+    }
+    function lire(service, url, login) {
+      if (!dispo || !url || !login) return Promise.resolve("");
+      var k = id(service, url, login);
+      return op("mdp", "readonly", function (st) { return st.get(k); }).then(function (e) {
+        if (!e) return "";
+        if (Date.now() - e.dernier > DUREE) return oublier(service, url, login).then(function () { return ""; });
+        return cle().then(function (c) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: e.iv }, c, e.data); })
+          .then(function (b) { return new TextDecoder().decode(b); });
+      }).catch(function () { return ""; });
+    }
+    function purger() {      // au démarrage : efface tout mot de passe arrivé à échéance
+      if (!dispo) return Promise.resolve();
+      return ouvrir().then(function (db) {
+        var tx = db.transaction("mdp", "readwrite"), cur = tx.objectStore("mdp").openCursor();
+        cur.onsuccess = function () { var c = cur.result; if (!c) return; if (Date.now() - c.value.dernier > DUREE) c.delete(); c.continue(); };
+        tx.oncomplete = function () { db.close(); };
+      }).catch(function () {});
+    }
+    return { disponible: dispo, lire: lire, garder: garder, oublier: oublier, purger: purger, DUREE: DUREE };
+  })();
+  Secrets.purger();
+  /* Case « Se souvenir du mot de passe » liée aux champs adresse, identifiant et mot de passe d'un formulaire. */
+  function caseMemoire(service, url, login, mdp) {
+    var c = h("input", { type: "checkbox" });
+    c.checked = Secrets.disponible && R.get("garder_mdp", true) !== false;
+    var el = h("label", { class: "case", hidden: !Secrets.disponible, title: "Gardé chiffré dans ce navigateur, jamais envoyé ailleurs. Chaque connexion repousse l'échéance ; après 2 jours sans utilisation, il est effacé et redemandé." },
+      c, "Se souvenir du mot de passe sur cet appareil (oublié après 2 jours sans utilisation)");
+    mdp.placeholder = Secrets.disponible ? "Gardé 2 jours au plus si la case est cochée" : "Jamais enregistré";
+    function remplir() { if (!mdp.value) Secrets.lire(service, url.value.trim(), login.value.trim()).then(function (m) { if (m && !mdp.value) { mdp.value = m; mdp.dispatchEvent(new Event("input")); } }); }
+    url.addEventListener("change", remplir); login.addEventListener("change", remplir); remplir();
+    c.addEventListener("change", function () { R.set("garder_mdp", c.checked); if (!c.checked) Secrets.oublier(service, url.value.trim(), login.value.trim()); });
+    return { el: el, case: c, apresConnexion: function () {
+      var u = url.value.trim(), l = login.value.trim();
+      return c.checked ? Secrets.garder(service, u, l, mdp.value) : Secrets.oublier(service, u, l);
+    } };
+  }
+
+  /* Liste avec recherche (questionnaires du Designer ou de Headquarters) : chaque mot tapé doit figurer,
+     accents et casse ignorés. onActive(élément) : double-clic ou Entrée. */
+  function sansAccents(t) { return String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function listeRecherche(invite, onActive) {
+    var elements = [], libelle = null, courant = -1, visibles = [];
+    var champ = h("input", { type: "search", placeholder: invite || "Rechercher un questionnaire (titre, variable, identifiant…)", "aria-label": "Rechercher dans la liste" });
+    var liste = h("ul", { class: "liste-recherche-items", role: "listbox", tabindex: "0", "aria-label": "Questionnaires" });
+    var compteur = etiquette("", "aide");
+    function dessiner() {
+      var mots = sansAccents(champ.value).split(/\s+/).filter(Boolean);
+      liste.innerHTML = ""; visibles = [];
+      elements.forEach(function (e, k) {
+        var cle = sansAccents([e.titre, e.variable, e.id, e.date, e.version, e.proprietaire].join(" "));
+        if (!mots.every(function (m) { return cle.indexOf(m) >= 0; })) return;
+        visibles.push(k);
+        var l = libelle(e);
+        var li = h("li", { role: "option", "aria-selected": k === courant ? "true" : "false", class: k === courant ? "choisi" : "",
+          onclick: function () { courant = k; dessiner(); }, ondblclick: function () { courant = k; if (onActive) onActive(e); } },
+          h("b", { texte: l[0] }), h("span", { class: "aide", texte: l[1] || "" }));
+        liste.appendChild(li);
+      });
+      if (visibles.length && visibles.indexOf(courant) < 0) { courant = visibles[0]; var p = liste.firstChild; p.classList.add("choisi"); p.setAttribute("aria-selected", "true"); }
+      if (!visibles.length) courant = -1;
+      compteur.textContent = !elements.length ? "" : mots.length ? visibles.length + " questionnaire(s) sur " + elements.length : elements.length + " questionnaire(s)";
+    }
+    function deplacer(d) { var i = visibles.indexOf(courant); if (!visibles.length) return; courant = visibles[Math.max(0, Math.min(visibles.length - 1, i + d))]; dessiner(); var c = liste.querySelector(".choisi"); if (c) c.scrollIntoView({ block: "nearest" }); }
+    function touche(ev) {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); deplacer(1); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); deplacer(-1); }
+      else if (ev.key === "Enter" && courant >= 0 && onActive) { ev.preventDefault(); onActive(elements[courant]); }
+    }
+    champ.addEventListener("input", dessiner); champ.addEventListener("keydown", touche); liste.addEventListener("keydown", touche);
+    return {
+      el: h("div", { class: "liste-recherche" }, champ, liste, compteur), champ: champ,
+      remplir: function (items, fonctionLibelle) { elements = items || []; libelle = fonctionLibelle; courant = elements.length ? 0 : -1; dessiner(); },
+      selection: function () { return courant >= 0 ? elements[courant] : null; }
+    };
+  }
+  function libelleDesigner(q) { return [q.titre, "modifié le " + (q.date || "?") + (q.proprietaire ? " · " + q.proprietaire : "")]; }
+  function libelleHq(q) { return [q.titre + " — version " + q.version, q.variable + " · " + q.date]; }
+  /* Mes questionnaires du Designer -> questionnaire choisi (ou null). */
+  function choisirDansDesigner(connexion) {
+    if (!(connexion.url && connexion.login && connexion.mdp)) { notifier("Renseignez l'adresse, l'identifiant et le mot de passe pour afficher vos questionnaires.", true); return Promise.resolve(null); }
+    var prog = dialogueProgression("liste de vos questionnaires", "Connexion au Designer…");
+    return Moteur.reseau("designer/lister", connexion).then(function (r) {
+      prog.fermer();
+      var items = r.questionnaires || [];
+      if (!items.length) { notifier("Aucun questionnaire dans ce compte Designer."); return null; }
+      return dialogue("Mes questionnaires du Designer", function (c, api) {
+        var lr = listeRecherche(null, function (q) { api.fermer(q); });
+        c.appendChild(h("div", { class: "titre-carte", texte: "Mes questionnaires du Designer" }));
+        c.appendChild(etiquette("Les vôtres et ceux partagés avec vous, les plus récents d'abord.", "aide"));
+        c.appendChild(lr.el); lr.remplir(items, libelleDesigner);
+        c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }),
+          bouton("Choisir", { principal: true, rappel: function () { api.fermer(lr.selection()); } })]));
+        setTimeout(function () { lr.champ.focus(); }, 0);
+      }, 640);
+    }, function (e) { prog.fermer(); notifier(e.message, true, 6000); return null; });
+  }
   function confirmer(titre, question, oui, danger) {
     return dialogue(titre, function (c, api) {
       c.appendChild(h("div", { class: "titre-carte", texte: (danger ? "⚠  " : "") + titre }));
@@ -1302,6 +1437,7 @@
     var url = h("input", { type: "url", id: "e-url", value: R.get("designer", DESIGNER_URL) }), login = h("input", { type: "text", id: "e-login", value: R.get("login", ""), placeholder: "Nom d'utilisateur ou e-mail", autocomplete: "username" });
     var mdp = h("input", { type: "password", id: "e-mdp", placeholder: "Jamais enregistré", autocomplete: "current-password" }); mdp.value = E.mdp;
     c1.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse" }), url, h("label", { texte: "Identifiant" }), login, h("label", { texte: "Mot de passe" }), mdp));
+    var memoire = caseMemoire("designer", url, login, mdp); c1.appendChild(memoire.el);
     var bTester = bouton("Tester la connexion", { rappel: tester }), puceConnexion = h("span", { class: "puce neutre", hidden: true });
     c1.appendChild(h("div", { class: "ligne-boutons" }, bTester, puceConnexion));
     var avisReseau = h("div", { class: "avis", hidden: true }); c1.appendChild(avisReseau);
@@ -1317,7 +1453,10 @@
     var zoneNouveau = h("div", { class: "formulaire-2col", style: { marginTop: "8px" } }, h("label", { texte: "Titre" }), titreQ, h("label", { texte: "Variable" }), variableQ, h("span"), h("label", { class: "case" }, publicQ, "Rendre le questionnaire public"));
     var qid = h("input", { type: "text", placeholder: "Collez le lien du questionnaire (…/q/details/…) ou son identifiant", value: R.get("last_questionnaire", "") });
     var puceQid = h("span", { class: "puce neutre", hidden: true });
-    var zoneExistant = h("div", { class: "formulaire-2col", style: { marginTop: "8px" } }, h("label", { texte: "Questionnaire" }), h("div", { class: "ligne-boutons", style: { flexWrap: "nowrap" } }, qid, puceQid));
+    var bChoisirQ = bouton("Choisir…", { info: "Liste de vos questionnaires du Designer, avec recherche", rappel: function () {
+      choisirDansDesigner(connexion()).then(function (q) { if (q) { qid.value = q.id; majEtat(); } });
+    } });
+    var zoneExistant = h("div", { class: "formulaire-2col", style: { marginTop: "8px" } }, h("label", { texte: "Questionnaire" }), h("div", { class: "ligne-boutons", style: { flexWrap: "nowrap" } }, qid, bChoisirQ, puceQid));
     c2.appendChild(zoneNouveau); c2.appendChild(zoneExistant);
     col.appendChild(c2);
 
@@ -1430,7 +1569,7 @@
       E.connexion = true; bTester.disabled = true; puce(puceConnexion, "Connexion…", "neutre");
       Moteur.reseau("connexion", connexion()).then(function (r) {
         puce(puceConnexion, (r.ok ? "✓ " : "✗ ") + (r.ok ? "Connecté" : "Échec"), r.ok ? "ok" : "err"); puceConnexion.title = r.message;
-        if (!r.ok) notifier(r.message, true, 6000); else memoriser();
+        if (!r.ok) notifier(r.message, true, 6000); else { memoriser(); memoire.apresConnexion(); }
       }).catch(function (e) { puce(puceConnexion, "✗ Échec", "err"); notifier(e.message, true, 6000); })
         .then(function () { E.connexion = null; majEtat(); });
     }
@@ -1439,10 +1578,10 @@
       journal.appendChild(h("div", { class: m.style || "", texte: m.texte })); journal.scrollTop = journal.scrollHeight;
       if (m.style === "err") etatEnvoi.textContent = m.texte;
     }
-    function envoyer() {
+    function envoyer(forcer) {
       var m = manque();
       if (m || E.encours) { if (m) notifier(m, true); return; }
-      var suite = E.mode === "remplacer" ? confirmer("Mettre à jour le questionnaire", "Tout le contenu actuel du questionnaire sera supprimé puis recréé à partir de ce classeur.\nLes scénarios de test sont conservés.", "Mettre à jour", true) : Promise.resolve(true);
+      var suite = E.mode === "remplacer" && forcer !== "deja" ? confirmer("Mettre à jour le questionnaire", "Tout le contenu actuel du questionnaire sera supprimé puis recréé à partir de ce classeur.\nLes scénarios de test sont conservés.", "Mettre à jour", true) : Promise.resolve(true);
       suite.then(function (ok) {
         if (!ok) return;
         memoriser();
@@ -1450,7 +1589,7 @@
         progression.hidden = false; progression.classList.add("indeterminee"); bOuvrir.hidden = true; bArreter.hidden = false;
         etatEnvoi.textContent = "Envoi en cours…"; activite("actif", "Envoi en cours…"); majEtat();
         var cible = { mode: E.mode, compiler: true };
-        if (E.mode === "nouveau") Object.assign(cible, { titre: titreQ.value.trim(), variable: variableQ.value.trim(), public: publicQ.checked });
+        if (E.mode === "nouveau") Object.assign(cible, { titre: titreQ.value.trim(), variable: variableQ.value.trim(), public: publicQ.checked, forcer: forcer === true });
         else cible.qid = extraireId(qid.value);
         Doc.instantane().then(function (inst) {
           return Moteur.tache("envoi", Object.assign({ etat: inst.etat, images: inst.images }, connexion(), cible), function (t) {
@@ -1461,9 +1600,25 @@
         }).then(function (t) { fin(t); }, function (e) { fin({ ok: false, erreur: e.message, resultat: null }); });
       });
     }
+    function proposerHomonyme(q) {
+      return dialogue("Questionnaire déjà présent", function (c, api) {
+        c.appendChild(h("div", { class: "titre-carte", texte: "Votre compte Designer a déjà un questionnaire « " + q.titre + " »" + (q.date ? " (modifié le " + q.date + ")" : "") + "." }));
+        c.appendChild(etiquette("Le mettre à jour avec ce classeur évite d'avoir deux copies. Son contenu sera remplacé ; ses scénarios de test sont conservés.", "aide"));
+        c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }),
+          bouton("Créer un second questionnaire", { rappel: function () { api.fermer("creer"); } }),
+          bouton("Mettre à jour ce questionnaire", { principal: true, rappel: function () { api.fermer("maj"); } })]));
+      }, 520).then(function (choix) {
+        if (choix === "maj") { qid.value = q.id; choisirMode("remplacer"); envoyer("deja"); }
+        else if (choix === "creer") envoyer(true);
+      });
+    }
     function fin(t) {
       var r = t.resultat || {}, annule = E.arret;
       E.encours = false; E.arret = false; E.tache = null; bArreter.hidden = true; progression.hidden = true;
+      if (r.homonymes && r.homonymes.length) {
+        E.etat = "Un questionnaire de même titre existe déjà dans votre compte."; activite("ok", E.etat); majEtat();
+        return proposerHomonyme(r.homonymes[0]);
+      }
       if (r.link) E.lien = r.link;
       bOuvrir.hidden = !E.lien;
       if (r.qid) { qid.value = r.qid; R.set("last_questionnaire", r.qid); }
@@ -1471,6 +1626,7 @@
       var comp = r.compilation;
       if (comp) afficherCompilation(comp);
       if (t.ok) {
+        memoire.apresConnexion();
         E.etat = "✓ Envoi terminé."; notifier("Questionnaire envoyé au Designer 🎉\ufe0e");
         if (E.mode === "nouveau") choisirMode("remplacer");
         else if (E.mode === "remplacer") R.set("last_questionnaire", extraireId(qid.value));
@@ -1578,20 +1734,27 @@
         var url = h("input", { type: "url", value: R.get("designer", DESIGNER_URL) }), login = h("input", { type: "text", value: R.get("login", "") }),
             mdp = h("input", { type: "password", placeholder: "Jamais enregistré" }), lien = h("input", { type: "text", value: R.get("last_questionnaire", ""), placeholder: "Lien du questionnaire (…/q/details/…) ou identifiant" });
         if (ENVOI.mdp) mdp.value = ENVOI.mdp;
-        c.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse" }), url, h("label", { texte: "Identifiant" }), login, h("label", { texte: "Mot de passe" }), mdp, h("label", { texte: "Questionnaire" }), lien));
+        var memoireI = caseMemoire("designer", url, login, mdp);
+        var bChoisir = bouton("Choisir dans mes questionnaires…", { rappel: function () {
+          choisirDansDesigner({ url: url.value.trim(), login: login.value.trim(), mdp: mdp.value }).then(function (q) { if (q) lien.value = q.id; });
+        } });
+        c.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse" }), url, h("label", { texte: "Identifiant" }), login, h("label", { texte: "Mot de passe" }), mdp, h("span"), memoireI.el,
+          h("label", { texte: "Questionnaire" }), h("div", { class: "ligne-boutons", style: { flexWrap: "nowrap" } }, lien, bChoisir)));
         var message = etiquette("", "aide"); c.appendChild(message);
         c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("Importer", { principal: true, rappel: function () {
           if (!(url.value.trim() && login.value.trim() && mdp.value)) return (message.textContent = "Renseignez l'adresse, l'identifiant et le mot de passe.");
           if (!extraireId(lien.value)) return (message.textContent = "Lien ou identifiant du questionnaire non reconnu.");
-          api.fermer({ url: url.value.trim(), login: login.value.trim(), mdp: mdp.value, lien: lien.value.trim() });
+          api.fermer({ url: url.value.trim(), login: login.value.trim(), mdp: mdp.value, lien: lien.value.trim(), memoire: memoireI });
         } })]));
       }, 540).then(function (d) {
         if (!d) return;
         R.set("designer", d.url); R.set("login", d.login);
-        var qid = extraireId(d.lien), prog = dialogueProgression("questionnaire du Designer", "Connexion…");
+        var qid = extraireId(d.lien), prog = dialogueProgression("questionnaire du Designer", "Connexion…"), memoireI = d.memoire;
+        delete d.memoire;
         Moteur.tache("import/designer", d, function (t) { if (t.max) prog.avancer(t.progres, t.max, "Lecture des éléments…"); })
           .then(function (t) {
             prog.fermer();
+            if (t.ok !== false) memoireI.apresConnexion();
             return chargerImport(t, "questionnaire.xlsx", function () { R.set("last_questionnaire", qid); ENVOI.mode = "remplacer"; });
           }).catch(function (e) { prog.fermer(); erreur("Import impossible", e.message); });
       });
@@ -1606,27 +1769,30 @@
         c.appendChild(etiquette("Pour un questionnaire importé sur votre serveur Headquarters, même s'il n'est pas dans votre compte Designer. Avec un compte administrateur, tout est récupéré, traductions et images comprises ; un compte « utilisateur API » donne le questionnaire sans les traductions complètes ni les images. Si le questionnaire est aussi accessible dans votre Designer, les tables et images en pleine qualité en sont reprises automatiquement.", "aide"));
         var url = h("input", { type: "url", value: R.get("hq_url", ""), placeholder: "https://monserveur.mysurvey.solutions" }), espace = h("input", { type: "text", value: R.get("hq_espace", "primary") }),
             login = h("input", { type: "text", value: R.get("hq_login", "") }), mdp = h("input", { type: "password", placeholder: "Jamais enregistré" });
-        var choix = h("select", { disabled: true }, h("option", { texte: "Cliquez sur « Afficher les questionnaires »" })), questionnaires = [];
+        var questionnaires = [], valider = null, memoireH = caseMemoire("hq", url, login, mdp);
+        var choix = listeRecherche("Rechercher : titre, variable, version, identifiant…", function () { if (valider) valider(); });
         var message = etiquette("", "aide");
         var bLister = bouton("Afficher les questionnaires", { rappel: function () {
           if (!(url.value.trim() && login.value.trim() && mdp.value)) return (message.textContent = "Renseignez l'adresse du serveur, l'identifiant et le mot de passe.");
           bLister.disabled = true; message.textContent = "Connexion…";
           Moteur.reseau("hq/lister", { url: url.value.trim(), espace: espace.value.trim() || "primary", login: login.value.trim(), mdp: mdp.value }).then(function (r) {
-            questionnaires = r.questionnaires || [];
+            questionnaires = r.questionnaires || []; memoireH.apresConnexion();
             message.textContent = questionnaires.length ? "✓ " + questionnaires.length + " questionnaire(s) et version(s) dans l'espace « " + (espace.value.trim() || "primary") + " »." : "Aucun questionnaire dans cet espace.";
           }, function (e) { questionnaires = []; message.textContent = "✗ " + e.message; }).then(function () {
-            bLister.disabled = false; choix.innerHTML = ""; choix.disabled = !questionnaires.length;
-            questionnaires.forEach(function (q, k) { choix.appendChild(h("option", { value: k, texte: q.titre + " — version " + q.version + " (" + q.variable + ", " + q.date + ")" })); });
+            bLister.disabled = false; choix.remplir(questionnaires, libelleHq);
+            if (questionnaires.length) choix.champ.focus();
           });
         } });
         c.appendChild(h("div", { class: "formulaire-2col" }, h("label", { texte: "Adresse du serveur" }), url, h("label", { texte: "Espace de travail" }), espace,
-          h("label", { texte: "Identifiant API" }), login, h("label", { texte: "Mot de passe" }), mdp, h("span"), h("div", {}, bLister), h("label", { texte: "Questionnaire" }), choix));
+          h("label", { texte: "Identifiant API" }), login, h("label", { texte: "Mot de passe" }), mdp, h("span"), memoireH.el, h("span"), h("div", {}, bLister)));
+        c.appendChild(choix.el);
         c.appendChild(message);
-        c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("Récupérer", { principal: true, rappel: function () {
+        valider = function () {
           if (!(url.value.trim() && login.value.trim() && mdp.value)) return (message.textContent = "Renseignez l'adresse du serveur, l'identifiant et le mot de passe.");
-          var q = questionnaires[+choix.value]; if (!q) return (message.textContent = "Affichez les questionnaires puis choisissez-en un.");
+          var q = choix.selection(); if (!q) return (message.textContent = "Affichez les questionnaires puis choisissez-en un.");
           api.fermer({ url: url.value.trim(), espace: espace.value.trim() || "primary", login: login.value.trim(), mdp: mdp.value, choix: q });
-        } })]));
+        };
+        c.appendChild(boutonsBas(null, [bouton("Annuler", { rappel: function () { api.fermer(null); } }), bouton("Récupérer", { principal: true, rappel: valider })]));
       }, 620).then(function (d) {
         if (!d) return;
         R.set("hq_url", d.url); R.set("hq_espace", d.espace); R.set("hq_login", d.login);

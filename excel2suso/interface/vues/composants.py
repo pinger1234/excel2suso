@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, QTimer, Signal
 from PySide6.QtGui import QFont, QFontMetrics
-from PySide6.QtWidgets import (QFrame, QSizePolicy, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QLabel, QMessageBox,
+from PySide6.QtWidgets import (QCheckBox, QFrame, QSizePolicy, QGraphicsOpacityEffect, QHBoxLayout, QInputDialog, QLabel, QMessageBox,
                                QPushButton, QToolButton, QVBoxLayout, QWidget)
 
 
@@ -252,3 +252,48 @@ def raccourci(parent, touches, action, contexte=Qt.WindowShortcut):
     r.setContext(contexte)
     r.activated.connect(action)
     return r
+
+
+class CaseMemoire(QCheckBox):
+    """Case « Se souvenir du mot de passe » (2 jours sans utilisation au plus, trousseau du système) liée à
+    trois champs adresse / identifiant / mot de passe. service : "designer" ou "hq"."""
+
+    def __init__(self, reglages, champ_url, champ_login, champ_mdp, service="designer"):
+        from ..modeles import trousseau
+        super().__init__(trousseau.LIBELLE)
+        self.reglages, self.service = reglages, service
+        self.champs = (champ_url, champ_login, champ_mdp)
+        self.setToolTip(trousseau.AIDE)
+        self.setVisible(trousseau.disponible())
+        self.setChecked(trousseau.disponible() and bool(reglages.get("garder_mdp", True)))
+        self.toggled.connect(self._bascule)
+        champ_url.editingFinished.connect(self.remplir)
+        champ_login.editingFinished.connect(self.remplir)
+        if trousseau.disponible():
+            champ_mdp.setPlaceholderText("Gardé 2 jours au plus si la case est cochée")
+        else:
+            champ_mdp.setPlaceholderText("Jamais enregistré")
+        self.remplir()
+
+    def _ul(self):
+        return self.champs[0].text().strip(), self.champs[1].text().strip()
+
+    def remplir(self):
+        """Mot de passe gardé pour cette adresse et cet identifiant (s'il n'a pas expiré)."""
+        from ..modeles import trousseau
+        url, login = self._ul()
+        if not self.champs[2].text():
+            self.champs[2].setText(trousseau.lire(url, login, self.service))
+
+    def _bascule(self, coche):
+        from ..modeles import trousseau
+        self.reglages["garder_mdp"] = bool(coche)
+        self.reglages.enregistrer()
+        if not coche:
+            trousseau.oublier(*self._ul(), self.service)
+
+    def apres_connexion(self):
+        """À appeler après une connexion réussie : garde (ou oublie) le mot de passe, échéance repoussée."""
+        from ..modeles import trousseau
+        url, login = self._ul()
+        trousseau.apres_connexion(url, login, self.champs[2].text(), self.isChecked(), self.service)

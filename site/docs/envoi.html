@@ -37,7 +37,7 @@
 <p>Indiquez l'adresse du Designer (<code>https://designer.mysurvey.solutions</code>, ou celle d'un Designer installé par votre organisation), votre identifiant et votre mot de passe. <strong>Tester la connexion</strong> vérifie les identifiants sans rien envoyer.</p>
 <ul>
 <li>L'adresse et l'identifiant sont mémorisés.</li>
-<li>Le mot de passe n'est <strong>jamais</strong> écrit dans un fichier. La case <strong>Mémoriser le mot de passe dans le trousseau sécurisé du système</strong> le confie au Gestionnaire d'identification Windows ou au Trousseau macOS ; décocher la case l'en retire.</li>
+<li>Le mot de passe n'est <strong>jamais</strong> écrit dans un fichier d'excel2suso. La case <strong>Se souvenir du mot de passe sur cet ordinateur</strong> (cochée par défaut) le confie au Gestionnaire d'identification Windows, au Trousseau macOS ou au Secret Service ; il est <strong>oublié après 2 jours sans utilisation</strong> et redemandé ensuite. Chaque connexion réussie repousse l'échéance ; décocher la case l'efface aussitôt. Même règle pour Headquarters, dans l'application de bureau comme dans l'application web.</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Double authentification</p>
@@ -70,6 +70,13 @@
 </tr>
 </tbody>
 </table></div>
+<p>Inutile de supprimer l'ancienne version avant d'envoyer la nouvelle :</p>
+<ul>
+<li><strong>Chaque classeur retient son questionnaire.</strong> Après le premier envoi, le classeur est lié au questionnaire créé : en le rouvrant, la page Envoyer passe d'elle-même en <strong>Mettre à jour</strong> sur ce questionnaire. Un autre classeur ne reprend jamais ce lien par erreur.</li>
+<li><strong>Choisir…</strong> ouvre la liste de vos questionnaires du Designer (les vôtres et ceux partagés avec vous), avec une <strong>recherche</strong> par titre ; plus besoin de copier le lien.</li>
+<li><strong>Pas de copie par erreur.</strong> En mode <strong>Nouveau questionnaire</strong>, si votre compte a déjà un questionnaire du même titre, excel2suso propose de le <strong>mettre à jour</strong> plutôt que d'en créer un second.</li>
+<li><strong>Aucun reste.</strong> Après une mise à jour, excel2suso relit le questionnaire et supprime tout ce qui ne vient pas de cet envoi (section, élément de la couverture, catégories, macro, table, traduction, image ou règle d'une version précédente) ; le journal indique ce qui a été retiré.</li>
+</ul>
 <p>Le mode <strong>Mettre à jour</strong> recrée tout à chaque envoi. C'est la seule façon de garantir que le questionnaire correspond exactement au fichier, y compris après des modifications faites à la main dans le Designer. Les identifiants des questions restent stables d'un envoi à l'autre : un questionnaire déjà déployé sur Headquarters reconnaît les mêmes questions dans la nouvelle version.</p>
 <div class="admonition warning">
 <p class="admonition-title">Modifications manuelles</p>

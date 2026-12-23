@@ -128,6 +128,37 @@ class DialogueRapportImport(QDialog):
 
 
 
+def choisir_dans_designer(parent, url, login, mdp, zone_message=None):
+    """Liste des questionnaires du compte Designer, avec recherche ; -> questionnaire choisi ou None."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QApplication
+    from ..modeles.envoi import lister_designer
+    from .choix_questionnaire import DialogueChoixQuestionnaire, libelle_designer
+
+    def dire(texte):
+        if zone_message is not None:
+            zone_message.setText(texte)
+    if not (url and login and mdp):
+        dire("Renseignez l'adresse, l'identifiant et le mot de passe pour afficher vos questionnaires.")
+        return None
+    QApplication.setOverrideCursor(Qt.WaitCursor)
+    try:
+        liste = lister_designer(url, login, mdp)
+    except Exception as e:  # noqa: BLE001 - message lisible
+        dire(f"✗ {e}")
+        return None
+    finally:
+        QApplication.restoreOverrideCursor()
+    if not liste:
+        dire("Aucun questionnaire dans ce compte Designer.")
+        return None
+    dire("")
+    d = DialogueChoixQuestionnaire(parent, "Mes questionnaires du Designer",
+                                   "Les vôtres et ceux partagés avec vous, les plus récents d'abord.", liste,
+                                   libelle_designer)
+    return d.selection() if d.exec() else None
+
+
 class DialogueImportDesigner(QDialog):
     """Connexion et questionnaire à importer depuis le Designer."""
 
@@ -148,12 +179,17 @@ class DialogueImportDesigner(QDialog):
         self.login = QLineEdit(reglages.get("login", ""))
         self.mdp = QLineEdit()
         self.mdp.setEchoMode(QLineEdit.Password)
-        self.mdp.setPlaceholderText("Jamais enregistré")
         self.lien = QLineEdit(reglages.get("last_questionnaire", ""))
         self.lien.setPlaceholderText("Lien du questionnaire (…/q/details/…) ou identifiant")
-        for libelle, champ in (("Adresse", self.url), ("Identifiant", self.login), ("Mot de passe", self.mdp),
-                               ("Questionnaire", self.lien)):
+        for libelle, champ in (("Adresse", self.url), ("Identifiant", self.login), ("Mot de passe", self.mdp)):
             f.addRow(libelle, champ)
+        from .composants import CaseMemoire
+        self.memoire = CaseMemoire(reglages, self.url, self.login, self.mdp)
+        f.addRow("", self.memoire)
+        ligne = QHBoxLayout()
+        ligne.addWidget(self.lien, 1)
+        ligne.addWidget(bouton("Choisir dans mes questionnaires…", rappel=self.choisir))
+        f.addRow("Questionnaire", ligne)
         lay.addLayout(f)
         self.message = etiquette("", "aide", True)
         lay.addWidget(self.message)
@@ -168,6 +204,12 @@ class DialogueImportDesigner(QDialog):
         from ..modeles.outils import extraire_id_questionnaire
         return extraire_id_questionnaire(self.lien.text())
 
+    def choisir(self):
+        q = choisir_dans_designer(self, self.url.text().strip(), self.login.text().strip(), self.mdp.text(),
+                                  self.message)
+        if q:
+            self.lien.setText(q["id"])
+
     def _valider(self):
         if not (self.url.text().strip() and self.login.text().strip() and self.mdp.text()):
             self.message.setText("Renseignez l'adresse, l'identifiant et le mot de passe.")
@@ -181,10 +223,11 @@ class DialogueImportHeadquarters(QDialog):
     """Connexion à Headquarters, choix du questionnaire et de sa version."""
 
     def __init__(self, parent, reglages):
-        from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit
+        from PySide6.QtWidgets import QFormLayout, QLineEdit
+        from .choix_questionnaire import ListeRecherche
         super().__init__(parent)
         self.setWindowTitle("Récupérer depuis Headquarters")
-        self.setMinimumWidth(600)
+        self.setMinimumWidth(640)
         self.questionnaires = []
         lay = QVBoxLayout(self)
         lay.setContentsMargins(22, 20, 22, 18)
@@ -204,15 +247,18 @@ class DialogueImportHeadquarters(QDialog):
         self.mdp = QLineEdit()
         self.mdp.setEchoMode(QLineEdit.Password)
         self.mdp.setPlaceholderText("Jamais enregistré")
-        self.choix = QComboBox()
-        self.choix.setPlaceholderText("Cliquez sur « Afficher les questionnaires »")
+        self.choix = ListeRecherche("Rechercher : titre, variable, version, identifiant…")
+        self.choix.active.connect(lambda _: self._valider())
         for libelle, champ in (("Adresse du serveur", self.url), ("Espace de travail", self.espace),
                                ("Identifiant API", self.login), ("Mot de passe", self.mdp)):
             f.addRow(libelle, champ)
+        from .composants import CaseMemoire
+        self.memoire = CaseMemoire(reglages, self.url, self.login, self.mdp, service="hq")
+        f.addRow("", self.memoire)
         self.b_lister = bouton("Afficher les questionnaires", rappel=self.lister)
         f.addRow("", self.b_lister)
-        f.addRow("Questionnaire", self.choix)
         lay.addLayout(f)
+        lay.addWidget(self.choix, 1)
         self.message = etiquette("", "aide", True)
         lay.addWidget(self.message)
         boutons = QHBoxLayout()
@@ -241,19 +287,18 @@ class DialogueImportHeadquarters(QDialog):
             self.questionnaires = []
             self.message.setText(f"✗ {e}")
         else:
+            self.memoire.apres_connexion()
             self.message.setText(f"✓ {len(self.questionnaires)} questionnaire(s) et version(s) dans l'espace "
                                  f"« {espace} »." if self.questionnaires else "Aucun questionnaire dans cet espace.")
         finally:
             QApplication.restoreOverrideCursor()
-        self.choix.clear()
-        for q in self.questionnaires:
-            self.choix.addItem(f"{q['titre']} — version {q['version']} ({q['variable']}, {q['date']})")
+        from .choix_questionnaire import libelle_headquarters
+        self.choix.remplir(self.questionnaires, libelle_headquarters)
         if self.questionnaires:
-            self.choix.setCurrentIndex(0)
+            self.choix.recherche.setFocus()
 
     def selection(self):
-        k = self.choix.currentIndex()
-        return self.questionnaires[k] if 0 <= k < len(self.questionnaires) else None
+        return self.choix.selection()
 
     def _valider(self):
         url, _, login, mdp = self._identifiants()

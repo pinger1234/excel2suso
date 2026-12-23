@@ -277,6 +277,42 @@ async def test_extension(p):
     await pg.click("button:has-text('Compiler')")
     await attendre_texte(pg, ".envoi", "✓ Compilation réussie", 120)
     print("compilation : ok")
+    # même titre en « Nouveau » : proposition de mise à jour, aucune copie créée
+    nb = len(faux_designer.S["qs"])
+    await pg.click(".carte-mode:has-text('Nouveau questionnaire')")
+    await pg.fill("input[placeholder='Ex. : Enquête ménages 2027']", "Enquête navigateur")
+    await pg.click("button:has-text('Envoyer vers le Designer')")
+    await attendre_texte(pg, "dialog[open]", "a déjà un questionnaire", 120)
+    await pg.click("dialog[open] button:has-text('Mettre à jour ce questionnaire')")
+    await attendre_texte(pg, ".journal", "Compilation réussie", 240)
+    assert len(faux_designer.S["qs"]) == nb, "un second questionnaire a été créé"
+    print("même titre : mis à jour, pas de copie ; mode =", await pg.evaluate("excel2suso.ENVOI.mode"))
+    # liste de mes questionnaires du Designer, avec recherche
+    await pg.click(".envoi button:text-is('Choisir…')")
+    await attendre_texte(pg, "dialog[open]", "Mes questionnaires du Designer", 60)
+    await pg.fill("dialog[open] input[type=search]", "navigateur")
+    assert await pg.locator("dialog[open] .liste-recherche-items li").count() == 1
+    await pg.fill("dialog[open] input[type=search]", "zzz")
+    assert await pg.locator("dialog[open] .liste-recherche-items li").count() == 0
+    await pg.click("dialog[open] button:text-is('Annuler')")
+    print("liste du Designer : recherche ok")
+    # mot de passe gardé (chiffré) puis oublié après 2 jours sans utilisation
+    await pg.reload()
+    await attendre_texte(pg, "body", "Accueil")
+    await pg.evaluate("excel2suso.afficher('envoi')")
+    await pg.wait_for_function("document.querySelector('#e-mdp') && document.querySelector('#e-mdp').value === 'secret'", timeout=20000)
+    print("mot de passe gardé : prérempli après rechargement")
+    await pg.evaluate("""() => new Promise(ok => { const r = indexedDB.open('excel2suso-secrets', 1); r.onsuccess = () => {
+        const db = r.result, tx = db.transaction('mdp', 'readwrite'), st = tx.objectStore('mdp'), c = st.openCursor();
+        c.onsuccess = () => { const x = c.result; if (x) { const v = x.value; v.dernier -= 49 * 3600 * 1000; x.update(v); x.continue(); } };
+        tx.oncomplete = () => { db.close(); ok(); }; }; })""")
+    await pg.reload()
+    await attendre_texte(pg, "body", "Accueil")
+    await pg.evaluate("excel2suso.afficher('envoi')")
+    await pg.wait_for_timeout(1500)
+    assert await pg.input_value("#e-mdp") == "", "mot de passe encore là après 2 jours"
+    print("mot de passe : oublié après 2 jours sans utilisation")
+    await pg.fill("#e-mdp", "secret")
     # réimport depuis le Designer
     await pg.evaluate("excel2suso.afficher('accueil')")
     await pg.click("text=Importer depuis le Designer…")
@@ -303,6 +339,12 @@ async def test_extension(p):
     await pg.click("dialog[open] button:text-is('Afficher les questionnaires')")
     texte = await attendre_texte(pg, "dialog[open]", "questionnaire(s)", 120)
     print("Headquarters :", [l for l in texte.splitlines() if "questionnaire(s)" in l][0])
+    total = await pg.locator("dialog[open] .liste-recherche-items li").count()
+    await pg.fill("dialog[open] input[type=search]", "zzz-aucun")
+    assert await pg.locator("dialog[open] .liste-recherche-items li").count() == 0
+    await pg.fill("dialog[open] input[type=search]", "")
+    assert await pg.locator("dialog[open] .liste-recherche-items li").count() == total
+    print("Headquarters : recherche ok sur", total, "version(s)")
     await pg.click("dialog[open] button:text-is('Annuler')")
     if erreurs:
         raise SystemExit("Erreurs JavaScript : " + "; ".join(erreurs))

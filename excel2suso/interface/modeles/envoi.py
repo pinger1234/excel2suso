@@ -12,6 +12,8 @@ class ProcessusEnvoi:
       ("log", texte, style)   style : None, "ok" ou "err"
       ("max", n) puis ("progress", k)
       ("link", url), ("qid", identifiant du questionnaire créé),
+      ("homonymes", [questionnaires]) puis ("done", None) : un questionnaire du compte porte déjà ce titre ;
+                                      l'interface propose de le mettre à jour (ou relance avec cible["forcer"])
       ("compilation", ResultatCompilation)   après un envoi réussi, si compiler=True
       ("done", réussite)"""
 
@@ -26,6 +28,14 @@ class ProcessusEnvoi:
             client = ClientDesigner(self.url, self.login, self.mot_de_passe,
                                     journal=lambda m: self.poster("log", m, None))
             self.poster("log", "Connecté.", "ok")
+            if self.cible["mode"] == "nouveau" and not self.cible.get("forcer"):
+                memes = client.homonymes(self.cible["title"])
+                if memes:
+                    self.poster("log", f"Votre compte a déjà un questionnaire « {self.cible['title']} » : "
+                                       "mettez-le à jour plutôt que d'en créer un second.", None)
+                    self.poster("homonymes", memes)
+                    self.poster("done", None)
+                    return
             if self.cible["mode"] == "nouveau":
                 qid = client.creer_questionnaire(self.cible["title"], self.cible["variable"], self.cible["public"])
                 self.poster("log", f"Questionnaire créé : {qid}", "ok")
@@ -83,6 +93,11 @@ def importer_depuis_designer(url, login, mot_de_passe, qid, dossier, progression
     from excel2suso.moteur.designer_import import importer_designer
     client = ClientDesigner(url.rstrip("/"), login, mot_de_passe)
     return importer_designer(client, qid, dossier, progression)
+
+
+def lister_designer(url, login, mot_de_passe, recherche=""):
+    """Questionnaires du compte Designer (les siens et ceux partagés) -> [{"id", "titre", "date", "proprietaire"}]"""
+    return ClientDesigner(url.rstrip("/"), login, mot_de_passe).questionnaires(recherche)
 
 
 def lister_headquarters(url, espace, login, mot_de_passe):

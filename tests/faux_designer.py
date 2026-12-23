@@ -3,7 +3,7 @@
 import base64, json, re, uuid, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
-S = {"qs": {}}
+S = {"qs": {}, "infos_incompletes": 0}   # infos_incompletes : nombre de lectures qui omettent la dernière section
 CSRF_STRICT = True   # comme le vrai Designer : cookie SameSite=Strict + en-tête X-CSRF-TOKEN
 def newq(qid):
     cover, ch = str(uuid.uuid4()), str(uuid.uuid4())
@@ -40,6 +40,12 @@ class H(BaseHTTPRequestHandler):
         if u.path == "/questionnaire/my": return self.send(200, "ok", headers={"Set-Cookie": "CSRF-TOKEN-D=abc; Path=/; SameSite=Strict"})
         if u.path == "/questionnaire/create": return self.send(200, '<input name="__RequestVerificationToken" value="TOK" />')
         if u.path.startswith("/q/details/"): return self.send(200, "details")
+        if u.path == "/api/hq/v3/questionnaires":   # liste utilisée par Headquarters (recherche par « filter »)
+            a = parse_qs(u.query); f = (a.get("filter", [""])[0] or "").lower()
+            items = [{"Id": str(uuid.UUID(k)), "Title": q.get("title", "Questionnaire"), "LastModifiedDate": "2026-12-20T10:00:00",
+                      "OwnerName": "moi"} for k, q in S["qs"].items() if f in q.get("title", "Questionnaire").lower()]
+            taille = int(a.get("pageSize", ["128"])[0]); page = int(a.get("pageIndex", ["1"])[0])
+            return self.send(200, json.dumps({"Items": items[(page - 1) * taille:page * taille], "TotalCount": len(items)}), "application/json")
         m = re.match(r"/api/questionnaire/get/([\w-]+)", u.path)
         if m:
             q = S["qs"].get(m.group(1).replace("-", ""))
@@ -49,6 +55,8 @@ class H(BaseHTTPRequestHandler):
                 for c in children(q, g): n += 1 + count(c)
                 return n
             chs = [{"itemId": c, "title": q["titres"].get(c, ""), "isCover": c == q["cover"], "questionsCount": count(c), "groupsCount": 0, "rostersCount": 0} for c in q["chapters"]]
+            if S["infos_incompletes"] > 0 and len(chs) > 2:   # lecture incomplète simulée
+                S["infos_incompletes"] -= 1; chs = chs[:-1]
             return self.send(200, json.dumps({"chapters": chs,
                 "title": q.get("title", "Questionnaire"), "variable": q.get("reglages", {}).get("variable", "questionnaire"),
                 "isPublic": q.get("reglages", {}).get("isPublic", False),
