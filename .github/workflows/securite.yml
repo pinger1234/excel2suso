@@ -39,7 +39,7 @@ jobs:
               sys.exit("Vulnérabilités avec correctif disponible : " + ", ".join(corrigeables) + " — relever la version minimale.")
           print("Aucune vulnérabilité corrigeable.")
           PY
-      - name: Pyodide et roues de l'application web : empreintes SHA-256
+      - name: "Pyodide et roues de l'application web, empreintes SHA-256"
         run: python -m excel2suso.web.pyodide_local /tmp/pyodide
       - name: Tests d'intrusion (extension et serveur)
         run: |

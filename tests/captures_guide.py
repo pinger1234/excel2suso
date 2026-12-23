@@ -240,14 +240,14 @@ def liste_hq(d):
                          "date": "2026-10-14"},
                         {"titre": "Inspection des parcelles", "version": 1, "variable": "inspection",
                          "date": "2026-09-02"}]
-    for q in d.questionnaires:
-        d.choix.addItem(f"{q['titre']} — version {q['version']} ({q['variable']}, {q['date']})")
-    d.choix.setCurrentIndex(0)
+    from excel2suso.interface.vues.choix_questionnaire import libelle_headquarters
+    d.choix.remplir(d.questionnaires, libelle_headquarters)
+    d.choix.recherche.setText("ménages")          # la recherche filtre la liste
     d.message.setText("✓ 3 questionnaire(s) et version(s) dans l'espace « primary ».")
 
 
 dialogue("import_headquarters", DialogueImportHeadquarters(
-    f, {"hq_url": "https://monserveur.mysurvey.solutions", "hq_espace": "primary", "hq_login": "admin"}), liste_hq, taille=(680, 560))
+    f, {"hq_url": "https://monserveur.mysurvey.solutions", "hq_espace": "primary", "hq_login": "admin"}), liste_hq, taille=(680, 680))
 
 rapport = RapportImport(titre="Enquête ménages 2027")
 rapport.comptes = {"sections": (6, 6), "questions": (84, 84), "variables": (12, 12), "textes_statiques": (5, 5),
