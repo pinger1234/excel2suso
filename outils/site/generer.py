@@ -382,15 +382,19 @@ def application_web():
     spec = importlib.util.spec_from_file_location("_zip_moteur", RACINE / "excel2suso" / "web" / "empaquetage.py")
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
     (dest / "moteur.zip").write_bytes(module.zip_moteur(RACINE / "excel2suso"))
-    # extension du navigateur, téléchargeable
+    # extension du navigateur, téléchargeable : dossier à charger dans Chrome / Edge, paquet Firefox
     import zipfile
     ext = SORTIE / "extension"
     shutil.rmtree(ext, ignore_errors=True)
     ext.mkdir(parents=True)
+    spec = importlib.util.spec_from_file_location("_paquets", SOURCES.parent / "extension" / "empaqueter.py")
+    paquets = importlib.util.module_from_spec(spec); spec.loader.exec_module(paquets)
     with zipfile.ZipFile(ext / f"excel2suso-extension-{__version__}.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted((RACINE / "extension").iterdir()):
-            if f.is_file():
-                z.write(f, f"excel2suso-extension/{f.name}")
+        z.writestr("excel2suso-extension/manifest.json",
+                   json.dumps(paquets.manifeste("chrome"), ensure_ascii=False, indent=2) + "\n")
+        for f, rel in paquets.fichiers():
+            z.write(f, f"excel2suso-extension/{rel}")
+    paquets.empaqueter(ext, construire=False)              # paquets des boutiques, au même endroit
 
 
 def main():

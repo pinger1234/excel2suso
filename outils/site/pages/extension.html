@@ -1,12 +1,12 @@
 <div class="simple doc">
   <div class="fil"><a href="index.html">Accueil</a><span>/</span><span>Extension</span></div>
   <h1>Extension excel2suso</h1>
-  <p class="resume">L'extension relie l'application web au Designer et à Headquarters. Avec elle, le navigateur envoie, compile et importe vos questionnaires lui-même, sans application de bureau ni serveur.</p>
+  <p class="resume">L'extension relie l'application web au Designer, à Headquarters et à KoboToolbox. Avec elle, le navigateur envoie, compile, importe et publie vos questionnaires lui-même, sans application de bureau ni serveur.</p>
 
   <p><a class="btn primaire" href="extension/excel2suso-extension-{{version}}.zip">Télécharger l'extension ({{version}})</a></p>
 
   <h2>Pourquoi une extension ?</h2>
-  <p>Par sécurité, un navigateur interdit à un site d'appeler un autre site sans son accord. Le Designer et Headquarters ne donnent pas cet accord : ils ne renvoient aucune autorisation d'origine croisée (CORS), et le jeton anti-falsification du Designer est réservé à son propre site. Une extension, elle, peut joindre les adresses que vous lui avez autorisées. Elle transmet les requêtes de l'application et lui rend les réponses.</p>
+  <p>Par sécurité, un navigateur interdit à un site d'appeler un autre site sans son accord. Le Designer, Headquarters et KoboToolbox ne donnent pas cet accord : ils ne renvoient aucune autorisation d'origine croisée (CORS), et le jeton anti-falsification du Designer est réservé à son propre site. Une extension, elle, peut joindre les adresses que vous lui avez autorisées. Elle transmet les requêtes de l'application et lui rend les réponses.</p>
 
   <h2>Installation (Chrome, Edge)</h2>
   <ol>
@@ -17,10 +17,14 @@
   </ol>
   <p>L'envoi direct demande Chrome ou Edge à jour (version 137 ou plus). Le moteur Python de l'application doit en effet pouvoir attendre les réponses du réseau (JSPI).</p>
 
+  <h2>Installation (Firefox)</h2>
+  <p>Firefox 153 ou plus récent. Firefox n'installe durablement que les extensions signées par Mozilla : en attendant la fiche sur addons.mozilla.org, chargez le <a href="extension/excel2suso-extension-firefox-{{version}}.zip">paquet Firefox</a> à titre temporaire dans <code>about:debugging#/runtime/this-firefox</code> → <b>Charger un module complémentaire temporaire</b> (il est retiré à la fermeture de Firefox).</p>
+
   <h2>Ce que fait l'extension, et rien d'autre</h2>
   <ul>
     <li>Elle n'agit que pour les pages de l'application excel2suso (ce site, ou <code>localhost</code>).</li>
-    <li>Elle ne joint aucune adresse d'office. Chaque serveur — <code>designer.mysurvey.solutions</code>, votre serveur Headquarters ou un Designer privé — vous est soumis une première fois dans une fenêtre d'autorisation qui affiche son adresse. Vous pouvez retirer un accès à tout moment dans les réglages de l'extension.</li>
+    <li>Elle ne joint aucune adresse d'office. Chaque serveur — <code>designer.mysurvey.solutions</code>, votre serveur Headquarters, un Designer privé ou KoboToolbox — vous est soumis une première fois dans une fenêtre d'autorisation qui affiche son adresse. Le bouton de l'extension liste les serveurs autorisés ; <b>Retirer</b> en supprime un à tout moment.</li>
+    <li>Vers KoboToolbox, elle n'envoie pas les cookies du navigateur : seule la clé d'API ou l'identifiant saisi dans l'application vous identifie.</li>
     <li>Elle n'enregistre rien : ni identifiant, ni mot de passe, ni questionnaire. Le mot de passe saisi dans l'application ne sert qu'à la requête en cours.</li>
   </ul>
 

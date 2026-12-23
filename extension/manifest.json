@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "excel2suso — connexion à Survey Solutions",
-  "short_name": "excel2suso",
+  "name": "__MSG_extName__",
+  "short_name": "__MSG_extShortName__",
   "version": "2.1.1",
-  "description": "Permet à l'application web excel2suso d'envoyer vos questionnaires au Designer et de lire Headquarters, directement depuis le navigateur.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "fr",
+  "homepage_url": "https://pinger1234.github.io/excel2suso/extension.html",
   "icons": {
     "16": "icone-16.png",
     "32": "icone-32.png",
@@ -42,13 +44,18 @@
     }
   ],
   "action": {
-    "default_title": "excel2suso",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "fenetre.html"
   },
   "browser_specific_settings": {
     "gecko": {
       "id": "excel2suso@pinger1234.github.io",
-      "strict_min_version": "121.0"
+      "strict_min_version": "153.0",
+      "data_collection_permissions": {
+        "required": [
+          "authenticationInfo"
+        ]
+      }
     }
   }
 }

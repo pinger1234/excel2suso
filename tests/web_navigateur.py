@@ -17,7 +17,7 @@ from playwright.async_api import async_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else "http://localhost:8000/app/"
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXTENSION = os.path.join(RACINE, "extension")
+EXTENSION = os.environ.get("EXCEL2SUSO_EXTENSION") or os.path.join(RACINE, "extension")   # ou un paquet construit
 
 
 async def attendre_texte(pg, selecteur, attendu, delai=90):

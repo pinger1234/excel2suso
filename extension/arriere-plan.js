@@ -1,5 +1,5 @@
 /* excel2suso — arrière-plan de l'extension.
-   Le Designer et Headquarters refusent les requêtes venues d'un autre site (CORS). L'extension, autorisée pour
+   Le Designer, Headquarters et KoboToolbox refusent les requêtes venues d'un autre site (CORS). L'extension, autorisée pour
    ces adresses, fait les requêtes à la place de l'application web et lui rend les réponses.
    - Seules les pages de l'application excel2suso peuvent l'utiliser (vérifié sur l'expéditeur). Une application
      locale (localhost, 127.0.0.1) doit d'abord être appairée : l'utilisateur l'approuve une fois, adresse et port
@@ -9,6 +9,9 @@
 "use strict";
 var api = typeof browser !== "undefined" ? browser : chrome;
 var ORIGINES_APPLI = [/^https:\/\/pinger1234\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
+function t(cle, valeur, defaut) {      // message dans la langue du navigateur (français par défaut)
+  try { return (api.i18n && api.i18n.getMessage(cle, [String(valeur)])) || defaut; } catch (e) { return defaut; }
+}
 var redirections = {};     // url demandée -> {statut, location}, pour les requêtes sans suivi des redirections
 
 api.webRequest.onBeforeRedirect.addListener(function (d) {
@@ -73,8 +76,8 @@ function autorise(url) {
 async function requete(r) {
   var url = new URL(r.url);
   if (url.protocol !== "https:" && url.hostname !== "localhost" && url.hostname !== "127.0.0.1")
-    return { erreur: "Adresse refusée : seules les adresses https sont acceptées (" + url.origin + ")." };
-  if (!(await autorise(r.url))) return { permission: url.origin, erreur: "Accès à " + url.origin + " non autorisé." };
+    return { erreur: t("errAdresse", url.origin, "Adresse refusée : seules les adresses https sont acceptées (" + url.origin + ").") };
+  if (!(await autorise(r.url))) return { permission: url.origin, erreur: t("errNonAutorise", url.origin, "Accès à " + url.origin + " non autorisé.") };
   var controle = new AbortController();
   var minuteur = setTimeout(function () { controle.abort(); }, (r.delai || 120) * 1000);
   var cle = r.methode + " " + r.url;
@@ -103,8 +106,9 @@ async function requete(r) {
       (await api.cookies.getAll({ url: rep.url || r.url })).forEach(function (c) { if (!c.httpOnly) cookies[c.name] = c.value; });
     return { statut: statut, raison: rep.statusText, url: rep.url || r.url, entetes: entetes, corps: corps, cookies: cookies };
   } catch (e) {
-    if (e.name === "AbortError") return { erreur: "Délai dépassé (" + url.origin + ")", delai_depasse: true };
-    return { erreur: "Serveur injoignable : " + url.origin + " (" + (e.message || e) + ")" };
+    if (e.name === "AbortError") return { erreur: t("errDelai", url.origin, "Délai dépassé (" + url.origin + ")"), delai_depasse: true };
+    var cible = url.origin + " (" + (e.message || e) + ")";
+    return { erreur: t("errInjoignable", cible, "Serveur injoignable : " + cible) };
   } finally {
     clearTimeout(minuteur);
     delete redirections[cle];
@@ -139,7 +143,7 @@ api.runtime.onMessage.addListener(function (m, expediteur, repondre) {
   if (m.type !== "http" && m.type !== "autoriser" && m.type !== "autorise") return;
   var accord = appairee(origine).then(function (ok) { return ok || demanderAppairage(origine); });
   traitement = accord.then(function (ok) {
-    if (!ok) return { erreur: "Application " + origine + " non autorisée à utiliser l'extension excel2suso (refusée par l'utilisateur).", appli_refusee: true };
+    if (!ok) return { erreur: t("errAppliRefusee", origine, "Application " + origine + " non autorisée à utiliser l'extension excel2suso (refusée par l'utilisateur)."), appli_refusee: true };
     return traiter(m);
   });
   traitement.then(repondre, function (e) { repondre({ erreur: String(e && e.message || e) }); });

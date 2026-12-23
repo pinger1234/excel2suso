@@ -1,0 +1,114 @@
+{
+  "extName": {
+    "message": "excel2suso — Survey Solutions and KoboToolbox"
+  },
+  "extShortName": {
+    "message": "excel2suso"
+  },
+  "extDescription": {
+    "message": "Connects the excel2suso web app to Survey Solutions Designer, Headquarters and KoboToolbox to send, read and publish questionnaires."
+  },
+  "actionTitle": {
+    "message": "excel2suso"
+  },
+  "popupIntro": {
+    "message": "The extension connects the excel2suso web app to the servers you allow. Allowed servers:"
+  },
+  "popupApplis": {
+    "message": "Paired local apps (excel2suso-web):"
+  },
+  "aucun": {
+    "message": "none"
+  },
+  "aucune": {
+    "message": "none"
+  },
+  "retirer": {
+    "message": "Remove"
+  },
+  "retirerServeurInfo": {
+    "message": "The extension will no longer reach this server; it will have to be allowed again."
+  },
+  "retirerAppliInfo": {
+    "message": "This app will have to be approved again."
+  },
+  "ouvrirAppli": {
+    "message": "Open the app"
+  },
+  "autoriserTitrePage": {
+    "message": "excel2suso — permission"
+  },
+  "autoriserTitre": {
+    "message": "Allow excel2suso"
+  },
+  "autoriserDemande": {
+    "message": "The excel2suso web app asks to reach:"
+  },
+  "autoriserExplication": {
+    "message": "The extension will only send the app's requests there (sending, reading, compiling or publishing a questionnaire), with the credentials you enter in the app. You can remove this access from the extension button."
+  },
+  "autoriser": {
+    "message": "Allow"
+  },
+  "refuser": {
+    "message": "Deny"
+  },
+  "appairerTitrePage": {
+    "message": "excel2suso — new app"
+  },
+  "appairerTitre": {
+    "message": "Pair a local app"
+  },
+  "appairerDemande": {
+    "message": "A page open at the following address wants to use the excel2suso extension:"
+  },
+  "appairerAvertissement": {
+    "message": "Only accept if this is the excel2suso-web app you just started on this computer. Otherwise another local page could reach your servers with your session."
+  },
+  "appairerRetirable": {
+    "message": "You can remove this app at any time from the extension button."
+  },
+  "appairerAutoriser": {
+    "message": "Allow this app"
+  },
+  "errAdresse": {
+    "message": "Address refused: only https addresses are accepted ($valeur$).",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNonAutorise": {
+    "message": "Access to $valeur$ not allowed.",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errDelai": {
+    "message": "Timed out ($valeur$)",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInjoignable": {
+    "message": "Server unreachable: $valeur$",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errAppliRefusee": {
+    "message": "App $valeur$ is not allowed to use the excel2suso extension (denied by the user).",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  }
+}

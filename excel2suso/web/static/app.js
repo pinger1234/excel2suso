@@ -1577,7 +1577,7 @@
       avisReseau.className = "avis"; avisReseau.innerHTML = "";
       if (v === "serveur") { avisReseau.hidden = true; return; }
       avisReseau.hidden = false;
-      if (v === "navigateur") { avisReseau.classList.add("ok"); ajouter(avisReseau, "✓ Extension excel2suso " + et.extension + " : le navigateur joint directement le Designer et Headquarters. À la première connexion à une adresse, l'extension vous demande de l'autoriser."); return; }
+      if (v === "navigateur") { avisReseau.classList.add("ok"); ajouter(avisReseau, "✓ Extension excel2suso " + et.extension + " : le navigateur joint directement le Designer, Headquarters et KoboToolbox. À la première connexion à une adresse, l'extension vous demande de l'autoriser."); return; }
       if (et.extension && !et.envoiDirect && et.local === "pret") { ajouter(avisReseau, "Extension présente, mais ce navigateur ne permet pas encore l'envoi direct : utilisez Chrome ou Edge à jour (version 137 ou plus)."); return; }
       if (et.local !== "pret" && et.extension) { ajouter(avisReseau, "Préparation du moteur…"); return; }
       ajouter(avisReseau, [h("b", { texte: "Une étape avant le premier envoi : l'extension excel2suso. " }),

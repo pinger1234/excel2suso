@@ -1,0 +1,114 @@
+{
+  "extName": {
+    "message": "excel2suso — Survey Solutions et KoboToolbox"
+  },
+  "extShortName": {
+    "message": "excel2suso"
+  },
+  "extDescription": {
+    "message": "Relie l'application web excel2suso au Designer, à Headquarters et à KoboToolbox : envoi, lecture et publication de questionnaires."
+  },
+  "actionTitle": {
+    "message": "excel2suso"
+  },
+  "popupIntro": {
+    "message": "L'extension relie l'application web excel2suso aux serveurs que vous autorisez. Serveurs autorisés :"
+  },
+  "popupApplis": {
+    "message": "Applications locales appairées (excel2suso-web) :"
+  },
+  "aucun": {
+    "message": "aucun"
+  },
+  "aucune": {
+    "message": "aucune"
+  },
+  "retirer": {
+    "message": "Retirer"
+  },
+  "retirerServeurInfo": {
+    "message": "L'extension ne joindra plus ce serveur ; il faudra l'autoriser à nouveau."
+  },
+  "retirerAppliInfo": {
+    "message": "Cette application devra être approuvée à nouveau."
+  },
+  "ouvrirAppli": {
+    "message": "Ouvrir l'application"
+  },
+  "autoriserTitrePage": {
+    "message": "excel2suso — autorisation"
+  },
+  "autoriserTitre": {
+    "message": "Autoriser excel2suso"
+  },
+  "autoriserDemande": {
+    "message": "L'application web excel2suso demande à joindre :"
+  },
+  "autoriserExplication": {
+    "message": "L'extension y enverra uniquement les requêtes de l'application (envoi du questionnaire, lecture, compilation, publication), avec les identifiants que vous saisissez dans l'application. Vous pourrez retirer cet accès depuis le bouton de l'extension."
+  },
+  "autoriser": {
+    "message": "Autoriser"
+  },
+  "refuser": {
+    "message": "Refuser"
+  },
+  "appairerTitrePage": {
+    "message": "excel2suso — nouvelle application"
+  },
+  "appairerTitre": {
+    "message": "Appairer une application locale"
+  },
+  "appairerDemande": {
+    "message": "Une page ouverte à l'adresse suivante veut utiliser l'extension excel2suso :"
+  },
+  "appairerAvertissement": {
+    "message": "N'acceptez que si c'est l'application excel2suso-web que vous venez de lancer sur cet ordinateur. Une autre page locale pourrait sinon joindre vos serveurs avec votre session."
+  },
+  "appairerRetirable": {
+    "message": "Vous pourrez retirer cette application à tout moment depuis le bouton de l'extension."
+  },
+  "appairerAutoriser": {
+    "message": "Autoriser cette application"
+  },
+  "errAdresse": {
+    "message": "Adresse refusée : seules les adresses https sont acceptées ($valeur$).",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNonAutorise": {
+    "message": "Accès à $valeur$ non autorisé.",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errDelai": {
+    "message": "Délai dépassé ($valeur$)",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errInjoignable": {
+    "message": "Serveur injoignable : $valeur$",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  },
+  "errAppliRefusee": {
+    "message": "Application $valeur$ non autorisée à utiliser l'extension excel2suso (refusée par l'utilisateur).",
+    "placeholders": {
+      "valeur": {
+        "content": "$1"
+      }
+    }
+  }
+}

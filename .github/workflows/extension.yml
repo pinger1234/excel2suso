@@ -1,0 +1,52 @@
+# Extension du navigateur : paquets pour le Chrome Web Store et addons.mozilla.org, web-ext lint (Firefox),
+# essai du paquet Chrome dans Chromium avec l'application web. Paquets joints à chaque version publiée.
+# La soumission aux boutiques se fait à la main : voir outils/extension/BOUTIQUES.md.
+name: Extension
+on:
+  push:
+    branches: [main]
+    paths: ["extension/**", "outils/extension/**", ".github/workflows/extension.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  paquets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Paquets Chrome et Firefox
+        run: python outils/extension/empaqueter.py dist
+      - name: web-ext lint (Firefox)
+        run: npx --yes web-ext@8 lint --source-dir dist/extension/firefox --warnings-as-errors
+      - name: Paquet Chrome essayé dans Chromium (application web, faux Designer et faux KoboToolbox)
+        env:
+          EXCEL2SUSO_EXTENSION: ${{ github.workspace }}/dist/extension/chrome
+        run: |
+          pip install -e . markdown pillow playwright
+          python -m playwright install --with-deps chromium
+          python outils/site/generer.py
+          python -m excel2suso.web.pyodide_local site/app/pyodide
+          (cd site && python -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2
+          python tests/web_navigateur.py http://localhost:8000/app/ --extension
+      - name: Empreintes
+        run: (cd dist && sha256sum excel2suso-extension-*.zip > SHA256SUMS-extension.txt && cat SHA256SUMS-extension.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: |
+            dist/excel2suso-extension-*.zip
+            dist/SHA256SUMS-extension.txt
+      - name: Joindre à la version publiée
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/excel2suso-extension-*.zip dist/SHA256SUMS-extension.txt --clobber
