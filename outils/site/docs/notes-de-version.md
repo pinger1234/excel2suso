@@ -3,6 +3,19 @@ titre: Notes de version
 resume: Les évolutions d'excel2suso, version par version.
 ---
 
+## 2.2.0
+
+- **Survey Solutions ⇄ KoboToolbox**, dans les deux sens, depuis l'application de bureau, l'application web et la ligne de commande. **Exporter en XLSForm** écrit le formulaire avec ses tables et images. **Envoyer vers KoboToolbox** crée ou remplace le formulaire de votre compte, fichiers joints compris, puis le déploie. **Récupérer depuis KoboToolbox** convertit un formulaire de votre compte en questionnaire, avec ses fichiers. Les expressions C# font l'aller et retour sans perte (colonne `excel2suso_csharp`). Ce qui n'a pas d'équivalent est listé à la fin. Voir [Vers KoboToolbox et ODK](kobotoolbox.html).
+- **Import ODK / XLSForm enrichi** : questions liées (`select_one ${question}`), `count-selected`, `indexed-repeat`, `pulldata()` avec ses tables, `select_one_from_file`, images des notes, dates par défaut.
+- **Mise à jour sans doublon ni reste.** Il n'est plus nécessaire de supprimer l'ancienne version avant d'envoyer la mise à jour. Chaque classeur retient son questionnaire. Un balayage final retire tout reste d'une version précédente (sections, couverture, annexes). En **Nouveau questionnaire**, un titre déjà présent dans votre compte propose la mise à jour au lieu de créer une copie.
+- **Recherche de questionnaires** dans les listes du Designer et de Headquarters (titre, variable, version, identifiant ; accents et casse ignorés).
+- **Mot de passe gardé 2 jours** pour le Designer, Headquarters et KoboToolbox : chiffré (trousseau du système, ou AES-GCM dans le navigateur), oublié après 2 jours sans utilisation, case décochable. La clé d'API KoboToolbox n'est jamais gardée.
+- **Interface en anglais** : application de bureau, application web, extension et aperçu interactif suivent la langue du système ou du navigateur ; menu **⋯ → Langue de l'interface / Interface language**. Le contenu des questionnaires n'est jamais traduit. **Documentation en anglais** sur le site.
+- **Accessibilité** : noms lus par les lecteurs d'écran pour chaque champ et bouton, navigation au clavier, contrastes conformes WCAG 2.1 AA, en thème clair et sombre. L'application web et le site sont vérifiés à chaque changement (axe-core).
+- **Sécurité de l'application web** : Pyodide et ses modules servis par le site et vérifiés par empreinte SHA-256, politique de sécurité du contenu stricte, appairage de l'extension avec une application locale, fichiers d'empreintes `SHA256SUMS` pour chaque téléchargement.
+- **Extension** prête pour le Chrome Web Store et addons.mozilla.org (Firefox) : textes en français et en anglais, serveurs autorisés retirables, paquets par navigateur.
+- **Chiffres d'utilisation** : nombre de téléchargements et fonctions les plus utilisées, sur la page [Chiffres d'utilisation](../chiffres.html). Les statistiques anonymes d'utilisation peuvent être refusées à tout moment ; voir [Sécurité et confidentialité](securite.html#statistiques-anonymes-d-utilisation).
+
 ## 2.1.1
 
 - **Aperçu interactif**, comme le Testeur web du Designer, sans rien envoyer : bouton **▶ Aperçu** (ou **F5**) dans l'application de bureau, bouton **▶ Aperçu** dans l'application web, option `--apercu` en ligne de commande. Le questionnaire s'ouvre dans le navigateur, sur le modèle du Testeur du Designer (sections à gauche, une page par sous-section et par ligne de roster, boutons de groupe avec leur état, page Terminer avec ses compteurs), et se remplit comme sur la tablette : conditions, validations, substitutions, rosters (quatre affichages, imbriqués), variables calculées, cascades, filtres, questions liées, tables de correspondance, traductions et règles critiques. La page **Terminer** fait le bilan de l'entretien. Les points GPS se prennent sur la position de l'appareil, comme sur la tablette, sans saisie à la main. La page est autonome : elle se partage en un seul fichier. Voir [Aperçu interactif](apercu.html).

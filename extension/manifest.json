@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "short_name": "__MSG_extShortName__",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "__MSG_extDescription__",
   "default_locale": "fr",
   "homepage_url": "https://pinger1234.github.io/excel2suso/extension.html",

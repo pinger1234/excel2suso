@@ -34,6 +34,19 @@
 <div class="fil"><a href="index.html">Documentation</a><span>/</span><span>Référence</span></div>
 <h1>Notes de version</h1>
 <p class="resume">Les évolutions d'excel2suso, version par version.</p>
+<h2 id="2-2-0">2.2.0<a class="ancre" href="#2-2-0" title="Lien vers cette section">#</a></h2>
+<ul>
+<li><strong>Survey Solutions ⇄ KoboToolbox</strong>, dans les deux sens, depuis l'application de bureau, l'application web et la ligne de commande. <strong>Exporter en XLSForm</strong> écrit le formulaire avec ses tables et images. <strong>Envoyer vers KoboToolbox</strong> crée ou remplace le formulaire de votre compte, fichiers joints compris, puis le déploie. <strong>Récupérer depuis KoboToolbox</strong> convertit un formulaire de votre compte en questionnaire, avec ses fichiers. Les expressions C# font l'aller et retour sans perte (colonne <code>excel2suso_csharp</code>). Ce qui n'a pas d'équivalent est listé à la fin. Voir <a href="kobotoolbox.html">Vers KoboToolbox et ODK</a>.</li>
+<li><strong>Import ODK / XLSForm enrichi</strong> : questions liées (<code>select_one ${question}</code>), <code>count-selected</code>, <code>indexed-repeat</code>, <code>pulldata()</code> avec ses tables, <code>select_one_from_file</code>, images des notes, dates par défaut.</li>
+<li><strong>Mise à jour sans doublon ni reste.</strong> Il n'est plus nécessaire de supprimer l'ancienne version avant d'envoyer la mise à jour. Chaque classeur retient son questionnaire. Un balayage final retire tout reste d'une version précédente (sections, couverture, annexes). En <strong>Nouveau questionnaire</strong>, un titre déjà présent dans votre compte propose la mise à jour au lieu de créer une copie.</li>
+<li><strong>Recherche de questionnaires</strong> dans les listes du Designer et de Headquarters (titre, variable, version, identifiant ; accents et casse ignorés).</li>
+<li><strong>Mot de passe gardé 2 jours</strong> pour le Designer, Headquarters et KoboToolbox : chiffré (trousseau du système, ou AES-GCM dans le navigateur), oublié après 2 jours sans utilisation, case décochable. La clé d'API KoboToolbox n'est jamais gardée.</li>
+<li><strong>Interface en anglais</strong> : application de bureau, application web, extension et aperçu interactif suivent la langue du système ou du navigateur ; menu <strong>⋯ → Langue de l'interface / Interface language</strong>. Le contenu des questionnaires n'est jamais traduit. <strong>Documentation en anglais</strong> sur le site.</li>
+<li><strong>Accessibilité</strong> : noms lus par les lecteurs d'écran pour chaque champ et bouton, navigation au clavier, contrastes conformes WCAG 2.1 AA, en thème clair et sombre. L'application web et le site sont vérifiés à chaque changement (axe-core).</li>
+<li><strong>Sécurité de l'application web</strong> : Pyodide et ses modules servis par le site et vérifiés par empreinte SHA-256, politique de sécurité du contenu stricte, appairage de l'extension avec une application locale, fichiers d'empreintes <code>SHA256SUMS</code> pour chaque téléchargement.</li>
+<li><strong>Extension</strong> prête pour le Chrome Web Store et addons.mozilla.org (Firefox) : textes en français et en anglais, serveurs autorisés retirables, paquets par navigateur.</li>
+<li><strong>Chiffres d'utilisation</strong> : nombre de téléchargements et fonctions les plus utilisées, sur la page <a href="../chiffres.html">Chiffres d'utilisation</a>. Les statistiques anonymes d'utilisation peuvent être refusées à tout moment ; voir <a href="securite.html#statistiques-anonymes-d-utilisation">Sécurité et confidentialité</a>.</li>
+</ul>
 <h2 id="2-1-1">2.1.1<a class="ancre" href="#2-1-1" title="Lien vers cette section">#</a></h2>
 <ul>
 <li><strong>Aperçu interactif</strong>, comme le Testeur web du Designer, sans rien envoyer : bouton <strong>▶ Aperçu</strong> (ou <strong>F5</strong>) dans l'application de bureau, bouton <strong>▶ Aperçu</strong> dans l'application web, option <code>--apercu</code> en ligne de commande. Le questionnaire s'ouvre dans le navigateur, sur le modèle du Testeur du Designer (sections à gauche, une page par sous-section et par ligne de roster, boutons de groupe avec leur état, page Terminer avec ses compteurs), et se remplit comme sur la tablette : conditions, validations, substitutions, rosters (quatre affichages, imbriqués), variables calculées, cascades, filtres, questions liées, tables de correspondance, traductions et règles critiques. La page <strong>Terminer</strong> fait le bilan de l'entretien. Les points GPS se prennent sur la position de l'appareil, comme sur la tablette, sans saisie à la main. La page est autonome : elle se partage en un seul fichier. Voir <a href="apercu.html">Aperçu interactif</a>.</li>
@@ -121,9 +134,9 @@
 <li>Première version : classeur complet, application de bureau, envoi et compilation, imports depuis le Designer et depuis un PDF, ligne de commande, exécutable Windows et paquet pip.</li>
 </ul>
 <nav class="suite" aria-label="Pages voisines"><a href="securite.html"><small>← Précédent</small>Sécurité et confidentialité</a></nav>
-<p class="meta">Documentation d'excel2suso 2.1.1</p>
+<p class="meta">Documentation d'excel2suso 2.2.0</p>
 </article>
-<aside class="sommaire" aria-label="Sur cette page"><h2>Sur cette page</h2><ul><li><a href="#2-1-1">2.1.1</a></li><li><a href="#2-1-0">2.1.0</a></li><li><a href="#2-0-1">2.0.1</a></li><li><a href="#2-0-0">2.0.0</a></li><li><a href="#1-9-0">1.9.0</a></li><li><a href="#1-8-0">1.8.0</a></li><li><a href="#1-7-0">1.7.0</a></li><li><a href="#1-6-0">1.6.0</a></li><li><a href="#1-5-0">1.5.0</a></li><li><a href="#1-4-0">1.4.0</a></li><li><a href="#1-3-0">1.3.0</a></li><li><a href="#1-2-0-et-1-2-1">1.2.0 et 1.2.1</a></li><li><a href="#1-1-0">1.1.0</a></li><li><a href="#1-0-0">1.0.0</a></li></ul></aside>
+<aside class="sommaire" aria-label="Sur cette page"><h2>Sur cette page</h2><ul><li><a href="#2-2-0">2.2.0</a></li><li><a href="#2-1-1">2.1.1</a></li><li><a href="#2-1-0">2.1.0</a></li><li><a href="#2-0-1">2.0.1</a></li><li><a href="#2-0-0">2.0.0</a></li><li><a href="#1-9-0">1.9.0</a></li><li><a href="#1-8-0">1.8.0</a></li><li><a href="#1-7-0">1.7.0</a></li><li><a href="#1-6-0">1.6.0</a></li><li><a href="#1-5-0">1.5.0</a></li><li><a href="#1-4-0">1.4.0</a></li><li><a href="#1-3-0">1.3.0</a></li><li><a href="#1-2-0-et-1-2-1">1.2.0 et 1.2.1</a></li><li><a href="#1-1-0">1.1.0</a></li><li><a href="#1-0-0">1.0.0</a></li></ul></aside>
 </div>
 </main>
 <footer class="pied"><div class="wrap">
@@ -134,7 +147,7 @@
 <div><h2>Documentation</h2><ul><li><a href="../docs/prise-en-main.html">Prise en main</a></li><li><a href="../docs/questions.html">Référence du classeur</a></li><li><a href="../docs/ligne-de-commande.html">Ligne de commande</a></li><li><a href="../docs/depannage.html">Dépannage</a></li></ul></div>
 <div><h2>Ressources</h2><ul><li><a href="../assistance.html">Assistance</a></li><li><a href="../chiffres.html">Chiffres d'utilisation</a></li><li><a href="../confidentialite.html">Confidentialité</a></li></ul></div>
 </div>
-<div class="bas"><span>excel2suso 2.1.1 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
+<div class="bas"><span>excel2suso 2.2.0 — outil indépendant pour Survey Solutions, non affilié à la Banque mondiale.</span><span>Survey Solutions est un produit de la Banque mondiale.</span></div>
 </div></footer>
 <script src="../assets/site.js?v=e95a75cd9a" defer></script>
 </body>

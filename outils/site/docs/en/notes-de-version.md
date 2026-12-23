@@ -3,13 +3,13 @@ titre: Release notes
 resume: What changes from one version of excel2suso to the next. The detailed notes of earlier versions are in French.
 ---
 
-## Latest version
+## 2.2.0
 
-The highlights of the latest version are listed on the French [release notes](../../docs/notes-de-version.html) page, which is the reference for every version.
+The French [release notes](../../docs/notes-de-version.html) page is the reference for every version, with more detail.
 
 - **Survey Solutions ⇄ KoboToolbox**: export to XLSForm, send and deploy on KoboToolbox, retrieve a form with its attached files; lossless round trip of the C# expressions.
 - **ODK / XLSForm import** improved: linked questions, `count-selected`, `indexed-repeat`, `pulldata`, `select_one_from_file`, note images, default dates.
-- **Updating without duplicates or leftovers**: each workbook remembers its questionnaire; same-title detection; leftover sweep after an update.
+- **Updating without duplicates or leftovers**: no need to delete the old version first; each workbook remembers its questionnaire; same-title detection; leftover sweep after an update.
 - **Questionnaire search** in the Designer and Headquarters lists.
 - **Password kept 2 days** (encrypted, forgotten after 2 days without use), desktop and web.
 - **English interface** (desktop, web, extension, preview) and English documentation.
