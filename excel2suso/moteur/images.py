@@ -1,6 +1,7 @@
 """Images : fabrication de PNG valides (exemple) et contrôle des fichiers avant envoi au Designer."""
 
 import os
+import re
 import struct
 import zlib
 
@@ -72,3 +73,76 @@ def verifier_image(chemin):
         debut = contenu[:2048].lower()
         return None if b"<svg" in debut else "ce n'est pas un fichier SVG"
     return None
+
+
+# ---------------------------------------------------------------- préparation à l'envoi
+# Blocs de texte d'un PNG (commentaires, métadonnées XMP d'Adobe, de Canva…) : sans effet sur l'image affichée.
+_PNG_TEXTES = {b"tEXt", b"zTXt", b"iTXt"}
+# Segments d'un JPEG sans effet sur l'image : XMP (texte XML), Photoshop (IPTC) et commentaires. EXIF est gardé
+# (sens de la photo), comme le profil de couleurs.
+_XMP = (b"http://ns.adobe.com/xap/1.0/\x00", b"http://ns.adobe.com/xmp/extension/\x00")
+
+
+def _png_sans_textes(contenu):
+    sortie, i = [contenu[:8]], 8
+    while i + 12 <= len(contenu):
+        n = struct.unpack(">I", contenu[i:i + 4])[0]
+        bloc = contenu[i:i + 12 + n]
+        if len(bloc) < 12 + n:
+            return contenu                        # PNG tronqué : envoyé tel quel (la vérification l'a signalé)
+        if contenu[i + 4:i + 8] not in _PNG_TEXTES:
+            sortie.append(bloc)
+        i += 12 + n
+    return b"".join(sortie) + contenu[i:]
+
+
+def _jpeg_sans_textes(contenu):
+    sortie, i = [contenu[:2]], 2
+    while i + 4 <= len(contenu) and contenu[i] == 0xFF:
+        marqueur = contenu[i + 1]
+        if marqueur == 0xFF:                      # octet de remplissage
+            sortie.append(contenu[i:i + 1])
+            i += 1
+            continue
+        if marqueur in (0xD8, 0x01) or 0xD0 <= marqueur <= 0xD7:
+            sortie.append(contenu[i:i + 2])
+            i += 2
+            continue
+        n = struct.unpack(">H", contenu[i + 2:i + 4])[0]
+        segment = contenu[i:i + 2 + n]
+        if marqueur == 0xDA:                      # début des données d'image : tout le reste est gardé
+            return b"".join(sortie) + contenu[i:]
+        charge = segment[4:]
+        inutile = (marqueur == 0xFE or marqueur == 0xED
+                   or (marqueur == 0xE1 and charge.startswith(_XMP)))
+        if not inutile:
+            sortie.append(segment)
+        i += 2 + n
+    return contenu                                # structure inattendue : envoyé tel quel
+
+
+def sans_metadonnees(contenu):
+    """Retire d'une image PNG ou JPEG ses métadonnées textuelles (XMP, commentaires, IPTC), sans toucher aux pixels.
+    Ces textes n'apparaissent pas dans le questionnaire ; certains pare-feu de serveurs prennent leur XML pour une
+    attaque et bloquent l'envoi. Les autres formats sont rendus tels quels."""
+    try:
+        if contenu.startswith(b"\x89PNG\r\n\x1a\n"):
+            return _png_sans_textes(contenu)
+        if contenu.startswith(b"\xff\xd8\xff"):
+            return _jpeg_sans_textes(contenu)
+    except (struct.error, IndexError):
+        pass
+    return contenu
+
+
+def nom_de_fichier_sur(nom):
+    """Nom de fichier en lettres ASCII, chiffres, « . », « _ » et « - » (« Carte d'école.PNG » -> « Carte_d_ecole.PNG »).
+    Les apostrophes, guillemets, points-virgules et accents d'un nom de fichier font refuser l'envoi par certains
+    pare-feu de serveurs."""
+    import unicodedata
+    base, extension = os.path.splitext(os.path.basename(nom))
+    def nettoyer(texte):
+        texte = "".join(c for c in unicodedata.normalize("NFKD", texte) if not unicodedata.combining(c))
+        return re.sub(r"_+", "_", re.sub(r"[^A-Za-z0-9._-]", "_", texte)).strip("._")
+    extension = nettoyer(extension[1:])
+    return (nettoyer(base) or "image") + ("." + extension if extension else "")

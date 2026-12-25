@@ -3756,296 +3756,348 @@
 "ou": "excel2suso/moteur/kobo.py:111"
 },
 {
+"cle": "\\bWAF\\b|web application firewall|request (?:was |has been )?blocked|blocked by (?:the )?(?:waf|firewall|security)|firewall|attention required|cloudflare ray id|incapsula|request rejected|the requested url was rejected|mod_?security",
+"ou": "excel2suso/moteur/designer.py:26"
+},
+{
+"cle": "<title[^>]*>(.*?)</title>",
+"ou": "excel2suso/moteur/designer.py:35"
+},
+{
+"cle": "<(script|style)[^>]*>.*?</\\1>",
+"ou": "excel2suso/moteur/designer.py:36"
+},
+{
+"cle": "Request blocked",
+"ou": "excel2suso/moteur/designer.py:50"
+},
+{
 "cle": "Designer injoignable après {} tentatives : {}",
-"ou": "excel2suso/moteur/designer.py:58"
+"ou": "excel2suso/moteur/designer.py:96"
 },
 {
 "cle": "CSRF-TOKEN-D",
-"ou": "excel2suso/moteur/designer.py:101"
+"ou": "excel2suso/moteur/designer.py:139"
 },
 {
 "cle": "/q/details/([0-9a-fA-F]{32}|[0-9a-fA-F-]{36})",
-"ou": "excel2suso/moteur/designer.py:112"
+"ou": "excel2suso/moteur/designer.py:150"
 },
 {
 "cle": "{}/translations/{}/",
-"ou": "excel2suso/moteur/designer.py:186"
+"ou": "excel2suso/moteur/designer.py:224"
 },
 {
 "cle": "Add",
-"ou": "excel2suso/moteur/designer.py:197"
+"ou": "excel2suso/moteur/designer.py:235"
 },
 {
 "cle": "already exists|exists|existe d[ée]j[àa]",
-"ou": "excel2suso/moteur/designer.py:198"
+"ou": "excel2suso/moteur/designer.py:236"
 },
 {
 "cle": "EditQuestion",
-"ou": "excel2suso/moteur/designer.py:240"
+"ou": "excel2suso/moteur/designer.py:284"
 },
 {
 "cle": "EditRoster",
-"ou": "excel2suso/moteur/designer.py:240"
+"ou": "excel2suso/moteur/designer.py:284"
 },
 {
 "cle": "EditGroup",
-"ou": "excel2suso/moteur/designer.py:241"
+"ou": "excel2suso/moteur/designer.py:285"
 },
 {
 "cle": "EditStaticText",
-"ou": "excel2suso/moteur/designer.py:241"
+"ou": "excel2suso/moteur/designer.py:285"
 },
 {
 "cle": "EditVariable",
-"ou": "excel2suso/moteur/designer.py:242"
+"ou": "excel2suso/moteur/designer.py:286"
 },
 {
 "cle": "api/questionnaire/{}/{}",
-"ou": "excel2suso/moteur/designer.py:247"
+"ou": "excel2suso/moteur/designer.py:291"
 },
 {
 "cle": "questionnaire/ExportOptions",
-"ou": "excel2suso/moteur/designer.py:257"
+"ou": "excel2suso/moteur/designer.py:301"
 },
 {
 "cle": "questionnaire/ExportLookupTable",
-"ou": "excel2suso/moteur/designer.py:262"
+"ou": "excel2suso/moteur/designer.py:306"
 },
 {
 "cle": "{}/attachments/{}/{}",
-"ou": "excel2suso/moteur/designer.py:265"
+"ou": "excel2suso/moteur/designer.py:309"
 },
 {
 "cle": "connexion refusée : vérifiez login/mot de passe. Si votre compte a la double authentification ou si le Designer demande un captcha, le script ne peut pas se connecter.",
-"ou": "excel2suso/moteur/designer.py:88"
+"ou": "excel2suso/moteur/designer.py:126"
 },
 {
 "cle": "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"",
-"ou": "excel2suso/moteur/designer.py:94"
+"ou": "excel2suso/moteur/designer.py:132"
 },
 {
 "cle": "value=\"([^\"]+)\"[^>]*name=\"__RequestVerificationToken\"",
-"ou": "excel2suso/moteur/designer.py:95"
+"ou": "excel2suso/moteur/designer.py:133"
 },
 {
 "cle": "jeton anti-CSRF introuvable dans la page du Designer",
-"ou": "excel2suso/moteur/designer.py:97"
+"ou": "excel2suso/moteur/designer.py:135"
 },
 {
 "cle": "X-CSRF-TOKEN",
-"ou": "excel2suso/moteur/designer.py:102"
+"ou": "excel2suso/moteur/designer.py:140"
 },
 {
 "cle": "class=\"[^\"]*(?:validation-summary|field-validation|error)[^\"]*\"[^>]*>([^<]+)<",
-"ou": "excel2suso/moteur/designer.py:114"
+"ou": "excel2suso/moteur/designer.py:152"
 },
 {
 "cle": "vous n'avez pas accès à ce questionnaire",
-"ou": "excel2suso/moteur/designer.py:156"
+"ou": "excel2suso/moteur/designer.py:194"
 },
 {
 "cle": "questionnaire introuvable : vérifiez son identifiant",
-"ou": "excel2suso/moteur/designer.py:158"
+"ou": "excel2suso/moteur/designer.py:196"
 },
 {
 "cle": "Delete",
-"ou": "excel2suso/moteur/designer.py:199"
+"ou": "excel2suso/moteur/designer.py:237"
 },
 {
 "cle": "not found|introuvable|does not exist|doesn't exist",
-"ou": "excel2suso/moteur/designer.py:200"
+"ou": "excel2suso/moteur/designer.py:238"
 },
 {
 "cle": "introuvable : {}",
-"ou": "excel2suso/moteur/designer.py:227"
+"ou": "excel2suso/moteur/designer.py:271"
 },
 {
 "cle": "lecture refusée (HTTP {}) : {}",
-"ou": "excel2suso/moteur/designer.py:229"
+"ou": "excel2suso/moteur/designer.py:273"
 },
 {
 "cle": "téléchargement refusé (HTTP {}) : {}",
-"ou": "excel2suso/moteur/designer.py:252"
+"ou": "excel2suso/moteur/designer.py:296"
 },
 {
 "cle": "image introuvable (HTTP {})",
-"ou": "excel2suso/moteur/designer.py:267"
+"ou": "excel2suso/moteur/designer.py:311"
 },
 {
 "cle": "{} refusé (HTTP {}) : {}",
-"ou": "excel2suso/moteur/designer.py:294"
+"ou": "excel2suso/moteur/designer.py:348"
 },
 {
 "cle": "Designer indisponible (HTTP {})",
-"ou": "excel2suso/moteur/designer.py:52"
+"ou": "excel2suso/moteur/designer.py:90"
 },
 {
 "cle": "Connexion interrompue ({}) : nouvelle tentative dans {} s…",
-"ou": "excel2suso/moteur/designer.py:56"
+"ou": "excel2suso/moteur/designer.py:94"
 },
 {
 "cle": "/Identity/Account/Login",
-"ou": "excel2suso/moteur/designer.py:79"
+"ou": "excel2suso/moteur/designer.py:117"
 },
 {
 "cle": "Title",
-"ou": "excel2suso/moteur/designer.py:110"
+"ou": "excel2suso/moteur/designer.py:148"
 },
 {
 "cle": "IsPublic",
-"ou": "excel2suso/moteur/designer.py:110"
+"ou": "excel2suso/moteur/designer.py:148"
 },
 {
 "cle": "__RequestVerificationToken",
-"ou": "excel2suso/moteur/designer.py:111"
+"ou": "excel2suso/moteur/designer.py:149"
 },
 {
 "cle": "création refusée par le Designer : ",
-"ou": "excel2suso/moteur/designer.py:116"
+"ou": "excel2suso/moteur/designer.py:154"
 },
 {
 "cle": "liste des questionnaires indisponible (HTTP {})",
-"ou": "excel2suso/moteur/designer.py:129"
+"ou": "excel2suso/moteur/designer.py:167"
 },
 {
 "cle": "Traduction « {} » : {} texte(s) de catégories n'ont pas trouvé leur feuille dans le modèle du Designer.",
-"ou": "excel2suso/moteur/designer.py:277"
+"ou": "excel2suso/moteur/designer.py:321"
+},
+{
+"cle": "« {} », référence {}",
+"ou": "excel2suso/moteur/designer.py:335"
+},
+{
+"cle": "{} bloqué par le pare-feu du serveur du Designer (HTTP {}, {}). La requête n'a pas atteint le Designer : ce n'est pas une erreur du classeur.",
+"ou": "excel2suso/moteur/designer.py:336"
 },
 {
 "cle": "Input.Email",
-"ou": "excel2suso/moteur/designer.py:82"
+"ou": "excel2suso/moteur/designer.py:120"
 },
 {
 "cle": "Input.Password",
-"ou": "excel2suso/moteur/designer.py:82"
+"ou": "excel2suso/moteur/designer.py:120"
 },
 {
 "cle": "Input.RememberMe",
-"ou": "excel2suso/moteur/designer.py:82"
+"ou": "excel2suso/moteur/designer.py:120"
 },
 {
 "cle": "HTTP {} sur {}",
-"ou": "excel2suso/moteur/designer.py:118"
+"ou": "excel2suso/moteur/designer.py:156"
 },
 {
 "cle": "AddMacro",
-"ou": "excel2suso/moteur/envoi.py:153"
+"ou": "excel2suso/moteur/envoi.py:186"
 },
 {
 "cle": "AddLookupTable",
-"ou": "excel2suso/moteur/envoi.py:153"
+"ou": "excel2suso/moteur/envoi.py:186"
 },
 {
 "cle": "AddCriticalRule",
-"ou": "excel2suso/moteur/envoi.py:154"
-},
-{
-"cle": "UpdateQuestionnaire",
-"ou": "excel2suso/moteur/envoi.py:99"
-},
-{
-"cle": "DeleteMacro",
-"ou": "excel2suso/moteur/envoi.py:146"
-},
-{
-"cle": "DeleteLookupTable",
-"ou": "excel2suso/moteur/envoi.py:147"
-},
-{
-"cle": "DeleteTranslation",
-"ou": "excel2suso/moteur/envoi.py:148"
-},
-{
-"cle": "DeleteCategories",
-"ou": "excel2suso/moteur/envoi.py:149"
-},
-{
-"cle": "DeleteAttachment",
-"ou": "excel2suso/moteur/envoi.py:150"
-},
-{
-"cle": "DeleteCriticalRule",
-"ou": "excel2suso/moteur/envoi.py:151"
-},
-{
-"cle": "Suppression de l'ancien contenu ({} élément(s))…",
-"ou": "excel2suso/moteur/envoi.py:55"
-},
-{
-"cle": "UpdateMetadata",
-"ou": "excel2suso/moteur/envoi.py:88"
-},
-{
-"cle": "Réglages du questionnaire (feuille parametres) non envoyés : titre ou variable inconnus.",
-"ou": "excel2suso/moteur/envoi.py:97"
-},
-{
-"cle": "AddGroup",
-"ou": "excel2suso/moteur/envoi.py:119"
-},
-{
-"cle": "DeleteGroup",
-"ou": "excel2suso/moteur/envoi.py:141"
-},
-{
-"cle": "Annulé après {}/{} commandes : le questionnaire est incomplet.",
-"ou": "excel2suso/moteur/envoi.py:59"
-},
-{
-"cle": "excel2suso (temporaire)",
-"ou": "excel2suso/moteur/envoi.py:119"
-},
-{
-"cle": "Question",
-"ou": "excel2suso/moteur/envoi.py:121"
-},
-{
-"cle": "DeleteQuestion",
-"ou": "excel2suso/moteur/envoi.py:127"
-},
-{
-"cle": "DeleteVariable",
-"ou": "excel2suso/moteur/envoi.py:128"
-},
-{
-"cle": "DeleteStaticText",
-"ou": "excel2suso/moteur/envoi.py:128"
-},
-{
-"cle": "Contrôle des restes impossible ({}).",
 "ou": "excel2suso/moteur/envoi.py:187"
 },
 {
+"cle": "signalez-le au support de Survey Solutions avec la référence {}",
+"ou": "excel2suso/moteur/envoi.py:106"
+},
+{
+"cle": "signalez-le au support de Survey Solutions",
+"ou": "excel2suso/moteur/envoi.py:107"
+},
+{
+"cle": "{} image(s) non envoyée(s), bloquée(s) par le pare-feu du serveur du Designer : {}. Le reste du questionnaire est envoyé. Essayez d'ajouter ces images à la main dans le Designer (panneau Images) : si le Designer les refuse aussi, le blocage vient de son serveur ; {}.",
+"ou": "excel2suso/moteur/envoi.py:108"
+},
+{
+"cle": "UpdateQuestionnaire",
+"ou": "excel2suso/moteur/envoi.py:132"
+},
+{
+"cle": "DeleteMacro",
+"ou": "excel2suso/moteur/envoi.py:179"
+},
+{
+"cle": "DeleteLookupTable",
+"ou": "excel2suso/moteur/envoi.py:180"
+},
+{
+"cle": "DeleteTranslation",
+"ou": "excel2suso/moteur/envoi.py:181"
+},
+{
+"cle": "DeleteCategories",
+"ou": "excel2suso/moteur/envoi.py:182"
+},
+{
+"cle": "DeleteAttachment",
+"ou": "excel2suso/moteur/envoi.py:183"
+},
+{
+"cle": "DeleteCriticalRule",
+"ou": "excel2suso/moteur/envoi.py:184"
+},
+{
+"cle": "Suppression de l'ancien contenu ({} élément(s))…",
+"ou": "excel2suso/moteur/envoi.py:56"
+},
+{
+"cle": "Image « {} » ({}) non envoyée : le pare-feu du serveur du Designer l'a bloquée (référence {}). L'envoi continue sans elle.",
+"ou": "excel2suso/moteur/envoi.py:94"
+},
+{
+"cle": "Image « {} » ({}) non envoyée : le pare-feu du serveur du Designer l'a bloquée. L'envoi continue sans elle.",
+"ou": "excel2suso/moteur/envoi.py:97"
+},
+{
+"cle": "Image « {} » : les images SVG sont souvent prises pour un script par les pare-feu ; enregistrez-la en PNG, puis envoyez de nouveau.",
+"ou": "excel2suso/moteur/envoi.py:100"
+},
+{
+"cle": "UpdateMetadata",
+"ou": "excel2suso/moteur/envoi.py:121"
+},
+{
+"cle": "Réglages du questionnaire (feuille parametres) non envoyés : titre ou variable inconnus.",
+"ou": "excel2suso/moteur/envoi.py:130"
+},
+{
+"cle": "AddGroup",
+"ou": "excel2suso/moteur/envoi.py:152"
+},
+{
+"cle": "DeleteGroup",
+"ou": "excel2suso/moteur/envoi.py:174"
+},
+{
+"cle": "Annulé après {}/{} commandes : le questionnaire est incomplet.",
+"ou": "excel2suso/moteur/envoi.py:60"
+},
+{
+"cle": "excel2suso (temporaire)",
+"ou": "excel2suso/moteur/envoi.py:152"
+},
+{
+"cle": "Question",
+"ou": "excel2suso/moteur/envoi.py:154"
+},
+{
+"cle": "DeleteQuestion",
+"ou": "excel2suso/moteur/envoi.py:160"
+},
+{
+"cle": "DeleteVariable",
+"ou": "excel2suso/moteur/envoi.py:161"
+},
+{
+"cle": "DeleteStaticText",
+"ou": "excel2suso/moteur/envoi.py:161"
+},
+{
+"cle": "Contrôle des restes impossible ({}).",
+"ou": "excel2suso/moteur/envoi.py:220"
+},
+{
 "cle": "Déjà présents dans le questionnaire, mis à jour : ",
-"ou": "excel2suso/moteur/envoi.py:248"
+"ou": "excel2suso/moteur/envoi.py:281"
 },
 {
-"cle": "ligne Excel {}",
-"ou": "excel2suso/moteur/envoi.py:64"
-},
-{
-"cle": "Arrêt ({}) : {}\n{}/{} commandes passées.",
+"cle": "AddOrUpdateAttachment",
 "ou": "excel2suso/moteur/envoi.py:65"
 },
 {
+"cle": "ligne Excel {}",
+"ou": "excel2suso/moteur/envoi.py:70"
+},
+{
+"cle": "Arrêt ({}) : {}\n{}/{} commandes passées.",
+"ou": "excel2suso/moteur/envoi.py:71"
+},
+{
 "cle": "La section temporaire « excel2suso (temporaire) » n'a pas pu être supprimée : supprimez-la dans le Designer.",
-"ou": "excel2suso/moteur/envoi.py:74"
+"ou": "excel2suso/moteur/envoi.py:82"
 },
 {
 "cle": "section « {} »",
-"ou": "excel2suso/moteur/envoi.py:196"
+"ou": "excel2suso/moteur/envoi.py:229"
 },
 {
 "cle": "Reste de l'ancienne version non supprimé ({}) : {}",
-"ou": "excel2suso/moteur/envoi.py:218"
+"ou": "excel2suso/moteur/envoi.py:251"
 },
 {
 "cle": "{} reste(s) de l'ancienne version supprimé(s) : ",
-"ou": "excel2suso/moteur/envoi.py:221"
+"ou": "excel2suso/moteur/envoi.py:254"
 },
 {
 "cle": "élément de la couverture",
-"ou": "excel2suso/moteur/envoi.py:203"
+"ou": "excel2suso/moteur/envoi.py:236"
 },
 {
 "cle": "Macro",

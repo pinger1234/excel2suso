@@ -15,6 +15,7 @@ The French message is given first, then its English form in the English interfac
 | `ce questionnaire n'a pas de page de couverture` | `couverture` row on an old questionnaire | Use `portee` = `identification` in an ordinary section |
 | `HTTP 403` / `you do not have access` | No write permission on this questionnaire | Check that it belongs to you or is shared with you with write access |
 | `Designer unreachable` | No connection, or wrong address | Check the address and the connection |
+| `blocked by the Designer server's firewall` | The firewall in front of the Designer took a file upload for an attack; the request did not reach the Designer | A blocked image is skipped and the rest is sent. Add it by hand in the Designer (Images panel); save an SVG image as PNG. If the Designer refuses it too, report it to Survey Solutions support with the reference shown |
 | `The temporary section … could not be deleted` | The Designer refuses to delete the last section | Delete the “excel2suso (temporaire)” section by hand |
 | Compilation errors | Syntax of a condition, validation, expression or macro | Click the error, fix it, send again in Update mode |
 | `Connection interrupted … new attempt` | Brief network outage | Nothing to do: the retry is automatic; after 4 failures, run again in Update mode |

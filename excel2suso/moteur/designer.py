@@ -13,6 +13,43 @@ class ErreurDesigner(RuntimeError):
     """Refus ou erreur du Designer (connexion, commande refusée…)."""
 
 
+class ErreurPareFeu(ErreurDesigner):
+    """Requête arrêtée par le pare-feu applicatif (WAF) placé devant le Designer, avant d'atteindre le Designer.
+    reference : identifiant du blocage indiqué par la page du pare-feu (à donner au support), ou None."""
+
+    def __init__(self, message, reference=None):
+        super().__init__(message)
+        self.reference = reference
+
+
+# Page d'un pare-feu applicatif (Azure, AWS, Cloudflare, Imperva, F5, ModSecurity…) plutôt que réponse du Designer
+_PARE_FEU = re.compile(r"\bWAF\b|web application firewall|request (?:was |has been )?blocked|blocked by (?:the )?"
+                       r"(?:waf|firewall|security)|firewall|attention required|cloudflare ray id|incapsula|"
+                       r"request rejected|the requested url was rejected|mod_?security", re.I)
+_REFERENCE = re.compile(r"(?:request|incident|support|reference|event|transaction|tracking|block|ray|correlation)"
+                        r"[\s_-]*(?:id|ref(?:erence)?|number|n°)?\s*[:#=]?\s*([A-Za-z0-9][A-Za-z0-9_.:-]{5,})", re.I)
+
+
+def _texte_html(html):
+    """Titre et texte lisible d'une page HTML (sans styles ni scripts)."""
+    titre = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+    corps = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.I | re.S)
+    corps = re.sub(r"<[^>]+>", " ", corps)
+    corps = re.sub(r"&nbsp;|&#160;", " ", corps)
+    return (re.sub(r"\s+", " ", titre.group(1)).strip() if titre else ""), re.sub(r"\s+", " ", corps).strip()
+
+
+def pare_feu(r):
+    """Si la réponse est la page d'un pare-feu applicatif : (titre, référence du blocage ou None) ; sinon None."""
+    if r.status_code not in (400, 403, 406, 429, 501) or "html" not in (r.headers.get("Content-Type") or "text/html"):
+        return None
+    titre, texte = _texte_html(r.text or "")
+    if not _PARE_FEU.search(titre) and not _PARE_FEU.search(texte[:4000]):
+        return None
+    reference = next((m.group(1) for m in _REFERENCE.finditer(texte) if re.search(r"\d", m.group(1))), None)
+    return titre or "Request blocked", reference
+
+
 class ClientDesigner:
     """Connexion au Designer et envoi des commandes.
 
@@ -27,7 +64,8 @@ class ClientDesigner:
         self._requests = requests
         self.url = url.rstrip("/")
         self.session = requests.Session()
-        self.session.headers["User-Agent"] = "excel2suso/5.0"
+        from .. import __version__
+        self.session.headers["User-Agent"] = f"excel2suso/{__version__}"
         self.journal = journal or (lambda message: None)
         self.reprises = 0
         self._connecter(login, mot_de_passe)
@@ -210,11 +248,17 @@ class ClientDesigner:
         self._verifier(r, type_)
 
     def envoyer_fichier(self, type_, charge, envoi):
-        fichiers = {"file": (envoi["filename"], envoi["content"], envoi.get("mime", "application/octet-stream"))}
-        donnees = {"command": json.dumps(charge)}
-        if envoi.get("fileName"):
-            donnees["fileName"] = envoi["fileName"]
-        r = self._requete("POST", f"{self.url}/api/command/{envoi['endpoint']}", files=fichiers, data=donnees,
+        """Envoi d'un fichier (image, liste de catégories, table, traduction), sous la forme qu'utilise l'éditeur du
+        Designer : champs « file » puis « command » ; « fileName » seulement sans fichier. Le nom du fichier est
+        réduit à des caractères ASCII sûrs (accents, apostrophes et guillemets font refuser l'envoi par certains
+        pare-feu)."""
+        from .images import nom_de_fichier_sur
+        champs = [("file", (nom_de_fichier_sur(envoi["filename"]), envoi["content"],
+                            envoi.get("mime", "application/octet-stream"))),
+                  ("command", (None, json.dumps(charge)))]
+        if envoi.get("fileName") and not envoi.get("content"):
+            champs.append(("fileName", (None, envoi["fileName"])))
+        r = self._requete("POST", f"{self.url}/api/command/{envoi['endpoint']}", files=champs,
                           headers={"Accept": "application/json"})
         self._verifier(r, type_)
 
@@ -285,7 +329,17 @@ class ClientDesigner:
     @staticmethod
     def _verifier(r, type_):
         if r.status_code != 200:
+            bloque = pare_feu(r)
+            if bloque:
+                titre, reference = bloque
+                cause = (f"« {titre} », référence {reference}" if reference else f"« {titre} »")
+                raise ErreurPareFeu(f"{type_} bloqué par le pare-feu du serveur du Designer (HTTP {r.status_code}, "
+                                    f"{cause}). La requête n'a pas atteint le Designer : ce n'est pas une erreur du "
+                                    f"classeur.", reference)
             message = r.text.strip()
+            if "html" in (r.headers.get("Content-Type") or ""):
+                titre, texte = _texte_html(message)
+                message = " — ".join(x for x in (titre, texte[:300]) if x)
             try:
                 j = r.json()
                 message = j.get("error") or j.get("message") or j.get("Message") or message

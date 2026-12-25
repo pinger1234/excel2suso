@@ -88,16 +88,27 @@ class Response:
 
 
 def _multipart(data, files):
+    """Corps multipart/form-data, comme requests : champs de data, puis files (dict, ou liste ordonnée de paires) ;
+    un fichier sans nom ((None, valeur)) est un champ simple."""
     limite = "----excel2suso" + uuid.uuid4().hex
     parties = []
-    for k, v in (data or {}).items():
-        parties.append(f'--{limite}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n'.encode() + str(v).encode() + b"\r\n")
-    for k, f in (files or {}).items():
+
+    def champ(k, v):
+        if isinstance(v, str):
+            v = v.encode()
+        parties.append(f'--{limite}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n'.encode() + v + b"\r\n")
+    for k, v in (data.items() if isinstance(data, dict) else data or ()):
+        champ(k, str(v))
+    for k, f in (files.items() if isinstance(files, dict) else files or ()):
         nom, contenu, type_ = (tuple(f) + ("application/octet-stream",))[:3]
         if hasattr(contenu, "read"):
             contenu = contenu.read()
         if isinstance(contenu, str):
             contenu = contenu.encode()
+        if nom is None:
+            champ(k, contenu)
+            continue
+        nom = str(nom).replace("\\", "\\\\").replace('"', "%22").replace("\r", "%0D").replace("\n", "%0A")
         parties.append(f'--{limite}\r\nContent-Disposition: form-data; name="{k}"; filename="{nom}"\r\n'
                        f'Content-Type: {type_}\r\n\r\n'.encode() + contenu + b"\r\n")
     return b"".join(parties) + f"--{limite}--\r\n".encode(), f"multipart/form-data; boundary={limite}"

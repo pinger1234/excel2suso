@@ -705,6 +705,7 @@
 "remplacé": "replaced",
 "rédigés dans Excel": "written in Excel",
 "semi automatique": "semi-automatic (semi_automatique)",
+"signalez-le au support de Survey Solutions": "report it to Survey Solutions support",
 "sous section": "subsection (sous_section)",
 "superviseur": "supervisor (superviseur)",
 "tableau": "table (tableau)",
@@ -935,6 +936,18 @@
 [
 "HTTP {} sur {}",
 "HTTP {} on {}"
+],
+[
+"Image « {} » ({}) non envoyée : le pare-feu du serveur du Designer l'a bloquée (référence {}). L'envoi continue sans elle.",
+"Image “{}” ({}) not sent: the Designer server's firewall blocked it (reference {}). Sending continues without it."
+],
+[
+"Image « {} » ({}) non envoyée : le pare-feu du serveur du Designer l'a bloquée. L'envoi continue sans elle.",
+"Image “{}” ({}) not sent: the Designer server's firewall blocked it. Sending continues without it."
+],
+[
+"Image « {} » : les images SVG sont souvent prises pour un script par les pare-feu ; enregistrez-la en PNG, puis envoyez de nouveau.",
+"Image “{}”: firewalls often mistake SVG images for a script; save it as PNG, then send again."
 ],
 [
 "Impossible d'écrire l'aperçu : {}",
@@ -1251,6 +1264,10 @@
 [
 "section « {} »",
 "section “{}”"
+],
+[
+"signalez-le au support de Survey Solutions avec la référence {}",
+"report it to Survey Solutions support with the reference {}"
 ],
 [
 "téléchargement refusé (HTTP {}) : {}",
@@ -2045,6 +2062,10 @@
 "{} You can decline now or at any time (⋯ menu)."
 ],
 [
+"{} bloqué par le pare-feu du serveur du Designer (HTTP {}, {}). La requête n'a pas atteint le Designer : ce n'est pas une erreur du classeur.",
+"{} blocked by the Designer server's firewall (HTTP {}, {}). The request did not reach the Designer: this is not an error in the workbook."
+],
+[
 "{} erreur(s) de compilation à corriger.",
 "{} compilation error(s) to fix."
 ],
@@ -2055,6 +2076,10 @@
 [
 "{} image(s) ajoutée(s).",
 "{} image(s) added."
+],
+[
+"{} image(s) non envoyée(s), bloquée(s) par le pare-feu du serveur du Designer : {}. Le reste du questionnaire est envoyé. Essayez d'ajouter ces images à la main dans le Designer (panneau Images) : si le Designer les refuse aussi, le blocage vient de son serveur ; {}.",
+"{} image(s) not sent, blocked by the Designer server's firewall: {}. The rest of the questionnaire is sent. Try adding these images by hand in the Designer (Images panel): if the Designer refuses them too, the block comes from its server; {}."
 ],
 [
 "{} lien(s) copié(s) : téléchargez-les sur un ordinateur connecté, puis « Installer des modules… » ici, sans connexion.",
@@ -2223,6 +2248,10 @@
 [
 "« {} » sans ouverture correspondante",
 "“{}” without a matching opening"
+],
+[
+"« {} », référence {}",
+"“{}”, reference {}"
 ],
 [
 "• {}",

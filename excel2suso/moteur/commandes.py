@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from .choix import Modalites
 from .constantes import (ESPACE_IDS, GUID_VIDE, NON, PORTEE_VERS_SCOPE, TYPES_CHOIX, TYPES_IDENTIFIANTS,
                          TYPES_QUESTION)
+from .images import sans_metadonnees
 from .outils import est_oui, norm, tsv
 from .traductions import Traductions
 
@@ -189,10 +190,12 @@ class ConstructeurCommandes:
             ancien = self.existants["images"].get(nom.lower())
             aid = str(uuid.uuid4()) if ancien else self.ids("a:" + nom.lower())
             with open(chemin, "rb") as f:
-                contenu = f.read()
+                contenu = sans_metadonnees(f.read())       # textes XMP, commentaires : pixels inchangés
             nom_fichier = os.path.basename(chemin)
-            self._ajouter(0, "AddOrUpdateAttachment",
-                          self._q(attachmentId=aid, attachmentName=nom, oldAttachmentId=ancien),
+            commande = self._q(attachmentId=aid, attachmentName=nom)
+            if ancien:                                     # comme l'éditeur du Designer : absent pour une image neuve
+                commande["oldAttachmentId"] = ancien
+            self._ajouter(0, "AddOrUpdateAttachment", commande,
                           {"endpoint": "attachment", "filename": nom_fichier, "content": contenu,
                            "mime": mimetypes.guess_type(chemin)[0] or "application/octet-stream",
                            "fileName": nom_fichier})

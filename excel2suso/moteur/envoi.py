@@ -4,7 +4,7 @@ import uuid
 
 from .commandes import ConstructeurCommandes, Etape, annexes_vides
 from .constantes import GUID_VIDE
-from .designer import ErreurDesigner
+from .designer import ErreurDesigner, ErreurPareFeu
 from .outils import lire_cle
 
 
@@ -27,6 +27,7 @@ class Envoi:
         self.annule = annule or (lambda: False)
         self.journal = journal or getattr(client, "journal", None) or (lambda message: None)
         self.restes_supprimes = 0
+        self.images_bloquees = []      # [(nom, fichier, référence)] : refusées par le pare-feu, le reste est envoyé
         self._temporaire = None
         if journal:
             client.journal = journal
@@ -60,11 +61,18 @@ class Envoi:
                 return False
             try:
                 self.client.executer(etape)
+            except ErreurPareFeu as e:
+                if etape.type != "AddOrUpdateAttachment":
+                    ou = f"ligne Excel {etape.ligne}" if etape.ligne else etape.type
+                    raise ErreurDesigner(f"Arrêt ({ou}) : {e}\n{k}/{total} commandes passées.") from None
+                self._image_bloquee(etape, e)
             except ErreurDesigner as e:
                 ou = f"ligne Excel {etape.ligne}" if etape.ligne else etape.type
                 raise ErreurDesigner(f"Arrêt ({ou}) : {e}\n{k}/{total} commandes passées.") from None
             k += 1
             self.progression(k, total)
+        if self.images_bloquees:
+            self._resumer_images_bloquees()
         if self.mode in ("nouveau", "remplacer"):
             self._balayer_restes(etapes, couverture)
         for etape in apres:   # suppression de la section temporaire : sans gravité si elle échoue
@@ -76,6 +84,31 @@ class Envoi:
             k += 1
             self.progression(k, total)
         return True
+
+    def _image_bloquee(self, etape, erreur):
+        """Image arrêtée par le pare-feu du serveur : notée, et l'envoi continue sans elle."""
+        nom = etape.commande.get("attachmentName", "")
+        fichier = (etape.envoi or {}).get("filename", "")
+        self.images_bloquees.append((nom, fichier, erreur.reference))
+        if erreur.reference:
+            self.journal(f"Image « {nom} » ({fichier}) non envoyée : le pare-feu du serveur du Designer l'a bloquée "
+                         f"(référence {erreur.reference}). L'envoi continue sans elle.")
+        else:
+            self.journal(f"Image « {nom} » ({fichier}) non envoyée : le pare-feu du serveur du Designer l'a bloquée. "
+                         f"L'envoi continue sans elle.")
+        if fichier.lower().endswith(".svg"):
+            self.journal(f"Image « {nom} » : les images SVG sont souvent prises pour un script par les pare-feu ; "
+                         f"enregistrez-la en PNG, puis envoyez de nouveau.")
+
+    def _resumer_images_bloquees(self):
+        noms = ", ".join(f"« {nom} »" for nom, _, _ in self.images_bloquees)
+        references = sorted({r for _, _, r in self.images_bloquees if r})
+        support = (f"signalez-le au support de Survey Solutions avec la référence {', '.join(references)}"
+                   if references else "signalez-le au support de Survey Solutions")
+        self.journal(f"{len(self.images_bloquees)} image(s) non envoyée(s), bloquée(s) par le pare-feu du serveur du "
+                     f"Designer : {noms}. Le reste du questionnaire est envoyé. Essayez d'ajouter ces images à la main "
+                     f"dans le Designer (panneau Images) : si le Designer les refuse aussi, le blocage vient de son "
+                     f"serveur ; {support}.")
 
     def _metadonnees(self, infos):
         """Métadonnées de la feuille « parametres » -> UpdateMetadata (les champs non donnés sont conservés)."""

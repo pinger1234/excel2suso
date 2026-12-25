@@ -13,6 +13,7 @@ resume: Les messages les plus fréquents, leur cause et la conduite à tenir, ai
 | `ce questionnaire n'a pas de page de couverture` | Ligne `couverture` sur un ancien questionnaire | Utiliser `portee` = `identification` dans une section ordinaire |
 | `HTTP 403` / `vous n'avez pas accès` | Pas de droit d'écriture sur ce questionnaire | Vérifier qu'il vous appartient ou qu'il vous est partagé en écriture |
 | `Designer injoignable` | Pas de connexion, ou adresse erronée | Vérifier l'adresse et la connexion |
+| `bloqué par le pare-feu du serveur du Designer` | Le pare-feu placé devant le Designer a pris l'envoi d'un fichier pour une attaque ; la requête n'a pas atteint le Designer | Une image bloquée est sautée et le reste est envoyé. Ajoutez-la à la main dans le Designer (panneau Images) ; une image SVG, enregistrez-la en PNG. Si le Designer la refuse aussi, signalez-le au support de Survey Solutions avec la référence indiquée |
 | `section temporaire … n'a pas pu être supprimée` | Le Designer refuse de supprimer la dernière section | Supprimer à la main la section « excel2suso (temporaire) » |
 | Erreurs de compilation | Syntaxe d'une condition, validation, expression ou macro | Cliquer sur l'erreur, corriger, renvoyer en mode Mettre à jour |
 | `Connexion interrompue … nouvelle tentative` | Coupure réseau passagère | Aucune action : la reprise est automatique ; après 4 échecs, relancer en mode Mettre à jour |

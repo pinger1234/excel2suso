@@ -5,6 +5,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 S = {"qs": {}, "infos_incompletes": 0}   # infos_incompletes : nombre de lectures qui omettent la dernière section
 CSRF_STRICT = True   # comme le vrai Designer : cookie SameSite=Strict + en-tête X-CSRF-TOKEN
+PARE_FEU = set()     # envois de fichiers (attachment, categories…) arrêtés par un pare-feu (WAF) devant le Designer
+ENVOIS = []          # requêtes d'envoi de fichier reçues : {"chemin", "entetes", "corps"}
+PAGE_PARE_FEU = """<!doctype html> <html lang="en"> <head> <meta charset="utf-8" /> <title>Request Blocked by WAF</title>
+<style> :root { --bg: #f6f8fb; --danger: #d32f2f; } * { box-sizing: border-box } </style></head>
+<body><div class="card"><h1>Request blocked</h1><p>Your request was blocked by the web application firewall.</p>
+<p>Request ID: 7f3a9c2e-51d4-4b8e-9a10-6c2f0e8b4d21</p></div></body></html>"""
 def newq(qid):
     cover, ch = str(uuid.uuid4()), str(uuid.uuid4())
     S["qs"][qid] = {"cover": cover, "chapters": [cover, ch],
@@ -115,6 +121,9 @@ class H(BaseHTTPRequestHandler):
             S["qs"][qid]["title"] = _pq(body.decode()).get("Title", ["Questionnaire"])[0]
             return self.send(302, headers={"Location": "/q/details/" + qid})
         if self.path.startswith("/api/command/"):
+            ENVOIS.append({"chemin": self.path, "entetes": dict(self.headers), "corps": body})
+            if self.path.rsplit("/", 1)[1] in PARE_FEU:
+                return self.send(403, PAGE_PARE_FEU)
             f = multipart(body, self.headers["Content-Type"]); cmd = json.loads(f["command"]); typ = self.path.rsplit("/", 1)[1]
             q = S["qs"][cmd["questionnaireId"].replace("-", "")]
             if typ == "categories":

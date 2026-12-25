@@ -40,6 +40,7 @@
 <li><strong>Survey Solutions ⇄ KoboToolbox</strong>: export to XLSForm, send and deploy on KoboToolbox, retrieve a form with its attached files; lossless round trip of the C# expressions.</li>
 <li><strong>ODK / XLSForm import</strong> improved: linked questions, <code>count-selected</code>, <code>indexed-repeat</code>, <code>pulldata</code>, <code>select_one_from_file</code>, note images, default dates.</li>
 <li><strong>Updating without duplicates or leftovers</strong>: no need to delete the old version first; each workbook remembers its questionnaire; same-title detection; leftover sweep after an update.</li>
+<li><strong>Images and the Designer's firewall</strong>: images are sent the way the Designer's editor sends them, with a file name without accents or apostrophes and without their text metadata (XMP, comments; pixels unchanged). If the server's firewall blocks an image, it is skipped and the rest of the questionnaire is sent; the message names the image and the block reference instead of showing the firewall's HTML page.</li>
 <li><strong>Questionnaire search</strong> in the Designer and Headquarters lists.</li>
 <li><strong>Password kept 2 days</strong> (encrypted, forgotten after 2 days without use), desktop and web.</li>
 <li><strong>English interface</strong> (desktop, web, extension, preview) and English documentation.</li>
