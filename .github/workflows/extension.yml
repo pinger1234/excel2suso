@@ -39,7 +39,7 @@ jobs:
           python tests/web_navigateur.py http://localhost:8000/app/ --extension
       - name: Empreintes
         run: (cd dist && sha256sum excel2suso-extension-*.zip > SHA256SUMS-extension.txt && cat SHA256SUMS-extension.txt)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: extension
           path: |

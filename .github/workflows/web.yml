@@ -75,7 +75,7 @@ jobs:
           curl -sf http://localhost:8765/api/etat
           python tests/web_navigateur.py http://localhost:8765/
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: captures-web
           path: "*.png"

@@ -38,7 +38,7 @@ jobs:
           EXCEL2SUSO_PACKS: packs
           EXCEL2SUSO_LANGUES: ${{ runner.temp }}\langues
         run: python tests/captures_guide.py docs/captures
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: captures-guide
           path: docs/captures/*.png
