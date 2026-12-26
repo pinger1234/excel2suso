@@ -36,15 +36,24 @@ class Envoi:
         """Renvoie True si tout est passé, False si l'envoi a été annulé ; lève ErreurDesigner sinon."""
         infos = self.client.infos(self.qid)
         couverture = self._couverture(infos)
+        existants = self._annexes_existantes(infos)
         if self.mode in ("nouveau", "remplacer"):
-            avant, apres = self._plan_nettoyage(infos, couverture)
-            existants = None
+            # Listes de catégories, traductions et tables déjà présentes sous le même nom : mises à jour sur place
+            # (nouvel identifiant et ancien identifiant, comme l'éditeur du Designer), jamais supprimées puis
+            # recréées : le Designer ajoute les lignes envoyées à celles que garde un identifiant, sans les effacer.
+            a_jour = annexes_vides()
+            a_jour.update({k: existants[k] for k in ("categories", "traductions", "tables")})
+            existants = a_jour
         else:
-            avant, apres = [], []
-            existants = self._annexes_existantes(infos)
             self._annoncer_mises_a_jour(existants)
         etapes = ConstructeurCommandes(self.projet, self.qid_guid, couverture=couverture,
                                        stables=self.mode != "ajouter", existants=existants).construire()
+        if self.mode in ("nouveau", "remplacer"):
+            gardes = {self._n(e.commande.get(c)) for e in etapes
+                      for c in ("oldCategoriesId", "oldTranslationId", "oldLookupTableId") if e.commande.get(c)}
+            avant, apres = self._plan_nettoyage(infos, couverture, gardes)
+        else:
+            avant, apres = [], []
         reglages = self._reglages_questionnaire(infos)
         if reglages:
             etapes.append(reglages)
@@ -144,8 +153,10 @@ class Envoi:
     def _etape(self, type_, **champs):
         return Etape(0, type_, {"questionnaireId": self.qid_guid, "responsibleId": GUID_VIDE, **champs})
 
-    def _plan_nettoyage(self, infos, couverture):
+    def _plan_nettoyage(self, infos, couverture, gardes=frozenset()):
         """Étapes qui vident le questionnaire (sauf la page de couverture elle-même et les scénarios).
+        gardes : identifiants d'annexes mises à jour sur place par l'envoi (listes de catégories, traductions,
+        tables du même nom), donc pas supprimées.
 
         Une section temporaire est créée d'abord : le Designer refuse de supprimer la dernière section."""
         temporaire = self._temporaire = str(uuid.uuid4())
@@ -170,7 +181,8 @@ class Envoi:
                    ("criticalityConditions", "DeleteCriticalRule", "id", "id")]
         for cle, type_, champ, champ_id in annexes:
             for x in lire_cle(infos, cle, defaut=[]) or []:
-                avant.append(self._etape(type_, **{champ: lire_cle(x, champ_id)}))
+                if self._n(lire_cle(x, champ_id)) not in gardes:
+                    avant.append(self._etape(type_, **{champ: lire_cle(x, champ_id)}))
         apres = [self._etape("DeleteGroup", groupId=temporaire)]
         return avant, apres
 

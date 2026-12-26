@@ -38,7 +38,11 @@ def etat(qid):
     return {"sections": sections, "elements": len(q["ent"]), "macros": sorted(q["macros"].values()),
             "tables": sorted(q["tables"].values()), "traductions": sorted(q["trans"].values()),
             "categories": sorted(q["cats"].values()), "images": sorted(q["att"].values()),
-            "regles": sorted(q["rules"].values())}
+            "regles": sorted(q["rules"].values()),
+            # lignes de chaque liste telles que le Designer les montre (il ajoute, n'efface jamais : doublons)
+            "lignes_categories": {nom: [l for l in q["catdata"][cid].splitlines()[1:] if l.strip()]
+                                  for cid, nom in sorted(q["cats"].items(), key=lambda x: x[1])},
+            "envois_par_traduction": sorted(q.get("transenvois", {}).get(t, 0) for t in q["trans"])}
 
 
 def main():
@@ -53,13 +57,29 @@ def main():
     verifier("création : sections du classeur", premier["sections"],
              ["Types de questions", "Conditions et groupes", "Rosters", "Expressions"])
     verifier("création : aucune annexe en double", len(premier["categories"]), len(set(premier["categories"])))
+    verifier("création : aucune ligne en double dans les listes",
+             {n: len(l) - len(set(l)) for n, l in premier["lignes_categories"].items() if len(l) != len(set(l))}, {})
 
     # 1. mise à jour à l'identique, deux fois
     for k in (1, 2):
         envoi = Envoi(client, valide, qid, "remplacer")
         assert envoi.executer()
-        verifier(f"mise à jour {k} : contenu identique", etat(qid), premier)
+        maj = etat(qid)
+        verifier(f"mise à jour {k} : aucune ligne en double dans les listes (comme la capture : groupe1 ×2)",
+                 {n: len(l) for n, l in maj["lignes_categories"].items() if len(l) != len(premier["lignes_categories"].get(n, []))}, {})
+        verifier(f"mise à jour {k} : chaque traduction envoyée une fois", set(maj["envois_par_traduction"]) <= {1}, True)
+        verifier(f"mise à jour {k} : contenu identique", maj, premier)
         verifier(f"mise à jour {k} : aucun reste à balayer", envoi.restes_supprimes, 0)
+
+    # 1 bis. questionnaire déjà abîmé par une ancienne version (chaque liste en double, comme la capture) :
+    # une mise à jour remet chaque liste à ses seules lignes
+    q = faux_designer.S["qs"][qid]
+    for cid in q["cats"]:
+        lignes = q["catdata"][cid].splitlines()
+        q["catdata"][cid] = "\n".join(lignes + lignes[1:]) + "\n"
+    assert Envoi(client, valide, qid, "remplacer").executer()
+    verifier("listes déjà en double : réparées par la mise à jour", etat(qid)["lignes_categories"],
+             premier["lignes_categories"])
 
     # 2. classeur modifié : ce qui a disparu du classeur disparaît du questionnaire
     p2 = copy.deepcopy(projet)

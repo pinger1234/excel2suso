@@ -64,7 +64,8 @@ class Identifiants:
 
 
 def annexes_vides():
-    """Annexes déjà présentes dans le questionnaire (mode « ajouter ») : {genre: {nom en minuscules: id}}."""
+    """Annexes déjà présentes dans le questionnaire : {genre: {nom en minuscules: id}}. En mode « ajouter », toutes ;
+    en « nouveau » et « remplacer », les listes de catégories, traductions et tables, mises à jour sur place."""
     return {k: {} for k in ("categories", "macros", "tables", "traductions", "images", "regles")}
 
 
@@ -208,8 +209,11 @@ class ConstructeurCommandes:
             if nom and not rec.get("_categorie"):
                 listes[nom] = rec["_options"]
         for nom, options in listes.items():
+            # Toujours un identifiant neuf, comme l'éditeur du Designer : le Designer ajoute les lignes envoyées à
+            # celles qu'un identifiant garde déjà, même après suppression de la liste (doublons dans chaque liste).
+            # Une liste du même nom déjà présente est remplacée sur place (oldCategoriesId).
             ancien = self.existants["categories"].get(nom.lower())
-            cid = str(uuid.uuid4()) if ancien else self.ids("c:" + nom.lower())
+            cid = str(uuid.uuid4())
             self.ids_categories[nom] = cid
             cmd = self._q(categoriesId=cid, name=nom)
             if ancien:
@@ -236,7 +240,7 @@ class ConstructeurCommandes:
             if ancien:
                 tid1, tid2 = ancien, str(uuid.uuid4())
             else:
-                tid1, tid2 = self.ids("t1:" + nom.lower()), self.ids("t2:" + nom.lower())
+                tid1, tid2 = self.ids("t1:" + nom.lower()), str(uuid.uuid4())
                 self._ajouter(0, "AddLookupTable", {"questionnaireId": self.qid, "lookupTableId": tid1,
                                                      "lookupTableName": None, "lookupTableFileName": None,
                                                      "responsibleId": GUID_VIDE})
@@ -271,7 +275,7 @@ class ConstructeurCommandes:
             if not entrees:
                 continue
             ancien = self.existants["traductions"].get(langue.lower())
-            tid = str(uuid.uuid4()) if ancien else self.ids("tr:" + langue.lower())
+            tid = str(uuid.uuid4())             # identifiant neuf, comme pour les listes de catégories
             cmd = self._q(translationId=tid, name=langue)
             if ancien:
                 cmd["oldTranslationId"] = ancien

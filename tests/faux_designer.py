@@ -138,12 +138,20 @@ class H(BaseHTTPRequestHandler):
                     vus.add(cle)
                 if dups: return self.err("Found errors in provided file Duplicated categories in rows: " + ",".join(dups))
                 q["cats"].pop(cmd.get("oldCategoriesId"), None)
-                q["cats"][cmd["categoriesId"]] = cmd["name"]; q["catdata"][cmd["categoriesId"]] = f["file"].decode()
+                # comme le vrai Designer (ReusableCategoriesService.Store : AddRange) : les lignes envoyées s'ajoutent
+                # à celles que garde déjà cet identifiant, même après DeleteCategories (rien ne les efface)
+                deja = q["catdata"].get(cmd["categoriesId"])
+                contenu = f["file"].decode()
+                if deja:
+                    contenu = deja.rstrip("\n") + "\n" + "\n".join(contenu.splitlines()[1:]) + "\n"
+                q["cats"][cmd["categoriesId"]] = cmd["name"]; q["catdata"][cmd["categoriesId"]] = contenu
             elif typ == "translation":
                 import io, openpyxl
                 ws = openpyxl.load_workbook(io.BytesIO(f["file"]))["Translations"]
                 if [c.value for c in ws[1]][:6] != ["Entity Id", "Variable", "Type", "Index", "Original text", "Translation"]: return self.err("bad header")
                 q["trans"].pop(cmd.get("oldTranslationId"), None)
+                # le vrai Designer ajoute aussi les lignes de traduction à celles de l'identifiant : envois comptés
+                q.setdefault("transenvois", {})[cmd["translationId"]] = q.get("transenvois", {}).get(cmd["translationId"], 0) + 1
                 q["trans"][cmd["translationId"]] = cmd["name"]; q["transdata"][cmd["translationId"]] = f["file"]
             elif typ == "attachment":
                 import io
