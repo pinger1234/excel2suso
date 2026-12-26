@@ -254,6 +254,27 @@ def raccourci(parent, touches, action, contexte=Qt.WindowShortcut):
     return r
 
 
+class MemoireFigee:
+    """Valeurs d'une case « Se souvenir du mot de passe » prises à la fermeture de sa fenêtre : utilisables quand
+    une tâche de fond se termine, alors que la fenêtre et ses champs n'existent plus."""
+
+    def __init__(self, url, login, mdp, garder, service):
+        self.url, self.login, self.mdp, self.garder, self.service = url, login, mdp, garder, service
+
+    def apres_connexion(self):
+        from ..modeles import trousseau
+        trousseau.apres_connexion(self.url, self.login, self.mdp, self.garder, self.service)
+
+
+def _existe(objet):
+    """Vrai tant que l'objet Qt n'a pas été détruit (fenêtre fermée puis libérée)."""
+    try:
+        from shiboken6 import isValid
+    except ImportError:            # PySide6 sans shiboken6 séparé
+        return True
+    return isValid(objet)
+
+
 class CaseMemoire(QCheckBox):
     """Case « Se souvenir du mot de passe » (2 jours sans utilisation au plus, trousseau du système) liée à
     trois champs adresse / identifiant / mot de passe. service : "designer" ou "hq"."""
@@ -292,8 +313,14 @@ class CaseMemoire(QCheckBox):
         if not coche:
             trousseau.oublier(*self._ul(), self.service)
 
+    def figer(self):
+        """Valeurs actuelles, à prendre dès la fermeture de la fenêtre quand la connexion se termine plus tard
+        (tâche de fond) : la fenêtre, cette case et ses champs peuvent alors avoir été détruits."""
+        url, login = self._ul()
+        return MemoireFigee(url, login, self.champs[2].text(), self.isChecked(), self.service)
+
     def apres_connexion(self):
         """À appeler après une connexion réussie : garde (ou oublie) le mot de passe, échéance repoussée."""
-        from ..modeles import trousseau
-        url, login = self._ul()
-        trousseau.apres_connexion(url, login, self.champs[2].text(), self.isChecked(), self.service)
+        if not (_existe(self) and all(_existe(c) for c in self.champs)):
+            return                 # fenêtre détruite : les appelants en tâche de fond passent par figer()
+        self.figer().apres_connexion()

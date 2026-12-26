@@ -69,11 +69,11 @@
 },
 {
 "cle": "Gardé 2 jours au plus si la case est cochée",
-"ou": "excel2suso/interface/vues/composants.py:273"
+"ou": "excel2suso/interface/vues/composants.py:294"
 },
 {
 "cle": "Jamais enregistré",
-"ou": "excel2suso/interface/vues/composants.py:275"
+"ou": "excel2suso/interface/vues/composants.py:296"
 },
 {
 "cle": "#FBBF24",
@@ -337,7 +337,7 @@
 },
 {
 "cle": "questionnaire du Designer",
-"ou": "excel2suso/interface/vues/fenetre.py:681"
+"ou": "excel2suso/interface/vues/fenetre.py:682"
 },
 {
 "cle": "_v{}.xlsx",
@@ -549,11 +549,11 @@
 },
 {
 "cle": "Enregistrer le classeur importé",
-"ou": "excel2suso/interface/vues/fenetre.py:672"
+"ou": "excel2suso/interface/vues/fenetre.py:673"
 },
 {
 "cle": "Lecture des éléments…",
-"ou": "excel2suso/interface/vues/fenetre.py:681"
+"ou": "excel2suso/interface/vues/fenetre.py:682"
 },
 {
 "cle": "Enregistrer le classeur récupéré",
@@ -965,23 +965,23 @@
 },
 {
 "cle": "Envoi vers KoboToolbox",
-"ou": "excel2suso/interface/vues/kobo.py:218"
+"ou": "excel2suso/interface/vues/kobo.py:219"
 },
 {
 "cle": "Conversion en XLSForm, envoi et déploiement…",
-"ou": "excel2suso/interface/vues/kobo.py:218"
+"ou": "excel2suso/interface/vues/kobo.py:219"
 },
 {
 "cle": "Dossier où enregistrer le formulaire et ses fichiers",
-"ou": "excel2suso/interface/vues/kobo.py:253"
+"ou": "excel2suso/interface/vues/kobo.py:255"
 },
 {
 "cle": "Récupération depuis KoboToolbox",
-"ou": "excel2suso/interface/vues/kobo.py:259"
+"ou": "excel2suso/interface/vues/kobo.py:261"
 },
 {
 "cle": "Téléchargement et conversion…",
-"ou": "excel2suso/interface/vues/kobo.py:259"
+"ou": "excel2suso/interface/vues/kobo.py:261"
 },
 {
 "cle": "Envoyer vers KoboToolbox",
@@ -1049,11 +1049,11 @@
 },
 {
 "cle": "Envoyé vers KoboToolbox",
-"ou": "excel2suso/interface/vues/kobo.py:238"
+"ou": "excel2suso/interface/vues/kobo.py:239"
 },
 {
 "cle": "Formulaire KoboToolbox récupéré et enregistré : {}",
-"ou": "excel2suso/interface/vues/kobo.py:279"
+"ou": "excel2suso/interface/vues/kobo.py:280"
 },
 {
 "cle": "Le questionnaire est converti en XLSForm (le format de KoboToolbox et d'ODK), envoyé avec ses tables et images, puis déployé. Ce qui n'a pas d'équivalent est listé à la fin.",
@@ -1077,11 +1077,11 @@
 },
 {
 "cle": "Formulaire déjà présent",
-"ou": "excel2suso/interface/vues/kobo.py:227"
+"ou": "excel2suso/interface/vues/kobo.py:228"
 },
 {
 "cle": "Votre compte KoboToolbox a déjà un formulaire « {} ». Le remplacer au lieu d'en créer un second ?",
-"ou": "excel2suso/interface/vues/kobo.py:228"
+"ou": "excel2suso/interface/vues/kobo.py:229"
 },
 {
 "cle": "Choisissez le formulaire à remplacer, ou cochez « Nouveau formulaire ».",
@@ -1093,11 +1093,11 @@
 },
 {
 "cle": "Formulaire envoyé à KoboToolbox",
-"ou": "excel2suso/interface/vues/kobo.py:237"
+"ou": "excel2suso/interface/vues/kobo.py:238"
 },
 {
 "cle": "{} ({}).xlsx",
-"ou": "excel2suso/interface/vues/kobo.py:272"
+"ou": "excel2suso/interface/vues/kobo.py:273"
 },
 {
 "cle": "Indiquez le titre du nouveau formulaire.",
@@ -1105,7 +1105,7 @@
 },
 {
 "cle": " et déployé",
-"ou": "excel2suso/interface/vues/kobo.py:237"
+"ou": "excel2suso/interface/vues/kobo.py:238"
 },
 {
 "cle": "modifié le {}",
@@ -1313,35 +1313,35 @@
 },
 {
 "cle": "Envoi en cours…",
-"ou": "excel2suso/interface/vues/page_envoi.py:445"
+"ou": "excel2suso/interface/vues/page_envoi.py:448"
 },
 {
 "cle": "Un questionnaire de même titre existe déjà dans votre compte.",
-"ou": "excel2suso/interface/vues/page_envoi.py:502"
+"ou": "excel2suso/interface/vues/page_envoi.py:505"
 },
 {
 "cle": "✓ Envoi terminé.",
-"ou": "excel2suso/interface/vues/page_envoi.py:509"
+"ou": "excel2suso/interface/vues/page_envoi.py:512"
 },
 {
 "cle": "Compilation…",
-"ou": "excel2suso/interface/vues/page_envoi.py:536"
+"ou": "excel2suso/interface/vues/page_envoi.py:539"
 },
 {
 "cle": "Compilation en cours…",
-"ou": "excel2suso/interface/vues/page_envoi.py:543"
+"ou": "excel2suso/interface/vues/page_envoi.py:546"
 },
 {
 "cle": "Compilation terminée",
-"ou": "excel2suso/interface/vues/page_envoi.py:556"
+"ou": "excel2suso/interface/vues/page_envoi.py:559"
 },
 {
 "cle": "✗ Compilation impossible",
-"ou": "excel2suso/interface/vues/page_envoi.py:562"
+"ou": "excel2suso/interface/vues/page_envoi.py:565"
 },
 {
 "cle": "Compilation impossible",
-"ou": "excel2suso/interface/vues/page_envoi.py:563"
+"ou": "excel2suso/interface/vues/page_envoi.py:566"
 },
 {
 "cle": "Connexion au Designer",
@@ -1385,55 +1385,55 @@
 },
 {
 "cle": "Arrêt demandé : la commande en cours se termine…",
-"ou": "excel2suso/interface/vues/page_envoi.py:458"
+"ou": "excel2suso/interface/vues/page_envoi.py:461"
 },
 {
 "cle": "<span style=\"color:{}\">{}</span>",
-"ou": "excel2suso/interface/vues/page_envoi.py:471"
+"ou": "excel2suso/interface/vues/page_envoi.py:474"
 },
 {
 "cle": "Envoi suspendu",
-"ou": "excel2suso/interface/vues/page_envoi.py:501"
+"ou": "excel2suso/interface/vues/page_envoi.py:504"
 },
 {
 "cle": "Un questionnaire de même titre existe déjà.",
-"ou": "excel2suso/interface/vues/page_envoi.py:501"
+"ou": "excel2suso/interface/vues/page_envoi.py:504"
 },
 {
 "cle": "Questionnaire envoyé au Designer 🎉︎",
-"ou": "excel2suso/interface/vues/page_envoi.py:510"
+"ou": "excel2suso/interface/vues/page_envoi.py:513"
 },
 {
 "cle": "Envoi arrêté. Le questionnaire est incomplet : relancez en mode « Mettre à jour ».",
-"ou": "excel2suso/interface/vues/page_envoi.py:516"
+"ou": "excel2suso/interface/vues/page_envoi.py:519"
 },
 {
 "cle": "✗ L'envoi a échoué : voir le journal ci-dessous.",
-"ou": "excel2suso/interface/vues/page_envoi.py:518"
+"ou": "excel2suso/interface/vues/page_envoi.py:521"
 },
 {
 "cle": "Questionnaire envoyé",
-"ou": "excel2suso/interface/vues/page_envoi.py:524"
+"ou": "excel2suso/interface/vues/page_envoi.py:527"
 },
 {
 "cle": "Le questionnaire est dans le Designer.{}",
-"ou": "excel2suso/interface/vues/page_envoi.py:525"
+"ou": "excel2suso/interface/vues/page_envoi.py:528"
 },
 {
 "cle": "Compilation réussie.",
-"ou": "excel2suso/interface/vues/page_envoi.py:557"
+"ou": "excel2suso/interface/vues/page_envoi.py:560"
 },
 {
 "cle": "{} erreur(s) de compilation à corriger.",
-"ou": "excel2suso/interface/vues/page_envoi.py:558"
+"ou": "excel2suso/interface/vues/page_envoi.py:561"
 },
 {
 "cle": "✓ Compilation réussie",
-"ou": "excel2suso/interface/vues/page_envoi.py:569"
+"ou": "excel2suso/interface/vues/page_envoi.py:572"
 },
 {
 "cle": "✗ {} erreur(s) de compilation — voir les problèmes",
-"ou": "excel2suso/interface/vues/page_envoi.py:573"
+"ou": "excel2suso/interface/vues/page_envoi.py:576"
 },
 {
 "cle": "Liste de vos questionnaires du Designer, avec recherche",
@@ -1461,43 +1461,43 @@
 },
 {
 "cle": "Connecté",
-"ou": "excel2suso/interface/vues/page_envoi.py:406"
+"ou": "excel2suso/interface/vues/page_envoi.py:409"
 },
 {
 "cle": "Échec",
-"ou": "excel2suso/interface/vues/page_envoi.py:406"
+"ou": "excel2suso/interface/vues/page_envoi.py:409"
 },
 {
 "cle": "Mettre à jour le questionnaire",
-"ou": "excel2suso/interface/vues/page_envoi.py:421"
+"ou": "excel2suso/interface/vues/page_envoi.py:424"
 },
 {
 "cle": "Tout le contenu actuel du questionnaire sera supprimé puis recréé à partir de ce classeur.\nLes scénarios de test sont conservés.",
-"ou": "excel2suso/interface/vues/page_envoi.py:422"
+"ou": "excel2suso/interface/vues/page_envoi.py:425"
 },
 {
 "cle": "L'envoi a échoué : voir le journal.",
-"ou": "excel2suso/interface/vues/page_envoi.py:519"
-},
-{
-"cle": " Compilation réussie.",
 "ou": "excel2suso/interface/vues/page_envoi.py:522"
 },
 {
+"cle": " Compilation réussie.",
+"ou": "excel2suso/interface/vues/page_envoi.py:525"
+},
+{
 "cle": " {} erreur(s) de compilation à corriger.",
-"ou": "excel2suso/interface/vues/page_envoi.py:523"
+"ou": "excel2suso/interface/vues/page_envoi.py:526"
 },
 {
 "cle": "Envoi arrêté",
-"ou": "excel2suso/interface/vues/page_envoi.py:527"
+"ou": "excel2suso/interface/vues/page_envoi.py:530"
 },
 {
 "cle": "Envoi échoué",
-"ou": "excel2suso/interface/vues/page_envoi.py:527"
+"ou": "excel2suso/interface/vues/page_envoi.py:530"
 },
 {
 "cle": " — {} avertissement(s)",
-"ou": "excel2suso/interface/vues/page_envoi.py:569"
+"ou": "excel2suso/interface/vues/page_envoi.py:572"
 },
 {
 "cle": "✓ identifiant reconnu",
@@ -1513,7 +1513,7 @@
 },
 {
 "cle": "Envoi en cours… {}/{}",
-"ou": "excel2suso/interface/vues/page_envoi.py:478"
+"ou": "excel2suso/interface/vues/page_envoi.py:481"
 },
 {
 "cle": "{} question(s)",

@@ -4,7 +4,7 @@ name: Application de bureau
 on:
   push:
     branches: [main]
-    paths: ["excel2suso/**", "tests/bureau_test.py", "tests/mise_a_jour_test.py", "tests/pare_feu_test.py", "tests/faux_*.py",
+    paths: ["excel2suso/**", "tests/bureau_test.py", "tests/mise_a_jour_test.py", "tests/pare_feu_test.py", "tests/bureau_tout_test.py", "tests/faux_*.py",
             "tests/apercu_banc.py", "tests/statistiques_test.py", "tests/langue_test.py",
             "tests/accessibilite_bureau.py", ".github/workflows/bureau.yml"]
   workflow_dispatch:
@@ -23,6 +23,10 @@ jobs:
         run: python tests/mise_a_jour_test.py
       - name: Images derrière un pare-feu (forme de l'envoi, images bloquées sautées, messages clairs)
         run: python tests/pare_feu_test.py
+      - name: Passage complet (chaque menu, chaque bouton, chaque page ; français et anglais)
+        run: |
+          python tests/bureau_tout_test.py
+          python tests/bureau_tout_test.py --langue en
       - name: Application de bureau (mot de passe, lien classeur-questionnaire, recherche)
         env:
           QT_QPA_PLATFORM: offscreen

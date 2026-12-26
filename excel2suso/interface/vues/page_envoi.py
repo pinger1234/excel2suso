@@ -393,6 +393,9 @@ class PageEnvoi(QScrollArea):
     def tester(self):
         if self.fil_test is not None:
             return
+        if not self.url.text().strip() or not self.login.text().strip() or not self.mdp.text():
+            self.fenetre.notifier("Renseignez l'adresse, l'identifiant et le mot de passe.", erreur=True)
+            return
         self.b_tester.setEnabled(False)
         self.puce_connexion.show()
         self.puce_connexion.definir("Connexion…", "neutre")

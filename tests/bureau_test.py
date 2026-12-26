@@ -171,6 +171,43 @@ verifier("recherche sans accents ni casse", lr.selection()["id"], "1")
 lr.recherche.setText("introuvable")
 verifier("aucun résultat : aucune sélection", lr.selection(), None)
 
+# ------------------------------------------------------------------ 4 bis. import depuis le Designer
+# Fenêtre de connexion détruite dès sa fermeture, pendant que l'import tourne (cas vu sous Windows) : le mot de passe
+# est quand même gardé et le classeur chargé, sans « Internal C++ object already deleted ».
+import shiboken6  # noqa: E402
+from PySide6.QtWidgets import QFileDialog  # noqa: E402
+ERREURS_QT = []
+_crochet = sys.excepthook
+sys.excepthook = lambda t, v, tb: (ERREURS_QT.append(f"{t.__name__}: {v}"), _crochet(t, v, tb))
+
+
+def detruire_a_la_fermeture(dialogue):
+    QTimer.singleShot(0, lambda: shiboken6.isValid(dialogue) and shiboken6.delete(dialogue))
+
+
+def import_designer_exec(self):
+    self.url.setText(URL)
+    self.login.setText("moi")
+    self.mdp.setText("secret")
+    self.memoire.setChecked(True)
+    self.lien.setText(qid)
+    detruire_a_la_fermeture(self)
+    return 1
+
+
+trousseau.oublier(URL, "moi", "designer")
+import_pdf.DialogueImportDesigner.exec = import_designer_exec
+import_pdf.DialogueRapportImport.exec = lambda self: 0
+f._peut_abandonner = lambda: True
+classeur_importe = dossier / "importe_designer.xlsx"
+QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (str(classeur_importe), ""))
+f.importer_designer()
+attendre(lambda: f._fil_import.isFinished() and f.document.chemin == str(classeur_importe))
+verifier("import Designer : fenêtre détruite pendant l'import, aucune erreur", ERREURS_QT, [])
+verifier("import Designer : classeur chargé et enregistré", (f.document.chemin, classeur_importe.exists()),
+         (str(classeur_importe), True))
+verifier("import Designer : mot de passe gardé", trousseau.lire(URL, "moi", "designer"), "secret")
+
 import faux_headquarters  # noqa: E402
 faux_headquarters.start(8795)
 d = import_pdf.DialogueImportHeadquarters(f, f.reglages)
@@ -212,6 +249,7 @@ def dialogue_kobo_exec(self):
     if choix_kobo["titre"]:
         self.choix.recherche.setText(choix_kobo["titre"])
     self._valider()
+    detruire_a_la_fermeture(self)                 # comme l'import depuis le Designer : fenêtre détruite pendant
     return self.result()
 
 
@@ -228,8 +266,6 @@ f.envoyer_kobo()
 attendre(lambda: f._fil_import.isFinished() and len(remarques_vues) == 2)
 verifier("bureau : remplacement sans copie", (len(faux_kobo.S["assets"]), faux_kobo.S["assets"][uid]["deployed_version"]),
          (1, "v2"))
-f._peut_abandonner = lambda: True
-from PySide6.QtWidgets import QFileDialog  # noqa: E402
 QFileDialog.getExistingDirectory = staticmethod(lambda *a, **k: str(dossier))
 import_pdf.DialogueRapportImport.exec = lambda self: 0
 avant = f.document.chemin
@@ -241,6 +277,7 @@ verifier("bureau : formulaire récupéré depuis KoboToolbox, valide", f.rapport
 if not f.rapport.ok:
     print([p.message for p in f.rapport.problemes][:10])
 verifier("bureau : XLSForm récupéré enregistré", (dossier / f"kobo_{uid}.xlsx").exists(), True)
+verifier("KoboToolbox : fenêtres détruites pendant l'envoi et l'import, aucune erreur", ERREURS_QT, [])
 
 if ECHECS:
     sys.exit(f"{len(ECHECS)} échec(s)")

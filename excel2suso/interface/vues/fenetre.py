@@ -667,6 +667,7 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
             return
         url, login, mdp, qid = (dialogue.url.text().strip(), dialogue.login.text().strip(), dialogue.mdp.text(),
                                 dialogue.qid())
+        memoire = dialogue.memoire.figer()      # la fenêtre peut être détruite avant la fin de l'import
         self.reglages.update(designer=url, login=login)
         self.reglages.enregistrer()
         chemin = QFileDialog.getSaveFileName(self, "Enregistrer le classeur importé",
@@ -682,7 +683,6 @@ class FenetrePrincipale(ActionsKobo, QMainWindow):
         self._fil_import = FilImport(lambda progression: importer_depuis_designer(url, login, mdp, qid, dossier,
                                                                                   progression))
         self._fil_import.avancement.connect(self._progression.avancer)
-        memoire = dialogue.memoire
         self._fil_import.termine.connect(lambda projet, rapport: (memoire.apres_connexion(),
                                                                   self._import_designer_termine(chemin, qid, projet,
                                                                                                 rapport)))

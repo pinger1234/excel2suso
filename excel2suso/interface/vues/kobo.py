@@ -210,7 +210,8 @@ class ActionsKobo:
         self.reglages.update(kobo_url=c["url"], kobo_login=c["login"])
         self.reglages.enregistrer()
         uid = d.selection()["id"] if d.remplacer.isChecked() else None
-        self._lancer_kobo(c, valide, uid, d.titre.text().strip(), variable, d.deployer.isChecked(), d.memoire)
+        self._lancer_kobo(c, valide, uid, d.titre.text().strip(), variable, d.deployer.isChecked(),
+                          d.memoire.figer())          # la fenêtre peut être détruite avant la fin de l'envoi
 
     def _lancer_kobo(self, c, valide, uid, titre, variable, deployer, memoire, forcer=False):
         from ..modeles.envoi import envoyer_vers_kobo
@@ -248,6 +249,7 @@ class ActionsKobo:
         if not d.exec():
             return
         c, f = d.connexion(), d.selection()
+        memoire = d.memoire.figer()                   # la fenêtre peut être détruite avant la fin de l'import
         self.reglages.update(kobo_url=c["url"], kobo_login=c["login"])
         self.reglages.enregistrer()
         dossier = QFileDialog.getExistingDirectory(self, "Dossier où enregistrer le formulaire et ses fichiers",
@@ -258,7 +260,6 @@ class ActionsKobo:
         from .import_pdf import DialogueRapportImport, FilImport
         self._progression = self._attente("Récupération depuis KoboToolbox", "Téléchargement et conversion…")
         self._fil_import = FilImport(lambda progression: importer_depuis_kobo(c, f["id"], dossier))
-        memoire = d.memoire
 
         def fini(projet, rapport):
             self._fin_fil_import()
