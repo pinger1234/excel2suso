@@ -38,7 +38,7 @@ jobs:
           python -m excel2suso.web.pyodide_local site/app/pyodide   # Pyodide servi par le site, vérifié (SHA-256)
           pip wheel --no-deps -w site/telechargements .   # paquet pip servi par le site (installation, ligne de commande)
           ls site/telechargements
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
