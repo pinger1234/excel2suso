@@ -14,7 +14,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 # module importé -> paquet pip qui le fournit (quand les noms diffèrent)
-PAQUETS = {"PIL": "Pillow", "PySide6": "PySide6", "yaml": "PyYAML"}
+PAQUETS = {"PIL": "Pillow", "PySide6": "PySide6", "shiboken6": "PySide6", "yaml": "PyYAML"}   # shiboken6 : installé avec PySide6
 # modules de la bibliothèque standard propres à un système, ou dépendances fournies par un autre paquet
 IGNORES = {"winreg", "ctypes", "tomllib", "pdfminer"}          # pdfminer : installé par pdfplumber
 EN_TETE = """# Dépendances d'excel2suso, toutes options comprises : pip install -r requirements.txt
